@@ -60,3 +60,6 @@ Desktop.ini
 !.vscode/extensions.json
 !.vscode/launch.json
 !.vscode/tasks.json
+
+# Local project review and diagnostic files
+/projectReview/
