@@ -1,0 +1,65 @@
+# Node.js dependencies
+node_modules/
+
+# Environment configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Playwright authentication
+.playwright/auth/
+playwright/.auth/
+.auth/
+
+# Playwright execution artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+blob-report/
+
+# Native reports
+/results.json
+/results.xml
+
+# Allure reports
+allure-results/
+allure-report/
+
+# Framework-generated reports
+evidence-reports/
+custom-test-reports/
+common-job/
+/reports/
+
+# Build output and coverage
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Logs and caches
+*.log
+.cache/
+.eslintcache
+.npm/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.swp
+~$*
+
+# VS Code shared configuration
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# Local project review and diagnostic files
+/projectReview/

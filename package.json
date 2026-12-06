@@ -1,0 +1,64 @@
+{
+  "name": "playwright-automation",
+  "version": "0.1.0",
+  "description": "Unified Playwright Automation Framework",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": "24.22.1",
+    "npm": "11.19.1"
+  },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:list": "playwright test --list --reporter=list",
+    "test:headed": "playwright test --headed",
+    "test:foundation": "playwright test frameworkTests/foundation/playwright.spec.ts",
+    "report:show": "playwright show-report",
+    "browser:install": "playwright install",
+    "lint": "eslint \"**/*.ts\" --max-warnings=0",
+    "lint:fix": "eslint \"**/*.ts\" --fix",
+    "format": "prettier --write \"**/*.{ts,mjs,cjs}\"",
+    "format:check": "prettier --check \"**/*.{ts,mjs,cjs}\"",
+    "deps:check": "depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests",
+    "quality:check": "npm run typecheck && npm run lint && npm run format:check && npm run deps:check"
+  },
+  "dependencies": {
+    "dotenv": "17.2.3",
+    "exceljs": "3.10.0",
+    "googleapis": "170.1.0",
+    "imap-simple": "1.6.3",
+    "mailparser": "3.15.2",
+    "open": "11.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.62.1",
+    "@types/node": "25.2.0",
+    "allure-js-commons": "3.13.0",
+    "allure-playwright": "3.13.0",
+    "chance": "1.1.13",
+    "cross-env": "10.1.0",
+    "dependency-cruiser": "18.7.1",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-playwright": "2.12.0",
+    "husky": "9.1.7",
+    "lint-staged": "16.4.0",
+    "prettier": "3.9.9",
+    "ts-node": "10.9.2",
+    "tsconfig-paths": "4.2.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0"
+  },
+  "overrides": {
+    "brace-expansion@2.1.4": "2.1.7",
+    "utf7": {
+      "semver": "5.7.2"
+    },
+    "cross-spawn@7.0.6": "7.1.1",
+    "qs@6.15.3": "6.17.1",
+    "gaxios@7.1.3": "7.3.1"
+  }
+}
