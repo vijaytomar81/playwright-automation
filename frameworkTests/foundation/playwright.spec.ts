@@ -1,0 +1,65 @@
+import { test, expect } from "@playwright/test";
+import { playwrightSettings } from "@config/playwright.config";
+
+test.describe("Playwright Foundation", () => {
+    test("Framework configuration and path alias", () => {
+        expect(playwrightSettings.execution.workers).toBe(1);
+        expect(playwrightSettings.execution.retries).toBe(0);
+        expect(playwrightSettings.reporting.json).toBe("results.json");
+        expect(playwrightSettings.reporting.junit).toBe("results.xml");
+    });
+
+    test("Browser launch and page interaction", async ({ page }) => {
+        await page.setContent(`
+            <html>
+                <head>
+                    <title>Framework Verification</title>
+                </head>
+                <body>
+                    <h1>Playwright Foundation</h1>
+                    <input id="name" aria-label="Name">
+                    <button id="submit">Submit</button>
+                    <div id="result" role="status"></div>
+                    <script>
+                        document.getElementById("submit").onclick = () => {
+                            document.getElementById("result").textContent =
+                                document.getElementById("name").value;
+                        };
+                    </script>
+                </body>
+            </html>
+        `);
+
+        await expect(page).toHaveTitle("Framework Verification");
+
+        await expect(
+            page.getByRole("heading", {
+                name: "Playwright Foundation"
+            })
+        ).toBeVisible();
+
+        await page.getByRole("textbox", {
+            name: "Name"
+        }).fill("Framework");
+
+        await page.getByRole("button", {
+            name: "Submit"
+        }).click();
+
+        await expect(
+            page.getByRole("status")
+        ).toHaveText("Framework");
+    });
+
+    test("Browser context and viewport", async ({ page }) => {
+        expect(page.viewportSize()).toEqual(
+            playwrightSettings.browser.viewport
+        );
+
+        await page.setContent("<h1>Browser Context</h1>");
+
+        await expect(
+            page.getByRole("heading")
+        ).toHaveText("Browser Context");
+    });
+});
