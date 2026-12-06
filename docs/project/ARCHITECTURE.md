@@ -146,3 +146,29 @@ verification during email integration.
 
 No additional direct dependencies were introduced during
 security remediation.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+## AD-072 Native Full-Page Evidence Capture
+
+Playwright remains responsible for automatic failure
+screenshot capture.
+
+The root playwright.config.ts defines screenshot mode
+as only-on-failure with fullPage enabled.
+
+No custom screenshot fixture, utility or reporter is
+introduced for this capability.
+
+Screenshots are retained as native Playwright test
+attachments and referenced in the native JSON report.
+
+Video remains disabled by default.
+
+Trace mode remains retain-on-failure.
+
+The future Evidence Factory will consume native
+screenshot attachments during PostExecution.
+
+Evidence Factory integration compatibility remains
+subject to Phase 4 verification.

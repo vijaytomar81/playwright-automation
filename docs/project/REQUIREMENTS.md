@@ -100,3 +100,45 @@ accepted for the Phase 1 baseline.
 
 Risk acceptance does not represent vulnerability remediation
 or unrestricted acceptance of future findings.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Versioned Repository Delivery Requirements
+
+| ID | Requirement |
+|---|---|
+| DEL-REQ-001 | GitHub is the authoritative delivery repository. |
+| DEL-REQ-002 | Each phase uses a dedicated feature branch. |
+| DEL-REQ-003 | Each phase requires consolidated verification. |
+| DEL-REQ-004 | Each phase requires explicit user acceptance. |
+| DEL-REQ-005 | Accepted phases are merged through pull requests. |
+| DEL-REQ-006 | Accepted phases receive version tags and releases. |
+| DEL-REQ-007 | The next phase starts from the accepted main baseline. |
+| DEL-REQ-008 | Generated artifacts and credentials remain excluded. |
+
+Separate cumulative ZIP generation and verification
+requirements are cancelled under AD-071.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+## AD-072 Screenshot Requirement
+
+Automatic failure screenshots must capture the full
+scrollable webpage rather than only the viewport.
+
+Acceptance criteria:
+
+- Use native Playwright screenshot configuration.
+- Capture screenshots automatically on test failure.
+- Enable full-page capture.
+- Retain native JSON attachment references.
+- Support Chromium, Firefox and WebKit.
+- Introduce no additional dependencies.
+- Preserve the existing video and trace settings.
+
+Headless verification: PASS on all three browsers.
+
+Headed full-page verification remains outstanding.
+
+This requirement supersedes earlier viewport-only
+automatic screenshot behavior.

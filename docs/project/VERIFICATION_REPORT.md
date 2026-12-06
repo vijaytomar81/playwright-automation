@@ -178,3 +178,177 @@ Data Layer or Evidence Factory compatibility.
 Phase 1 security remediation: ACCEPTED.
 
 Overall Phase 1 final delivery acceptance: PENDING.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Final Phase 1 Repository Verification
+
+Verification timestamp: 2026-12-06T18:07:28.366Z.
+
+### Automated verification
+
+| Check | Result |
+|---|---|
+| Node.js 24.22.1 | PASS |
+| npm 11.19.1 | PASS |
+| Approved manifest checksum | PASS |
+| Approved lockfile checksum | PASS |
+| 24 direct dependencies | PASS |
+| 498 lockfile package entries | PASS |
+| XLSX absence | PASS |
+| Required repository files | PASS |
+| Maximum 400 lines per source file | PASS |
+| Review directory exclusion rule | PASS |
+| Clean npm ci installation | PASS |
+| TypeScript compilation | PASS |
+| ESLint | PASS |
+| Prettier | PASS |
+| Dependency Cruiser | PASS |
+| Playwright discovery | PASS |
+| Native HTML report | PASS |
+| Native JSON report | PASS |
+| Native JUnit report | PASS |
+| Final security gate | PASS |
+| Accepted residual advisory baseline | PASS |
+
+### Final regression
+
+| Metric | Result |
+|---|---:|
+| Passed | 9 |
+| Failed | 0 |
+| Flaky | 0 |
+| Skipped | 0 |
+| Global errors | 0 |
+| Workers | 2 |
+| Duration in seconds | 3.75 |
+
+### Final security status
+
+Both full and production audits report:
+
+- Critical: 0.
+- High: 0.
+- Moderate: 7.
+- Low: 0.
+
+The remaining findings match the accepted ExcelJS
+package and advisory baseline.
+
+Risk acceptance remains temporary and subject to
+reassessment during Phases 3 and 4.
+
+### Dependency integrity
+
+Package manifest SHA-256:
+
+3ebc1bc59aa7dd8e226a59a5d3db8d6bc2bbb97e5e50eca6510d5fbb06ae3a25
+
+Lockfile SHA-256:
+
+a2bb81b70c56fd9397a4103d4d2443c48d306e3bd8126217563573d0cae9328a
+
+### Delivery verification
+
+GitHub-based delivery is approved under AD-071.
+
+Separate ZIP generation and verification are not
+applicable.
+
+C03 completion was confirmed by the repository owner.
+
+The final Source Control inventory, C04 commit,
+remote push, pull request, merge and version tag
+require separate confirmation through the agreed
+VS Code and GitHub workflow.
+
+### Acceptance status
+
+Automated final regression: PASS.
+
+Phase 1 final acceptance: PENDING.
+
+Windows, Jenkins and future business integration
+verification remain deferred as previously documented.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+## AD-072 Full-Page Screenshot Verification
+
+Verification date: 2026-12-06.
+
+### Test conditions
+
+- Execution mode: headless.
+- Browser viewport: 1280 x 720.
+- Synthetic webpage: 1280 x 2400.
+- Workers: 2.
+- Retries: 0.
+- Intentional failures: 3.
+- Expected negative execution exit code: 1.
+
+### Actual screenshot results
+
+| Browser | Width | Height | File size | Result |
+|---|---:|---:|---:|---|
+| chromium | 1280 | 2400 | 44951 bytes | PASS |
+| firefox | 1280 | 2400 | 49488 bytes | PASS |
+| webkit | 1280 | 2400 | 95122 bytes | PASS |
+
+### Failure evidence verification
+
+| Check | Result |
+|---|---|
+| Intentional failure reason | 3/3 PASS |
+| Native JSON screenshot attachments | 3/3 PASS |
+| Full-page PNG dimensions | 3/3 PASS |
+| Failure trace attachments | Generated on all three browsers |
+| Temporary test cleanup | PASS |
+
+### Final quality checks
+
+| Check | Result |
+|---|---|
+| TypeScript compilation | PASS |
+| ESLint | PASS |
+| Prettier | PASS |
+| Dependency Cruiser | PASS |
+
+### Latest foundation regression
+
+| Metric | Result |
+|---|---:|
+| Passed | 9 |
+| Failed | 0 |
+| Flaky | 0 |
+| Skipped | 0 |
+| Global errors | 0 |
+| Workers | 2 |
+| Duration in seconds | 3.113 |
+
+Native HTML, JSON and JUnit report presence verified.
+
+Package manifest and lockfile remained unchanged.
+
+No additional dependency installation or security
+audit was required for this configuration-only change.
+
+The previously accepted dependency security baseline
+remains unchanged.
+
+### Verification limitations
+
+Headed full-page screenshot behavior has not been
+independently verified.
+
+Evidence Factory screenshot integration remains
+assigned to Phase 4.
+
+The permanent verification record retains the
+verification results. Raw local review artifacts
+and screenshots are temporary and may be removed
+after final repository delivery.
+
+AD-072 verification: PASS.
+
+Phase 1 final user acceptance: PENDING.

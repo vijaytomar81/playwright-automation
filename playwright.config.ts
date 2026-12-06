@@ -66,7 +66,10 @@ export default defineConfig({
     use: {
         headless: browser.headless,
         viewport: browser.viewport,
-        screenshot: "only-on-failure",
+        screenshot: {
+            mode: "only-on-failure",
+            fullPage: true
+        },
         video: "off",
         trace: "retain-on-failure"
     },

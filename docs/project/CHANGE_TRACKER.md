@@ -73,3 +73,58 @@ the activities listed below.
 
 Phase 1 security remediation is accepted.
 Overall Phase 1 delivery acceptance remains pending.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Phase 1 Final Repository Delivery Status
+
+This section supersedes earlier delivery and commit
+status entries where applicable.
+
+| Activity | Status |
+|---|---|
+| C01 | Completed and pushed |
+| C02 | Completed and pushed |
+| C03 | Completed and pushed |
+| PH1-013.01 Final README | Prepared |
+| PH1-013.02 Release notes | Prepared |
+| PH1-013.03 Documentation update | Prepared |
+| PH1-013.04 Repository verification | Automated checks passed |
+| PH1-013.05 Final regression | Passed |
+| PH1-013.06 ZIP generation | Cancelled under AD-071 |
+| PH1-013.07 ZIP verification | Cancelled under AD-071 |
+| PH1-014 Publishing preparation | Prepared |
+| C04 Final repository commit | Pending |
+| PH1-015 Final Phase 1 acceptance | Pending |
+| Pull request and merge | Pending |
+| v0.1.0 tag and release | Pending |
+
+The Phase 1 candidate remains on
+feature/phase-01-foundation until explicitly accepted.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+## AD-072 Final Foundation Adjustment
+
+| Activity | Status |
+|---|---|
+| Full-page screenshot configuration | Implemented |
+| Chromium full-page verification | Passed |
+| Firefox full-page verification | Passed |
+| WebKit full-page verification | Passed |
+| Native JSON screenshot attachments | Passed |
+| Temporary verification test cleanup | Passed |
+| Final quality checks | Passed |
+| Final foundation regression | 9/9 passed |
+| Dependency integrity | Passed |
+| AD-072 documentation alignment | Completed |
+| C04 final commit and push | Pending |
+| PH1-015 final acceptance | Pending |
+| Pull request and merge | Pending |
+| v0.1.0 tag and release | Pending |
+
+All planned Phase 1 framework implementation and
+mandatory technical verification activities are complete.
+
+Final repository publishing and explicit acceptance
+remain pending.

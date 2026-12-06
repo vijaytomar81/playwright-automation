@@ -64,3 +64,42 @@ new architectural behavior.
 - Retained the unapproved status of the fsevents installation script.
 
 Residual risk acceptance approved on 2026-12-06.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Versioned Delivery Decision
+
+| ID | Decision | Status |
+|---|---|---|
+| AD-071 | Replace cumulative ZIP delivery with GitHub-based versioned repository delivery across all eight phases. | Approved |
+
+GitHub is the authoritative source.
+
+Accepted commits, pull requests, version tags and
+GitHub releases replace separate cumulative ZIP files.
+
+The eight-phase implementation roadmap and explicit
+phase acceptance requirements remain unchanged.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+## Full-Page Screenshot Decision
+
+| ID | Decision | Status |
+|---|---|---|
+| AD-072 | Enable native full-page screenshots on test failure. | Approved, implemented and verified |
+
+Decision details:
+
+- Screenshot mode: only-on-failure.
+- Full-page capture: true.
+- Implementation: native Playwright configuration.
+- Applicable browsers: Chromium, Firefox and WebKit.
+- Applicable execution modes: headed and headless.
+- Additional dependencies: none.
+- Implementation phase: Phase 1.
+
+Headless verification completed on 2026-12-06.
+
+Headed full-page behavior and future Evidence Factory
+integration have not been independently verified.

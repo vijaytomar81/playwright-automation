@@ -62,3 +62,25 @@ and 498 non-root lockfile package entries.
 
 This approved security baseline supersedes earlier dependency
 versions and pending security decisions.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## GitHub-Based Delivery Governance
+
+Approved under AD-071.
+
+- GitHub is the authoritative framework repository.
+- Maintain one feature branch per implementation phase.
+- Preserve the accepted main branch baseline.
+- Complete verification before phase acceptance.
+- Commit and push through the agreed VS Code workflow.
+- Obtain explicit acceptance before merging a phase.
+- Review and merge through a pull request.
+- Create a version tag and GitHub release after merge.
+- Start the next phase from the accepted main baseline.
+- Do not generate separate cumulative delivery ZIP files.
+- Keep generated reports and local review files excluded.
+- Do not commit credentials or machine-specific files.
+
+This decision supersedes all earlier ZIP-based
+delivery instructions.

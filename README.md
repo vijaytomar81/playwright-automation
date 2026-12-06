@@ -1,2 +1,184 @@
 # playwright-automation
 Unified Playwright Automation Framework
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Playwright Automation Framework
+
+Version: 0.1.0
+
+Phase 1 establishes the foundation of a unified,
+configuration-driven Playwright and TypeScript
+automation framework.
+
+### Prerequisites
+
+- Node.js 24.22.1
+- npm 11.19.1
+- Visual Studio Code
+- Playwright Test for VS Code extension
+- ESLint VS Code extension
+- Prettier VS Code extension
+
+### Installation
+
+Clone the authorized GitHub repository and open its
+root directory in VS Code.
+
+On macOS, with NVM configured:
+
+```bash
+nvm use
+npm ci
+npm run browser:install
+```
+
+On Windows, activate the approved Node.js and npm
+versions using an appropriate version manager.
+
+Windows and Jenkins execution against this baseline
+remain subject to future validation.
+
+### Execution commands
+
+| Command | Purpose |
+|---|---|
+| npm test | Execute discovered tests |
+| npm run test:list | Discover tests without execution |
+| npm run test:headed | Execute in headed mode |
+| npm run test:foundation | Execute foundation regression |
+| npm run report:show | Open native Playwright HTML report |
+| npm run browser:install | Install Playwright browsers |
+| npm run quality:check | Execute all configured quality checks |
+| npm run typecheck | TypeScript compilation validation |
+| npm run lint | ESLint validation |
+| npm run lint:fix | Apply supported ESLint fixes |
+| npm run format | Apply configured source formatting |
+| npm run format:check | Verify source formatting |
+| npm run deps:check | Verify dependency rules |
+
+### Browser configuration
+
+The foundation supports Chromium, Firefox and WebKit.
+
+Default execution settings:
+
+- Headless execution.
+- One worker.
+- Zero retries.
+- Fully parallel execution enabled.
+- Viewport of 1280 by 720.
+- Full-page screenshots on failure.
+- Traces retained on failure.
+- Video recording disabled.
+
+Command-line overrides are supported.
+
+For example:
+
+```bash
+npm run test:foundation -- --workers=2
+npm test -- --project=chromium
+```
+
+### Native reporting
+
+| Artifact | Default location |
+|---|---|
+| HTML report | playwright-report/ |
+| JSON report | results.json |
+| JUnit report | results.xml |
+| Test artifacts | test-results/ |
+
+Open the latest HTML report using:
+
+```bash
+npm run report:show
+```
+
+The current foundation uses one active execution per
+workspace. Independent simultaneous run isolation
+will be implemented in Phase 5.
+
+### Framework architecture
+
+| Layer | Responsibility |
+|---|---|
+| configLayer | Framework and execution configuration |
+| frameworkLayer | Shared framework capabilities |
+| dataLayer | Schema-driven test data |
+| automationLayer | Business automation |
+| reportingLayer | PostExecution reporting |
+| apiIntegration | External service integration |
+| testData | Test data assets |
+| frameworkTests | Framework verification |
+| docs | Project and framework documentation |
+
+Only the Phase 1 foundation is implemented.
+The remaining layer responsibilities describe the
+approved future architecture.
+
+Empty directories are not tracked by Git and may
+not appear in a fresh clone until implemented.
+
+### Security baseline
+
+- 24 exact direct dependencies.
+- 498 non-root lockfile package entries.
+- ExcelJS 3.10.0 is the approved Excel library.
+- SheetJS (xlsx) has been removed.
+- Zero reported critical findings.
+- Zero reported high findings.
+- Seven accepted moderate package-level findings.
+
+The residual findings originate from the ExcelJS
+dependency tree and require reassessment during
+Phases 3 and 4.
+
+Do not perform unapproved dependency upgrades or
+automatically approve dependency installation scripts.
+
+### Project documentation
+
+See docs/project/ for the authoritative requirements,
+architecture, decisions, delivery plan, change tracker,
+project instructions and verification report.
+
+### Versioned delivery
+
+GitHub is the authoritative source repository.
+
+Each phase is developed on its own feature branch,
+verified, explicitly accepted, merged through a pull
+request and identified by a version tag and release.
+
+Separate cumulative ZIP delivery is discontinued.
+
+See RELEASE_NOTES.md for release information.
+
+<!-- AD-072-FULL-PAGE-SCREENSHOTS -->
+
+### Full-page failure screenshots
+
+Under AD-072, Playwright captures the entire scrollable
+webpage when a test fails.
+
+The native screenshot configuration is:
+
+```typescript
+screenshot: {
+    mode: "only-on-failure",
+    fullPage: true
+},
+video: "off",
+trace: "retain-on-failure",
+```
+
+Full-page capture does not include the operating system
+desktop or browser toolbar.
+
+This configuration has been verified in headless mode
+on Chromium, Firefox and WebKit.
+
+No additional dependencies or custom screenshot
+utilities are required.

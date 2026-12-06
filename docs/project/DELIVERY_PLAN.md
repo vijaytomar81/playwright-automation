@@ -59,3 +59,41 @@ The approved eight-phase delivery roadmap remains unchanged.
 Dependency changes remain subject to explicit approval.
 
 No progression to Phase 2 before Phase 1 final acceptance.
+
+<!-- PHASE1-FINAL-DELIVERY -->
+
+## Approved GitHub Delivery Roadmap
+
+AD-071 supersedes the earlier cumulative ZIP delivery
+mechanism.
+
+| Phase | Scope | Version tag |
+|---|---|---|
+| 1 | Foundation | v0.1.0 |
+| 2 | Execution Architecture | v0.2.0 |
+| 3 | Data Layer | v0.3.0 |
+| 4 | Reporting Layer | v0.4.0 |
+| 5 | Parallel Execution | v0.5.0 |
+| 6 | Business Integration | v0.6.0 |
+| 7 | Jenkins Integration | v0.7.0 |
+| 8 | Final Validation | v1.0.0 |
+
+### Standard delivery workflow
+
+1. Create the phase-specific feature branch.
+2. Complete approved implementation.
+3. Execute consolidated verification.
+4. Update project documentation and release notes.
+5. Commit and push the verified changes.
+6. Obtain explicit phase acceptance.
+7. Review and merge the pull request into main.
+8. Create the approved version tag and GitHub release.
+9. Begin the next phase from the accepted main baseline.
+
+No separate cumulative ZIP packages are required.
+
+Phase 1 final repository delivery preparation is
+complete subject to review of the generated
+verification output and C04.
+
+Final acceptance, merge and release remain pending.
