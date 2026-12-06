@@ -42,16 +42,25 @@ export default defineConfig({
 
     reporter: [
         ["list"],
-        ["html", {
-            outputFolder: reporting.html,
-            open: "never"
-        }],
-        ["json", {
-            outputFile: reporting.json
-        }],
-        ["junit", {
-            outputFile: reporting.junit
-        }]
+        [
+            "html",
+            {
+                outputFolder: reporting.html,
+                open: "never"
+            }
+        ],
+        [
+            "json",
+            {
+                outputFile: reporting.json
+            }
+        ],
+        [
+            "junit",
+            {
+                outputFile: reporting.junit
+            }
+        ]
     ],
 
     use: {

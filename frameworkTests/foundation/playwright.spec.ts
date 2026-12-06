@@ -38,28 +38,26 @@ test.describe("Playwright Foundation", () => {
             })
         ).toBeVisible();
 
-        await page.getByRole("textbox", {
-            name: "Name"
-        }).fill("Framework");
+        await page
+            .getByRole("textbox", {
+                name: "Name"
+            })
+            .fill("Framework");
 
-        await page.getByRole("button", {
-            name: "Submit"
-        }).click();
+        await page
+            .getByRole("button", {
+                name: "Submit"
+            })
+            .click();
 
-        await expect(
-            page.getByRole("status")
-        ).toHaveText("Framework");
+        await expect(page.getByRole("status")).toHaveText("Framework");
     });
 
     test("Browser context and viewport", async ({ page }) => {
-        expect(page.viewportSize()).toEqual(
-            playwrightSettings.browser.viewport
-        );
+        expect(page.viewportSize()).toEqual(playwrightSettings.browser.viewport);
 
         await page.setContent("<h1>Browser Context</h1>");
 
-        await expect(
-            page.getByRole("heading")
-        ).toHaveText("Browser Context");
+        await expect(page.getByRole("heading")).toHaveText("Browser Context");
     });
 });

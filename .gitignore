@@ -53,3 +53,10 @@ Desktop.ini
 *.tmp
 *.swp
 ~$*
+
+# VS Code shared configuration
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
