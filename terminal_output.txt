@@ -21,11 +21,10 @@ if ($LASTEXITCODE -ne 0) {
 Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
 
 
+Test-NetConnection github.com -Port 443
+Test-NetConnection api.github.com -Port 443
+
 git credential-manager --version
 git config --show-origin --get-all credential.helper
 
-
-
-git ls-remote https://github.com/vijaytomar81/playwright-automation.git
-
-
+netsh winhttp show proxy
