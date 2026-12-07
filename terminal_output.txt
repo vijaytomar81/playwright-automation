@@ -16,3 +16,28 @@ finally {
         $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = $previousTimeout
     }
 }
+
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $previousTimeout = $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT
+>> 
+>> try {
+>>     $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
+>> 
+>>     npm run browser:install
+>> 
+>>     if ($LASTEXITCODE -ne 0) {
+>>         throw "Browser installation failed."
+>>     }
+>> }
+>> finally {
+>>     if ($null -eq $previousTimeout) {
+>>         Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
+>>     } else {
+>>         $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = $previousTimeout
+>>     }
+>> }
+
+> playwright-automation@0.1.0 browser:install
+> playwright install
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
