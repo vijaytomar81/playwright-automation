@@ -1,27 +1,40 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git --version                                                                                   
->>                                                                       
->> git config --show-origin --get-regexp '^core\.(autocrlf|eol|safecrlf)$'
->>                                                                                                                                                                          
->> git check-attr -a -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
->>                                                                                                                                                                       
->> Get-Content .gitattributes
->>                                        
->> git status -sb    
-git version 2.47.0.windows.2
-file:C:/Program Files/Git/etc/gitconfig core.autocrlf true
-.dependency-cruiser.cjs: text: auto
-.dependency-cruiser.cjs: eol: lf
-configLayer/playwright.config.ts: text: auto
-configLayer/playwright.config.ts: eol: lf
-eslint.config.mjs: text: auto
-eslint.config.mjs: eol: lf
-frameworkTests/foundation/playwright.spec.ts: text: auto
-frameworkTests/foundation/playwright.spec.ts: eol: lf
-playwright.config.ts: text: auto
-playwright.config.ts: eol: lf
-* text=auto eol=lf
+$files = @(
+    ".dependency-cruiser.cjs",
+    "configLayer/playwright.config.ts",
+    "eslint.config.mjs",
+    "frameworkTests/foundation/playwright.spec.ts",
+    "playwright.config.ts"
+)
 
-*.bat text eol=crlf
-*.cmd text eol=crlf
-## feature/phase-02-execution...origin/feature/phase-02-execution
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
+if (git status --porcelain) {
+    Write-Host "STOP: Working tree is not clean." -ForegroundColor Red
+} else {
+    $encoding = [System.Text.Encoding]::GetEncoding(28591)
+
+    foreach ($file in $files) {
+        $path = (Resolve-Path $file).Path
+        $original = [System.IO.File]::ReadAllBytes($path)
+        $content = $encoding.GetString($original)
+        $normalized = $content.Replace("`r`n", "`n")
+
+        if ($content -cne $normalized) {
+            [System.IO.File]::WriteAllBytes(
+                $path,
+                $encoding.GetBytes($normalized)
+            )
+            Write-Host "Normalized: $file" -ForegroundColor Green
+        } else {
+            Write-Host "Already normalized: $file"
+        }
+    }
+
+    Write-Host "`n=== Line-ending verification ==="
+    git ls-files --eol -- $files
+
+    Write-Host "`n=== Repository status ==="
+    git status -sb
+
+    Write-Host "`n=== Content differences ==="
+    git diff --stat
+    git diff --check
+}
