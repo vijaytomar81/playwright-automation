@@ -1,15 +1,1 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npx playwright install --list
-
-Playwright version: 1.62.1
-  Browsers:
-    C:\Users\tp70707\AppData\Local\ms-playwright\chromium-1234
-    C:\Users\tp70707\AppData\Local\ms-playwright\chromium_headless_shell-1234
-    C:\Users\tp70707\AppData\Local\ms-playwright\ffmpeg-1011
-    C:\Users\tp70707\AppData\Local\ms-playwright\firefox-1538
-    C:\Users\tp70707\AppData\Local\ms-playwright\webkit-2336
-    C:\Users\tp70707\AppData\Local\ms-playwright\winldd-1007
-  References:
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright\node_modules\playwright-core
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\playwright-core
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\node_modules\playwright-core
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+code --list-extensions --show-versions | Select-String -Pattern "ms-playwright.playwright|dbaeumer.vscode-eslint|esbenp.prettier-vscode"
