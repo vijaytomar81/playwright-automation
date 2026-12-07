@@ -1,7 +1,50 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git status -sb
->> git diff --stat
->> git diff --cached --stat
->> git diff --check
->> git diff HEAD -- package.json package-lock.json
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git status --short --branch
+>> git pull --ff-only
+>> 
+>> Write-Host "`n--- Latest commit ---"
+>> git log -1 --oneline
+>> 
+>> Write-Host "`n--- Windows POC source files ---"
+>> Get-ChildItem Windows_POC -Filter *.ts -File | Select-Object Name
+>> 
+>> Write-Host "`n--- Node.js version ---"
+>> node --version
+>> 
+>> Write-Host "`n--- npm version ---"
+>> npm.cmd --version
+>> 
+>> Write-Host "`n--- Playwright version ---"
+>> npx.cmd --no-install playwright --version
+>> 
+>> Write-Host "`n--- Repository status ---"
+>> git status --short --branch
 ## feature/phase-02-execution...origin/feature/phase-02-execution
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
+Already up to date.
+
+--- Latest commit ---
+9b542cf (HEAD -> feature/phase-02-execution, origin/feature/phase-02-execution) docs(phase-02): add Windows POC verification instructions
+
+--- Windows POC source files ---
+
+
+--- Node.js version ---
+v24.22.1
+
+--- npm version ---
+11.19.1
+
+--- Playwright version ---
+Version 1.62.1
+
+--- Repository status ---
+## feature/phase-02-execution...origin/feature/phase-02-execution
+Name                  
+----                  
+browser-resolution.ts 
+browser.fixture.ts    
+global-setup.ts       
+native-browser.spec.ts
+playwright.config.ts  
+
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
