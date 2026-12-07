@@ -2,6 +2,8 @@
 https://github.com/vijaytomar81/playwright-automation.git
 
 
+$env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
+
 
 npm ci
 
@@ -14,3 +16,6 @@ npm run browser:install
 if ($LASTEXITCODE -ne 0) {
     throw "Browser installation failed."
 }
+
+
+Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
