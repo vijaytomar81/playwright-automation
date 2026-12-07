@@ -1,1 +1,25 @@
-code --list-extensions --show-versions | Select-String -Pattern "ms-playwright.playwright|dbaeumer.vscode-eslint|esbenp.prettier-vscode"
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run quality:check
+
+> playwright-automation@0.1.0 quality:check
+> npm run typecheck && npm run lint && npm run format:check && npm run deps:check
+
+
+> playwright-automation@0.1.0 typecheck
+> tsc --noEmit
+
+
+> playwright-automation@0.1.0 lint
+> eslint "**/*.ts" --max-warnings=0
+
+
+> playwright-automation@0.1.0 format:check
+> prettier --check "**/*.{ts,mjs,cjs}"
+
+Checking formatting...
+[warn] .dependency-cruiser.cjs
+[warn] configLayer/playwright.config.ts
+[warn] eslint.config.mjs
+[warn] frameworkTests/foundation/playwright.spec.ts
+[warn] playwright.config.ts
+[warn] Code style issues found in 5 files. Run Prettier with --write to fix.
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
