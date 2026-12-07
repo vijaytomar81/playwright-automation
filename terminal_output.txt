@@ -1,47 +1,5 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $json = Get-Content -LiteralPath "results.json" -Raw | ConvertFrom-Json
->> $xml = [xml](Get-Content -LiteralPath "results.xml" -Raw)
->> 
->> Write-Host "JSON report statistics:"
->> $json.stats | Format-List
->> 
->> Write-Host "JUnit report statistics:"
->> $xml.testsuites |
->>     Select-Object tests, failures, errors, skipped |
->>     Format-List
->> 
->> Write-Host "JUnit browser project results:"
->> $xml.testsuites.testsuite |
->>     Select-Object name, tests, failures, errors, skipped |
->>     Format-Table -AutoSize
-JSON report statistics:
-
-
-startTime  : 2026-12-07T11:48:03.455Z
-duration   : 12051.46399999992
-expected   : 9
-skipped    : 0
-unexpected : 0
-flaky      : 0
-
-
-
-JUnit report statistics:
-
-
-tests    : 9
-failures : 0
-errors   : 0
-skipped  : 0
-
-
-
-JUnit browser project results:
-
-name                                         tests failures errors skipped
-----                                         ----- -------- ------ -------
-frameworkTests\foundation\playwright.spec.ts 3     0        0      0      
-frameworkTests\foundation\playwright.spec.ts 3     0        0      0      
-frameworkTests\foundation\playwright.spec.ts 3     0        0      0      
-
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+git status -sb
+git diff --stat
+git diff --cached --stat
+git diff --check
+git diff HEAD -- package.json package-lock.json
