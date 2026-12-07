@@ -1,5 +1,12 @@
-git restore --worktree -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
-
-git status -sb
-
-git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git restore --worktree -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+>> 
+>> git status -sb
+>> 
+>> git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+## feature/phase-02-execution...origin/feature/phase-02-execution
+i/lf    w/lf    attr/text=auto eol=lf   .dependency-cruiser.cjs
+i/lf    w/lf    attr/text=auto eol=lf   configLayer/playwright.config.ts
+i/lf    w/lf    attr/text=auto eol=lf   eslint.config.mjs
+i/lf    w/lf    attr/text=auto eol=lf   frameworkTests/foundation/playwright.spec.ts
+i/lf    w/lf    attr/text=auto eol=lf   playwright.config.ts
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
