@@ -1,22 +1,35 @@
-$directories = @(
-    "configLayer",
-    "frameworkLayer",
-    "dataLayer",
-    "automationLayer",
-    "reportingLayer",
-    "apiIntegration",
-    "frameworkTests",
-    "testData",
-    "docs/project",
-    "docs/framework",
-    "docs/guides",
-    "docs/migration"
-)
-
-foreach ($directory in $directories) {
-    if (Test-Path -LiteralPath $directory -PathType Container) {
-        Write-Host "PASS: $directory" -ForegroundColor Green
-    } else {
-        Write-Host "FAIL: $directory" -ForegroundColor Red
-    }
-}
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $directories = @(
+>>     "configLayer",
+>>     "frameworkLayer",
+>>     "dataLayer",
+>>     "automationLayer",
+>>     "reportingLayer",
+>>     "apiIntegration",
+>>     "frameworkTests",
+>>     "testData",
+>>     "docs/project",
+>>     "docs/framework",
+>>     "docs/guides",
+>>     "docs/migration"
+>> )
+>> 
+>> foreach ($directory in $directories) {
+>>     if (Test-Path -LiteralPath $directory -PathType Container) {
+>>         Write-Host "PASS: $directory" -ForegroundColor Green
+>>     } else {
+>>         Write-Host "FAIL: $directory" -ForegroundColor Red
+>>     }
+>> }
+PASS: configLayer
+PASS: frameworkLayer
+PASS: dataLayer
+PASS: automationLayer
+PASS: reportingLayer
+PASS: apiIntegration
+PASS: frameworkTests
+PASS: testData
+PASS: docs/project
+PASS: docs/framework
+PASS: docs/guides
+PASS: docs/migration
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
