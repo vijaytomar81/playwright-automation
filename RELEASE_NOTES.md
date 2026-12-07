@@ -150,3 +150,35 @@ Approved Business naming changes:
 
 No Phase 2 functionality is claimed as implemented or
 verified by this documentation update.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Phase 2 — Cross-platform foundation corrections
+
+Verification completed: 7 December 2026.
+
+Target release: v0.2.0 (not yet released).
+
+### Corrected
+
+- AD-077: Repository-level line-ending consistency through .gitattributes.
+- AD-078: Preservation of approved empty framework directories through
+  tracked, empty .gitkeep placeholders.
+
+### Verified
+
+- macOS and Windows quality gates: 4/4 passed on each platform.
+- Windows foundation regression: 9/9 passed using two workers.
+- Windows VS Code Test Explorer: 9/9 passed across all three browser projects.
+- Windows native HTML, JSON and JUnit reporting validated.
+- Independent fresh clone: 12/12 directories and 9/9 placeholders verified.
+- Repository integrity checks passed.
+- No dependency or package-lock changes introduced by these corrections.
+
+### Verification scope
+
+The fresh-clone check covered directory preservation and repository integrity.
+It did not include dependency installation or browser execution.
+
+The .bat and .cmd CRLF exceptions have not been independently exercised.
+
+The accepted v0.1.0 release remains unchanged.

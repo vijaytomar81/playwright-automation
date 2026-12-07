@@ -214,3 +214,30 @@ as a shared developer reference for Mac and Windows.
 
 It is a supporting reference document, not a framework
 implementation source file.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Verified cross-platform development workflow
+
+Effective 7 December 2026.
+
+- macOS remains the primary framework development environment.
+- Windows is a verified development and execution environment.
+- Use Node.js 24.22.1 and npm 11.19.1 on both platforms.
+- On macOS, activate the repository runtime using nvm use.
+- Windows may use the approved standalone Node.js installation.
+- Preserve repository-level line-ending rules established by AD-077.
+- Do not change global or system Git settings to resolve repository formatting.
+- Preserve approved framework directories using AD-078 placeholders.
+- Remove a directory placeholder when permanent tracked content makes it
+  unnecessary.
+- Framework implementation and documentation commits originate from macOS.
+- Prefer the agreed VS Code and GitHub interfaces for routine Git operations.
+- Windows verification must not introduce unintended framework source changes.
+- The intentionally tracked terminal_output.txt is a verification-output
+  transfer mechanism, not framework implementation source.
+- Synchronize the active branch before making framework commits.
+- Do not commit generated reports, credentials, confidential information,
+  customer data or unauthorized corporate source material.
+
+Corporate Windows usage remains subject to organizational security,
+repository-access and information-handling requirements.

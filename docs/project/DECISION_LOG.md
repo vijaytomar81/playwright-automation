@@ -327,3 +327,45 @@ and committed from Mac.
 
 AD-078 complements AD-077 and does not supersede
 the accepted Phase 1 architecture or release baseline.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## AD-077 and AD-078 — Final verification disposition
+
+Date: 7 December 2026.
+
+### AD-077 — Cross-platform line endings
+
+Status: Implemented; verified within the exercised scope.
+
+- Repository-level .gitattributes correction committed.
+- LF consistency verified for the five previously affected files.
+- macOS quality gates: 4/4 passed.
+- Windows quality gates: 4/4 passed.
+- Existing Prettier configuration retained.
+- Global and system Git settings retained.
+- No dependency changes.
+
+The .bat and .cmd CRLF exceptions remain configured but independently untested.
+This limitation does not block the verified LF correction.
+
+### AD-078 — Directory preservation
+
+Status: Implemented and verified.
+
+- Nine approved tracked, empty .gitkeep placeholders committed.
+- Existing macOS and Windows checkouts contain all 12 approved directories.
+- Dependency-cruiser coverage preserved.
+- macOS and Windows dependency checks passed.
+- Independent GitHub clone matched the existing repository commit.
+- Fresh-clone directory verification: 12/12 passed.
+- Fresh-clone placeholder verification: 9/9 passed.
+- Temporary clone working tree was clean.
+- Temporary clone removed successfully.
+- Original macOS repository remained clean.
+
+The fresh-clone verification was structural and did not include npm ci
+or browser execution.
+
+No additional architectural decisions are introduced by this closure.
+AD-077 and AD-078 remain approved decisions.
+Phase 1 acceptance and the v0.1.0 tag remain unchanged.

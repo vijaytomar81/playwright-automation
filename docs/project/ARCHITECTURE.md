@@ -391,3 +391,63 @@ The final Git restore operation retained LF line endings
 and restored a clean working tree.
 
 No permanent source code changes were made from Windows.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Verified cross-platform repository architecture
+
+Verification completed: 7 December 2026.
+
+### AD-077 — Repository line-ending consistency
+
+The approved .gitattributes configuration establishes LF as the default
+repository text-file line ending, with CRLF exceptions for .bat and .cmd files.
+
+The existing Prettier LF configuration remains unchanged.
+
+macOS and Windows quality gates passed after the correction.
+No global or system Git configuration changes were required.
+
+The .bat and .cmd exceptions remain configured but have not been
+independently exercised.
+
+### AD-078 — Approved directory preservation
+
+Git does not preserve empty directories without tracked content.
+
+The following nine directories contain tracked, empty .gitkeep placeholders:
+
+- frameworkLayer
+- dataLayer
+- automationLayer
+- reportingLayer
+- apiIntegration
+- testData
+- docs/framework
+- docs/guides
+- docs/migration
+
+Together with configLayer, frameworkTests and docs/project, these constitute
+the 12 approved directories covered by the preservation verification.
+
+An independent GitHub clone confirmed all 12 directories and all nine
+tracked, empty placeholders.
+
+Placeholders are temporary structural files and must be removed when
+permanent tracked content makes them unnecessary.
+
+The dependency-cruiser scope remains unchanged.
+
+### Execution compatibility
+
+Native Playwright terminal and VS Code execution have been verified on
+macOS and Windows.
+
+Windows browser-project selection was verified with Chromium alone and
+with Chromium, Firefox and WebKit together.
+
+Native reports currently use fixed paths and represent the latest
+report-producing execution. Concurrent independent execution isolation
+remains subject to the approved later-phase architecture.
+
+These corrections do not alter the framework's approved business hierarchy,
+execution lifecycle or future layer responsibilities.

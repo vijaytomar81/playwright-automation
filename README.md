@@ -253,3 +253,33 @@ Detailed implementation decisions remain subject to approval.
 
 The existing Phase 1 execution commands and dependency
 baseline remain unchanged during documentation alignment.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Cross-platform development verification
+
+Verified on 7 December 2026.
+
+The framework foundation is operational on both macOS and Windows.
+
+| Verification | macOS | Windows |
+|---|---|---|
+| Node.js 24.22.1 and npm 11.19.1 | Passed | Passed |
+| Quality gates | 4/4 passed | 4/4 passed |
+| Approved directory structure | 12/12 available | 12/12 available |
+| Foundation regression | 9/9 passed | 9/9 passed |
+| VS Code Test Explorer | Passed | 9/9 passed |
+| Native HTML, JSON and JUnit reports | Passed | Passed |
+
+Cross-platform line-ending consistency is governed by AD-077.
+Git directory preservation is governed by AD-078.
+
+An independent GitHub clone on macOS confirmed that all 12 approved
+directories and all nine tracked, empty directory placeholders are
+available without manual directory creation.
+
+macOS remains the primary development environment.
+Windows is a verified development and execution environment.
+
+Phase 1 remains accepted under v0.1.0.
+These cross-platform corrections belong to Phase 2 and do not reopen
+or modify the accepted Phase 1 baseline.

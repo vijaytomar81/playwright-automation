@@ -290,3 +290,27 @@ Windows Prettier verification passed.
 
 The subsequent dependency-cruiser failure is a separate
 directory availability issue tracked under PH2-017.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Phase 2 cross-platform corrections — closure record
+
+Date: 7 December 2026.
+
+| Change ID | Decision | Status | Closure evidence |
+|---|---|---|---|
+| PH2-016 | AD-077 | Completed | macOS and Windows LF consistency and quality gates verified |
+| PH2-017 | AD-078 | Completed | Existing checkouts and independent fresh-clone directory preservation verified |
+
+PH2-016 retains the documented limitation that the .bat and .cmd CRLF
+exceptions have not been independently exercised.
+
+PH2-017 fresh-clone verification covered repository structure and integrity.
+
+Windows setup, native execution, reporting and repository integrity
+verification have been completed successfully.
+
+No dependency changes or additional framework implementation changes
+are included in this documentation closure.
+
+This closure record supersedes earlier in-progress verification statuses
+for PH2-016 and PH2-017 while preserving their historical records.

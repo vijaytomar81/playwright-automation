@@ -254,3 +254,32 @@ The planned Phase 2 implementation commits C01-C04
 remain unchanged.
 
 The accepted Phase 1 release tag remains unchanged.
+
+<!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+## Phase 2 cross-platform verification milestone — completed
+
+Completion date: 7 December 2026.
+
+Completed activities:
+
+- macOS development environment verification.
+- Windows development environment setup and verification.
+- AD-077 cross-platform line-ending correction.
+- AD-078 approved directory-preservation correction.
+- Quality gates on both platforms.
+- Native Playwright terminal and VS Code execution.
+- Native HTML, JSON and JUnit report verification.
+- Repository integrity verification.
+- Independent fresh-clone directory and placeholder verification.
+- Temporary verification clone cleanup.
+
+The cross-platform foundation is ready for subsequent Phase 2 work.
+
+The next planned activity is resolution of the remaining Phase 2
+architectural decisions before implementation of execution configuration,
+parameter resolution, execution context, lifecycle, discovery and planning.
+
+P2-OD-33 is approved through AD-076.
+The remaining 32 Phase 2 open decisions are not resolved by this milestone.
+
+The existing Phase 2 delivery scope and acceptance criteria remain unchanged.
