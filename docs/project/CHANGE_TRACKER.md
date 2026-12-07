@@ -327,8 +327,8 @@ All 33 functional architectural decisions are approved.
 | Milestone | Scope | Status |
 |---|---|---|
 | 2.0 | Architecture decisions | Approved |
-| 2.0.1 | Consolidated documentation | Prepared; verification and delivery pending |
-| 2.0.2 | Playwright technical proof of concept | Pending |
+| 2.0.1 | Consolidated documentation | Completed |
+| 2.0.2 | Playwright technical proof of concept | Closed; approved 7 December 2026 |
 | 2.0.3 | Final source organization | Pending |
 | 2.1 | Execution configuration and parameters | Pending |
 | 2.2 | Execution context and lifecycle | Pending |

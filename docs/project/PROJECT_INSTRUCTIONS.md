@@ -269,3 +269,70 @@ Windows remains a verified development and execution environment.
 
 Actual Jenkins compatibility must be verified during Jenkins integration.
 Design compatibility alone is not a verified Jenkins result.
+
+<!-- PHASE2-POC-CLOSURE -->
+
+## External backup and temporary verification governance
+
+Approved: 7 December 2026.
+
+### External backup convention
+
+Maintain phase and milestone backups outside the Git repository.
+
+The standard Mac backup root is:
+
+    ../Framework_Backups/
+
+Use the following directory organization:
+
+    Framework_Backups/
+        Phase_NN/
+            <milestone>_<purpose>_<YYYY-MM-DD>/
+
+Preserve relevant temporary source files, verification evidence
+and execution logs before removing temporary implementation.
+
+Verify backup integrity before deleting original files.
+
+Mac is the central backup location.
+A separate Windows backup is not required.
+
+Transfer required Windows verification logs to Mac before
+removing temporary Windows verification files.
+
+### Temporary verification cleanup
+
+- Keep projectReview excluded from Git.
+- Preserve required evidence before clearing projectReview.
+- Remove temporary tracked verification sources after acceptance.
+- Deliver tracked source removal through the active feature branch.
+- Synchronize Windows through Git pull.
+- Do not retain temporary POC code as permanent framework code
+  without implementation review.
+
+### VS Code runtime alignment
+
+The VS Code Playwright extension must use the approved Node.js
+runtime rather than an unrelated system installation.
+
+On Mac, when runtime alignment is required:
+
+1. Completely quit VS Code.
+2. Open the repository in an external terminal.
+3. Execute nvm use.
+4. Launch VS Code using code .
+5. Verify the Playwright server uses the approved Node.js runtime.
+
+Native VS Code discovery, Run and Debug must remain functional.
+
+Global setup execution on every VS Code test run must not be
+a mandatory operational dependency.
+
+### Technical verification boundaries
+
+Technical POC acceptance does not constitute permanent
+implementation acceptance.
+
+Preserve verified results, limitations and outstanding
+acceptance criteria in the authoritative project documentation.
