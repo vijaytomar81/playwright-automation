@@ -1,43 +1,15 @@
-$previousTimeout = $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npx playwright install --list
 
-try {
-    $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
-
-    npm run browser:install
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "Browser installation failed."
-    }
-}
-finally {
-    if ($null -eq $previousTimeout) {
-        Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
-    } else {
-        $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = $previousTimeout
-    }
-}
-
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $previousTimeout = $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT
->> 
->> try {
->>     $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
->> 
->>     npm run browser:install
->> 
->>     if ($LASTEXITCODE -ne 0) {
->>         throw "Browser installation failed."
->>     }
->> }
->> finally {
->>     if ($null -eq $previousTimeout) {
->>         Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
->>     } else {
->>         $env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = $previousTimeout
->>     }
->> }
-
-> playwright-automation@0.1.0 browser:install
-> playwright install
-
+Playwright version: 1.62.1
+  Browsers:
+    C:\Users\tp70707\AppData\Local\ms-playwright\chromium-1234
+    C:\Users\tp70707\AppData\Local\ms-playwright\chromium_headless_shell-1234
+    C:\Users\tp70707\AppData\Local\ms-playwright\ffmpeg-1011
+    C:\Users\tp70707\AppData\Local\ms-playwright\firefox-1538
+    C:\Users\tp70707\AppData\Local\ms-playwright\webkit-2336
+    C:\Users\tp70707\AppData\Local\ms-playwright\winldd-1007
+  References:
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright\node_modules\playwright-core
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\playwright-core
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\node_modules\playwright-core
 PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
