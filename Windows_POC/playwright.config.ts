@@ -10,7 +10,7 @@ export default defineConfig({
     globalSetup: process.env.POC_SKIP_GLOBAL_SETUP === "true"
         ? undefined
         : "./global-setup.ts",
-    outputDir: "artifacts/test-results",
+    outputDir: "../projectReview/windows-poc/test-results",
     projects: [
         {
             name: "execution",

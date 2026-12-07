@@ -106,3 +106,70 @@ Open PowerShell in the repository root.
 - Repository working tree remains clean.
 
 Share the complete terminal output before proceeding.
+
+## Activity C - Consolidated Windows verification
+
+Activities B.4 and B.5 have already passed.
+
+The consolidated runner supersedes individual execution
+instructions from Activity B.6 onward.
+
+### Windows execution
+
+Open PowerShell in the repository root after Git pull.
+
+    $SyntaxErrors = @(
+        Get-ChildItem Windows_POC -Filter *.ps1 | ForEach-Object {
+            $Tokens = $null
+            $Errors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+                $_.FullName, [ref]$Tokens, [ref]$Errors
+            )
+            $Errors
+        }
+    )
+
+    if ($SyntaxErrors.Count -gt 0) {
+        $SyntaxErrors | Format-List
+    } else {
+        powershell.exe -NoProfile -NonInteractive -File Windows_POC/run-verification.ps1
+        Write-Host "Runner exit code: $LASTEXITCODE"
+    }
+
+### Expected results
+
+- Total verification checks: 25
+- Passed: 25
+- Failed: 0
+- Runner exit code: 0
+- Intentional negative tests are expected.
+- Repository working tree remains clean.
+
+### Generated output
+
+Complete execution log:
+
+    projectReview\terminal_output.txt
+
+Generated artifacts and reports:
+
+    projectReview\windows-poc\
+
+Previous native reporting output folders are removed
+before execution to prevent stale artifact validation.
+
+### Output transfer
+
+After execution, transfer the complete log using the
+existing terminal_output.txt workflow.
+
+Do not modify verification source files on Windows.
+Do not install or update dependencies without approval.
+
+### Verification limitations
+
+Non-interactive execution does not constitute actual
+Jenkins integration verification.
+
+Browser disconnection and worker termination are checked.
+Independent browser subprocess monitoring is not included.
