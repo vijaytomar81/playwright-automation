@@ -70,3 +70,39 @@ Open PowerShell in the repository root.
 - Repository working tree remains clean.
 
 Share the complete terminal output before proceeding.
+
+## Activity B.6 - Windows default browser and mixed-browser parallel execution
+
+Open PowerShell in the repository root.
+
+### Execution commands
+
+    Remove-Item Env:BROWSER -ErrorAction SilentlyContinue
+    Remove-Item Env:POC_SKIP_GLOBAL_SETUP -ErrorAction SilentlyContinue
+
+    Write-Host "`n--- Default browser execution ---"
+    npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts --workers=2 --output=projectReview/windows-poc/test-results
+
+    Write-Host "`n--- Execution exit code ---"
+    Write-Host $LASTEXITCODE
+
+    Write-Host "`n--- Repository status ---"
+    git status --short --branch
+
+### Expected results
+
+| Test | Expected browser |
+|---|---|
+| POC-001 | chromium |
+| POC-002 | firefox |
+| POC-003 | webkit |
+| POC-004 | chromium |
+
+- Global setup validation passes.
+- Worker-level browser validation passes.
+- All four tests pass using two parallel workers.
+- Native browser, context and page assertions pass.
+- Execution exit code is 0.
+- Repository working tree remains clean.
+
+Share the complete terminal output before proceeding.
