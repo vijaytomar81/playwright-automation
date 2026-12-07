@@ -1,25 +1,12 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run quality:check
+Write-Host "`n=== Git line-ending configuration ==="
+git config --show-origin --get-all core.autocrlf
+git config --show-origin --get-all core.eol
 
-> playwright-automation@0.1.0 quality:check
-> npm run typecheck && npm run lint && npm run format:check && npm run deps:check
+Write-Host "`n=== Source file line endings ==="
+git ls-files --eol -- "*.ts" "*.mjs" "*.cjs"
 
+Write-Host "`n=== Git working tree ==="
+git status --short
 
-> playwright-automation@0.1.0 typecheck
-> tsc --noEmit
-
-
-> playwright-automation@0.1.0 lint
-> eslint "**/*.ts" --max-warnings=0
-
-
-> playwright-automation@0.1.0 format:check
-> prettier --check "**/*.{ts,mjs,cjs}"
-
-Checking formatting...
-[warn] .dependency-cruiser.cjs
-[warn] configLayer/playwright.config.ts
-[warn] eslint.config.mjs
-[warn] frameworkTests/foundation/playwright.spec.ts
-[warn] playwright.config.ts
-[warn] Code style issues found in 5 files. Run Prettier with --write to fix.
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+Write-Host "`n=== Prettier configuration ==="
+Get-Content .prettierrc.json
