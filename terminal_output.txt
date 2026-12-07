@@ -1,12 +1,36 @@
-Write-Host "`n=== Git line-ending configuration ==="
-git config --show-origin --get-all core.autocrlf
-git config --show-origin --get-all core.eol
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> Write-Host "`n=== Git line-ending configuration ==="
+>> git config --show-origin --get-all core.autocrlf
+>> git config --show-origin --get-all core.eol
+>> 
+>> Write-Host "`n=== Source file line endings ==="
+>> git ls-files --eol -- "*.ts" "*.mjs" "*.cjs"
+>> 
+>> Write-Host "`n=== Git working tree ==="
+>> git status --short
+>> 
+>> Write-Host "`n=== Prettier configuration ==="
+>> Get-Content .prettierrc.json
 
-Write-Host "`n=== Source file line endings ==="
-git ls-files --eol -- "*.ts" "*.mjs" "*.cjs"
+=== Git line-ending configuration ===
+file:C:/Program Files/Git/etc/gitconfig true
 
-Write-Host "`n=== Git working tree ==="
-git status --short
+=== Source file line endings ===
+i/lf    w/crlf  attr/                   .dependency-cruiser.cjs
+i/lf    w/crlf  attr/                   configLayer/playwright.config.ts
+i/lf    w/crlf  attr/                   eslint.config.mjs
+i/lf    w/crlf  attr/                   frameworkTests/foundation/playwright.spec.ts
+i/lf    w/crlf  attr/                   playwright.config.ts
 
-Write-Host "`n=== Prettier configuration ==="
-Get-Content .prettierrc.json
+=== Git working tree ===
+
+=== Prettier configuration ===
+{
+    "printWidth": 100,
+    "tabWidth": 4,
+    "useTabs": false,
+    "semi": true,
+    "singleQuote": false,
+    "trailingComma": "none",
+    "endOfLine": "lf"
+}
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
