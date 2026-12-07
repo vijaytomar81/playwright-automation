@@ -225,8 +225,8 @@ PCW means Price Comparison Website.
 
 PCW is not an additional hierarchy level or an actual channel.
 
-Supporting PCW as a configurable execution group selector
-remains pending approval under P2-OD-33.
+PCW is an approved configurable execution group selector
+under AD-076 and P2-OD-33. Implementation remains pending.
 
 Allianz supersedes LV and Partnership supersedes FERRY
 as Business names in the unified framework.
@@ -269,16 +269,17 @@ Existing reference repositories remain unchanged.
 Detailed implementation ownership remains assigned to
 the appropriate delivery phases.
 
-### Pending requirement refinements
+### Approved requirement refinements
 
-The default mandatory parameter policy, external parameter
-format, normalization, precedence, environments, execution
-mode interface, context propagation, test identity, artifact
-paths and PCW group selection remain pending.
+All 33 Phase 2 functional architectural decisions are approved.
 
-See the Phase 2 outstanding decision register in DECISION_LOG.md.
+The additional requirements in the approved architecture section
+below define the final parameter, browser, context, discovery,
+planning and artifact behaviour.
 
-No pending proposal is approved merely by being documented.
+Technical mechanisms remain subject to proof of concept.
+
+The existing P2-REQ-001 through P2-REQ-048 identifiers are retained.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
 ## Phase 2 — Additional approved requirements
@@ -343,3 +344,60 @@ foundation regression and native reporting verification.
 
 This section records verification outcomes and does not introduce new
 functional requirements or change previously approved requirement definitions.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Phase 2 approved architecture requirement additions
+
+The following requirements supplement P2-REQ-001 through P2-REQ-048.
+Existing identifiers and historical EX-series references are retained.
+
+| ID | Requirement | Decision reference | Status |
+|---|---|---|---|
+| P2-REQ-049 | Business and Brand are mandatory by default; Product and Channel are optional. All flags remain independently configurable. | P2-OD-01 | Approved; implementation pending |
+| P2-REQ-050 | Accept only one value per supplied hierarchy parameter; reject multiple-value inputs. | P2-OD-02 | Approved; implementation pending |
+| P2-REQ-051 | Trim inputs and resolve case-insensitively to canonical configured values. | P2-OD-03 | Approved; implementation pending |
+| P2-REQ-052 | Apply explicit input, environment variables and configuration defaults in precedence order. Defaults cannot satisfy mandatory hierarchy parameters. | P2-OD-04 | Approved; implementation pending |
+| P2-REQ-053 | Support centrally extensible DEV, TEST, UAT, DEMO and NFT environments. | P2-OD-05 | Approved; implementation pending |
+| P2-REQ-054 | Require an explicit environment for business execution and environment-dependent discovery; exempt independent framework operations. | P2-OD-06 | Approved; implementation pending |
+| P2-REQ-055 | Support one execution browser input with configurable Chromium default and chromium, firefox and webkit support. | P2-OD-07 | Approved; implementation pending |
+| P2-REQ-056 | Apply browser precedence: test case, explicit execution input, environment variable, configured default. | P2-OD-07 | Approved; implementation pending |
+| P2-REQ-057 | Resolve and report the actual browser per test. Prevent unintended browser duplication. | P2-OD-07, P2-OD-20 | Approved; implementation pending |
+| P2-REQ-058 | Validate configured parent-child hierarchy relationships and report actual ownership and valid alternatives where applicable. | P2-OD-01, P2-OD-02, P2-OD-03 | Approved; implementation pending |
+| P2-REQ-059 | Maintain explicit Discovery and Execution modes with shared resolution and discovery logic. | P2-OD-08 | Approved; implementation pending |
+| P2-REQ-060 | Prefer native Playwright functionality and minimal maintainable orchestration. | P2-OD-09, P2-OD-10 | Approved; implementation pending |
+| P2-REQ-061 | Maintain typed immutable resolved run, worker and test configuration separately from mutable runtime evidence. | P2-OD-11 | Approved; implementation pending |
+| P2-REQ-062 | Propagate serializable run context safely across worker processes without cross-run leakage. | P2-OD-12 | Approved; implementation pending |
+| P2-REQ-063 | Provide explicit typed test metadata before discovery without title or ID parsing. | P2-OD-13, P2-OD-18 | Approved; implementation pending |
+| P2-REQ-064 | Use a unique timestamp-based run ID with a collision-resistant suffix. | P2-OD-14 | Approved; implementation pending |
+| P2-REQ-065 | Preserve original execution outcomes and perform controlled best-effort finalization. | P2-OD-15 | Approved; implementation pending |
+| P2-REQ-066 | Initialize required context and data before test declarations; verify native VS Code compatibility. | P2-OD-10, P2-OD-16 | Approved; implementation pending |
+| P2-REQ-067 | Preserve composite business identity and native Playwright identity; distinguish execution instances and attempts. | P2-OD-19, P2-OD-20 | Approved; implementation pending |
+| P2-REQ-068 | Treat zero applicable or executable tests as non-success in Execution mode; permit valid empty Discovery inventories with reasons. | P2-OD-21 | Approved; implementation pending |
+| P2-REQ-069 | Reject unknown, ambiguous and out-of-scope test selections while supporting multiple individual test selections. | P2-OD-22 | Approved; implementation pending |
+| P2-REQ-070 | Generate discovery.json and discovery.html from one authoritative inventory. | P2-OD-23, P2-OD-28 | Approved; implementation pending |
+| P2-REQ-071 | Generate execution-plan.json before execution without implementing a custom scheduler. | P2-OD-24, P2-OD-29 | Approved; implementation pending |
+| P2-REQ-072 | Preserve selected-scope ineligible and unexecuted tests with reasons, including partial data validation success. | P2-OD-25 | Approved; implementation pending |
+| P2-REQ-073 | Resolve all execution artifact paths centrally under a unique run directory and preserve native report names. | P2-OD-26, P2-OD-27 | Approved; implementation pending |
+| P2-REQ-074 | Establish execution summary contracts and basic outcome handling in Phase 2; complete reporting in Phase 4. | P2-OD-30 | Approved; implementation pending |
+| P2-REQ-075 | Preserve previous and unrelated run artifacts and validate artifact paths. | P2-OD-31 | Approved; implementation pending |
+| P2-REQ-076 | Provide lightweight structured framework errors, console diagnostics and applicable JSON and log artifacts. | P2-OD-32 | Approved; implementation pending |
+| P2-REQ-077 | Maintain macOS and Windows compatibility and non-interactive Jenkins readiness using cross-platform implementation APIs. | P2-OD-09, P2-OD-10, P2-OD-12 | Approved; implementation pending |
+| P2-REQ-078 | Verify uncertain native Playwright integration mechanisms before committing to permanent implementation. | P2-OD-07, P2-OD-10, P2-OD-12, P2-OD-16, P2-OD-26 | Approved; implementation pending |
+
+### Superseded proposals and retained capabilities
+
+- All hierarchy parameters optional by default: superseded.
+- Multiple supplied hierarchy values: rejected.
+- Comma-separated channel selection: rejected.
+- All browsers executing by default: superseded.
+- Execution browser overriding test-case browser: rejected.
+- Pending PCW approval: superseded by AD-076.
+- Fixed shared execution artifact paths: superseded as the Phase 2 target.
+- Multiple individual test selection: retained.
+- Independently configurable mandatory flags: retained.
+- Unrestricted scope when all flags are optional and omitted: retained.
+- Native Playwright discovery, execution and reporting: retained.
+
+Existing Phase 1 commands and native artifact paths remain implemented
+until the corresponding Phase 2 changes are delivered and verified.

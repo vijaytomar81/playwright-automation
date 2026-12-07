@@ -283,3 +283,47 @@ P2-OD-33 is approved through AD-076.
 The remaining 32 Phase 2 open decisions are not resolved by this milestone.
 
 The existing Phase 2 delivery scope and acceptance criteria remain unchanged.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Approved Phase 2 implementation sequence
+
+This sequence supersedes earlier proposals concerning the order
+of architecture approval, documentation and implementation preparation.
+
+| Milestone | Delivery scope |
+|---|---|
+| 2.0 | Approve all 33 functional architectural decisions |
+| 2.0.1 | Consolidate permanent documentation |
+| 2.0.2 | Conduct focused Playwright technical proofs of concept |
+| 2.0.3 | Finalize source files and directory boundaries |
+| 2.1 | Implement execution configuration and parameter resolution |
+| 2.2 | Implement execution context and lifecycle |
+| 2.3 | Implement discovery and execution planning |
+| 2.4 | Integrated macOS and Windows verification and formal acceptance |
+
+Milestone 2.0 is approved.
+
+The detailed source structure must follow the technical proof of concept
+rather than introducing unnecessary files or abstractions beforehand.
+
+### Implementation checkpoints
+
+| Checkpoint | Commit message |
+|---|---|
+| C01 | feat: establish execution configuration and parameter resolution |
+| C02 | feat: implement execution context and lifecycle |
+| C03 | feat: implement test discovery and execution planning |
+| C04 | chore: validate and finalize phase 2 execution architecture |
+
+Architecture documentation is delivered separately before implementation.
+
+Technical experiments must use synthetic test cases and existing
+approved dependencies. Temporary experiment files must not become
+unreviewed permanent framework implementation.
+
+Phase 3 data, Phase 4 reporting, Phase 5 simultaneous-run isolation,
+Phase 6 business integration, Phase 7 Jenkins and Phase 8 final
+validation retain their existing delivery boundaries.
+
+The accepted v0.1.0 baseline remains unchanged.

@@ -166,8 +166,8 @@ Feature branch: feature/phase-02-execution.
 
 | ID | Component | Status |
 |---|---|---|
-| PH2-000 | Branch creation and documentation alignment | In progress |
-| PH2-001 | Business hierarchy | Requirements agreed; implementation pending |
+| PH2-000 | Branch creation and documentation alignment | Branch created; architecture documentation prepared; delivery pending |
+| PH2-001 | Business hierarchy | Approved; implementation pending |
 | PH2-002 | Centralized configuration | Pending |
 | PH2-003 | Execution parameters | Pending |
 | PH2-004 | Execution context | Pending |
@@ -185,14 +185,17 @@ Feature branch: feature/phase-02-execution.
 
 These are proposed Phase 2 tracking identifiers.
 
-### Outstanding architecture
+### Approved architecture
 
-- Group A: Configuration and parameters - 9 decisions.
-- Group B: Lifecycle and context - 8 decisions.
-- Group C: Discovery and planning - 9 decisions.
-- Group D: Artifacts and reporting - 7 decisions.
+- Group A: Configuration and parameters - 9/9 approved.
+- Group B: Lifecycle and context - 8/8 approved.
+- Group C: Discovery and planning - 9/9 approved.
+- Group D: Artifacts and error handling - 7/7 approved.
 
-Total: 33 pending decisions.
+Total: 33/33 approved functional decisions.
+Outstanding functional decisions: 0.
+
+Technical proof of concept and permanent implementation remain pending.
 
 ### Proposed commit checkpoints
 
@@ -203,8 +206,8 @@ Total: 33 pending decisions.
 | C03 | Test discovery and execution planning | Proposed |
 | C04 | Integrated verification and finalization | Proposed |
 
-Phase 2 documentation alignment may be included in the
-first implementation commit.
+Approved architecture documentation is delivered as a separate
+checkpoint before technical proof of concept and implementation.
 
 No Phase 2 source functionality has been implemented
 or technically verified at this checkpoint.
@@ -314,3 +317,28 @@ are included in this documentation closure.
 
 This closure record supersedes earlier in-progress verification statuses
 for PH2-016 and PH2-017 while preserving their historical records.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Phase 2 approved architecture checkpoint
+
+All 33 functional architectural decisions are approved.
+
+| Milestone | Scope | Status |
+|---|---|---|
+| 2.0 | Architecture decisions | Approved |
+| 2.0.1 | Consolidated documentation | Prepared; verification and delivery pending |
+| 2.0.2 | Playwright technical proof of concept | Pending |
+| 2.0.3 | Final source organization | Pending |
+| 2.1 | Execution configuration and parameters | Pending |
+| 2.2 | Execution context and lifecycle | Pending |
+| 2.3 | Discovery and execution planning | Pending |
+| 2.4 | Integrated verification and acceptance | Pending |
+
+PH2-002 through PH2-013 remain implementation or verification activities.
+PH2-014 documentation remains active.
+PH2-015 formal acceptance remains pending.
+
+PH2-016 and PH2-017 remain completed.
+
+No permanent execution architecture implementation is claimed.

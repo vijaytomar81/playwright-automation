@@ -241,3 +241,31 @@ Effective 7 December 2026.
 
 Corporate Windows usage remains subject to organizational security,
 repository-access and information-handling requirements.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Approved Phase 2 implementation principles
+
+- Prefer native Playwright functionality over custom alternatives.
+- Introduce custom logic only for unmet framework or business requirements.
+- Do not implement a replacement test runner or scheduler.
+- Avoid unnecessary wrappers, abstractions and design patterns.
+- Keep source readable, modular and independently testable.
+- Retain the maximum 400-line source-file rule.
+- Preserve all four existing quality gates.
+- Do not add or change dependencies without approval.
+- Use cross-platform Node.js path and filesystem APIs.
+- Avoid embedding Bash or PowerShell in core framework implementation.
+- Support macOS, Windows and non-interactive Jenkins execution.
+- Preserve native VS Code discovery, Run and Debug functionality.
+- Keep resolved configuration immutable and runtime state isolated.
+- Never expose credentials or sensitive data in generated artifacts.
+- Preserve native execution outcomes and diagnostic artifacts.
+- Verify uncertain Playwright mechanisms through focused synthetic tests.
+- Finalize detailed source organization after technical proof of concept.
+
+Mac remains the primary implementation and commit environment.
+Windows remains a verified development and execution environment.
+
+Actual Jenkins compatibility must be verified during Jenkins integration.
+Design compatibility alone is not a verified Jenkins result.

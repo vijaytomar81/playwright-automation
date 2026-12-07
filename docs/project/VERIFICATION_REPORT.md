@@ -407,7 +407,7 @@ Status: Not yet executed.
 | Mandatory parameter policies | Pending |
 | Optional parameter filtering | Pending |
 | Invalid parameter rejection | Pending |
-| Multiple parameter selection | Pending decision and verification |
+| Single hierarchy parameter validation and multiple-value rejection | Pending verification |
 | Execution context integrity | Pending |
 | Lifecycle sequencing | Pending |
 | Controlled failure finalization | Pending |
@@ -430,8 +430,10 @@ Status: Not yet executed.
 | Dependency baseline integrity | Pending |
 | Phase 2 formal acceptance | Pending |
 
-Full Windows, Jenkins, business integration and simultaneous
-independent-run validation remain assigned to future phases.
+Windows foundation verification is completed in the later closure
+record. Phase 2 implementation requires macOS and Windows verification.
+Actual Jenkins, business integration and full simultaneous independent-run
+validation remain assigned to their respective future phases.
 
 Headed full-page screenshot behavior remains unverified.
 
@@ -800,3 +802,74 @@ PH2-016 and PH2-017: completed.
 
 Phase 1 remains accepted and unchanged.
 Phase 2 execution architecture and implementation work remain pending.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Approved Phase 2 verification baseline
+
+Functional architectural decisions: 33/33 approved.
+Technical implementation verification: Not yet executed.
+
+### Focused Playwright proofs of concept
+
+| ID | Verification | Acceptance criterion | Status |
+|---|---|---|---|
+| POC-01 | Native VS Code lifecycle | Discovery, individual Run, file Run and Debug remain functional | Pending |
+| POC-02 | Initialization timing | Required context and synthetic data exist before test declarations | Pending |
+| POC-03 | Browser override | Each logical test executes once on its resolved browser, including mixed-browser runs | Pending |
+| POC-04 | Worker context | Correct immutable run context is available across isolated workers | Pending |
+| POC-05 | Native reporting | Run-specific paths, native reports and controlled finalization work reliably | Pending |
+
+### Parameter and hierarchy acceptance
+
+- Verify all 20 configured hierarchy combinations.
+- Verify default Business and Brand mandatory flags.
+- Verify independent mandatory flag changes.
+- Verify omitted optional parameter behaviour.
+- Verify single-value input and multiple-value rejection.
+- Verify normalization, canonical values and precedence.
+- Verify mandatory parameters cannot be satisfied by defaults.
+- Verify Allianz with AUDI identifies Partnership ownership.
+- Verify unsupported product and channel relationships.
+- Verify PCW expansion, actual channel values and deduplication.
+- Verify all five supported environments and invalid environment rejection.
+- Verify explicit business environment requirements.
+- Verify configurable default browser and execution override.
+- Verify test-case browser precedence and invalid browser rejection.
+
+### Discovery and execution acceptance
+
+- Native discovery and explicit business metadata.
+- Stable composite business identity and native identity.
+- Individual, multiple and all-eligible test selection.
+- Unknown, ambiguous and out-of-scope selection rejection.
+- Discovery-only operation without business test-body execution.
+- Valid empty discovery and non-success empty execution.
+- Selected-scope ineligible and unexecuted reasons.
+- No unintended duplicate logical business test execution.
+- Correct actual browser and attempt metadata.
+- Run-specific artifact paths and previous artifact preservation.
+- Controlled finalization and preservation of original execution outcomes.
+- Structured framework errors without duplicate assertion reporting.
+
+### Quality and platform acceptance
+
+- TypeScript compilation.
+- ESLint.
+- Prettier.
+- Dependency Cruiser.
+- Maximum 400-line source-file rule.
+- Approved dependency baseline integrity.
+- Phase 1 regression preservation.
+- Native VS Code execution and debugging.
+- macOS and Windows implementation verification.
+- Fresh-clone repository structure verification.
+
+Actual Jenkins execution remains a future Phase 7 verification activity.
+Full independent simultaneous-run verification remains in Phase 5.
+
+The completed AD-077 and AD-078 verification records remain unchanged.
+The accepted Phase 1 security findings and deferred verification
+limitations remain applicable.
+
+No technical PASS result is claimed by this documentation update.

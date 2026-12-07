@@ -177,7 +177,7 @@ subject to Phase 4 verification.
 
 ## Phase 2 - Execution Architecture
 
-Status: Requirements and architecture consolidation.
+Status: Functional architecture approved; implementation pending.
 
 ### Approved business hierarchy
 
@@ -210,8 +210,8 @@ PCW means Price Comparison Website.
 
 PCW is not an additional hierarchy level or an actual channel.
 
-Supporting PCW as a configurable execution group selector
-remains pending approval under P2-OD-33.
+PCW is an approved configurable execution group selector
+under AD-076 and P2-OD-33. Implementation remains pending.
 
 Allianz supersedes LV and Partnership supersedes FERRY
 as Business names in the unified framework.
@@ -256,23 +256,27 @@ Existing reference repositories remain unchanged.
 
 This is the logical target lifecycle.
 
-The exact native VS Code and terminal integration mechanisms
-remain subject to architectural approval.
+The functional integration requirements are approved.
+The exact native VS Code and terminal mechanisms require
+technical proof of concept before permanent implementation.
 
 Playwright globalSetup alone is insufficient for preparing
 data needed during test declaration and discovery.
 
-### Proposed context boundaries
+### Approved logical context boundaries
 
 - Execution context: Run identity, requested parameters,
   resolved scope, effective settings and artifact locations.
 - Worker context: Worker identity and future isolated resources.
 - Test context: Actual hierarchy, test identity and attempt information.
 
-Exact context definitions and propagation mechanisms are pending.
+Logical context boundaries are approved. Exact types and
+propagation mechanisms remain subject to technical verification.
 
-A multi-brand or multi-channel execution must not depend on
-one mutable global Brand or Channel value.
+A supplied hierarchy parameter accepts one value only.
+Omitted optional parameters and configured channel groups may
+resolve multiple hierarchy combinations. Actual test hierarchy
+must not depend on mutable global Brand, Product or Channel values.
 
 ### Future layer compatibility
 
@@ -306,7 +310,7 @@ Phase 8 will complete final cross-platform validation.
 This folder organization is a proposal only.
 
 Final source files and directory boundaries will be approved
-after resolving the outstanding architectural decisions.
+after the focused Playwright technical proofs of concept.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
 ## Phase 2 — Approved architectural refinements
@@ -451,3 +455,168 @@ remains subject to the approved later-phase architecture.
 
 These corrections do not alter the framework's approved business hierarchy,
 execution lifecycle or future layer responsibilities.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Approved Phase 2 architecture baseline
+
+Decision references: P2-OD-01 through P2-OD-33.
+
+### Parameter resolution
+
+Default mandatory configuration:
+
+    business: true
+    brand: true
+    product: false
+    channel: false
+
+Every flag is independently configurable.
+
+Each supplied hierarchy parameter accepts one value.
+Trim whitespace and resolve case-insensitively to canonical values.
+
+Precedence: explicit input, environment variables, configuration defaults.
+
+Defaults cannot satisfy mandatory hierarchy parameters.
+Omitted optional parameters do not restrict the selected scope.
+
+Validate parent-child relationships using central configuration.
+For example, Allianz with AUDI must identify that AUDI belongs
+to Partnership and identify valid Allianz brands.
+
+Do not silently correct invalid hierarchy relationships.
+
+PCW is a single configurable selector expanding internally to
+CTM, CNF, GoCo and MSM within the valid selected hierarchy.
+
+### Environment configuration
+
+Initial supported environments: DEV, TEST, UAT, DEMO and NFT.
+
+Business execution requires an explicit environment.
+Environment-dependent discovery also requires an environment.
+Standalone framework tests and independent discovery are exempt.
+
+Adding environments must not require core framework branching.
+Required application, authentication and API configuration must
+be supplied where applicable. No silent environment fallback.
+
+### Browser resolution
+
+Supported browsers: chromium, firefox and webkit.
+Configurable default: chromium.
+
+Precedence:
+
+1. Explicit test-case browser.
+2. Explicit execution browser parameter.
+3. BROWSER environment variable.
+4. Configured default browser.
+
+The execution browser is a fallback, not a restriction on
+test-case overrides. Invalid browser values must not silently fall back.
+
+Each selected logical business test uses one resolved browser.
+One run may contain tests using different browsers.
+
+Native Playwright browser execution remains authoritative.
+Directly restricting all tests to one native project is insufficient
+when test-case browser overrides require other browsers.
+
+Exact native project, fixture and VS Code integration remains
+subject to technical proof of concept.
+
+### Context and lifecycle
+
+Run context contains run identity, requested parameters,
+resolved scope, environment, browser fallback, mode and paths.
+
+Worker context contains worker identity and isolated resources.
+
+Test context contains actual hierarchy, business identity,
+resolved browser and execution-attempt information.
+
+Resolved configuration is typed and immutable.
+Mutable evidence and results are maintained separately.
+
+Required context and discovery-dependent data must be available
+before test declarations are evaluated.
+
+Use native Playwright discovery, scheduling, retries, browser
+management, fixtures, assertions and technical reporting.
+
+PreExecution prepares the required scope, data, discovery inventory
+and execution plan. Discovery-only mode does not execute test bodies.
+
+PostExecution preserves original outcomes and performs applicable
+finalization after successful or unsuccessful execution.
+
+Forced termination cannot guarantee finalization.
+
+### Discovery and execution planning
+
+Use explicit typed test metadata rather than title or ID parsing.
+
+Logical identity consists of Business, Brand, Product, Channel
+and TestCaseId. Preserve native Playwright identity separately.
+
+Distinguish logical tests, resolved execution instances and attempts.
+
+Execute all eligible tests by default or explicitly selected tests.
+Reject unknown, ambiguous or out-of-scope selections.
+
+Retain selected-scope ineligible and unexecuted tests with reasons.
+Exclude tests outside the selected scope and unselected tests.
+
+Valid discovery-only operations may return an empty inventory.
+Execution with no applicable or executable tests is non-success.
+
+### Artifact contracts
+
+The proposed central artifact root is reports.
+Each independent run uses a unique run-specific directory.
+
+    reports/<runId>/
+        discovery.json
+        discovery.html
+        execution-plan.json
+        execution-summary.json
+        execution-summary.html
+        framework-errors.json
+        framework-errors.log
+        results.json
+        results.xml
+        playwright-report/
+        test-results/
+        allure-results/
+        allure-report/
+        evidence-reports/
+
+Not every artifact is generated in every mode or delivery phase.
+
+Discovery JSON and HTML share one authoritative inventory.
+The execution plan references selected tests and resolved browsers.
+
+Native JSON remains the authoritative technical execution result.
+
+Phase 2 establishes summary contracts and basic outcome handling.
+Phase 4 completes reporting and EvidenceFactory integration.
+Phase 5 completes simultaneous-run and worker resource isolation.
+
+Preserve unrelated artifacts and validate resolved output paths.
+Do not indiscriminately delete previous run directories.
+
+### Framework errors
+
+Use a lightweight structured error contract with run identity,
+timestamp, category, code, message and safe diagnostic details.
+
+Report errors through console output and applicable JSON and log files.
+Do not duplicate ordinary native Playwright assertion failures.
+
+Preserve original execution outcomes even when finalization fails.
+Required reporting failures must not produce false overall success.
+
+Exact schemas, error codes and implementation mechanisms remain
+subject to implementation refinement and verification.

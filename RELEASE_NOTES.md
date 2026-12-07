@@ -182,3 +182,31 @@ It did not include dependency installation or browser execution.
 The .bat and .cmd CRLF exceptions have not been independently exercised.
 
 The accepted v0.1.0 release remains unchanged.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Phase 2 — Approved execution architecture
+
+Approval date: 7 December 2026.
+
+All 33 functional architectural decisions are approved.
+
+Approved scope:
+
+- Single-value hierarchy inputs and configurable mandatory flags.
+- Parent-child hierarchy validation and actionable errors.
+- Configurable PCW channel group resolution.
+- DEV, TEST, UAT, DEMO and NFT environment support.
+- Explicit business environment selection.
+- Configurable Chromium default and test-case browser overrides.
+- Typed run, worker and test contexts.
+- Native discovery, execution planning and test selection.
+- Discovery-only and Execution modes.
+- Run-specific artifacts and structured framework errors.
+- Controlled finalization preserving native execution outcomes.
+- Playwright-first, maintainable and cross-platform implementation.
+
+Status: Approved design; implementation and technical verification pending.
+
+This is not a v0.2.0 release or Phase 2 acceptance record.
+Phase 1 acceptance and completed cross-platform corrections remain intact.

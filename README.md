@@ -229,8 +229,8 @@ PCW means Price Comparison Website.
 
 PCW is not an additional hierarchy level or an actual channel.
 
-Supporting PCW as a configurable execution group selector
-remains pending approval under P2-OD-33.
+PCW is an approved configurable execution group selector
+under AD-076 and P2-OD-33. Implementation remains pending.
 
 Allianz supersedes LV and Partnership supersedes FERRY
 as Business names in the unified framework.
@@ -249,7 +249,8 @@ Existing reference repositories remain unchanged.
 - Discovery-only and selected execution.
 - Native VS Code and terminal compatibility.
 
-Detailed implementation decisions remain subject to approval.
+All 33 Phase 2 functional architectural decisions are approved.
+Technical integration mechanisms remain subject to proof of concept.
 
 The existing Phase 1 execution commands and dependency
 baseline remain unchanged during documentation alignment.
@@ -283,3 +284,38 @@ Windows is a verified development and execution environment.
 Phase 1 remains accepted under v0.1.0.
 These cross-platform corrections belong to Phase 2 and do not reopen
 or modify the accepted Phase 1 baseline.
+
+<!-- PHASE2-APPROVED-ARCHITECTURE -->
+
+## Approved Phase 2 execution architecture
+
+Architecture approval: 33/33 functional decisions.
+Target release: v0.2.0.
+Implementation status: Pending.
+
+Business and Brand are mandatory by default. Product and Channel
+are optional. All four mandatory flags are independently configurable.
+
+Each supplied hierarchy parameter accepts a single value.
+Validation follows the configured parent-child relationships.
+
+Supported environments: DEV, TEST, UAT, DEMO and NFT.
+Business execution requires an explicit environment.
+
+Chromium is the configurable default browser. A single execution
+browser may be supplied. An individual test-case browser override
+takes priority over the execution browser and default.
+
+Discovery and Execution modes share native Playwright discovery.
+Each selected logical business test uses its resolved browser.
+
+Run-specific artifacts, typed execution context and structured
+framework errors support future data, reporting and parallel phases.
+
+Native Playwright execution, VS Code compatibility, simplicity,
+macOS and Windows compatibility and Jenkins readiness are required.
+
+The approved architecture does not change existing Phase 1 commands
+until the corresponding implementation is completed and verified.
+
+Next milestone: Focused Playwright technical proof of concept.
