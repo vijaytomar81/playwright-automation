@@ -1,9 +1,16 @@
-if (git status --porcelain) {
-    Write-Host "STOP: Working tree is not clean." -ForegroundColor Red
-} else {
-    git checkout-index -f -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
-
-    git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
-
-    git status -sb
-}
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> if (git status --porcelain) {
+>>     Write-Host "STOP: Working tree is not clean." -ForegroundColor Red
+>> } else {
+>>     git checkout-index -f -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+>> 
+>>     git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+>> 
+>>     git status -sb
+>> }
+i/lf    w/crlf  attr/text=auto eol=lf   .dependency-cruiser.cjs
+i/lf    w/crlf  attr/text=auto eol=lf   configLayer/playwright.config.ts
+i/lf    w/crlf  attr/text=auto eol=lf   eslint.config.mjs
+i/lf    w/crlf  attr/text=auto eol=lf   frameworkTests/foundation/playwright.spec.ts
+i/lf    w/crlf  attr/text=auto eol=lf   playwright.config.ts
+## feature/phase-02-execution...origin/feature/phase-02-execution
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
