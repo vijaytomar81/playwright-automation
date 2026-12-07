@@ -1,8 +1,12 @@
 
-https://github.com/vijaytomar81/playwright-automation.git
+git branch --show-current
+git status
+git remote -v
+git tag --list
 
+node --version
+npm --version
 
-$env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
 
 
 npm ci
@@ -11,6 +15,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "Dependency installation failed."
 }
 
+$env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
 npm run browser:install
 
 if ($LASTEXITCODE -ne 0) {
@@ -21,5 +26,5 @@ if ($LASTEXITCODE -ne 0) {
 Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
 
 
-git ls-remote https://github.com/vijaytomar81/playwright-automation.git
+
 
