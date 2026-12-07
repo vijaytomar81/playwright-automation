@@ -1,24 +1,5 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $files = @(
->>     ".dependency-cruiser.cjs",
->>     "configLayer/playwright.config.ts",
->>     "eslint.config.mjs",
->>     "frameworkTests/foundation/playwright.spec.ts",
->>     "playwright.config.ts"
->> )
->> 
->> foreach ($file in $files) {
->>     $indexHash = git rev-parse ":$file"
->>     $localHash = git hash-object --no-filters -- $file
->> 
->>     if ($indexHash -eq $localHash) {
->>         Write-Host "MATCH: $file" -ForegroundColor Green
->>     } else {
->>         Write-Host "MISMATCH: $file" -ForegroundColor Red
->>     }
->> }
-MATCH: .dependency-cruiser.cjs
-MATCH: configLayer/playwright.config.ts
-MATCH: eslint.config.mjs
-MATCH: frameworkTests/foundation/playwright.spec.ts
-MATCH: playwright.config.ts
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+git restore --worktree -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+
+git status -sb
+
+git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
