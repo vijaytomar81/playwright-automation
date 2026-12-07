@@ -1,12 +1,27 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git restore --worktree -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
->> 
->> git status -sb
->> 
->> git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
-## feature/phase-02-execution...origin/feature/phase-02-execution
-i/lf    w/lf    attr/text=auto eol=lf   .dependency-cruiser.cjs
-i/lf    w/lf    attr/text=auto eol=lf   configLayer/playwright.config.ts
-i/lf    w/lf    attr/text=auto eol=lf   eslint.config.mjs
-i/lf    w/lf    attr/text=auto eol=lf   frameworkTests/foundation/playwright.spec.ts
-i/lf    w/lf    attr/text=auto eol=lf   playwright.config.ts
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run quality:check
+
+> playwright-automation@0.1.0 quality:check
+> npm run typecheck && npm run lint && npm run format:check && npm run deps:check
+
+
+> playwright-automation@0.1.0 typecheck
+> tsc --noEmit
+
+
+> playwright-automation@0.1.0 lint
+> eslint "**/*.ts" --max-warnings=0
+
+
+> playwright-automation@0.1.0 format:check
+> prettier --check "**/*.{ts,mjs,cjs}"
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> playwright-automation@0.1.0 deps:check
+> depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests
+
+
+  ERROR: Can't open 'frameworkLayer' for reading. Does it exist?
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
