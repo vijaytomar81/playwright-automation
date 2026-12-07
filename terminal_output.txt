@@ -1,19 +1,16 @@
-$gitPath = "C:\Program Files\Git\cmd"
-$userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 
-$pathEntries = @($userPath -split ";" | Where-Object { $_ })
+https://github.com/vijaytomar81/playwright-automation.git
 
-if ($pathEntries -notcontains $gitPath) {
-    $newPath = ($pathEntries + $gitPath) -join ";"
-    [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
-    Write-Host "Git added to user PATH." -ForegroundColor Green
-} else {
-    Write-Host "Git already exists in user PATH."
+
+
+npm ci
+
+if ($LASTEXITCODE -ne 0) {
+    throw "Dependency installation failed."
 }
 
-if (($env:Path -split ";") -notcontains $gitPath) {
-    $env:Path += ";$gitPath"
-}
+npm run browser:install
 
-git --version
-where.exe git
+if ($LASTEXITCODE -ne 0) {
+    throw "Browser installation failed."
+}
