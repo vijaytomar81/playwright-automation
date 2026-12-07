@@ -1,5 +1,7 @@
-git status -sb
-git diff --stat
-git diff --cached --stat
-git diff --check
-git diff HEAD -- package.json package-lock.json
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git status -sb
+>> git diff --stat
+>> git diff --cached --stat
+>> git diff --check
+>> git diff HEAD -- package.json package-lock.json
+## feature/phase-02-execution...origin/feature/phase-02-execution
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
