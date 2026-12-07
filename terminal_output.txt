@@ -1,23 +1,50 @@
-$reports = @(
-    "playwright-report/index.html",
-    "results.json",
-    "results.xml"
-)
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $reports = @(
+>>     "playwright-report/index.html",
+>>     "results.json",
+>>     "results.xml"
+>> )
+>> 
+>> foreach ($report in $reports) {
+>>     if (Test-Path -LiteralPath $report -PathType Leaf) {
+>>         $file = Get-Item -LiteralPath $report
+>>         Write-Host "PASS: $report ($($file.Length) bytes)" -ForegroundColor Green
+>>     } else {
+>>         Write-Host "FAIL: $report" -ForegroundColor Red
+>>     }
+>> }
+>> 
+>> $json = Get-Content -LiteralPath "results.json" -Raw | ConvertFrom-Json
+>> $xml = [xml](Get-Content -LiteralPath "results.xml" -Raw)
+>> 
+>> Write-Host "`nJSON report statistics:"
+>> $json.stats | Format-List
+>> 
+>> Write-Host "JUnit report statistics:"
+>> $xml.testsuites | Select-Object tests, failures, errors, skipped | Format-List
+PASS: playwright-report/index.html (518355 bytes)
+PASS: results.json (8712 bytes)
+PASS: results.xml (785 bytes)
 
-foreach ($report in $reports) {
-    if (Test-Path -LiteralPath $report -PathType Leaf) {
-        $file = Get-Item -LiteralPath $report
-        Write-Host "PASS: $report ($($file.Length) bytes)" -ForegroundColor Green
-    } else {
-        Write-Host "FAIL: $report" -ForegroundColor Red
-    }
-}
+JSON report statistics:
 
-$json = Get-Content -LiteralPath "results.json" -Raw | ConvertFrom-Json
-$xml = [xml](Get-Content -LiteralPath "results.xml" -Raw)
 
-Write-Host "`nJSON report statistics:"
-$json.stats | Format-List
+startTime  : 2026-12-07T11:43:34.616Z
+duration   : 2538.6459999999497
+expected   : 3
+skipped    : 0
+unexpected : 0
+flaky      : 0
 
-Write-Host "JUnit report statistics:"
-$xml.testsuites | Select-Object tests, failures, errors, skipped | Format-List
+
+
+JUnit report statistics:
+
+
+tests    : 3
+failures : 0
+errors   : 0
+skipped  : 0
+
+
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
