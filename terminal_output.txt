@@ -19,3 +19,14 @@ if ($LASTEXITCODE -ne 0) {
 
 
 Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
+
+
+[Window Title]
+Visual Studio Code
+
+[Content]
+Failed to authenticate to git remote:
+
+https://github.com/vijaytomar81/playwright-automation.git/
+
+[Open Git Log] [Show Command Output] [Cancel]
