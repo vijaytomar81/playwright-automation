@@ -1,63 +1,7 @@
-C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $files = @(
->>     ".dependency-cruiser.cjs",
->>     "configLayer/playwright.config.ts",
->>     "eslint.config.mjs",
->>     "frameworkTests/foundation/playwright.spec.ts",
->>     "playwright.config.ts"
->> )
->> 
->> if (git status --porcelain) {
->>     Write-Host "STOP: Working tree is not clean." -ForegroundColor Red
->> } else {
->>     $encoding = [System.Text.Encoding]::GetEncoding(28591)
->> 
->>     foreach ($file in $files) {
->>         $path = (Resolve-Path $file).Path
->>         $original = [System.IO.File]::ReadAllBytes($path)
->>         $content = $encoding.GetString($original)
->>         $normalized = $content.Replace("`r`n", "`n")
->> 
->>         if ($content -cne $normalized) {
->>             [System.IO.File]::WriteAllBytes(
->>                 $path,
->>                 $encoding.GetBytes($normalized)
->>             )
->>             Write-Host "Normalized: $file" -ForegroundColor Green
->>         } else {
->>             Write-Host "Already normalized: $file"
->>         }
->>     }
->> 
->>     Write-Host "`n=== Line-ending verification ==="
->>     git ls-files --eol -- $files
->> 
->>     Write-Host "`n=== Repository status ==="
->>     git status -sb
->> 
->>     Write-Host "`n=== Content differences ==="
->>     git diff --stat
->>     git diff --check
->> }
-Normalized: .dependency-cruiser.cjs
-Normalized: configLayer/playwright.config.ts
-Normalized: eslint.config.mjs
-Normalized: frameworkTests/foundation/playwright.spec.ts
-Normalized: playwright.config.ts
+git status --porcelain
 
-=== Line-ending verification ===
-i/lf    w/lf    attr/text=auto eol=lf   .dependency-cruiser.cjs
-i/lf    w/lf    attr/text=auto eol=lf   configLayer/playwright.config.ts
-i/lf    w/lf    attr/text=auto eol=lf   eslint.config.mjs
-i/lf    w/lf    attr/text=auto eol=lf   frameworkTests/foundation/playwright.spec.ts
-i/lf    w/lf    attr/text=auto eol=lf   playwright.config.ts
+git diff --name-status
 
-=== Repository status ===
-## feature/phase-02-execution...origin/feature/phase-02-execution
- M .dependency-cruiser.cjs
- M configLayer/playwright.config.ts
- M eslint.config.mjs
- M frameworkTests/foundation/playwright.spec.ts
- M playwright.config.ts
+git diff --cached --name-status
 
-=== Content differences ===
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
