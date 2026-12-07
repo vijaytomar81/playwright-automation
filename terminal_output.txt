@@ -1,9 +1,27 @@
-git --version
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git --version                                                                                   
+>>                                                                       
+>> git config --show-origin --get-regexp '^core\.(autocrlf|eol|safecrlf)$'
+>>                                                                                                                                                                          
+>> git check-attr -a -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
+>>                                                                                                                                                                       
+>> Get-Content .gitattributes
+>>                                        
+>> git status -sb    
+git version 2.47.0.windows.2
+file:C:/Program Files/Git/etc/gitconfig core.autocrlf true
+.dependency-cruiser.cjs: text: auto
+.dependency-cruiser.cjs: eol: lf
+configLayer/playwright.config.ts: text: auto
+configLayer/playwright.config.ts: eol: lf
+eslint.config.mjs: text: auto
+eslint.config.mjs: eol: lf
+frameworkTests/foundation/playwright.spec.ts: text: auto
+frameworkTests/foundation/playwright.spec.ts: eol: lf
+playwright.config.ts: text: auto
+playwright.config.ts: eol: lf
+* text=auto eol=lf
 
-git config --show-origin --get-regexp '^core\.(autocrlf|eol|safecrlf)$'
-
-git check-attr -a -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
-
-Get-Content .gitattributes
-
-git status -sb
+*.bat text eol=crlf
+*.cmd text eol=crlf
+## feature/phase-02-execution...origin/feature/phase-02-execution
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
