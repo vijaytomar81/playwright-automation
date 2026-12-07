@@ -21,44 +21,5 @@ if ($LASTEXITCODE -ne 0) {
 Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
 
 
-PS C:\Users\tp70707> git credential-manager --version
->> git config --show-origin --get-all credential.helper
-2.6.0+3c28096588f549cb46f36b552390514356830abe                                                                                                                                                                                                                      
-file:C:/Program Files/Git/etc/gitconfig manager                                                                                                                                                                                                                     
-PS C:\Users\tp70707> git ls-remote https://github.com/vijaytomar81/playwright-automation.git                                                                                                                                                                        
-info: please complete authentication in your browser...                                                                                                                                                                                                             
-remote: Repository not found.                                                                                                                                                                                                                                       
-                                                                                                                                                                                                                                                                    
- Test-NetConnection - 20.26.156.210:443                                                                                                                                                                                                                             
-    Attempting TCP connect                                                                                                                                                                                                                                          
-                                                                                                                                                                                                                                                                    
-    Waiting for response                                                                                                                                                                                                                                            
-                                                                                                                                                                                                                                                                    
->> 
-fatal: Authentication failed for 'https://github.com/vijaytomar81/playwright-automation.git/'                                                                                                                                                                       
-PS C:\Users\tp70707> Test-NetConnection github.com -Port 443                                                                                                                                                                                                        
->> Test-NetConnection api.github.com -Port 443                                                                                                                                                                                                                      
->>                                                                                                                                                                                                                                                                  
->> git credential-manager --version                                                                                                                                                                                                                                 
->> git config --show-origin --get-all credential.helper                                                                                                                                                                                                             
-InterfaceAlias   : Ethernet                                                                                                                                                                                                                                         
-SourceAddress    : 44.141.201.39                                                                                                                                                                                                                                    
-TcpTestSucceeded : True
+git ls-remote https://github.com/vijaytomar81/playwright-automation.git
 
-ComputerName     : api.github.com
-RemoteAddress    : 20.26.156.210
-RemotePort       : 443
-InterfaceAlias   : Ethernet
-SourceAddress    : 44.141.201.39
-TcpTestSucceeded : True
-
-2.6.0+3c28096588f549cb46f36b552390514356830abe
-file:C:/Program Files/Git/etc/gitconfig manager
-
-Current WinHTTP proxy settings:
-
-    Direct access (no proxy server).
-
-
-
-PS C:\Users\tp70707> 
