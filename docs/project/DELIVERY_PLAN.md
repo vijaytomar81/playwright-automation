@@ -213,3 +213,44 @@ quality verification and continuing the foundation regression.
 
 No additional release or tag is required.
 Phase 1 acceptance remains unchanged.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## Phase 2 - Directory preservation corrective delivery
+
+An additional corrective commit is required to preserve
+the approved directory structure across Git clones.
+
+Branch: feature/phase-02-execution
+
+Proposed commit message:
+
+    fix: preserve framework directory structure across Git clones
+
+Commit scope:
+
+- Nine empty .gitkeep placeholder files.
+- Permanent project documentation alignment.
+- AD-078 and P2-REQ-048 traceability.
+- AD-077 Windows verification update.
+
+Delivery sequence:
+
+1. Create placeholders on Mac - completed.
+2. Verify Mac quality gates - completed.
+3. Update permanent documentation - in progress.
+4. Commit and push from Mac - pending.
+5. Synchronize Windows - pending.
+6. Verify directory availability - pending.
+7. Repeat Windows quality gates - pending.
+8. Complete Windows foundation regression - pending.
+9. Record final cross-platform verification - pending.
+
+Fresh-clone verification shall be included in future
+framework acceptance.
+
+The planned Phase 2 implementation commits C01-C04
+remain unchanged.
+
+The accepted Phase 1 release tag remains unchanged.

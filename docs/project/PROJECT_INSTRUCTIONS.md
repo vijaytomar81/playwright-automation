@@ -155,3 +155,62 @@ Decision reference: AD-077.
 - Do not disable SSL verification or bypass corporate controls.
 - Record actual cross-platform verification results separately
   from pending or proposed verification.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## Repository portability and cross-platform working practices
+
+### Directory preservation - AD-078
+
+- Preserve approved empty directories using empty .gitkeep files.
+- Remove placeholders when permanent tracked files are introduced.
+- Do not require manual directory creation after a Git clone.
+- Include fresh-clone verification in framework acceptance.
+- Preserve approved dependency-cruiser layer coverage.
+
+### Line endings - AD-077
+
+- Follow the repository-level .gitattributes configuration.
+- Use LF for applicable text and source files.
+- Preserve CRLF exceptions for .bat and .cmd files.
+- Do not change system-level or global Git configuration
+  as part of framework setup.
+
+### Mac and Windows responsibilities
+
+- Permanent framework development and source changes are
+  performed on Mac.
+- Framework commits and pushes are performed from Mac.
+- Windows is used for installation and compatibility
+  verification as well as approved framework execution.
+- Local Windows environment corrections must be clearly
+  distinguished from permanent framework source changes.
+- No Windows framework commits are required for local
+  environment corrections.
+
+### Terminal output transfer
+
+The tracked terminal_output.txt file is an intentional
+communication mechanism between Windows and Mac.
+
+Windows terminal outcomes may be shared through GitHub
+browser commits to the active implementation branch.
+
+Exclude terminal_output.txt from framework implementation
+source inventories and technical implementation reviews.
+
+Synchronize local repositories before making new
+framework commits.
+
+Only sanitized, authorized terminal output may be shared.
+Do not include credentials, customer information or
+confidential corporate information.
+
+### Git reference guide
+
+Git_Commands.md is maintained at the repository root
+as a shared developer reference for Mac and Windows.
+
+It is a supporting reference document, not a framework
+implementation source file.

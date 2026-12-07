@@ -294,3 +294,31 @@ No pending proposal is approved merely by being documented.
 | P2-REQ-047 | Preserve existing global Git settings, Prettier configuration and approved dependency versions during line-ending correction. | Implemented on Mac |
 
 Decision references: AD-076 and AD-077.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## Phase 2 - Additional portability requirement
+
+### P2-REQ-048 - Fresh-clone directory availability
+
+All approved framework directories must be available
+after a fresh Git clone without requiring manual
+directory creation.
+
+Acceptance criteria:
+
+1. All twelve approved directories exist.
+2. Empty approved directories contain tracked placeholders.
+3. All nine initial .gitkeep files are empty.
+4. Existing dependency-cruiser coverage is preserved.
+5. TypeScript, ESLint, Prettier and dependency-cruiser pass.
+6. No dependency or Git configuration changes are required.
+7. Fresh-clone verification is included in framework acceptance.
+
+Decision reference: AD-078.
+
+Implementation status: Implemented locally on Mac.
+
+Verification status: Mac passed; Windows and fresh-clone
+verification pending.

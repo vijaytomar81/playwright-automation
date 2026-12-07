@@ -343,3 +343,51 @@ Prettier continues to enforce LF for supported source files.
 
 The configuration is implemented and verified on macOS.
 Windows verification remains pending.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## Phase 2 - Cross-platform directory preservation
+
+### AD-078 - Preserve approved directory structure
+
+Git does not track empty directories. All approved framework
+directories must therefore contain at least one tracked file
+to remain available across fresh repository clones.
+
+Empty directories shall contain an empty .gitkeep placeholder.
+
+The initial placeholder locations are:
+
+- frameworkLayer/.gitkeep
+- dataLayer/.gitkeep
+- automationLayer/.gitkeep
+- reportingLayer/.gitkeep
+- apiIntegration/.gitkeep
+- testData/.gitkeep
+- docs/framework/.gitkeep
+- docs/guides/.gitkeep
+- docs/migration/.gitkeep
+
+Placeholders may be removed when permanent tracked files
+are introduced into the respective directories.
+
+The approved architecture, layer responsibilities and
+dependency-cruiser configuration remain unchanged.
+
+Fresh clones must not require manual creation of approved
+framework directories before quality verification.
+
+### AD-077 - Windows verification update
+
+The repository-level LF rules have been successfully applied
+to the five previously affected Windows source files.
+
+The existing Windows system-level core.autocrlf setting
+remains unchanged.
+
+Existing working tree files required local normalization.
+The final Git restore operation retained LF line endings
+and restored a clean working tree.
+
+No permanent source code changes were made from Windows.

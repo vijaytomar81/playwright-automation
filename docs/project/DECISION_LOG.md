@@ -270,3 +270,60 @@ committing to an incompatible terminal-only design.
 P2-OD-33 is approved through AD-076. The original outstanding
 decision register is retained as historical context. Of the original
 33 Phase 2 outstanding decisions, 32 remain unresolved.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## AD-078 - Preserve framework directories across Git clones
+
+| Attribute | Value |
+|---|---|
+| Decision ID | AD-078 |
+| Date | 2026-12-07 |
+| Status | Approved |
+| Phase | Phase 2 |
+| Category | Repository structure and portability |
+
+### Context
+
+Windows quality verification passed TypeScript, ESLint
+and Prettier but failed dependency-cruiser because the
+frameworkLayer directory was missing.
+
+Directory inspection confirmed that nine approved empty
+directories were absent from the Windows checkout.
+
+Git does not track empty directories.
+
+### Decision
+
+Preserve approved empty framework directories using
+empty .gitkeep placeholder files.
+
+Remove placeholders when permanent tracked files are
+introduced into their respective directories.
+
+Retain the existing dependency-cruiser configuration
+and approved framework architecture.
+
+All permanent framework corrections shall be implemented
+and committed from Mac.
+
+### Alternatives not selected
+
+- Manual directory creation on each new checkout.
+- Removing missing layers from dependency-cruiser coverage.
+- Changing dependency versions or Git configuration.
+
+### Verification status
+
+- Nine placeholders created and verified on Mac.
+- All four Mac quality gates passed.
+- Windows directory availability verification pending.
+- Windows dependency-cruiser verification pending.
+- Fresh-clone acceptance verification pending.
+
+### Relationship to previous decisions
+
+AD-078 complements AD-077 and does not supersede
+the accepted Phase 1 architecture or release baseline.

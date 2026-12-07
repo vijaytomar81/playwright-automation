@@ -239,3 +239,54 @@ The remaining outstanding decision count is 32.
 
 Windows installation and workspace configuration completed.
 Final Windows foundation acceptance remains pending.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## PH2-017 - Preserve framework directory structure
+
+| Attribute | Value |
+|---|---|
+| Change ID | PH2-017 |
+| Decision | AD-078 |
+| Requirement | P2-REQ-048 |
+| Priority | Required |
+| Status | In progress |
+| Implementation | Mac completed |
+| Mac quality verification | Passed |
+| Windows verification | Pending |
+| Fresh-clone verification | Pending |
+
+### Implemented changes
+
+Nine empty .gitkeep files have been created in the
+approved directories missing from the Windows checkout.
+
+No existing framework source files, dependencies or
+quality gate configurations were modified.
+
+### Outstanding activities
+
+- Complete documentation alignment.
+- Commit and push from Mac.
+- Synchronize Windows repository.
+- Verify all twelve approved directories.
+- Repeat all four Windows quality gates.
+- Complete Windows foundation regression.
+- Record fresh-clone verification.
+
+### PH2-016 - Cross-platform line-ending correction update
+
+The AD-077 line-ending correction has been successfully
+verified on Windows for all five affected files.
+
+All five working tree hashes matched their Git index
+hashes following normalization.
+
+The final targeted Git restore retained LF line endings
+and restored a clean working tree.
+
+Windows Prettier verification passed.
+
+The subsequent dependency-cruiser failure is a separate
+directory availability issue tracked under PH2-017.

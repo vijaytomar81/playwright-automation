@@ -547,3 +547,121 @@ Final Mac correction verification: 10/10 checks passed.
 - Confirm repository and dependency integrity.
 
 Windows foundation verification is not yet accepted.
+
+---
+
+<!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+## Phase 2 - Cross-platform verification update
+
+Date: 2026-12-07
+
+### AD-077 - Windows line-ending verification
+
+The repository-level attributes were correctly recognized
+by Git for all five affected source files.
+
+Windows Git version: 2.47.0.windows.2.
+
+The existing system-level core.autocrlf=true configuration
+was preserved.
+
+The initial forced checkout did not normalize the existing
+working tree files.
+
+A targeted PowerShell normalization converted CRLF to LF
+while preserving all other file bytes.
+
+Git subsequently reported five modified-file indicators
+despite reporting no staged or unstaged content differences.
+
+All five raw working tree file hashes were verified against
+their corresponding Git index hashes and matched.
+
+A targeted Git restore operation resolved the modified-file
+indicators while preserving LF line endings.
+
+The precise cause of the temporary modified-file indicators
+was not independently established.
+
+Final results:
+
+| Check | Result |
+|---|---|
+| Git index LF | 5/5 passed |
+| Windows working tree LF | 5/5 passed |
+| Effective repository attributes | 5/5 passed |
+| File hash integrity | 5/5 passed before final restore |
+| Final working tree status | Clean |
+| Windows framework commit | Not required |
+| System/global Git settings | Unchanged |
+
+### Windows quality verification
+
+| Quality gate | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Prettier | Passed |
+| Dependency-cruiser | Failed - missing frameworkLayer |
+
+The dependency-cruiser failure is independent of the
+line-ending correction.
+
+### AD-078 - Directory availability diagnosis
+
+Windows directory inspection confirmed:
+
+| Directory | Result |
+|---|---|
+| configLayer | Exists |
+| frameworkLayer | Missing |
+| dataLayer | Missing |
+| automationLayer | Missing |
+| reportingLayer | Missing |
+| apiIntegration | Missing |
+| frameworkTests | Exists |
+| testData | Missing |
+| docs/project | Exists |
+| docs/framework | Missing |
+| docs/guides | Missing |
+| docs/migration | Missing |
+
+Three of twelve approved directories were present.
+Nine approved empty directories were missing.
+
+Root cause: Git does not track empty directories.
+
+### AD-078 - Mac implementation verification
+
+Runtime:
+
+- Node.js: v24.22.1
+- npm: 11.19.1
+
+| Verification | Result |
+|---|---|
+| TypeScript | Passed |
+| ESLint | Passed |
+| Prettier | Passed |
+| Dependency-cruiser | Passed |
+| Dependency violations | Zero |
+| Modules cruised | 3 |
+| Dependencies cruised | 2 |
+| Placeholder existence | 9/9 passed |
+| Empty placeholder verification | 9/9 passed |
+| Unexpected tracked changes | None |
+| Git whitespace verification | Passed |
+
+All nine placeholder files were created successfully.
+
+### Outstanding verification
+
+- Windows synchronization after AD-078 commit.
+- All twelve approved directories available on Windows.
+- Complete Windows quality verification.
+- Windows Playwright foundation regression.
+- Windows browser execution and report verification.
+- Fresh-clone acceptance verification.
+
+Outstanding checks must not be reported as passed
+until their actual results have been verified.
