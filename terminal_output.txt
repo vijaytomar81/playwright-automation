@@ -1,36 +1,1335 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> Write-Host "`n--- Installed Playwright browsers ---"
->> npx.cmd --no-install playwright install --list
->> 
->> Write-Host "`n--- Native test discovery ---"
->> npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts --list
->> 
->> Write-Host "`n--- Repository status ---"
->> git status --short --branch
->> 
 
---- Installed Playwright browsers ---
+WINDOWS NATIVE PLAYWRIGHT VERIFICATION
+START: 2026-12-07T19:03:46.6214225+01:00
+REPOSITORY: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation
+COMMIT: 5cdd5c5c12f3eacb9eeca6e1c8affe1e77767c92
+NODE: v24.22.1
+NPM: 11.19.1
 
-Playwright version: 1.62.1
-  Browsers:
-    C:\Users\tp70707\AppData\Local\ms-playwright\chromium-1234
-    C:\Users\tp70707\AppData\Local\ms-playwright\chromium_headless_shell-1234
-    C:\Users\tp70707\AppData\Local\ms-playwright\ffmpeg-1011
-    C:\Users\tp70707\AppData\Local\ms-playwright\firefox-1538
-    C:\Users\tp70707\AppData\Local\ms-playwright\webkit-2336
-    C:\Users\tp70707\AppData\Local\ms-playwright\winldd-1007
-  References:
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright\node_modules\playwright-core
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\playwright-core
-    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\node_modules\playwright-core
+==================================================
+W01 - Default Chromium and parallel execution
+==================================================
+BROWSER=
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W01
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
 
---- Native test discovery ---
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+POC-004 browser: chromium worker: 1 parallel: 1
+POC-001 browser: chromium worker: 0 parallel: 0
+POC-004 ALL NATIVE FIXTURES: PASS
+POC-001 ALL NATIVE FIXTURES: PASS
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (634ms)
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (650ms)
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+POC-003 browser: webkit worker: 2 parallel: 0
+POC-003 ALL NATIVE FIXTURES: PASS
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (1.3s)
+POC-002 browser: firefox worker: 3 parallel: 1
+POC-002 ALL NATIVE FIXTURES: PASS
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (2.1s)
+
+  4 passed (7.3s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 4 passed
+PATTERN PASS: using 2 workers
+PATTERN PASS: GLOBAL VALIDATION: PASS chromium
+PATTERN PASS: WORKER VALIDATION: PASS chromium
+PATTERN PASS: POC-001 browser: chromium
+PATTERN PASS: POC-002 browser: firefox
+PATTERN PASS: POC-003 browser: webkit
+PATTERN PASS: POC-004 browser: chromium
+RESULT: W01 | PASS | Exit code: 0
+
+==================================================
+W02 - Explicit Firefox and override precedence
+==================================================
+BROWSER=firefox
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W02
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS firefox
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS firefox
+WORKER VALIDATION: PASS firefox
+POC-001 browser: firefox worker: 0 parallel: 0
+POC-001 ALL NATIVE FIXTURES: PASS
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (2.3s)
+POC-002 browser: firefox worker: 1 parallel: 1
+POC-002 ALL NATIVE FIXTURES: PASS
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (2.4s)
+WORKER VALIDATION: PASS firefox
+POC-004 browser: firefox worker: 0 parallel: 0
+POC-004 ALL NATIVE FIXTURES: PASS
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (3.2s)
+POC-003 browser: webkit worker: 2 parallel: 1
+POC-003 ALL NATIVE FIXTURES: PASS
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (1.1s)
+
+  4 passed (8.5s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 4 passed
+PATTERN PASS: using 2 workers
+PATTERN PASS: GLOBAL VALIDATION: PASS firefox
+PATTERN PASS: WORKER VALIDATION: PASS firefox
+PATTERN PASS: POC-001 browser: firefox
+PATTERN PASS: POC-002 browser: firefox
+PATTERN PASS: POC-003 browser: webkit
+PATTERN PASS: POC-004 browser: firefox
+RESULT: W02 | PASS | Exit code: 0
+
+==================================================
+W03 - Explicit WebKit and override precedence
+==================================================
+BROWSER=webkit
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W03
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS webkit
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS webkit
+WORKER VALIDATION: PASS webkit
+POC-003 browser: webkit worker: 1 parallel: 1
+POC-003 ALL NATIVE FIXTURES: PASS
+POC-001 browser: webkit worker: 0 parallel: 0
+POC-001 ALL NATIVE FIXTURES: PASS
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (863ms)
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (884ms)
+POC-004 browser: webkit worker: 1 parallel: 1
+POC-004 ALL NATIVE FIXTURES: PASS
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (786ms)
+WORKER VALIDATION: PASS webkit
+POC-002 browser: firefox worker: 2 parallel: 0
+POC-002 ALL NATIVE FIXTURES: PASS
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (2.0s)
+
+  4 passed (6.7s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 4 passed
+PATTERN PASS: using 2 workers
+PATTERN PASS: GLOBAL VALIDATION: PASS webkit
+PATTERN PASS: WORKER VALIDATION: PASS webkit
+PATTERN PASS: POC-001 browser: webkit
+PATTERN PASS: POC-002 browser: firefox
+PATTERN PASS: POC-003 browser: webkit
+PATTERN PASS: POC-004 browser: webkit
+RESULT: W03 | PASS | Exit code: 0
+
+==================================================
+W04 - Whitespace and case normalization
+==================================================
+BROWSER= FIREFOX 
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W04
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS firefox
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS firefox
+WORKER VALIDATION: PASS firefox
+POC-002 browser: firefox worker: 1 parallel: 1
+POC-002 ALL NATIVE FIXTURES: PASS
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (2.2s)
+POC-004 browser: firefox worker: 1 parallel: 1
+POC-004 ALL NATIVE FIXTURES: PASS
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (1.0s)
+POC-001 browser: firefox worker: 0 parallel: 0
+POC-001 ALL NATIVE FIXTURES: PASS
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (2.5s)
+WORKER VALIDATION: PASS firefox
+POC-003 browser: webkit worker: 2 parallel: 1
+POC-003 ALL NATIVE FIXTURES: PASS
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (553ms)
+
+  4 passed (7.6s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 4 passed
+PATTERN PASS: using 2 workers
+PATTERN PASS: GLOBAL VALIDATION: PASS firefox
+PATTERN PASS: WORKER VALIDATION: PASS firefox
+PATTERN PASS: POC-001 browser: firefox
+PATTERN PASS: POC-002 browser: firefox
+PATTERN PASS: POC-003 browser: webkit
+PATTERN PASS: POC-004 browser: firefox
+RESULT: W04 | PASS | Exit code: 0
+
+==================================================
+W05 - Invalid browser discovery independence
+==================================================
+BROWSER= invalid 
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --list
 Listing tests:
-  [execution] › native-browser.spec.ts:39:5 › POC-001 - Native browser verification
-  [execution] › native-browser.spec.ts:39:5 › POC-002 - Native browser verification
-  [execution] › native-browser.spec.ts:39:5 › POC-003 - Native browser verification
-  [execution] › native-browser.spec.ts:39:5 › POC-004 - Native browser verification
+  [execution] ΓÇ║ native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification
+  [execution] ΓÇ║ native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification
+  [execution] ΓÇ║ native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification
+  [execution] ΓÇ║ native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification
 Total: 4 tests in 1 file
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: Total: 4 tests in 1 file
+RESULT: W05 | PASS | Exit code: 0
 
---- Repository status ---
-## feature/phase-02-execution...origin/feature/phase-02-execution
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+==================================================
+W06 - Invalid browser global setup rejection
+==================================================
+BROWSER= invalid 
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W06
+GLOBAL VALIDATION: START
+Error: INVALID_EXECUTION_BROWSER: " invalid ". Expected chromium, firefox or webkit.
+
+   at browser-resolution.ts:32
+
+  30 |
+  31 |     if (browser === undefined) {
+> 32 |         throw new Error(
+     |               ^
+  33 |             `INVALID_EXECUTION_BROWSER: ${JSON.stringify(input)}. ` +
+  34 |             "Expected chromium, firefox or webkit."
+  35 |         );
+    at validateExecutionBrowser (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser-resolution.ts:32:15)
+    at globalSetup (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\global-setup.ts:8:45)
+
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: GLOBAL VALIDATION: START
+PATTERN PASS: INVALID_EXECUTION_BROWSER
+RESULT: W06 | PASS | Exit code: 1
+
+==================================================
+W07 - Invalid browser worker-level rejection
+==================================================
+BROWSER= invalid 
+POC_SKIP_GLOBAL_SETUP=true
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W07
+
+Running 4 tests using 2 workers
+
+  Γ£ÿ  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (0ms)
+  Γ£ÿ  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (0ms)
+  Γ£ÿ  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (0ms)
+  Γ£ÿ  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (0ms)
+
+
+  1) [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification ΓöÇ
+
+    Error: INVALID_EXECUTION_BROWSER: " invalid ". Expected chromium, firefox or webkit.
+
+       at browser-resolution.ts:32
+
+      30 |
+      31 |     if (browser === undefined) {
+    > 32 |         throw new Error(
+         |               ^
+      33 |             `INVALID_EXECUTION_BROWSER: ${JSON.stringify(input)}. ` +
+      34 |             "Expected chromium, firefox or webkit."
+      35 |         );
+        at validateExecutionBrowser (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser-resolution.ts:32:15)
+        at Object.exports.test._test.test.extend.executionBrowserValidated.scope (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser.fixture.ts:13:53)
+
+  2) [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification ΓöÇ
+
+    Error: INVALID_EXECUTION_BROWSER: " invalid ". Expected chromium, firefox or webkit.
+
+       at browser-resolution.ts:32
+
+      30 |
+      31 |     if (browser === undefined) {
+    > 32 |         throw new Error(
+         |               ^
+      33 |             `INVALID_EXECUTION_BROWSER: ${JSON.stringify(input)}. ` +
+      34 |             "Expected chromium, firefox or webkit."
+      35 |         );
+        at validateExecutionBrowser (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser-resolution.ts:32:15)
+        at Object.exports.test._test.test.extend.executionBrowserValidated.scope (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser.fixture.ts:13:53)
+
+  3) [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification ΓöÇ
+
+    Error: INVALID_EXECUTION_BROWSER: " invalid ". Expected chromium, firefox or webkit.
+
+       at browser-resolution.ts:32
+
+      30 |
+      31 |     if (browser === undefined) {
+    > 32 |         throw new Error(
+         |               ^
+      33 |             `INVALID_EXECUTION_BROWSER: ${JSON.stringify(input)}. ` +
+      34 |             "Expected chromium, firefox or webkit."
+      35 |         );
+        at validateExecutionBrowser (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser-resolution.ts:32:15)
+        at Object.exports.test._test.test.extend.executionBrowserValidated.scope (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser.fixture.ts:13:53)
+
+  4) [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification ΓöÇ
+
+    Error: INVALID_EXECUTION_BROWSER: " invalid ". Expected chromium, firefox or webkit.
+
+       at browser-resolution.ts:32
+
+      30 |
+      31 |     if (browser === undefined) {
+    > 32 |         throw new Error(
+         |               ^
+      33 |             `INVALID_EXECUTION_BROWSER: ${JSON.stringify(input)}. ` +
+      34 |             "Expected chromium, firefox or webkit."
+      35 |         );
+        at validateExecutionBrowser (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser-resolution.ts:32:15)
+        at Object.exports.test._test.test.extend.executionBrowserValidated.scope (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\browser.fixture.ts:13:53)
+
+  4 failed
+    [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification ΓöÇΓöÇ
+    [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification ΓöÇΓöÇ
+    [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification ΓöÇΓöÇ
+    [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification ΓöÇΓöÇ
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: INVALID_EXECUTION_BROWSER
+PATTERN PASS: 4 failed
+RESULT: W07 | PASS | Exit code: 1
+
+==================================================
+W08-chromium - Browser reuse and context isolation - chromium
+==================================================
+BROWSER=chromium
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts context-isolation.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W08-chromium
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS chromium
+BROWSER CONNECTED worker: 0 pid: 15316 browser: chromium
+CONTEXT CREATED ISOLATION-001 - Populate browser context
+PAGE CREATED ISOLATION-001 - Populate browser context
+ISOLATION-001: STATE POPULATED
+PAGE FIXTURE RELEASED ISOLATION-001 - Populate browser context
+CONTEXT FIXTURE RELEASED ISOLATION-001 - Populate browser context
+PAGE CLOSED ISOLATION-001 - Populate browser context
+CONTEXT CLOSED ISOLATION-001 - Populate browser context
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:37:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-001 - Populate browser context (331ms)
+CONTEXT CREATED ISOLATION-002 - Verify clean browser context
+PAGE CREATED ISOLATION-002 - Verify clean browser context
+BROWSER REUSE: PASS
+CONTEXT AND PAGE IDENTITY: PASS
+PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+COOKIE ISOLATION: PASS
+LOCAL STORAGE ISOLATION: PASS
+SESSION STORAGE ISOLATION: PASS
+ACTIVE CONTEXT COUNT: PASS
+ALL CONTEXT ISOLATION CHECKS: PASS
+PAGE FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+CONTEXT FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+PAGE CLOSED ISOLATION-002 - Verify clean browser context
+CONTEXT CLOSED ISOLATION-002 - Verify clean browser context
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:84:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-002 - Verify clean browser context (198ms)
+BROWSER FIXTURE RELEASED worker: 0 pid: 15316
+BROWSER DISCONNECTED worker: 0 pid: 15316
+
+  2 passed (1.8s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 2 passed
+PATTERN PASS: BROWSER REUSE: PASS
+PATTERN PASS: CONTEXT AND PAGE IDENTITY: PASS
+PATTERN PASS: PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+PATTERN PASS: COOKIE ISOLATION: PASS
+PATTERN PASS: LOCAL STORAGE ISOLATION: PASS
+PATTERN PASS: SESSION STORAGE ISOLATION: PASS
+PATTERN PASS: ACTIVE CONTEXT COUNT: PASS
+PATTERN PASS: BROWSER FIXTURE RELEASED
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W08-chromium | PASS | Exit code: 0
+WORKER: 0 | PID: 15316 | BROWSER: chromium
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 15316 terminated
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W08-chromium-cleanup | PASS | Validation completed
+
+==================================================
+W09-chromium - Assertion failure and worker recovery - chromium
+==================================================
+BROWSER=chromium
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts failure-cleanup.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W09-chromium
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS chromium
+BROWSER CONNECTED worker: 0 pid: 28636 browser: chromium
+CONTEXT CREATED FAILURE-001 - Intentional assertion failure
+PAGE CREATED FAILURE-001 - Intentional assertion failure
+FAILURE-001: STATE POPULATED
+FAILURE-001: INTENTIONAL FAILURE worker: 0 parallel: 0 pid: 28636
+PAGE FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+CONTEXT FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+PAGE CLOSED FAILURE-001 - Intentional assertion failure
+CONTEXT CLOSED FAILURE-001 - Intentional assertion failure
+BROWSER FIXTURE RELEASED worker: 0 pid: 28636
+BROWSER DISCONNECTED worker: 0 pid: 28636
+  Γ£ÿ  1 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure (346ms)
+WORKER VALIDATION: PASS chromium
+BROWSER CONNECTED worker: 1 pid: 4532 browser: chromium
+CONTEXT CREATED FAILURE-002 - Verify recovery after failure
+PAGE CREATED FAILURE-002 - Verify recovery after failure
+FAILURE-002: RECOVERY WORKER worker: 1 parallel: 0 pid: 4532
+FAILURE RECOVERY: PASS
+POST-FAILURE CONTEXT ISOLATION: PASS
+PAGE FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+CONTEXT FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+PAGE CLOSED FAILURE-002 - Verify recovery after failure
+CONTEXT CLOSED FAILURE-002 - Verify recovery after failure
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:78:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-002 - Verify recovery after failure (302ms)
+BROWSER FIXTURE RELEASED worker: 1 pid: 4532
+BROWSER DISCONNECTED worker: 1 pid: 4532
+
+
+  1) [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+
+    Error: POC_INTENTIONAL_ASSERTION_FAILURE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      73 |             false,
+      74 |             "POC_INTENTIONAL_ASSERTION_FAILURE"
+    > 75 |         ).toBe(true);
+         |           ^
+      76 |     });
+      77 |
+      78 |     test("FAILURE-002 - Verify recovery after failure", async ({
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\failure-cleanup.spec.ts:75:11
+
+    Error Context: projectReview\windows-poc\W09-chromium\failure-cleanup-Native-fai-b475b-tentional-assertion-failure-execution\error-context.md
+
+  1 failed
+    [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+  1 passed (2.8s)
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: 1 failed
+PATTERN PASS: 1 passed
+PATTERN PASS: POC_INTENTIONAL_ASSERTION_FAILURE
+PATTERN PASS: FAILURE RECOVERY: PASS
+PATTERN PASS: POST-FAILURE CONTEXT ISOLATION: PASS
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W09-chromium | PASS | Exit code: 1
+WORKER: 0 | PID: 28636 | BROWSER: chromium
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 28636 terminated
+WORKER: 1 | PID: 4532 | BROWSER: chromium
+PASS: BROWSER FIXTURE RELEASED | Worker 1
+PASS: BROWSER DISCONNECTED | Worker 1
+PASS: Worker PID 4532 terminated
+PASS: Worker replacement after failure
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W09-chromium-cleanup | PASS | Validation completed
+
+==================================================
+W08-firefox - Browser reuse and context isolation - firefox
+==================================================
+BROWSER=firefox
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts context-isolation.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W08-firefox
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS firefox
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS firefox
+BROWSER CONNECTED worker: 0 pid: 18440 browser: firefox
+CONTEXT CREATED ISOLATION-001 - Populate browser context
+PAGE CREATED ISOLATION-001 - Populate browser context
+ISOLATION-001: STATE POPULATED
+PAGE FIXTURE RELEASED ISOLATION-001 - Populate browser context
+CONTEXT FIXTURE RELEASED ISOLATION-001 - Populate browser context
+PAGE CLOSED ISOLATION-001 - Populate browser context
+CONTEXT CLOSED ISOLATION-001 - Populate browser context
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:37:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-001 - Populate browser context (2.0s)
+CONTEXT CREATED ISOLATION-002 - Verify clean browser context
+PAGE CREATED ISOLATION-002 - Verify clean browser context
+BROWSER REUSE: PASS
+CONTEXT AND PAGE IDENTITY: PASS
+PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+COOKIE ISOLATION: PASS
+LOCAL STORAGE ISOLATION: PASS
+SESSION STORAGE ISOLATION: PASS
+ACTIVE CONTEXT COUNT: PASS
+ALL CONTEXT ISOLATION CHECKS: PASS
+PAGE FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+CONTEXT FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+PAGE CLOSED ISOLATION-002 - Verify clean browser context
+CONTEXT CLOSED ISOLATION-002 - Verify clean browser context
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:84:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-002 - Verify clean browser context (581ms)
+BROWSER FIXTURE RELEASED worker: 0 pid: 18440
+BROWSER DISCONNECTED worker: 0 pid: 18440
+
+  2 passed (5.0s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 2 passed
+PATTERN PASS: BROWSER REUSE: PASS
+PATTERN PASS: CONTEXT AND PAGE IDENTITY: PASS
+PATTERN PASS: PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+PATTERN PASS: COOKIE ISOLATION: PASS
+PATTERN PASS: LOCAL STORAGE ISOLATION: PASS
+PATTERN PASS: SESSION STORAGE ISOLATION: PASS
+PATTERN PASS: ACTIVE CONTEXT COUNT: PASS
+PATTERN PASS: BROWSER FIXTURE RELEASED
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W08-firefox | PASS | Exit code: 0
+WORKER: 0 | PID: 18440 | BROWSER: firefox
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 18440 terminated
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W08-firefox-cleanup | PASS | Validation completed
+
+==================================================
+W09-firefox - Assertion failure and worker recovery - firefox
+==================================================
+BROWSER=firefox
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts failure-cleanup.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W09-firefox
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS firefox
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS firefox
+BROWSER CONNECTED worker: 0 pid: 3516 browser: firefox
+CONTEXT CREATED FAILURE-001 - Intentional assertion failure
+PAGE CREATED FAILURE-001 - Intentional assertion failure
+FAILURE-001: STATE POPULATED
+FAILURE-001: INTENTIONAL FAILURE worker: 0 parallel: 0 pid: 3516
+PAGE FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+CONTEXT FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+PAGE CLOSED FAILURE-001 - Intentional assertion failure
+CONTEXT CLOSED FAILURE-001 - Intentional assertion failure
+BROWSER FIXTURE RELEASED worker: 0 pid: 3516
+BROWSER DISCONNECTED worker: 0 pid: 3516
+  Γ£ÿ  1 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure (1.9s)
+WORKER VALIDATION: PASS firefox
+BROWSER CONNECTED worker: 1 pid: 27772 browser: firefox
+CONTEXT CREATED FAILURE-002 - Verify recovery after failure
+PAGE CREATED FAILURE-002 - Verify recovery after failure
+FAILURE-002: RECOVERY WORKER worker: 1 parallel: 0 pid: 27772
+FAILURE RECOVERY: PASS
+POST-FAILURE CONTEXT ISOLATION: PASS
+PAGE FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+CONTEXT FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+PAGE CLOSED FAILURE-002 - Verify recovery after failure
+CONTEXT CLOSED FAILURE-002 - Verify recovery after failure
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:78:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-002 - Verify recovery after failure (2.0s)
+BROWSER FIXTURE RELEASED worker: 1 pid: 27772
+BROWSER DISCONNECTED worker: 1 pid: 27772
+
+
+  1) [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+
+    Error: POC_INTENTIONAL_ASSERTION_FAILURE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      73 |             false,
+      74 |             "POC_INTENTIONAL_ASSERTION_FAILURE"
+    > 75 |         ).toBe(true);
+         |           ^
+      76 |     });
+      77 |
+      78 |     test("FAILURE-002 - Verify recovery after failure", async ({
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\failure-cleanup.spec.ts:75:11
+
+    Error Context: projectReview\windows-poc\W09-firefox\failure-cleanup-Native-fai-b475b-tentional-assertion-failure-execution\error-context.md
+
+  1 failed
+    [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+  1 passed (8.9s)
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: 1 failed
+PATTERN PASS: 1 passed
+PATTERN PASS: POC_INTENTIONAL_ASSERTION_FAILURE
+PATTERN PASS: FAILURE RECOVERY: PASS
+PATTERN PASS: POST-FAILURE CONTEXT ISOLATION: PASS
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W09-firefox | PASS | Exit code: 1
+WORKER: 0 | PID: 3516 | BROWSER: firefox
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 3516 terminated
+WORKER: 1 | PID: 27772 | BROWSER: firefox
+PASS: BROWSER FIXTURE RELEASED | Worker 1
+PASS: BROWSER DISCONNECTED | Worker 1
+PASS: Worker PID 27772 terminated
+PASS: Worker replacement after failure
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W09-firefox-cleanup | PASS | Validation completed
+
+==================================================
+W08-webkit - Browser reuse and context isolation - webkit
+==================================================
+BROWSER=webkit
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts context-isolation.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W08-webkit
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS webkit
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS webkit
+BROWSER CONNECTED worker: 0 pid: 13692 browser: webkit
+CONTEXT CREATED ISOLATION-001 - Populate browser context
+PAGE CREATED ISOLATION-001 - Populate browser context
+ISOLATION-001: STATE POPULATED
+PAGE FIXTURE RELEASED ISOLATION-001 - Populate browser context
+CONTEXT FIXTURE RELEASED ISOLATION-001 - Populate browser context
+PAGE CLOSED ISOLATION-001 - Populate browser context
+CONTEXT CLOSED ISOLATION-001 - Populate browser context
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:37:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-001 - Populate browser context (636ms)
+CONTEXT CREATED ISOLATION-002 - Verify clean browser context
+PAGE CREATED ISOLATION-002 - Verify clean browser context
+BROWSER REUSE: PASS
+CONTEXT AND PAGE IDENTITY: PASS
+PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+COOKIE ISOLATION: PASS
+LOCAL STORAGE ISOLATION: PASS
+SESSION STORAGE ISOLATION: PASS
+ACTIVE CONTEXT COUNT: PASS
+ALL CONTEXT ISOLATION CHECKS: PASS
+PAGE FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+CONTEXT FIXTURE RELEASED ISOLATION-002 - Verify clean browser context
+PAGE CLOSED ISOLATION-002 - Verify clean browser context
+CONTEXT CLOSED ISOLATION-002 - Verify clean browser context
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\context-isolation.spec.ts:84:5 ΓÇ║ Native context isolation ΓÇ║ ISOLATION-002 - Verify clean browser context (415ms)
+BROWSER FIXTURE RELEASED worker: 0 pid: 13692
+BROWSER DISCONNECTED worker: 0 pid: 13692
+
+  2 passed (2.1s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 2 passed
+PATTERN PASS: BROWSER REUSE: PASS
+PATTERN PASS: CONTEXT AND PAGE IDENTITY: PASS
+PATTERN PASS: PREVIOUS CONTEXT AND PAGE CLEANUP: PASS
+PATTERN PASS: COOKIE ISOLATION: PASS
+PATTERN PASS: LOCAL STORAGE ISOLATION: PASS
+PATTERN PASS: SESSION STORAGE ISOLATION: PASS
+PATTERN PASS: ACTIVE CONTEXT COUNT: PASS
+PATTERN PASS: BROWSER FIXTURE RELEASED
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W08-webkit | PASS | Exit code: 0
+WORKER: 0 | PID: 13692 | BROWSER: webkit
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 13692 terminated
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W08-webkit-cleanup | PASS | Validation completed
+
+==================================================
+W09-webkit - Assertion failure and worker recovery - webkit
+==================================================
+BROWSER=webkit
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts failure-cleanup.spec.ts --workers=1 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W09-webkit
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS webkit
+
+Running 2 tests using 1 worker
+
+WORKER VALIDATION: PASS webkit
+BROWSER CONNECTED worker: 0 pid: 27328 browser: webkit
+CONTEXT CREATED FAILURE-001 - Intentional assertion failure
+PAGE CREATED FAILURE-001 - Intentional assertion failure
+FAILURE-001: STATE POPULATED
+FAILURE-001: INTENTIONAL FAILURE worker: 0 parallel: 0 pid: 27328
+PAGE FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+CONTEXT FIXTURE RELEASED FAILURE-001 - Intentional assertion failure
+PAGE CLOSED FAILURE-001 - Intentional assertion failure
+CONTEXT CLOSED FAILURE-001 - Intentional assertion failure
+BROWSER FIXTURE RELEASED worker: 0 pid: 27328
+BROWSER DISCONNECTED worker: 0 pid: 27328
+  Γ£ÿ  1 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure (800ms)
+WORKER VALIDATION: PASS webkit
+BROWSER CONNECTED worker: 1 pid: 13572 browser: webkit
+CONTEXT CREATED FAILURE-002 - Verify recovery after failure
+PAGE CREATED FAILURE-002 - Verify recovery after failure
+FAILURE-002: RECOVERY WORKER worker: 1 parallel: 0 pid: 13572
+FAILURE RECOVERY: PASS
+POST-FAILURE CONTEXT ISOLATION: PASS
+PAGE FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+CONTEXT FIXTURE RELEASED FAILURE-002 - Verify recovery after failure
+PAGE CLOSED FAILURE-002 - Verify recovery after failure
+CONTEXT CLOSED FAILURE-002 - Verify recovery after failure
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:78:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-002 - Verify recovery after failure (506ms)
+BROWSER FIXTURE RELEASED worker: 1 pid: 13572
+BROWSER DISCONNECTED worker: 1 pid: 13572
+
+
+  1) [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+
+    Error: POC_INTENTIONAL_ASSERTION_FAILURE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      73 |             false,
+      74 |             "POC_INTENTIONAL_ASSERTION_FAILURE"
+    > 75 |         ).toBe(true);
+         |           ^
+      76 |     });
+      77 |
+      78 |     test("FAILURE-002 - Verify recovery after failure", async ({
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\failure-cleanup.spec.ts:75:11
+
+    Error Context: projectReview\windows-poc\W09-webkit\failure-cleanup-Native-fai-b475b-tentional-assertion-failure-execution\error-context.md
+
+  1 failed
+    [execution] ΓÇ║ Windows_POC\failure-cleanup.spec.ts:26:5 ΓÇ║ Native failure cleanup ΓÇ║ FAILURE-001 - Intentional assertion failure 
+  1 passed (3.2s)
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: 1 failed
+PATTERN PASS: 1 passed
+PATTERN PASS: POC_INTENTIONAL_ASSERTION_FAILURE
+PATTERN PASS: FAILURE RECOVERY: PASS
+PATTERN PASS: POST-FAILURE CONTEXT ISOLATION: PASS
+PATTERN PASS: BROWSER DISCONNECTED
+PATTERN PASS: CONTEXT CLOSED
+PATTERN PASS: PAGE CLOSED
+RESULT: W09-webkit | PASS | Exit code: 1
+WORKER: 0 | PID: 27328 | BROWSER: webkit
+PASS: BROWSER FIXTURE RELEASED | Worker 0
+PASS: BROWSER DISCONNECTED | Worker 0
+PASS: Worker PID 27328 terminated
+WORKER: 1 | PID: 13572 | BROWSER: webkit
+PASS: BROWSER FIXTURE RELEASED | Worker 1
+PASS: BROWSER DISCONNECTED | Worker 1
+PASS: Worker PID 13572 terminated
+PASS: Worker replacement after failure
+PASS: CONTEXT CREATED | Count: 2
+PASS: CONTEXT CLOSED | Count: 2
+PASS: PAGE CREATED | Count: 2
+PASS: PAGE CLOSED | Count: 2
+ALL RESOURCE CLEANUP CHECKS: PASS
+RESULT: W09-webkit-cleanup | PASS | Validation completed
+
+==================================================
+W10 - Full native artifacts and reporting
+==================================================
+BROWSER=chromium
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/native-artifacts.config.ts --workers=2
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+ARTIFACT-004 browser: chromium worker: 1 parallel: 1
+ARTIFACT-001 browser: chromium worker: 0 parallel: 0
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-001 (1.4s)
+  Γ£ÿ  2 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 (1.2s)
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+ARTIFACT-003 browser: webkit worker: 2 parallel: 1
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-003 (1.1s)
+ARTIFACT-002 browser: firefox worker: 3 parallel: 0
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-002 (14.8s)
+
+
+  1) [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: POC_INTENTIONAL_ARTIFACT_FAILURE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |                 false,
+       99 |                 "POC_INTENTIONAL_ARTIFACT_FAILURE"
+    > 100 |             ).toBe(true);
+          |               ^
+      101 |         }
+      102 |     });
+      103 | }
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\native-artifacts.spec.ts:100:15
+
+    attachment #3: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #4: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\error-context.md
+
+    attachment #6: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip
+    Usage:
+
+        npx playwright show-trace projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  3 passed (20.4s)
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: 3 passed
+PATTERN PASS: 1 failed
+PATTERN PASS: POC_INTENTIONAL_ARTIFACT_FAILURE
+RESULT: W10 | PASS | Exit code: 1
+PASS: JSON report exists
+PASS: HTML report exists
+PASS: JUnit report exists
+PASS: Test results directory exists
+PASS: Three expected passes
+PASS: One intentional failure
+PASS: No skipped tests
+PASS: No flaky tests
+PASS: Four logical artifact tests
+PASS: ARTIFACT-001 unique registration
+PASS: ARTIFACT-001 single execution
+PASS: ARTIFACT-001 single result
+PASS: ARTIFACT-001 expected status
+PASS: ARTIFACT-001 execution project
+PASS: ARTIFACT-001 runtime evidence
+PASS: ARTIFACT-001 evidence identity
+PASS: ARTIFACT-001 actual browser
+PASS: ARTIFACT-001 browser precedence
+PASS: ARTIFACT-001 evidence project
+PASS: ARTIFACT-001 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-001",
+  "expectedBrowser": "chromium",
+  "actualBrowser": "chromium",
+  "project": "execution",
+  "workerIndex": 0,
+  "parallelIndex": 0,
+  "retry": 0
+}
+PASS: ARTIFACT-001 manual screenshot retained
+PASS: ARTIFACT-001 manual screenshot non-empty
+PASS: ARTIFACT-001 valid PNG signature
+PASS: ARTIFACT-001 screenshot retention
+PASS: ARTIFACT-001 screenshot file exists
+PASS: ARTIFACT-001 screenshot non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-001-execution\test-finished-1.png | 9232 bytes
+PASS: ARTIFACT-001 video retention
+PASS: ARTIFACT-001 video file exists
+PASS: ARTIFACT-001 video non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-001-execution\video.webm | 7632 bytes
+PASS: ARTIFACT-001 trace retention
+PASS: ARTIFACT-001 trace file exists
+PASS: ARTIFACT-001 trace non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-001-execution\trace.zip | 25087 bytes
+PASS: ARTIFACT-001 attachment reference exists
+PASS: ARTIFACT-001 attachment reference exists
+PASS: ARTIFACT-001 attachment reference exists
+PASS: ARTIFACT-002 unique registration
+PASS: ARTIFACT-002 single execution
+PASS: ARTIFACT-002 single result
+PASS: ARTIFACT-002 expected status
+PASS: ARTIFACT-002 execution project
+PASS: ARTIFACT-002 runtime evidence
+PASS: ARTIFACT-002 evidence identity
+PASS: ARTIFACT-002 actual browser
+PASS: ARTIFACT-002 browser precedence
+PASS: ARTIFACT-002 evidence project
+PASS: ARTIFACT-002 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-002",
+  "expectedBrowser": "firefox",
+  "actualBrowser": "firefox",
+  "project": "execution",
+  "workerIndex": 3,
+  "parallelIndex": 0,
+  "retry": 0
+}
+PASS: ARTIFACT-002 manual screenshot retained
+PASS: ARTIFACT-002 manual screenshot non-empty
+PASS: ARTIFACT-002 valid PNG signature
+PASS: ARTIFACT-002 screenshot retention
+PASS: ARTIFACT-002 screenshot file exists
+PASS: ARTIFACT-002 screenshot non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-002-execution\test-finished-1.png | 10778 bytes
+PASS: ARTIFACT-002 video retention
+PASS: ARTIFACT-002 video file exists
+PASS: ARTIFACT-002 video non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-002-execution\video.webm | 7425 bytes
+PASS: ARTIFACT-002 trace retention
+PASS: ARTIFACT-002 trace file exists
+PASS: ARTIFACT-002 trace non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-002-execution\trace.zip | 39733 bytes
+PASS: ARTIFACT-002 attachment reference exists
+PASS: ARTIFACT-002 attachment reference exists
+PASS: ARTIFACT-002 attachment reference exists
+PASS: ARTIFACT-003 unique registration
+PASS: ARTIFACT-003 single execution
+PASS: ARTIFACT-003 single result
+PASS: ARTIFACT-003 expected status
+PASS: ARTIFACT-003 execution project
+PASS: ARTIFACT-003 runtime evidence
+PASS: ARTIFACT-003 evidence identity
+PASS: ARTIFACT-003 actual browser
+PASS: ARTIFACT-003 browser precedence
+PASS: ARTIFACT-003 evidence project
+PASS: ARTIFACT-003 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-003",
+  "expectedBrowser": "webkit",
+  "actualBrowser": "webkit",
+  "project": "execution",
+  "workerIndex": 2,
+  "parallelIndex": 1,
+  "retry": 0
+}
+PASS: ARTIFACT-003 manual screenshot retained
+PASS: ARTIFACT-003 manual screenshot non-empty
+PASS: ARTIFACT-003 valid PNG signature
+PASS: ARTIFACT-003 screenshot retention
+PASS: ARTIFACT-003 screenshot file exists
+PASS: ARTIFACT-003 screenshot non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-003-execution\test-finished-1.png | 10344 bytes
+PASS: ARTIFACT-003 video retention
+PASS: ARTIFACT-003 video file exists
+PASS: ARTIFACT-003 video non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-003-execution\video.webm | 6231 bytes
+PASS: ARTIFACT-003 trace retention
+PASS: ARTIFACT-003 trace file exists
+PASS: ARTIFACT-003 trace non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-003-execution\trace.zip | 18178 bytes
+PASS: ARTIFACT-003 attachment reference exists
+PASS: ARTIFACT-003 attachment reference exists
+PASS: ARTIFACT-003 attachment reference exists
+PASS: ARTIFACT-004 unique registration
+PASS: ARTIFACT-004 single execution
+PASS: ARTIFACT-004 single result
+PASS: ARTIFACT-004 expected status
+PASS: ARTIFACT-004 execution project
+PASS: ARTIFACT-004 runtime evidence
+PASS: ARTIFACT-004 evidence identity
+PASS: ARTIFACT-004 actual browser
+PASS: ARTIFACT-004 browser precedence
+PASS: ARTIFACT-004 evidence project
+PASS: ARTIFACT-004 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-004",
+  "expectedBrowser": "chromium",
+  "actualBrowser": "chromium",
+  "project": "execution",
+  "workerIndex": 1,
+  "parallelIndex": 1,
+  "retry": 0
+}
+PASS: ARTIFACT-004 manual screenshot retained
+PASS: ARTIFACT-004 manual screenshot non-empty
+PASS: ARTIFACT-004 valid PNG signature
+PASS: ARTIFACT-004 screenshot retention
+PASS: ARTIFACT-004 screenshot file exists
+PASS: ARTIFACT-004 screenshot non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\test-failed-1.png | 9285 bytes
+PASS: ARTIFACT-004 video retention
+PASS: ARTIFACT-004 video file exists
+PASS: ARTIFACT-004 video non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\video.webm | 7453 bytes
+PASS: ARTIFACT-004 trace retention
+PASS: ARTIFACT-004 trace file exists
+PASS: ARTIFACT-004 trace non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip | 27429 bytes
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: JUnit total tests
+PASS: JUnit intentional failure
+PASS: JUnit no errors
+PASS: JUnit no skipped tests
+PASS: JUnit four test cases
+PASS: Native *.png file count
+PASS: test-finished-1.png non-empty
+PASS: test-finished-1.png non-empty
+PASS: test-finished-1.png non-empty
+PASS: test-failed-1.png non-empty
+PASS: Native *.webm file count
+PASS: video.webm non-empty
+PASS: video.webm non-empty
+PASS: video.webm non-empty
+PASS: video.webm non-empty
+PASS: Native *.zip file count
+PASS: trace.zip non-empty
+PASS: trace.zip non-empty
+PASS: trace.zip non-empty
+PASS: trace.zip non-empty
+PASS: trace.zip readable ZIP archive
+PASS: trace.zip readable ZIP archive
+PASS: trace.zip readable ZIP archive
+PASS: trace.zip readable ZIP archive
+ALL REPORT AND ARTIFACT VALIDATION CHECKS: PASS
+RESULT: W10-report | PASS | Validation completed
+
+==================================================
+W11 - Failure-only artifact retention
+==================================================
+BROWSER=chromium
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/native-artifacts-retention.config.ts --workers=2
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+ARTIFACT-004 browser: chromium worker: 1 parallel: 1
+ARTIFACT-001 browser: chromium worker: 0 parallel: 0
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-001 (1.2s)
+  Γ£ÿ  1 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 (1.1s)
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+ARTIFACT-003 browser: webkit worker: 3 parallel: 1
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-003 (1.3s)
+ARTIFACT-002 browser: firefox worker: 2 parallel: 0
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-002 (3.5s)
+
+
+  1) [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: POC_INTENTIONAL_ARTIFACT_FAILURE
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+       98 |                 false,
+       99 |                 "POC_INTENTIONAL_ARTIFACT_FAILURE"
+    > 100 |             ).toBe(true);
+          |               ^
+      101 |         }
+      102 |     });
+      103 | }
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\Windows_POC\native-artifacts.spec.ts:100:15
+
+    attachment #3: screenshot (image/png) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\test-failed-1.png
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    attachment #4: video (video/webm) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\video.webm
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error Context: projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\error-context.md
+
+    attachment #6: trace (application/zip) ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip
+    Usage:
+
+        npx playwright show-trace projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip
+
+    ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+  1 failed
+    [execution] ΓÇ║ Windows_POC\native-artifacts.spec.ts:44:5 ΓÇ║ ARTIFACT-004 ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+  3 passed (9.1s)
+ACTUAL EXIT CODE: 1
+EXPECTED EXIT CODE: 1
+PATTERN PASS: 3 passed
+PATTERN PASS: 1 failed
+PATTERN PASS: POC_INTENTIONAL_ARTIFACT_FAILURE
+RESULT: W11 | PASS | Exit code: 1
+PASS: JSON report exists
+PASS: HTML report exists
+PASS: JUnit report exists
+PASS: Test results directory exists
+PASS: Three expected passes
+PASS: One intentional failure
+PASS: No skipped tests
+PASS: No flaky tests
+PASS: Four logical artifact tests
+PASS: ARTIFACT-001 unique registration
+PASS: ARTIFACT-001 single execution
+PASS: ARTIFACT-001 single result
+PASS: ARTIFACT-001 expected status
+PASS: ARTIFACT-001 execution project
+PASS: ARTIFACT-001 runtime evidence
+PASS: ARTIFACT-001 evidence identity
+PASS: ARTIFACT-001 actual browser
+PASS: ARTIFACT-001 browser precedence
+PASS: ARTIFACT-001 evidence project
+PASS: ARTIFACT-001 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-001",
+  "expectedBrowser": "chromium",
+  "actualBrowser": "chromium",
+  "project": "execution",
+  "workerIndex": 0,
+  "parallelIndex": 0,
+  "retry": 0
+}
+PASS: ARTIFACT-001 manual screenshot retained
+PASS: ARTIFACT-001 manual screenshot non-empty
+PASS: ARTIFACT-001 valid PNG signature
+PASS: ARTIFACT-001 screenshot retention
+PASS: ARTIFACT-001 video retention
+PASS: ARTIFACT-001 trace retention
+PASS: ARTIFACT-002 unique registration
+PASS: ARTIFACT-002 single execution
+PASS: ARTIFACT-002 single result
+PASS: ARTIFACT-002 expected status
+PASS: ARTIFACT-002 execution project
+PASS: ARTIFACT-002 runtime evidence
+PASS: ARTIFACT-002 evidence identity
+PASS: ARTIFACT-002 actual browser
+PASS: ARTIFACT-002 browser precedence
+PASS: ARTIFACT-002 evidence project
+PASS: ARTIFACT-002 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-002",
+  "expectedBrowser": "firefox",
+  "actualBrowser": "firefox",
+  "project": "execution",
+  "workerIndex": 2,
+  "parallelIndex": 0,
+  "retry": 0
+}
+PASS: ARTIFACT-002 manual screenshot retained
+PASS: ARTIFACT-002 manual screenshot non-empty
+PASS: ARTIFACT-002 valid PNG signature
+PASS: ARTIFACT-002 screenshot retention
+PASS: ARTIFACT-002 video retention
+PASS: ARTIFACT-002 trace retention
+PASS: ARTIFACT-003 unique registration
+PASS: ARTIFACT-003 single execution
+PASS: ARTIFACT-003 single result
+PASS: ARTIFACT-003 expected status
+PASS: ARTIFACT-003 execution project
+PASS: ARTIFACT-003 runtime evidence
+PASS: ARTIFACT-003 evidence identity
+PASS: ARTIFACT-003 actual browser
+PASS: ARTIFACT-003 browser precedence
+PASS: ARTIFACT-003 evidence project
+PASS: ARTIFACT-003 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-003",
+  "expectedBrowser": "webkit",
+  "actualBrowser": "webkit",
+  "project": "execution",
+  "workerIndex": 3,
+  "parallelIndex": 1,
+  "retry": 0
+}
+PASS: ARTIFACT-003 manual screenshot retained
+PASS: ARTIFACT-003 manual screenshot non-empty
+PASS: ARTIFACT-003 valid PNG signature
+PASS: ARTIFACT-003 screenshot retention
+PASS: ARTIFACT-003 video retention
+PASS: ARTIFACT-003 trace retention
+PASS: ARTIFACT-004 unique registration
+PASS: ARTIFACT-004 single execution
+PASS: ARTIFACT-004 single result
+PASS: ARTIFACT-004 expected status
+PASS: ARTIFACT-004 execution project
+PASS: ARTIFACT-004 runtime evidence
+PASS: ARTIFACT-004 evidence identity
+PASS: ARTIFACT-004 actual browser
+PASS: ARTIFACT-004 browser precedence
+PASS: ARTIFACT-004 evidence project
+PASS: ARTIFACT-004 no retries
+EVIDENCE: {
+  "testId": "ARTIFACT-004",
+  "expectedBrowser": "chromium",
+  "actualBrowser": "chromium",
+  "project": "execution",
+  "workerIndex": 1,
+  "parallelIndex": 1,
+  "retry": 0
+}
+PASS: ARTIFACT-004 manual screenshot retained
+PASS: ARTIFACT-004 manual screenshot non-empty
+PASS: ARTIFACT-004 valid PNG signature
+PASS: ARTIFACT-004 screenshot retention
+PASS: ARTIFACT-004 screenshot file exists
+PASS: ARTIFACT-004 screenshot non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\test-failed-1.png | 9285 bytes
+PASS: ARTIFACT-004 video retention
+PASS: ARTIFACT-004 video file exists
+PASS: ARTIFACT-004 video non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\video.webm | 5651 bytes
+PASS: ARTIFACT-004 trace retention
+PASS: ARTIFACT-004 trace file exists
+PASS: ARTIFACT-004 trace non-empty
+ARTIFACT: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc\native-reporting-failure-only\test-results\native-artifacts-ARTIFACT-004-execution\trace.zip | 25807 bytes
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: ARTIFACT-004 attachment reference exists
+PASS: JUnit total tests
+PASS: JUnit intentional failure
+PASS: JUnit no errors
+PASS: JUnit no skipped tests
+PASS: JUnit four test cases
+PASS: Native *.png file count
+PASS: test-failed-1.png non-empty
+PASS: Native *.webm file count
+PASS: video.webm non-empty
+PASS: Native *.zip file count
+PASS: trace.zip non-empty
+PASS: trace.zip readable ZIP archive
+ALL REPORT AND ARTIFACT VALIDATION CHECKS: PASS
+RESULT: W11-report | PASS | Validation completed
+
+==================================================
+W12 - Recovery and non-interactive execution
+==================================================
+BROWSER=chromium
+POC_SKIP_GLOBAL_SETUP=
+CI=true
+COMMAND: npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts native-browser.spec.ts --workers=2 --output=C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\windows-poc/W12
+GLOBAL VALIDATION: START
+GLOBAL VALIDATION: PASS chromium
+
+Running 4 tests using 2 workers
+
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+POC-001 browser: chromium worker: 0 parallel: 0
+POC-001 ALL NATIVE FIXTURES: PASS
+  Γ£ô  1 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-001 - Native browser verification (557ms)
+POC-004 browser: chromium worker: 1 parallel: 1
+POC-004 ALL NATIVE FIXTURES: PASS
+  Γ£ô  2 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-004 - Native browser verification (626ms)
+WORKER VALIDATION: PASS chromium
+WORKER VALIDATION: PASS chromium
+POC-003 browser: webkit worker: 3 parallel: 1
+POC-003 ALL NATIVE FIXTURES: PASS
+  Γ£ô  4 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-003 - Native browser verification (633ms)
+POC-002 browser: firefox worker: 2 parallel: 0
+POC-002 ALL NATIVE FIXTURES: PASS
+  Γ£ô  3 [execution] ΓÇ║ Windows_POC\native-browser.spec.ts:39:5 ΓÇ║ POC-002 - Native browser verification (1.9s)
+
+  4 passed (6.4s)
+ACTUAL EXIT CODE: 0
+EXPECTED EXIT CODE: 0
+PATTERN PASS: 4 passed
+PATTERN PASS: GLOBAL VALIDATION: PASS chromium
+RESULT: W12 | PASS | Exit code: 0
+PASS: Repository working tree clean
+PASS: Expected branch feature/phase-02-execution
+PASS: Git-ignored output path projectReview/terminal_output.txt
+PASS: Git-ignored output path projectReview/windows-poc/test-results
+ALL REPOSITORY INTEGRITY CHECKS: PASS
+RESULT: W13 | PASS | Validation completed
+
+FINAL VERIFICATION SUMMARY
+
+Id                   Verification                                     Status Details             
+--                   ------------                                     ------ -------             
+W01                  Default Chromium and parallel execution          PASS   Exit code: 0        
+W02                  Explicit Firefox and override precedence         PASS   Exit code: 0        
+W03                  Explicit WebKit and override precedence          PASS   Exit code: 0        
+W04                  Whitespace and case normalization                PASS   Exit code: 0        
+W05                  Invalid browser discovery independence           PASS   Exit code: 0        
+W06                  Invalid browser global setup rejection           PASS   Exit code: 1        
+W07                  Invalid browser worker-level rejection           PASS   Exit code: 1        
+W08-chromium         Browser reuse and context isolation - chromium   PASS   Exit code: 0        
+W08-chromium-cleanup Native resource cleanup                          PASS   Validation completed
+W09-chromium         Assertion failure and worker recovery - chromium PASS   Exit code: 1        
+W09-chromium-cleanup Failure resource cleanup                         PASS   Validation completed
+W08-firefox          Browser reuse and context isolation - firefox    PASS   Exit code: 0        
+W08-firefox-cleanup  Native resource cleanup                          PASS   Validation completed
+W09-firefox          Assertion failure and worker recovery - firefox  PASS   Exit code: 1        
+W09-firefox-cleanup  Failure resource cleanup                         PASS   Validation completed
+W08-webkit           Browser reuse and context isolation - webkit     PASS   Exit code: 0        
+W08-webkit-cleanup   Native resource cleanup                          PASS   Validation completed
+W09-webkit           Assertion failure and worker recovery - webkit   PASS   Exit code: 1        
+W09-webkit-cleanup   Failure resource cleanup                         PASS   Validation completed
+W10                  Full native artifacts and reporting              PASS   Exit code: 1        
+W10-report           Full artifact and report validation              PASS   Validation completed
+W11                  Failure-only artifact retention                  PASS   Exit code: 1        
+W11-report           Failure-only artifact validation                 PASS   Validation completed
+W12                  Recovery and non-interactive execution           PASS   Exit code: 0        
+W13                  Repository integrity                             PASS   Validation completed
+
+
+
+TOTAL: 25
+PASSED: 25
+FAILED: 0
+END: 2026-12-07T19:06:06.7077536+01:00
+LOG FILE: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\projectReview\terminal_output.txt
