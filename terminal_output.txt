@@ -1,30 +1,16 @@
-PS C:\Users\tp70707> git --version
-git : The term 'git' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
-At line:1 char:1
-+ git --version
-+ ~~~
-    + CategoryInfo          : ObjectNotFound: (git:String) [], CommandNotFoundException
-    + FullyQualifiedErrorId : CommandNotFoundException
- 
-PS C:\Users\tp70707> node --version
-v24.22.1
-PS C:\Users\tp70707> npm --version
-11.19.1
-PS C:\Users\tp70707> nvm --version
-nvm : The term 'nvm' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.
-At line:1 char:1
-+ nvm --version
-+ ~~~
-    + CategoryInfo          : ObjectNotFound: (nvm:String) [], CommandNotFoundException
-    + FullyQualifiedErrorId : CommandNotFoundException
- 
-PS C:\Users\tp70707> code --version
-1.144.0
-2c33b50b16c472efe58357d1d2a8a5414bc23fbf
-x64
-PS C:\Users\tp70707> where.exe node
-C:\Program Files\nodejs\node.exe
-PS C:\Users\tp70707> where.exe npm
-C:\Program Files\nodejs\npm
-C:\Program Files\nodejs\npm.cmd
-PS C:\Users\tp70707> 
+$gitPaths = @(
+    "C:\Program Files\Git\cmd\git.exe",
+    "C:\Program Files (x86)\Git\cmd\git.exe",
+    "$env:LOCALAPPDATA\Programs\Git\cmd\git.exe"
+)
+
+foreach ($gitPath in $gitPaths) {
+    if (Test-Path $gitPath) {
+        Write-Host "FOUND: $gitPath" -ForegroundColor Green
+        & $gitPath --version
+    } else {
+        Write-Host "NOT FOUND: $gitPath"
+    }
+}
+
+winget --version
