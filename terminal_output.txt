@@ -1,27 +1,25 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run quality:check
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run test:foundation -- --workers=2
 
-> playwright-automation@0.1.0 quality:check
-> npm run typecheck && npm run lint && npm run format:check && npm run deps:check
-
-
-> playwright-automation@0.1.0 typecheck
-> tsc --noEmit
+> playwright-automation@0.1.0 test:foundation
+> playwright test frameworkTests/foundation/playwright.spec.ts --workers=2
 
 
-> playwright-automation@0.1.0 lint
-> eslint "**/*.ts" --max-warnings=0
+Running 9 tests using 2 workers
 
+  ✓  1 [chromium] › frameworkTests\foundation\playwright.spec.ts:12:9 › Playwright Foundation › Browser launch and page interaction (660ms)
+  ✓  2 [chromium] › frameworkTests\foundation\playwright.spec.ts:5:9 › Playwright Foundation › Framework configuration and path alias (12ms)
+  ✓  3 [chromium] › frameworkTests\foundation\playwright.spec.ts:56:9 › Playwright Foundation › Browser context and viewport (611ms)
+  ✓  4 [firefox] › frameworkTests\foundation\playwright.spec.ts:5:9 › Playwright Foundation › Framework configuration and path alias (13ms)
+  ✓  5 [firefox] › frameworkTests\foundation\playwright.spec.ts:56:9 › Playwright Foundation › Browser context and viewport (4.8s)
+  ✓  6 [firefox] › frameworkTests\foundation\playwright.spec.ts:12:9 › Playwright Foundation › Browser launch and page interaction (5.7s)
+  ✓  7 [webkit] › frameworkTests\foundation\playwright.spec.ts:5:9 › Playwright Foundation › Framework configuration and path alias (14ms)
+  ✓  8 [webkit] › frameworkTests\foundation\playwright.spec.ts:56:9 › Playwright Foundation › Browser context and viewport (4.6s)
+  ✓  9 [webkit] › frameworkTests\foundation\playwright.spec.ts:12:9 › Playwright Foundation › Browser launch and page interaction (976ms)
 
-> playwright-automation@0.1.0 format:check
-> prettier --check "**/*.{ts,mjs,cjs}"
+  9 passed (32.2s)
 
-Checking formatting...
-All matched files use Prettier code style!
+To open last HTML report run:
 
-> playwright-automation@0.1.0 deps:check
-> depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests
+  npx playwright show-report
 
-
-✔ no dependency violations found (3 modules, 2 dependencies cruised)
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
