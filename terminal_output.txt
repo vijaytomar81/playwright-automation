@@ -1,44 +1,26 @@
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ git branch --show-current
-git status
-git remote -v
-git tag --list
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm ci
+npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+npm warn deprecated lodash.isequal@4.5.0: This package is deprecated. Use require('node:util').isDeepStrictEqual instead.
+npm warn deprecated rimraf@2.7.1: Rimraf versions prior to v4 are no longer supported
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+npm warn deprecated fstream@1.0.12: This package is no longer supported.
+npm warn deprecated node-domexception@1.0.0: Use your platform's native DOMException instead
+npm warn deprecated uuid@7.0.3: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
 
-node --version
-npm --version
-feature/phase-02-execution
-On branch feature/phase-02-execution
-Your branch is up to date with 'origin/feature/phase-02-execution'.
+added 497 packages, and audited 498 packages in 2m
 
-nothing to commit, working tree clean
-origin  https://github.com/vijaytomar81/playwright-automation.git (fetch)
-origin  https://github.com/vijaytomar81/playwright-automation.git (push)
-v0.1.0
-v24.22.1
-11.19.1
+178 packages are looking for funding
+  run `npm fund` for details
 
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ 
+7 moderate severity vulnerabilities
 
+To address issues that do not require attention, run:
+  npm audit fix
 
+To address all issues (including breaking changes), run:
+  npm audit fix --force
 
-
-npm ci
-
-if ($LASTEXITCODE -ne 0) {
-    throw "Dependency installation failed."
-}
-
-$env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT = "300000"
-npm run browser:install
-
-if ($LASTEXITCODE -ne 0) {
-    throw "Browser installation failed."
-}
-
-
-Remove-Item Env:PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT -ErrorAction SilentlyContinue
-
-
-
-
+Run `npm audit` for details.
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
