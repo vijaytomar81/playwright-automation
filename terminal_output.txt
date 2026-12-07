@@ -1,10 +1,15 @@
 $json = Get-Content -LiteralPath "results.json" -Raw | ConvertFrom-Json
 $xml = [xml](Get-Content -LiteralPath "results.xml" -Raw)
 
-Write-Host "JSON configured projects:"
-$json.config.projects | Select-Object name | Format-Table
+Write-Host "JSON report statistics:"
+$json.stats | Format-List
 
-Write-Host "JUnit executed test suites:"
+Write-Host "JUnit report statistics:"
+$xml.testsuites |
+    Select-Object tests, failures, errors, skipped |
+    Format-List
+
+Write-Host "JUnit browser project results:"
 $xml.testsuites.testsuite |
-    Select-Object name, hostname, tests, failures, errors, skipped |
+    Select-Object name, tests, failures, errors, skipped |
     Format-Table -AutoSize
