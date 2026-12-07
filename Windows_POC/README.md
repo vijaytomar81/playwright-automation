@@ -45,3 +45,28 @@ Open PowerShell in the repository root.
 - Wait for the next verification activity.
 - All source changes must originate from macOS.
 - Windows receives source changes through Git pull.
+
+## Activity B.5 - Windows browser availability and native test discovery
+
+Open PowerShell in the repository root.
+
+### Execution commands
+
+    Write-Host "`n--- Installed Playwright browsers ---"
+    npx.cmd --no-install playwright install --list
+
+    Write-Host "`n--- Native test discovery ---"
+    npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts --list
+
+    Write-Host "`n--- Repository status ---"
+    git status --short --branch
+
+### Expected results
+
+- Chromium, Firefox and WebKit browser installations listed.
+- Exactly four logical POC tests discovered.
+- All tests belong to the execution project.
+- No duplicate test registrations.
+- Repository working tree remains clean.
+
+Share the complete terminal output before proceeding.
