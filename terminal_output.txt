@@ -1,50 +1,36 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> git status --short --branch
->> git pull --ff-only
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> Write-Host "`n--- Installed Playwright browsers ---"
+>> npx.cmd --no-install playwright install --list
 >> 
->> Write-Host "`n--- Latest commit ---"
->> git log -1 --oneline
->> 
->> Write-Host "`n--- Windows POC source files ---"
->> Get-ChildItem Windows_POC -Filter *.ts -File | Select-Object Name
->> 
->> Write-Host "`n--- Node.js version ---"
->> node --version
->> 
->> Write-Host "`n--- npm version ---"
->> npm.cmd --version
->> 
->> Write-Host "`n--- Playwright version ---"
->> npx.cmd --no-install playwright --version
+>> Write-Host "`n--- Native test discovery ---"
+>> npx.cmd --no-install playwright test --config=Windows_POC/playwright.config.ts --list
 >> 
 >> Write-Host "`n--- Repository status ---"
 >> git status --short --branch
-## feature/phase-02-execution...origin/feature/phase-02-execution
-Already up to date.
+>> 
 
---- Latest commit ---
-9b542cf (HEAD -> feature/phase-02-execution, origin/feature/phase-02-execution) docs(phase-02): add Windows POC verification instructions
+--- Installed Playwright browsers ---
 
---- Windows POC source files ---
+Playwright version: 1.62.1
+  Browsers:
+    C:\Users\tp70707\AppData\Local\ms-playwright\chromium-1234
+    C:\Users\tp70707\AppData\Local\ms-playwright\chromium_headless_shell-1234
+    C:\Users\tp70707\AppData\Local\ms-playwright\ffmpeg-1011
+    C:\Users\tp70707\AppData\Local\ms-playwright\firefox-1538
+    C:\Users\tp70707\AppData\Local\ms-playwright\webkit-2336
+    C:\Users\tp70707\AppData\Local\ms-playwright\winldd-1007
+  References:
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\VJ_Playwright\node_modules\playwright-core
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\playwright-core
+    C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\node_modules\playwright-core
 
-
---- Node.js version ---
-v24.22.1
-
---- npm version ---
-11.19.1
-
---- Playwright version ---
-Version 1.62.1
+--- Native test discovery ---
+Listing tests:
+  [execution] › native-browser.spec.ts:39:5 › POC-001 - Native browser verification
+  [execution] › native-browser.spec.ts:39:5 › POC-002 - Native browser verification
+  [execution] › native-browser.spec.ts:39:5 › POC-003 - Native browser verification
+  [execution] › native-browser.spec.ts:39:5 › POC-004 - Native browser verification
+Total: 4 tests in 1 file
 
 --- Repository status ---
 ## feature/phase-02-execution...origin/feature/phase-02-execution
-Name                  
-----                  
-browser-resolution.ts 
-browser.fixture.ts    
-global-setup.ts       
-native-browser.spec.ts
-playwright.config.ts  
-
-
 PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
