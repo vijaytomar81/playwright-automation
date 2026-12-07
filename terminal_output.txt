@@ -1,27 +1,22 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run quality:check
+$directories = @(
+    "configLayer",
+    "frameworkLayer",
+    "dataLayer",
+    "automationLayer",
+    "reportingLayer",
+    "apiIntegration",
+    "frameworkTests",
+    "testData",
+    "docs/project",
+    "docs/framework",
+    "docs/guides",
+    "docs/migration"
+)
 
-> playwright-automation@0.1.0 quality:check
-> npm run typecheck && npm run lint && npm run format:check && npm run deps:check
-
-
-> playwright-automation@0.1.0 typecheck
-> tsc --noEmit
-
-
-> playwright-automation@0.1.0 lint
-> eslint "**/*.ts" --max-warnings=0
-
-
-> playwright-automation@0.1.0 format:check
-> prettier --check "**/*.{ts,mjs,cjs}"
-
-Checking formatting...
-All matched files use Prettier code style!
-
-> playwright-automation@0.1.0 deps:check
-> depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests
-
-
-  ERROR: Can't open 'frameworkLayer' for reading. Does it exist?
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+foreach ($directory in $directories) {
+    if (Test-Path -LiteralPath $directory -PathType Container) {
+        Write-Host "EXISTS:  $directory" -ForegroundColor Green
+    } else {
+        Write-Host "MISSING: $directory" -ForegroundColor Red
+    }
+}
