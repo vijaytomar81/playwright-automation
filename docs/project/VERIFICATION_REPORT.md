@@ -352,3 +352,198 @@ after final repository delivery.
 AD-072 verification: PASS.
 
 Phase 1 final user acceptance: PENDING.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+## Final Phase 1 Acceptance and Closure
+
+This section supersedes earlier pending Phase 1
+acceptance and delivery status entries.
+
+
+Phase 1 was formally accepted on 2026-12-06.
+
+- Accepted version: v0.1.0.
+- Accepted baseline commit: a9fc271.
+- PH1-015: Approved.
+- C01, C02, C03 and C04: Completed and pushed.
+- Pull request #1: Merged into main.
+- Version tag v0.1.0: Published.
+- Remote Phase 1 feature branch: Deleted.
+- Local Phase 1 feature branch: Deleted.
+- Local main synchronization: Confirmed.
+- Temporary Phase 1 review artifacts: Removed.
+- Separate ZIP delivery: Cancelled under AD-071.
+- Mandatory GitHub release: Superseded under AD-073.
+
+Phase 1 closure is complete.
+
+Previously accepted residual security risks and deferred
+integration verification remain applicable.
+
+
+The latest accepted technical regression remains the
+AD-072 verification:
+
+- Passed: 9.
+- Failed: 0.
+- Flaky: 0.
+- Skipped: 0.
+- Global errors: 0.
+- Workers: 2.
+- Duration: 3.113 seconds.
+- All four quality checks: PASS.
+
+This closure record does not represent a new technical
+test execution or security audit.
+
+### Phase 2 Verification Plan
+
+Status: Not yet executed.
+
+| Verification area | Status |
+|---|---|
+| Supported hierarchy combinations | Pending |
+| Mandatory parameter policies | Pending |
+| Optional parameter filtering | Pending |
+| Invalid parameter rejection | Pending |
+| Multiple parameter selection | Pending decision and verification |
+| Execution context integrity | Pending |
+| Lifecycle sequencing | Pending |
+| Controlled failure finalization | Pending |
+| Native discovery integration | Pending |
+| Structured inventory | Pending |
+| Execution planning | Pending |
+| Individual and multiple test selection | Pending |
+| Discovery-only execution | Pending |
+| Synthetic data-driven execution | Pending |
+| Native VS Code discovery and execution | Pending |
+| Terminal execution | Pending |
+| Artifact path contracts | Pending |
+| Framework error handling | Pending |
+| Phase 1 regression | Pending |
+| TypeScript compilation | Pending |
+| ESLint | Pending |
+| Prettier | Pending |
+| Dependency Cruiser | Pending |
+| Maximum 400-line rule | Pending |
+| Dependency baseline integrity | Pending |
+| Phase 2 formal acceptance | Pending |
+
+Full Windows, Jenkins, business integration and simultaneous
+independent-run validation remain assigned to future phases.
+
+Headed full-page screenshot behavior remains unverified.
+
+The seven accepted moderate ExcelJS-related findings
+remain subject to reassessment during Phases 3 and 4.
+
+No Phase 2 technical verification result is claimed
+by the documentation alignment activity.
+
+<!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+## Windows foundation verification — 7 December 2026
+
+### Environment and installation
+
+| Verification | Actual result |
+| --- | --- |
+| Environment | Corporate Windows laptop |
+| Repository branch | feature/phase-02-execution |
+| Remote synchronization | Up to date at initial verification |
+| Initial working tree | Clean |
+| Accepted baseline tag | v0.1.0 |
+| Node.js | 24.22.1 |
+| npm | 11.19.1 |
+| Git | 2.47.0.windows.2 |
+| Git Credential Manager | 2.6.0 |
+| VS Code | 1.144.0 x64 |
+| NVM | Not required on Windows |
+| Dependency installation | npm ci successful |
+| Packages installed | 497 |
+| Packages audited | 498 |
+| Critical vulnerabilities | 0 reported |
+| High vulnerabilities | 0 reported |
+| Moderate vulnerabilities | 7 reported |
+| Playwright | 1.62.1 |
+| Required VS Code extensions | User confirmed installed |
+| Workspace TypeScript | User confirmed 5.9.3 |
+
+The vulnerability count matches the previously accepted baseline.
+Individual advisory identities were not independently compared
+during this Windows installation.
+
+Known dependency deprecation warnings were observed.
+No dependency upgrades or audit fixes were performed.
+
+### Browser installation
+
+Browser installation completed without errors.
+Existing shared browser binaries were available.
+
+| Browser component | Installed revision |
+| --- | --- |
+| Chromium | 1234 |
+| Chromium Headless Shell | 1234 |
+| Firefox | 1538 |
+| WebKit | 2336 |
+| FFmpeg | 1011 |
+| WinLDD | 1007 |
+
+Browser availability was verified using playwright install --list.
+Actual browser launch and execution remain pending.
+
+### Initial Windows quality verification
+
+| Check | Result |
+| --- | --- |
+| TypeScript | Passed |
+| ESLint | Passed |
+| Prettier | Failed |
+| Dependency Cruiser | Not executed |
+
+All five matched source files had LF in the Git index
+and CRLF in the Windows working tree.
+
+The system Git configuration was core.autocrlf=true.
+The Prettier configuration required LF.
+No repository-level line-ending attributes existed.
+
+The root cause was confirmed through git ls-files --eol.
+The Windows working tree remained clean.
+
+### Mac correction verification
+
+AD-077 introduced repository-level line-ending attributes.
+
+The initial Mac quality verification used system Node.js 23.5.0
+and Dependency Cruiser rejected that unsupported runtime.
+The approved runtime was subsequently activated using nvm use.
+
+| Check | Result |
+| --- | --- |
+| Active Phase 2 branch | Passed |
+| Node.js 24.22.1 | Passed |
+| npm 11.19.1 | Passed |
+| TypeScript | Passed |
+| ESLint | Passed |
+| Prettier | Passed |
+| Dependency Cruiser | Passed |
+| Source file line endings | Passed; five files |
+| Expected changed files | Passed |
+| Whitespace validation | Passed |
+
+Final Mac correction verification: 10/10 checks passed.
+
+### Remaining Windows verification
+
+- Synchronize the approved correction.
+- Refresh existing Windows working tree line endings.
+- Repeat automated quality verification.
+- Verify native test discovery.
+- Execute the foundation regression across all three browsers.
+- Verify native reporting.
+- Verify VS Code Test Explorer execution.
+- Confirm repository and dependency integrity.
+
+Windows foundation verification is not yet accepted.

@@ -8,17 +8,17 @@
 | PH1-002 | VS Code setup | Completed |
 | PH1-003 | Directory structure | Completed |
 | PH1-004 | Runtime and package configuration | Completed |
-| PH1-005 | Dependency installation | Validation pending |
+| PH1-005 | Dependency installation | Completed |
 | PH1-006 | TypeScript configuration | Completed |
 | PH1-007 | Playwright foundation | Completed |
 | PH1-008 | ESLint and Prettier | Implemented |
 | PH1-009 | Dependency Cruiser | Implemented |
 | PH1-010 | Git ignore configuration | Implemented |
 | PH1-011 | Project documentation | Implemented |
-| PH1-012 | Foundation validation | In progress |
-| PH1-013 | ZIP delivery and verification | Pending |
-| PH1-014 | Final publishing | Pending |
-| PH1-015 | Phase acceptance | Pending |
+| PH1-012 | Foundation validation | Completed |
+| PH1-013 | Repository delivery preparation | Completed; ZIP delivery cancelled |
+| PH1-014 | Final publishing | Completed |
+| PH1-015 | Phase acceptance | Approved |
 
 ## Commit checkpoints
 
@@ -128,3 +128,114 @@ mandatory technical verification activities are complete.
 
 Final repository publishing and explicit acceptance
 remain pending.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+## Final Phase 1 Closure
+
+This section supersedes all earlier pending Phase 1
+delivery, commit and acceptance status entries.
+
+
+Phase 1 was formally accepted on 2026-12-06.
+
+- Accepted version: v0.1.0.
+- Accepted baseline commit: a9fc271.
+- PH1-015: Approved.
+- C01, C02, C03 and C04: Completed and pushed.
+- Pull request #1: Merged into main.
+- Version tag v0.1.0: Published.
+- Remote Phase 1 feature branch: Deleted.
+- Local Phase 1 feature branch: Deleted.
+- Local main synchronization: Confirmed.
+- Temporary Phase 1 review artifacts: Removed.
+- Separate ZIP delivery: Cancelled under AD-071.
+- Mandatory GitHub release: Superseded under AD-073.
+
+Phase 1 closure is complete.
+
+Previously accepted residual security risks and deferred
+integration verification remain applicable.
+
+
+## Phase 2 - Execution Architecture
+
+Target version: v0.2.0.
+
+Feature branch: feature/phase-02-execution.
+
+| ID | Component | Status |
+|---|---|---|
+| PH2-000 | Branch creation and documentation alignment | In progress |
+| PH2-001 | Business hierarchy | Requirements agreed; implementation pending |
+| PH2-002 | Centralized configuration | Pending |
+| PH2-003 | Execution parameters | Pending |
+| PH2-004 | Execution context | Pending |
+| PH2-005 | Execution lifecycle | Pending |
+| PH2-006 | Test discovery | Pending |
+| PH2-007 | Test inventory | Pending |
+| PH2-008 | Execution planning | Pending |
+| PH2-009 | Test selection | Pending |
+| PH2-010 | Execution modes | Pending |
+| PH2-011 | Entry point compatibility | Pending |
+| PH2-012 | Error handling | Pending |
+| PH2-013 | Automated verification | Pending |
+| PH2-014 | Documentation | In progress |
+| PH2-015 | Acceptance and delivery | Pending |
+
+These are proposed Phase 2 tracking identifiers.
+
+### Outstanding architecture
+
+- Group A: Configuration and parameters - 9 decisions.
+- Group B: Lifecycle and context - 8 decisions.
+- Group C: Discovery and planning - 9 decisions.
+- Group D: Artifacts and reporting - 7 decisions.
+
+Total: 33 pending decisions.
+
+### Proposed commit checkpoints
+
+| ID | Description | Status |
+|---|---|---|
+| C01 | Execution configuration and parameter resolution | Proposed |
+| C02 | Execution context and lifecycle | Proposed |
+| C03 | Test discovery and execution planning | Proposed |
+| C04 | Integrated verification and finalization | Proposed |
+
+Phase 2 documentation alignment may be included in the
+first implementation commit.
+
+No Phase 2 source functionality has been implemented
+or technically verified at this checkpoint.
+
+<!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+## Phase 2 — Cross-platform foundation correction
+
+### PH2-016 — Repository-level line-ending consistency
+
+- Decision: AD-077.
+- Identified during corporate Windows laptop setup.
+- Windows TypeScript and ESLint checks passed.
+- Windows Prettier check failed for all five matched source files.
+- Root cause confirmed: system core.autocrlf=true converted
+  LF repository content to CRLF in the Windows working tree.
+- The Windows working tree was clean before correction.
+- Root .gitattributes file created on macOS.
+- All five Mac source files confirmed as LF in the index
+  and working tree with the approved attributes.
+- Mac quality verification passed using Node.js 24.22.1
+  and npm 11.19.1.
+- Windows synchronization and quality re-verification pending.
+- Status: In progress.
+
+### Phase 2 decision register update
+
+P2-OD-33 is approved through AD-076.
+PCW channel group implementation remains pending.
+The remaining outstanding decision count is 32.
+
+### Windows foundation verification
+
+Windows installation and workspace configuration completed.
+Final Windows foundation acceptance remains pending.

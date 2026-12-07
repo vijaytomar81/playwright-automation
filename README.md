@@ -150,7 +150,7 @@ GitHub is the authoritative source repository.
 
 Each phase is developed on its own feature branch,
 verified, explicitly accepted, merged through a pull
-request and identified by a version tag and release.
+request and identified by a version tag.
 
 Separate cumulative ZIP delivery is discontinued.
 
@@ -182,3 +182,74 @@ on Chromium, Firefox and WebKit.
 
 No additional dependencies or custom screenshot
 utilities are required.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+## Current project status
+
+- Latest accepted version: v0.1.0.
+- Current development phase: Phase 2 - Execution Architecture.
+- Target version: v0.2.0.
+- Feature branch: feature/phase-02-execution.
+- Phase 2 implementation: Not yet started.
+
+Phase 1 was formally accepted on 2026-12-06.
+
+Git tags identify accepted framework baselines.
+Intermediate GitHub releases are not mandatory under AD-073.
+
+### Business hierarchy
+
+Business -> Brand -> Product -> Channel.
+
+
+| Business | Brand | Product | Supported channels |
+|---|---|---|---|
+| Allianz | AZO | Motor | DJ, CTM, CNF, GoCo, MSM |
+| Allianz | AZO | Home | DJ, CTM, CNF, GoCo, MSM |
+| Allianz | BRI | Motor | DJ, CTM, CNF, GoCo, MSM |
+| Partnership | AUDI | Motor | DJ |
+| Partnership | CUPRA | Motor | DJ |
+| Partnership | SEAT | Motor | DJ |
+| Partnership | SKODA | Motor | DJ |
+| Partnership | VW | Motor | DJ |
+
+The configuration contains two businesses, seven brands,
+two products, five actual channels, eight Business/Brand/Product
+combinations and twenty Business/Brand/Product/Channel combinations.
+
+Supported combinations do not imply that executable tests
+currently exist for every combination.
+
+DJ is the direct journey channel.
+
+CTM, CNF, GoCo and MSM are classified as PCW channels.
+
+PCW means Price Comparison Website.
+
+PCW is not an additional hierarchy level or an actual channel.
+
+Supporting PCW as a configurable execution group selector
+remains pending approval under P2-OD-33.
+
+Allianz supersedes LV and Partnership supersedes FERRY
+as Business names in the unified framework.
+
+Existing reference repositories remain unchanged.
+
+
+### Phase 2 scope
+
+- Configuration-driven business hierarchy.
+- Execution parameter resolution and validation.
+- Centralized execution context.
+- PreExecution and PostExecution lifecycle.
+- Native Playwright discovery.
+- Test inventory and execution planning.
+- Discovery-only and selected execution.
+- Native VS Code and terminal compatibility.
+
+Detailed implementation decisions remain subject to approval.
+
+The existing Phase 1 execution commands and dependency
+baseline remain unchanged during documentation alignment.

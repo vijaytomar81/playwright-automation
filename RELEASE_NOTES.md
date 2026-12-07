@@ -4,7 +4,7 @@
 
 ## Version 0.1.0 - Framework Foundation
 
-Release status: Candidate pending final acceptance.
+Release status: Formally accepted and tagged on 2026-12-06.
 
 ### Delivered capabilities
 
@@ -66,8 +66,8 @@ Verification timestamp: 2026-12-06T18:07:28.366Z.
 
 ### Delivery
 
-The release will be identified by Git tag v0.1.0
-after final acceptance and merge into main.
+The accepted baseline is identified by Git tag v0.1.0
+following final acceptance and merge into main.
 
 GitHub is the authoritative delivery mechanism.
 No separate ZIP delivery is required.
@@ -97,3 +97,56 @@ All four configured quality checks passed.
 
 This verification supersedes the earlier regression
 duration recorded in this release note.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+### Final Phase 1 acceptance and delivery
+
+
+Phase 1 was formally accepted on 2026-12-06.
+
+- Accepted version: v0.1.0.
+- Accepted baseline commit: a9fc271.
+- PH1-015: Approved.
+- C01, C02, C03 and C04: Completed and pushed.
+- Pull request #1: Merged into main.
+- Version tag v0.1.0: Published.
+- Remote Phase 1 feature branch: Deleted.
+- Local Phase 1 feature branch: Deleted.
+- Local main synchronization: Confirmed.
+- Temporary Phase 1 review artifacts: Removed.
+- Separate ZIP delivery: Cancelled under AD-071.
+- Mandatory GitHub release: Superseded under AD-073.
+
+Phase 1 closure is complete.
+
+Previously accepted residual security risks and deferred
+integration verification remain applicable.
+
+
+## Version 0.2.0 - Execution Architecture
+
+Status: Planned / in development.
+
+Baseline: v0.1.0.
+
+Development branch: feature/phase-02-execution.
+
+Planned capabilities:
+
+- Centralized execution configuration.
+- Business hierarchy and parameter validation.
+- Execution context and lifecycle management.
+- Native Playwright discovery and execution planning.
+- Structured discovery inventory.
+- Individual, filtered and data-driven execution.
+- Discovery-only execution.
+- VS Code and terminal compatibility.
+
+Approved Business naming changes:
+
+- LV becomes Allianz.
+- FERRY becomes Partnership.
+
+No Phase 2 functionality is claimed as implemented or
+verified by this documentation update.

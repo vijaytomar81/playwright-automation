@@ -30,7 +30,7 @@
 - Create verified intermediate commits.
 - Keep main as the accepted project baseline.
 - Merge through a reviewed pull request after phase acceptance.
-- Use VS Code and GitHub UI for Git operations.
+- Prefer VS Code and GitHub UI for Git operations. Git commands may be used when explicitly requested or agreed.
 
 <!-- PHASE1-SECURITY-BASELINE -->
 ## Phase 1 Security Governance
@@ -73,10 +73,10 @@ Approved under AD-071.
 - Maintain one feature branch per implementation phase.
 - Preserve the accepted main branch baseline.
 - Complete verification before phase acceptance.
-- Commit and push through the agreed VS Code workflow.
+- Commit and push through the agreed Git workflow.
 - Obtain explicit acceptance before merging a phase.
 - Review and merge through a pull request.
-- Create a version tag and GitHub release after merge.
+- Create the approved version tag after merge.
 - Start the next phase from the accepted main baseline.
 - Do not generate separate cumulative delivery ZIP files.
 - Keep generated reports and local review files excluded.
@@ -84,3 +84,74 @@ Approved under AD-071.
 
 This decision supersedes all earlier ZIP-based
 delivery instructions.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+## AD-073 Simplified Versioned Delivery Governance
+
+Approved on 2026-12-06.
+
+AD-073 supersedes the mandatory GitHub release requirement
+introduced under AD-071.
+
+- GitHub remains the authoritative source repository.
+- Maintain one feature branch per implementation phase.
+- Preserve main as the accepted project baseline.
+- Deliver related functionality in consolidated batches.
+- Verify implementation before committing.
+- Automatically accept successful technical checks.
+- Investigate failed checks and unexpected warnings.
+- Review expected changed files before committing.
+- Confirm the correct source and target branches.
+- Accept routine Git completion confirmations from the user.
+- Do not require screenshots or repeated commit-ID checks
+  for routine successful Git operations.
+- Investigate conflicts, unexpected changes and Git failures.
+- Obtain explicit approval for architecture, requirements,
+  dependency changes, security risk acceptance and phase acceptance.
+- Merge accepted phases through pull requests.
+- Identify accepted baselines using Git version tags.
+- Create GitHub releases only when specifically required
+  for distribution.
+- Do not generate separate cumulative ZIP packages.
+- Maintain permanent repository documentation as the
+  authoritative project record.
+- Use projectReview/ only for temporary local review artifacts.
+
+The existing technical quality and security gates remain
+mandatory.
+
+## Phase 2 Development Boundaries
+
+- Resolve outstanding architectural decisions before
+  implementing the affected functionality.
+- Preserve native Playwright execution and VS Code Test Explorer.
+- Do not introduce a replacement test runner.
+- Keep generic execution logic independent of Business,
+  Brand, Product and Channel-specific implementations.
+- Do not introduce unapproved dependencies.
+- Preserve the Phase 1 runtime and dependency baseline.
+- Use Allianz and Partnership as the approved Business names.
+- Preserve existing reference repositories.
+- Clearly distinguish approved requirements, proposals,
+  implemented functionality and verified functionality.
+
+<!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+## Cross-platform development rules
+
+Decision reference: AD-077.
+
+- Maintain repository-level line-ending rules in .gitattributes.
+- Standard text files use LF.
+- Windows .bat and .cmd files use CRLF.
+- Do not change global or system Git configuration to resolve
+  repository-specific formatting issues.
+- Preserve the approved Prettier configuration.
+- Activate the approved Node.js runtime before Mac quality checks.
+- Windows may use an existing standalone Node.js installation
+  when its Node.js and npm versions match the approved baseline.
+- Corporate Windows setup must respect applicable software,
+  network, repository access and information security policies.
+- Do not disable SSL verification or bypass corporate controls.
+- Record actual cross-platform verification results separately
+  from pending or proposed verification.

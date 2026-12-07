@@ -172,3 +172,174 @@ screenshot attachments during PostExecution.
 
 Evidence Factory integration compatibility remains
 subject to Phase 4 verification.
+
+<!-- PHASE2-DOCUMENTATION-BASELINE -->
+
+## Phase 2 - Execution Architecture
+
+Status: Requirements and architecture consolidation.
+
+### Approved business hierarchy
+
+Business -> Brand -> Product -> Channel.
+
+
+| Business | Brand | Product | Supported channels |
+|---|---|---|---|
+| Allianz | AZO | Motor | DJ, CTM, CNF, GoCo, MSM |
+| Allianz | AZO | Home | DJ, CTM, CNF, GoCo, MSM |
+| Allianz | BRI | Motor | DJ, CTM, CNF, GoCo, MSM |
+| Partnership | AUDI | Motor | DJ |
+| Partnership | CUPRA | Motor | DJ |
+| Partnership | SEAT | Motor | DJ |
+| Partnership | SKODA | Motor | DJ |
+| Partnership | VW | Motor | DJ |
+
+The configuration contains two businesses, seven brands,
+two products, five actual channels, eight Business/Brand/Product
+combinations and twenty Business/Brand/Product/Channel combinations.
+
+Supported combinations do not imply that executable tests
+currently exist for every combination.
+
+DJ is the direct journey channel.
+
+CTM, CNF, GoCo and MSM are classified as PCW channels.
+
+PCW means Price Comparison Website.
+
+PCW is not an additional hierarchy level or an actual channel.
+
+Supporting PCW as a configurable execution group selector
+remains pending approval under P2-OD-33.
+
+Allianz supersedes LV and Partnership supersedes FERRY
+as Business names in the unified framework.
+
+Existing reference repositories remain unchanged.
+
+
+### Approved architectural principles
+
+- Maintain one unified configuration-driven framework.
+- Separate configuration values, types and generic processing.
+- Do not create separate business-specific execution engines.
+- Configure mandatory hierarchy parameters independently.
+- Apply every supplied hierarchy filter.
+- Omitted optional parameters do not restrict execution scope.
+- Reject unsupported hierarchy combinations.
+- Resolve test hierarchy explicitly rather than parsing test titles.
+- Use actual discovered tests as the basis for execution planning.
+- Delegate test scheduling and execution to native Playwright.
+- Preserve native VS Code discovery and individual execution.
+- Prepare discovery-dependent data before test declarations.
+- Maintain centralized execution information and artifact paths.
+- Avoid unsafe shared mutable execution state.
+- Preserve native Playwright JSON as the authoritative
+  technical execution result source.
+- Perform business Excel reporting during PostExecution.
+- Preserve selected-scope non-executed instances and reasons.
+- Exclude tests outside the selected scope from its reporting.
+- Support controlled finalization after successful and
+  unsuccessful execution.
+
+### Target logical lifecycle
+
+1. Configuration and parameter resolution.
+2. Parameter and hierarchy validation.
+3. Execution context initialization.
+4. PreExecution preparation.
+5. Native Playwright discovery.
+6. Test inventory and execution planning.
+7. Native Playwright execution, unless discovery-only.
+8. Applicable finalization and PostExecution processing.
+
+This is the logical target lifecycle.
+
+The exact native VS Code and terminal integration mechanisms
+remain subject to architectural approval.
+
+Playwright globalSetup alone is insufficient for preparing
+data needed during test declaration and discovery.
+
+### Proposed context boundaries
+
+- Execution context: Run identity, requested parameters,
+  resolved scope, effective settings and artifact locations.
+- Worker context: Worker identity and future isolated resources.
+- Test context: Actual hierarchy, test identity and attempt information.
+
+Exact context definitions and propagation mechanisms are pending.
+
+A multi-brand or multi-channel execution must not depend on
+one mutable global Brand or Channel value.
+
+### Future layer compatibility
+
+Phase 3 will implement schema-driven data generation,
+validation and typed data access.
+
+Phase 4 will implement Evidence Factory reporting and
+complete result reconciliation.
+
+Phase 5 will implement independent simultaneous-run
+isolation and worker resource management.
+
+Phase 6 will integrate business automation.
+
+Phase 7 will integrate Jenkins.
+
+Phase 8 will complete final cross-platform validation.
+
+### Proposed Phase 2 source organization
+
+- configLayer/execution/
+- frameworkLayer/execution/parameters/
+- frameworkLayer/execution/context/
+- frameworkLayer/execution/lifecycle/
+- frameworkLayer/execution/discovery/
+- frameworkLayer/execution/planning/
+- frameworkLayer/execution/errors/
+- frameworkLayer/execution/artifacts/
+- frameworkTests/execution/
+
+This folder organization is a proposal only.
+
+Final source files and directory boundaries will be approved
+after resolving the outstanding architectural decisions.
+
+<!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+## Phase 2 — Approved architectural refinements
+
+### Configurable channel groups
+
+AD-076 approves PCW as a configurable execution selector resolving
+CTM, CNF, GoCo and MSM.
+
+Channel groups do not introduce another hierarchy level.
+Discovery, execution planning, Data Layer and Reporting Layer
+operate on resolved actual channels.
+
+Group expansion must respect configured hierarchy combinations
+and must not produce duplicate combinations.
+
+Implementation remains pending.
+
+### Cross-platform source consistency
+
+AD-077 establishes repository-level line-ending management
+through the root .gitattributes file.
+
+| File category | Working tree line ending |
+| --- | --- |
+| Standard text files | LF |
+| Windows batch files (.bat) | CRLF |
+| Windows command files (.cmd) | CRLF |
+
+Git attributes provide consistent checkout behaviour across
+macOS, Windows and Linux without requiring global Git changes.
+
+Prettier continues to enforce LF for supported source files.
+
+The configuration is implemented and verified on macOS.
+Windows verification remains pending.
