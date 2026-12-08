@@ -1,0 +1,5 @@
+set -o pipefail
+
+sed -n '/^($/,/^)$/{p;}' terminal_output.txt |
+    bash 2>&1 |
+    tee ../C01_WINDOWS_VERIFICATION_OUTPUT.txt
