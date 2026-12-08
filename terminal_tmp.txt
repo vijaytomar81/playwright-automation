@@ -3,3 +3,16 @@ set -o pipefail
 sed -n '/^($/,/^)$/{p;}' terminal_output.txt |
     bash 2>&1 |
     tee ../C01_WINDOWS_VERIFICATION_OUTPUT.txt
+
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> set -o pipefail
+Set-Variable : Cannot bind parameter 'Option'. Cannot convert value "pipefail" to type "System.Management.Automation.ScopedItemOptions". Error: "Unable to match the identifier name pipefail to a 
+valid enumerator name. Specify one of the following enumerator names and try again:
+None, ReadOnly, Constant, Private, AllScope, Unspecified"
+At line:1 char:8
++ set -o pipefail
++        ~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (:) [Set-Variable], ParameterBindingException
+    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.SetVariableCommand
+ 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
