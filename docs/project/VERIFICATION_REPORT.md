@@ -1850,3 +1850,108 @@ remain unchanged.
 
 Phase 3 through Phase 8 delivery boundaries remain
 unchanged.
+
+<!-- PHASE2-C01-CROSS-PLATFORM-ACCEPTANCE -->
+
+## Phase 2 - C01 final cross-platform verification
+
+Verification date: 2026-12-08.
+
+### Repository traceability
+
+- Permanent implementation commit: `58f1130`.
+- Windows verification baseline: `9ab07d1`.
+- Repository continuity verification baseline: `a34dfd8`.
+- Branch: `feature/phase-02-execution`.
+- Framework implementation, component tests, dependencies
+  and authoritative documentation remained unchanged
+  across the verified baselines.
+- Operational communication and Git guidance changes were
+  excluded from the implementation continuity comparison.
+
+### Cross-platform verification results
+
+| Verification                     | macOS   | Windows |
+| -------------------------------- | ------- | ------- |
+| Node.js 24.22.1                  | Passed  | Passed  |
+| npm 11.19.1                      | Passed  | Passed  |
+| Playwright 1.62.1                | Passed  | Passed  |
+| TypeScript 5.9.3                 | Passed  | Passed  |
+| Implementation inventory         | 12/12   | 12/12   |
+| Component test file inventory    | 6/6     | 6/6     |
+| Mandatory file-length compliance | 18/18   | 18/18   |
+| TypeScript type checking         | Passed  | Passed  |
+| ESLint                           | Passed  | Passed  |
+| Prettier                         | Passed  | Passed  |
+| Dependency Cruiser               | Passed  | Passed  |
+| Dependency violations            | 0       | 0       |
+| Component test discovery         | 94      | 94      |
+| Component test execution         | 94/94   | 94/94   |
+| Chromium foundation regression   | 3/3     | 3/3     |
+| Firefox foundation regression    | 3/3     | 3/3     |
+| WebKit foundation regression     | 3/3     | 3/3     |
+| Total successful test executions | 103/103 | 103/103 |
+| Failed tests                     | 0       | 0       |
+| Skipped tests                    | 0       | 0       |
+
+Combined successful test executions: 206/206.
+
+Dependency Cruiser verified 21 modules and 60 dependencies
+on each platform without dependency violations.
+
+Windows additionally verified LF line endings for all
+18 new TypeScript files in the Git index and working tree.
+
+### Observed execution durations
+
+| Test suite            | macOS       | Windows      |
+| --------------------- | ----------- | ------------ |
+| Component tests       | 834 ms      | 2.3 seconds  |
+| Foundation regression | 3.8 seconds | 20.3 seconds |
+
+Both platforms used one worker.
+
+These durations are observational and do not constitute
+a controlled performance benchmark or acceptance threshold.
+
+### Verification execution observations
+
+The initial Windows verification attempt encountered
+PowerShell incompatibility with Bash-specific commands.
+
+A subsequent script extraction attempt terminated early
+because a nested closing parenthesis was interpreted as
+the end of the verification command block.
+
+Both operational issues were resolved using Git Bash
+and section-based extraction with Bash syntax validation.
+
+No framework source corrections or dependency changes
+were required.
+
+### Final acceptance
+
+- All C01 component verification criteria satisfied.
+- All four mandatory quality gates passed on both platforms.
+- All nine existing foundation executions preserved
+  on each platform.
+- All 15 engineering principles accepted within C01 scope.
+- All 23 component-level verified requirements retain
+  their verified disposition.
+- The 11 partially implemented requirements retain
+  their partial disposition.
+- Repository implementation continuity verified.
+- No outstanding C01 implementation or verification blockers.
+
+C01 technical implementation and cross-platform verification
+are accepted.
+
+Formal checkpoint delivery closure requires completion
+and publication of the final documentation updates.
+
+Native execution context, lifecycle integration, browser
+fixture integration, discovery orchestration and integrated
+Phase 2 acceptance remain within subsequent checkpoints.
+
+This acceptance does not constitute complete Phase 2
+acceptance or publication of release v0.2.0.
