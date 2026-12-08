@@ -1,32 +1,15 @@
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ git status --short --branch
-## feature/phase-02-execution...origin/feature/phase-02-execution [behind 3]
- D Windows_POC/ACTIVITY_C6.md
- D Windows_POC/README.md
- D Windows_POC/browser-resolution.ts
- D Windows_POC/browser.fixture.ts
- D Windows_POC/context-isolation.spec.ts
- D Windows_POC/context-lifecycle.fixture.ts
- D Windows_POC/failure-cleanup.spec.ts
- D Windows_POC/global-setup.ts
- D Windows_POC/native-artifacts-retention.config.ts
- D Windows_POC/native-artifacts.config.ts
- D Windows_POC/native-artifacts.spec.ts
- D Windows_POC/native-browser.spec.ts
- D Windows_POC/playwright.config.ts
- D Windows_POC/run-verification.ps1
- D Windows_POC/validate-cleanup.ps1
- D Windows_POC/validate-reports.ps1
- D Windows_POC/validate-repository.ps1
+printf '\n--- Remaining directory contents ---\n'
+ls -la Windows_POC
 
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ git log -1 --online
-fatal: unrecognized argument: --online
+printf '\n--- Remaining files and subdirectories ---\n'
+find Windows_POC -maxdepth 2 -print
 
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ git log -1 --oneline
-5cdd5c5 (HEAD -> feature/phase-02-execution) docs: add Activity C.6 Windows execution instructions
+printf '\n--- Ignored and untracked POC contents ---\n'
+git status --short --ignored -- Windows_POC
 
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ ls -ld Windows_POC
-drwxr-xr-x 1 tp70707 1049089 0 Dec  8 09:44 Windows_POC/
+printf '\n--- Check Git index lock ---\n'
+if [ -f .git/index.lock ]; then
+  echo "Git index lock exists"
+else
+  echo "No Git index lock"
+fi
