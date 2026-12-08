@@ -515,3 +515,211 @@ Historical verification records remain preserved.
 
 No functional scope, dependency baseline or approved
 implementation checkpoint allocation has changed.
+
+<!-- PHASE2-C01-CHANGE-STATUS -->
+
+## Milestone 2.1 - C01 implementation change disposition
+
+Implementation and verification date: 8 December 2026.
+
+Checkpoint: C01 - Configuration and parameter resolution.
+
+Implementation status: Completed.
+
+Component verification status: Passed on macOS.
+
+Repository delivery status: In progress.
+
+### Phase 2 change tracker updates
+
+| Change ID | Component                 | Current disposition                                                |
+| --------- | ------------------------- | ------------------------------------------------------------------ |
+| PH2-001   | Business hierarchy        | Implemented and component verified                                 |
+| PH2-002   | Centralized configuration | Implemented and component verified                                 |
+| PH2-003   | Parameter resolution      | Implemented and component verified                                 |
+| PH2-010   | Execution modes           | Mode resolution implemented; native integration pending            |
+| PH2-012   | Framework error handling  | Foundational error contract implemented; runtime reporting pending |
+| PH2-013   | Automated verification    | C01 component and foundation regression verification completed     |
+| PH2-014   | Documentation             | C01 authoritative documentation updates in progress                |
+| PH2-015   | Phase acceptance          | Pending integrated Phase 2 verification and acceptance             |
+
+The above dispositions supersede earlier statuses only
+within the applicable C01 implementation scope.
+
+All other change tracker entries retain their existing
+implementation allocation and verification status.
+
+### Approved architectural changes
+
+| Decision | Change                                                                         | Implementation status    |
+| -------- | ------------------------------------------------------------------------------ | ------------------------ |
+| AD-090   | Dedicated browser configuration                                                | Implemented and verified |
+| AD-091   | Shared parameter resolution utilities and applicable channel-group diagnostics | Implemented and verified |
+| AD-092   | Focused component test organization                                            | Implemented and verified |
+
+All three decisions were explicitly approved before
+their respective implementation activities.
+
+No additional functional requirements or delivery
+checkpoint changes were introduced.
+
+### Implemented configuration components
+
+| File                                        | Status      |
+| ------------------------------------------- | ----------- |
+| configLayer/execution/execution.types.ts    | Implemented |
+| configLayer/execution/hierarchy.config.ts   | Implemented |
+| configLayer/execution/environment.config.ts | Implemented |
+| configLayer/execution/browser.config.ts     | Implemented |
+| configLayer/execution/execution.config.ts   | Implemented |
+
+### Implemented framework components
+
+| File                                                        | Status      |
+| ----------------------------------------------------------- | ----------- |
+| frameworkLayer/execution/parameters/parameter.types.ts      | Implemented |
+| frameworkLayer/execution/parameters/parameter-resolver.ts   | Implemented |
+| frameworkLayer/execution/parameters/hierarchy-resolver.ts   | Implemented |
+| frameworkLayer/execution/parameters/environment-resolver.ts | Implemented |
+| frameworkLayer/execution/parameters/browser-resolver.ts     | Implemented |
+| frameworkLayer/execution/parameters/parameter-utils.ts      | Implemented |
+| frameworkLayer/execution/errors/framework-error.ts          | Implemented |
+
+Total implementation source files: 12.
+
+### Implemented component verification
+
+All component verification files are located under:
+
+    frameworkTests/execution/parameters/
+
+| File                          | Tests | Result |
+| ----------------------------- | ----: | ------ |
+| browser-resolver.spec.ts      |    22 | Passed |
+| environment-resolver.spec.ts  |    20 | Passed |
+| hierarchy-resolver.spec.ts    |    21 | Passed |
+| hierarchy-diagnostics.spec.ts |     3 | Passed |
+| parameter-resolver.spec.ts    |    22 | Passed |
+| parameter-utils.spec.ts       |     6 | Passed |
+| Total                         |    94 | Passed |
+
+Total component verification files: 6.
+
+Total new TypeScript files: 18.
+
+### Engineering findings and corrective actions
+
+| Finding                                                        | Corrective action                           | Status   |
+| -------------------------------------------------------------- | ------------------------------------------- | -------- |
+| Duplicated parameter precedence and canonical resolution logic | AD-091 shared parameter utilities           | Resolved |
+| Incomplete channel-group diagnostic alternatives               | AD-091 applicable group resolution          | Resolved |
+| Hierarchy resolver test file exceeded 400 lines                | AD-092 dedicated hierarchy diagnostic tests | Resolved |
+| Consolidated parameter resolver test file exceeded 400 lines   | AD-092 dedicated parameter utility tests    | Resolved |
+
+The hierarchy resolver test file was reduced from
+435 lines to 357 lines.
+
+The consolidated parameter resolver test file was
+reduced from 431 lines to 385 lines.
+
+All existing test scenarios were preserved.
+
+All applicable engineering principles EP-01 through
+EP-15 were reviewed and accepted within the C01 scope.
+
+No unresolved C01 engineering compliance findings
+remain from the completed review.
+
+### Repository structural changes
+
+frameworkLayer/.gitkeep was removed because permanent
+framework source files now preserve the directory.
+
+This removal follows the approved AD-078 directory
+preservation policy.
+
+Other directory placeholders remain unchanged.
+
+### Consolidated verification status
+
+| Verification activity            | Result             |
+| -------------------------------- | ------------------ |
+| TypeScript type checking         | Passed             |
+| ESLint                           | Passed             |
+| Prettier                         | Passed             |
+| Dependency Cruiser               | Passed             |
+| Mandatory 400-line limit         | 18 of 18 compliant |
+| Component test discovery         | 94 of 94           |
+| Component test execution         | 94 of 94 passed    |
+| Foundation regression            | 9 of 9 passed      |
+| Total successful test executions | 103 of 103         |
+| Failed tests                     | 0                  |
+| Skipped tests                    | 0                  |
+| Requirements traceability        | Completed          |
+| Engineering compliance review    | Completed          |
+
+Detailed verification evidence is maintained in
+VERIFICATION_REPORT.md.
+
+### Outstanding implementation and verification
+
+The following activities remain assigned to the
+applicable subsequent checkpoints:
+
+- Runtime input collection and environment variable binding.
+- Complete runtime configuration validation.
+- Operation-specific mandatory parameter enforcement.
+- Discovery-time initialization.
+- Immutable run, worker and test contexts.
+- Native browser fixtures and test-case browser overrides.
+- Actual runtime browser identification.
+- Run-specific artifact path resolution.
+- Structured runtime error reporting.
+- Discovery inventory and discovery-only operation.
+- Test selection and execution planning.
+- Controlled finalization.
+- Native reporting and artifact integration.
+- Permanent Windows verification.
+- Integrated Phase 2 acceptance.
+
+Dependency-direction compliance remains subject to
+architectural review.
+
+The existing automated dependency verification checks
+circular and unresolved dependencies.
+
+No additional automated dependency-direction enforcement
+is introduced during C01.
+
+### Remaining C01 delivery activities
+
+- Complete authoritative documentation updates.
+- Perform consolidated documentation verification.
+- Verify repository quality gates.
+- Stage and validate intended checkpoint changes.
+- Commit and push C01 to the Phase 2 feature branch.
+- Confirm successful repository delivery.
+
+C01 repository delivery closure remains pending until
+these activities have been completed.
+
+### Scope and baseline preservation
+
+No approved dependency versions or path aliases
+are changed.
+
+The existing Phase 1 native Playwright configuration
+and foundation verification remain unchanged.
+
+No business-specific execution engine, replacement
+Playwright runner or custom browser resource manager
+is introduced.
+
+The approved C02, C03 and C04 implementation boundaries
+remain unchanged.
+
+Phase 3 through Phase 8 delivery boundaries remain
+unchanged.
+
+C01 component verification does not constitute complete
+Phase 2 acceptance.

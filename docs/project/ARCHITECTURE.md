@@ -1141,3 +1141,321 @@ execution mechanism is introduced.
 
 All existing phase boundaries and acceptance criteria
 remain applicable.
+
+<!-- PHASE2-C01-IMPLEMENTED-ARCHITECTURE -->
+
+## Milestone 2.1 - Implemented execution configuration architecture
+
+Implementation and component verification date: 8 December 2026.
+
+Checkpoint: C01.
+
+This section supplements the approved Milestone 2.0.3
+architecture and supersedes its C01 source inventory where
+affected by AD-090, AD-091 and AD-092.
+
+### Approved architectural refinements
+
+- AD-090 - Dedicated browser configuration.
+- AD-091 - Shared parameter resolution utilities and
+  applicable channel-group diagnostics.
+- AD-092 - Focused component test organization.
+
+### Implemented C01 source organization
+
+    configLayer/
+        execution/
+            execution.types.ts
+            hierarchy.config.ts
+            environment.config.ts
+            browser.config.ts
+            execution.config.ts
+
+    frameworkLayer/
+        execution/
+            parameters/
+                parameter.types.ts
+                parameter-resolver.ts
+                hierarchy-resolver.ts
+                environment-resolver.ts
+                browser-resolver.ts
+                parameter-utils.ts
+            errors/
+                framework-error.ts
+
+Total implementation source files: 12.
+
+### Configuration component responsibilities
+
+| File                  | Responsibility                                                              |
+| --------------------- | --------------------------------------------------------------------------- |
+| execution.types.ts    | Authoritative configuration contracts and shared configuration types        |
+| hierarchy.config.ts   | Supported business hierarchy and configurable channel groups                |
+| environment.config.ts | Supported environment definitions                                           |
+| browser.config.ts     | Supported browsers and configurable default browser                         |
+| execution.config.ts   | Mandatory hierarchy policies, hierarchy defaults and default execution mode |
+
+Configuration components remain independently maintained.
+
+The execution configuration does not aggregate hierarchy,
+environment or browser configuration.
+
+The consuming parameter resolver composes the applicable
+configuration components.
+
+Configuration contracts remain independent of framework
+runtime implementation.
+
+Browser names reuse the applicable native Playwright
+public type rather than introducing an independent
+browser-name type definition.
+
+The dedicated browser configuration provides a focused
+ownership boundary for browser-related settings.
+
+Browser version pinning, browser distribution channels
+and additional launch policies are not implemented in C01.
+
+### Parameter component responsibilities
+
+| File                    | Responsibility                                                               |
+| ----------------------- | ---------------------------------------------------------------------------- |
+| parameter.types.ts      | Raw inputs, parameter sources, resolved values and hierarchy scope contracts |
+| parameter-resolver.ts   | Composition and coordination of execution parameter resolution               |
+| hierarchy-resolver.ts   | Hierarchy resolution, filtering, channel groups and relationship validation  |
+| environment-resolver.ts | Environment resolution and validation                                        |
+| browser-resolver.ts     | Execution-level browser fallback resolution and validation                   |
+| parameter-utils.ts      | Shared input precedence and canonical value resolution                       |
+
+The parameter resolver supports injected configuration
+for independent component verification and configuration-driven
+extension.
+
+Shared parameter utilities centralize:
+
+- Explicit input, environment input and fallback precedence.
+- Preservation of supplied empty and whitespace-only inputs.
+- Parameter source attribution.
+- Whitespace normalization.
+- Case-insensitive canonical value resolution.
+
+Domain-specific validation remains within the responsible
+resolver components.
+
+Mandatory hierarchy validation occurs before applying
+configuration defaults.
+
+Invalid supplied values are rejected rather than silently
+replaced by lower-precedence values.
+
+### Implemented hierarchy resolution
+
+The approved hierarchy contains:
+
+- Two businesses.
+- Seven brands.
+- Two products.
+- Five actual channels.
+- Eight Business/Brand/Product combinations.
+- Twenty Business/Brand/Product/Channel combinations.
+
+Business and Brand are mandatory by default.
+
+Product and Channel are optional by default.
+
+Every mandatory flag remains independently configurable.
+
+Omitted optional parameters without configured defaults
+do not restrict the resolved hierarchy scope.
+
+Lower-level selection remains supported when higher-level
+parameters are optional and omitted.
+
+PCW expands to CTM, CNF, GoCo and MSM within applicable
+configured hierarchy combinations.
+
+Channel groups do not become actual channel values in
+resolved hierarchy combinations.
+
+Relationship diagnostics identify applicable configured
+ownership and valid alternatives.
+
+Channel-group alternatives are included only when at least
+one group member is applicable to the current hierarchy scope.
+
+Groups without any configured actual channel members
+are not accepted as valid channel selectors.
+
+### Environment and browser resolution
+
+Supported environments are DEV, TEST, UAT, DEMO and NFT.
+
+Environment definitions are centrally extensible.
+
+Environment resolution supports required and optional
+operation policies without silently applying an environment
+fallback.
+
+Application, authentication and API configuration contracts
+are available for applicable future integration.
+
+Actual environment-specific application settings and
+credentials are not introduced in C01.
+
+Supported browsers are chromium, firefox and webkit.
+
+The configured default browser is chromium.
+
+Execution-level browser precedence is:
+
+1. Explicit execution browser input.
+2. Environment browser input.
+3. Configured default browser.
+
+Test-case browser override integration remains within C02.
+
+Actual runtime browser identification remains subject to
+native fixture and execution integration.
+
+### Execution mode resolution
+
+The supported modes are discovery and execution.
+
+The configured default mode is execution.
+
+Mode resolution shares the common parameter precedence
+and canonical value resolution mechanisms.
+
+Actual discovery-only execution and complete discovery
+coordination remain within C03.
+
+### Structured framework error foundation
+
+framework-error.ts owns the foundational FrameworkError
+contract.
+
+The contract extends the native Error type and preserves
+native error behaviour and optional cause information.
+
+Framework errors contain:
+
+- Error category.
+- Error code.
+- Human-readable message.
+- Read-only structured diagnostic details.
+
+Diagnostic details are copied and protected against
+unintended mutation.
+
+Run identity, timestamps, console diagnostics and applicable
+JSON and log artifacts remain responsibilities of subsequent
+runtime error reporting integration.
+
+### Immutability and dependency boundaries
+
+Configuration values and resolved parameter results are
+protected against unintended mutation.
+
+Configuration and parameter contracts use read-only types.
+
+Applicable nested configuration collections and resolved
+hierarchy combinations are frozen.
+
+Parameter components consume configuration contracts,
+shared parameter utilities and the foundational error contract.
+
+No dependency on lifecycle, discovery, planning, reporting
+or business test implementation is introduced.
+
+The existing approved architectural dependency direction
+remains unchanged.
+
+### Implemented C01 automated verification organization
+
+    frameworkTests/
+        execution/
+            parameters/
+                browser-resolver.spec.ts
+                environment-resolver.spec.ts
+                hierarchy-resolver.spec.ts
+                hierarchy-diagnostics.spec.ts
+                parameter-resolver.spec.ts
+                parameter-utils.spec.ts
+
+| Test component                    | Logical tests |
+| --------------------------------- | ------------: |
+| Browser resolution                |            22 |
+| Environment resolution            |            20 |
+| Hierarchy resolution              |            21 |
+| Hierarchy diagnostics             |             3 |
+| Consolidated parameter resolution |            22 |
+| Shared parameter utilities        |             6 |
+| Total                             |            94 |
+
+Dedicated hierarchy diagnostic and parameter utility test
+files preserve focused responsibilities and compliance with
+the mandatory 400-line limit.
+
+All 94 component tests and all nine existing foundation
+test executions passed on macOS.
+
+All 18 implementation and verification files comply with
+the mandatory source-file length limit.
+
+All four mandatory quality gates passed.
+
+Applicable engineering principles EP-01 through EP-15
+were reviewed and accepted within the C01 scope.
+
+Detailed verification evidence is maintained in
+VERIFICATION_REPORT.md.
+
+### Repository structure
+
+frameworkLayer/.gitkeep is removed because permanent
+framework source files now preserve the directory.
+
+Other applicable directory placeholders remain unchanged.
+
+### Implementation boundaries and outstanding integration
+
+C01 establishes configuration and parameter resolution
+components rather than a complete execution architecture.
+
+The existing native three-project Playwright foundation
+remains unchanged until C02.
+
+Outstanding integration includes:
+
+- Runtime input collection and environment variable binding.
+- Operation-specific mandatory parameter enforcement.
+- Complete runtime configuration validation.
+- Discovery-time initialization.
+- Invalid execution browser handling across discovery
+  and execution entry points.
+- Immutable run, worker and test contexts.
+- Native browser fixtures and test-case browser overrides.
+- Run-specific artifact paths.
+- Structured runtime error reporting.
+- Discovery inventory, selection and execution planning.
+- Controlled finalization.
+- Permanent Windows and integrated Phase 2 verification.
+
+Dependency Cruiser verifies circular and unresolved
+dependencies. Detailed dependency-direction compliance
+continues to require architectural review.
+
+No additional automated dependency-direction enforcement
+is introduced in C01.
+
+### Scope preservation
+
+No functional requirements, dependencies, path aliases
+or implementation checkpoint allocations are changed.
+
+The C02, C03 and C04 source allocations remain applicable.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+C01 component verification does not constitute complete
+Phase 2 acceptance.

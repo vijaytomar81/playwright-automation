@@ -502,3 +502,199 @@ standards.
 
 Permanent Phase 2 implementation, integrated verification
 and acceptance remain pending.
+
+<!-- PHASE2-C01-EXECUTION-CONFIGURATION -->
+
+## Phase 2 - Execution configuration and parameter resolution
+
+Checkpoint: C01.
+
+Implementation and component verification completed
+on 8 December 2026.
+
+Repository delivery closure remains in progress.
+
+### Implemented capabilities
+
+- Centralized, typed and immutable execution configuration.
+- Configuration-driven business hierarchy.
+- Independently configurable mandatory hierarchy parameters.
+- Hierarchy parameter normalization and validation.
+- Configurable channel-group resolution.
+- Parent-child relationship validation.
+- Actionable hierarchy ownership and alternative diagnostics.
+- Centrally extensible environment configuration.
+- Configurable execution browser fallback.
+- Discovery and Execution mode resolution.
+- Shared parameter resolution utilities.
+- Foundational structured framework errors.
+
+### Configuration locations
+
+| Configuration file                          | Responsibility                                  |
+| ------------------------------------------- | ----------------------------------------------- |
+| configLayer/execution/execution.types.ts    | Shared configuration contracts                  |
+| configLayer/execution/hierarchy.config.ts   | Business hierarchy and channel groups           |
+| configLayer/execution/environment.config.ts | Supported environments                          |
+| configLayer/execution/browser.config.ts     | Supported browsers and default browser          |
+| configLayer/execution/execution.config.ts   | Mandatory policies, defaults and execution mode |
+
+Configuration components are maintained independently
+and composed by the execution parameter resolver.
+
+### Supported business hierarchy
+
+| Business    | Brand | Product | Channels                |
+| ----------- | ----- | ------- | ----------------------- |
+| Allianz     | AZO   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | AZO   | Home    | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | BRI   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Partnership | AUDI  | Motor   | DJ                      |
+| Partnership | CUPRA | Motor   | DJ                      |
+| Partnership | SEAT  | Motor   | DJ                      |
+| Partnership | SKODA | Motor   | DJ                      |
+| Partnership | VW    | Motor   | DJ                      |
+
+The configuration supports twenty valid
+Business/Brand/Product/Channel combinations.
+
+Supported combinations do not imply that business
+automation tests currently exist for every combination.
+
+PCW is a configurable channel-group selector covering
+CTM, CNF, GoCo and MSM.
+
+PCW is not an actual channel or an additional
+business hierarchy level.
+
+### Default execution parameter policies
+
+| Parameter   | Default policy                              |
+| ----------- | ------------------------------------------- |
+| Business    | Mandatory                                   |
+| Brand       | Mandatory                                   |
+| Product     | Optional                                    |
+| Channel     | Optional                                    |
+| Environment | Required for applicable business operations |
+| Browser     | Chromium                                    |
+| Mode        | Execution                                   |
+
+Each hierarchy mandatory flag is independently configurable.
+
+Parameter precedence:
+
+1. Explicit input.
+2. Environment input.
+3. Configured default, where applicable.
+
+Configuration defaults cannot satisfy mandatory
+hierarchy parameters.
+
+Supplied parameter values are trimmed and resolved
+case-insensitively to their canonical configured values.
+
+Invalid values are rejected rather than silently corrected.
+
+### Supported environments
+
+- DEV
+- TEST
+- UAT
+- DEMO
+- NFT
+
+Environment definitions are centrally extensible.
+
+No environment is silently selected as a fallback.
+
+Environment-specific application, authentication and
+API settings remain subject to applicable integration.
+
+### Supported browsers
+
+- Chromium
+- Firefox
+- WebKit
+
+The configured execution browser fallback is Chromium.
+
+Supported browsers and the default browser are maintained
+in the dedicated browser configuration component.
+
+Test-case browser override integration and actual runtime
+browser identification remain within C02.
+
+### Component verification
+
+Run the browser-independent C01 component tests using:
+
+    npx --no-install playwright test \
+        frameworkTests/execution/parameters \
+        --project=chromium --reporter=list
+
+Run the existing three-browser foundation regression using:
+
+    npm run test:foundation
+
+Run all mandatory quality gates using:
+
+    npm run quality:check
+
+### Latest C01 verification results
+
+| Verification activity            | Result                        |
+| -------------------------------- | ----------------------------- |
+| Component tests                  | 94 of 94 passed               |
+| Foundation regression            | 9 of 9 passed                 |
+| Total successful test executions | 103 of 103                    |
+| Failed or skipped tests          | 0                             |
+| Mandatory quality gates          | 4 of 4 passed                 |
+| Maximum 400-line file limit      | 18 of 18 compliant            |
+| Engineering compliance           | Satisfactory within C01 scope |
+
+Permanent C01 implementation verification was performed
+on macOS.
+
+Permanent Windows and integrated Phase 2 verification
+remain outstanding.
+
+### Current implementation boundaries
+
+C01 provides configuration and parameter resolution
+components.
+
+The existing native Playwright execution commands,
+three-browser project configuration and foundation
+verification remain unchanged.
+
+Business execution parameters are not yet connected
+to native Playwright runtime entry points.
+
+Discovery-only mode resolution is implemented, but actual
+discovery-only operation is not yet integrated.
+
+The subsequent checkpoints will implement:
+
+- C02 - Execution context, lifecycle and native fixtures.
+- C03 - Discovery, selection, planning and reporter integration.
+- C04 - Integrated verification and Phase 2 acceptance.
+
+No additional dependencies or TypeScript path aliases
+have been introduced.
+
+The Phase 2 target release remains v0.2.0.
+
+### Authoritative project documentation
+
+- [Project instructions](docs/project/PROJECT_INSTRUCTIONS.md)
+- [Requirements](docs/project/REQUIREMENTS.md)
+- [Architecture](docs/project/ARCHITECTURE.md)
+- [Decision log](docs/project/DECISION_LOG.md)
+- [Delivery plan](docs/project/DELIVERY_PLAN.md)
+- [Change tracker](docs/project/CHANGE_TRACKER.md)
+- [Verification report](docs/project/VERIFICATION_REPORT.md)
+- [Release notes](RELEASE_NOTES.md)
+
+Detailed architectural decisions, requirements,
+implementation status and verification evidence are
+maintained in the authoritative project documentation.

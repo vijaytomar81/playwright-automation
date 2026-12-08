@@ -390,3 +390,160 @@ acceptance remain pending.
 
 This is an unreleased development governance refinement,
 not a new accepted framework release.
+
+<!-- PHASE2-C01-RELEASE-NOTES -->
+
+## v0.2.0 - Phase 2 execution framework
+
+Release status: Unreleased.
+
+### C01 - Configuration and parameter resolution
+
+Implementation and component verification completed:
+8 December 2026.
+
+Repository delivery closure remains in progress.
+
+### Added
+
+- Centralized execution configuration contracts.
+- Configuration-driven Business, Brand, Product and
+  Channel hierarchy.
+- Twenty supported business hierarchy combinations.
+- Independently configurable mandatory hierarchy policies.
+- Configurable PCW channel-group resolution.
+- Dedicated environment configuration.
+- Dedicated browser configuration.
+- Configurable execution mode.
+- Typed raw and resolved execution parameter contracts.
+- Hierarchy parameter resolution and validation.
+- Environment parameter resolution and validation.
+- Execution browser fallback resolution and validation.
+- Consolidated execution parameter resolution.
+- Shared parameter resolution utilities.
+- Foundational structured framework error contract.
+- Ninety-four automated component tests.
+
+### Improved
+
+- Centralized parameter input precedence.
+- Consistent whitespace normalization.
+- Case-insensitive canonical parameter resolution.
+- Parameter source attribution.
+- Hierarchy relationship diagnostics.
+- Configured hierarchy ownership diagnostics.
+- Applicable channel-group diagnostic alternatives.
+- Configuration and resolved parameter immutability.
+- Component responsibility separation.
+- Shared configuration and type ownership.
+- Focused automated verification organization.
+
+### Engineering refinements
+
+The following approved architectural decisions were
+implemented and verified:
+
+- AD-090 - Dedicated browser configuration.
+- AD-091 - Shared parameter resolution utilities and
+  applicable channel-group diagnostics.
+- AD-092 - Focused component test organization.
+
+Duplicated parameter resolution logic was consolidated.
+
+Two component test files exceeding the mandatory
+400-line limit were reorganized into focused test files.
+
+All existing verification scenarios were preserved.
+
+### Repository changes
+
+- Twelve new implementation source files.
+- Six new component verification files.
+- Eighteen new TypeScript files in total.
+- Removed frameworkLayer/.gitkeep because permanent
+  framework source files now preserve the directory.
+- Updated authoritative project documentation.
+
+### Verification
+
+| Verification activity                      | Result                        |
+| ------------------------------------------ | ----------------------------- |
+| Component tests                            | 94 of 94 passed               |
+| Chromium foundation regression             | 3 of 3 passed                 |
+| Firefox foundation regression              | 3 of 3 passed                 |
+| WebKit foundation regression               | 3 of 3 passed                 |
+| Total successful test executions           | 103 of 103                    |
+| Failed tests                               | 0                             |
+| Skipped tests                              | 0                             |
+| TypeScript type checking                   | Passed                        |
+| ESLint                                     | Passed                        |
+| Prettier                                   | Passed                        |
+| Dependency Cruiser                         | Passed                        |
+| Mandatory 400-line file limit              | 18 of 18 compliant            |
+| Engineering principles EP-01 through EP-15 | Satisfactory within C01 scope |
+| Requirements traceability                  | Completed                     |
+
+Permanent C01 implementation verification was performed
+on macOS.
+
+Detailed verification evidence, intermediate findings
+and corrective actions are recorded in
+docs/project/VERIFICATION_REPORT.md.
+
+### Compatibility
+
+The following remain unchanged:
+
+- Approved Node.js and npm versions.
+- Approved direct and transitive dependency baseline.
+- Existing TypeScript path aliases.
+- Existing native Playwright execution commands.
+- Existing three-browser Playwright project configuration.
+- Existing foundation regression coverage.
+- Existing native reporting and artifact configuration.
+- Existing accepted dependency security disposition.
+
+No additional dependencies have been introduced.
+
+### Known limitations
+
+C01 establishes configuration and parameter resolution
+components rather than a complete execution framework.
+
+The following remain outstanding:
+
+- Runtime parameter collection and environment variable binding.
+- Complete runtime configuration validation.
+- Operation-specific mandatory parameter enforcement.
+- Discovery-time initialization.
+- Immutable run, worker and test contexts.
+- Native browser fixtures and test-case browser overrides.
+- Actual runtime browser identification.
+- Run-specific artifact management.
+- Structured runtime error reporting.
+- Discovery-only operation.
+- Test inventory, selection and execution planning.
+- Controlled finalization.
+- Permanent Windows verification.
+- Integrated Phase 2 acceptance.
+
+### Remaining Phase 2 checkpoints
+
+- C02 - Execution context, lifecycle and native fixture integration.
+- C03 - Discovery, selection, planning and reporter integration.
+- C04 - Integrated verification and Phase 2 acceptance.
+
+### Release disposition
+
+C01 component implementation and verification are complete.
+
+Final documentation verification and checkpoint
+repository delivery remain pending.
+
+The v0.2.0 release remains unreleased.
+
+Phase 2 acceptance, pull request integration and version
+tagging remain subject to the approved delivery process.
+
+Phase 3 through Phase 8 implementation boundaries
+remain unchanged.

@@ -589,3 +589,179 @@ through Phase 8 delivery boundaries remain unchanged.
 
 No additional implementation milestone or quality tool
 is introduced by this decision.
+
+<!-- PHASE2-C01-DELIVERY-STATUS -->
+
+## Milestone 2.1 - C01 implementation and verification status
+
+Implementation and verification date: 8 December 2026.
+
+Checkpoint: C01 - Configuration and parameter resolution.
+
+Implementation status: Completed.
+
+Component verification status: Passed on macOS.
+
+Checkpoint closure status: Documentation and repository
+delivery activities in progress.
+
+### Completed implementation activities
+
+| Activity                                      | Status    |
+| --------------------------------------------- | --------- |
+| Centralized execution configuration contracts | Completed |
+| Business hierarchy configuration              | Completed |
+| Environment configuration                     | Completed |
+| Dedicated browser configuration               | Completed |
+| Mandatory and optional parameter policies     | Completed |
+| Hierarchy parameter resolution                | Completed |
+| Environment parameter resolution              | Completed |
+| Execution browser fallback resolution         | Completed |
+| Execution mode resolution                     | Completed |
+| Shared parameter resolution utilities         | Completed |
+| Foundational structured error contract        | Completed |
+| Component automated verification              | Completed |
+| Foundation regression verification            | Completed |
+| Engineering compliance review                 | Completed |
+| Requirements traceability review              | Completed |
+
+### Approved implementation refinements
+
+The following approved decisions were implemented during C01:
+
+- AD-090 - Dedicated browser configuration.
+- AD-091 - Shared parameter resolution utilities and
+  applicable channel-group diagnostics.
+- AD-092 - Focused component test organization.
+
+These decisions refine the approved source organization
+without changing functional requirements or delivery
+checkpoint boundaries.
+
+### Revised permanent source inventory
+
+| Checkpoint | New implementation files | New test files | Total |
+| ---------- | -----------------------: | -------------: | ----: |
+| C01        |                       12 |              6 |    18 |
+| C02        |                       11 |              8 |    19 |
+| C03        |                        9 |              7 |    16 |
+| C04        |                        0 |              3 |     3 |
+| Total      |                       32 |             24 |    56 |
+
+The C01 inventory is implemented.
+
+The C02, C03 and C04 inventories remain planning estimates.
+
+The revised inventory supersedes the earlier planned
+source counts affected by AD-090, AD-091 and AD-092.
+
+Existing file modifications allocated to subsequent
+checkpoints remain unchanged.
+
+The source inventory remains a planning baseline rather
+than a mandatory file count.
+
+No unnecessary source or verification files shall be
+introduced solely to satisfy the planned inventory.
+
+### C01 acceptance verification
+
+| Acceptance criterion             | Result                        |
+| -------------------------------- | ----------------------------- |
+| Implementation source inventory  | 12 of 12                      |
+| Component verification inventory | 6 of 6                        |
+| Mandatory 400-line file limit    | 18 of 18 compliant            |
+| TypeScript type checking         | Passed                        |
+| ESLint                           | Passed                        |
+| Prettier                         | Passed                        |
+| Dependency Cruiser               | Passed                        |
+| Component test discovery         | 94 of 94                      |
+| Component test execution         | 94 of 94 passed               |
+| Foundation regression            | 9 of 9 passed                 |
+| Total successful test executions | 103 of 103                    |
+| Failed or skipped tests          | 0                             |
+| Engineering compliance           | Satisfactory within C01 scope |
+| Requirements traceability        | Completed                     |
+
+All applicable C01 implementation and component
+verification criteria have been satisfied.
+
+The engineering findings identified during implementation
+were resolved through AD-091 and AD-092.
+
+Detailed evidence is maintained in VERIFICATION_REPORT.md.
+
+### Remaining C01 closure activities
+
+1. Complete authoritative documentation updates.
+2. Verify documentation consistency and historical preservation.
+3. Execute consolidated repository quality verification.
+4. Stage and validate the intended checkpoint changes.
+5. Create the C01 checkpoint commit.
+6. Push the checkpoint commit to the Phase 2 feature branch.
+7. Confirm repository delivery and checkpoint closure.
+
+C01 must not be recorded as fully delivered until these
+remaining activities have been completed.
+
+### Subsequent implementation sequence
+
+| Checkpoint | Scope                                                       | Status                                                |
+| ---------- | ----------------------------------------------------------- | ----------------------------------------------------- |
+| C01        | Configuration and parameter resolution                      | Implementation verified; delivery closure in progress |
+| C02        | Execution context, lifecycle and native fixture integration | Pending                                               |
+| C03        | Discovery, selection, planning and reporter integration     | Pending                                               |
+| C04        | Integrated verification and Phase 2 acceptance              | Pending                                               |
+
+C02 remains the next implementation checkpoint following
+successful C01 repository delivery.
+
+C02 must preserve the implemented C01 configuration,
+parameter resolution and structured error contracts.
+
+Existing components may be extended where required by
+the approved subsequent checkpoint responsibilities.
+
+### Outstanding integration and verification
+
+The following remain within the applicable approved
+subsequent checkpoints:
+
+- Runtime input collection and environment variable binding.
+- Complete runtime configuration validation.
+- Operation-specific mandatory parameter enforcement.
+- Discovery-time initialization.
+- Immutable run, worker and test contexts.
+- Native browser fixtures and test-case browser overrides.
+- Actual runtime browser identification.
+- Run-specific artifact path resolution.
+- Structured runtime error reporting.
+- Discovery-only operation.
+- Test inventory, selection and execution planning.
+- Controlled finalization.
+- Native reporting and artifact compatibility.
+- Permanent Windows verification.
+- Integrated Phase 2 acceptance.
+
+Previously completed technical POC activities must not
+be repeated without implementation-specific justification.
+
+### Delivery scope preservation
+
+The approved Phase 2 feature branch remains:
+
+    feature/phase-02-execution
+
+The Phase 2 target release remains v0.2.0.
+
+No dependency changes, new path aliases or additional
+functional requirements are introduced by C01.
+
+The existing Phase 1 baseline and accepted dependency
+security disposition remain applicable.
+
+Phase 2 acceptance, pull request integration and version
+tagging remain subject to the approved delivery process.
+
+Phase 3 through Phase 8 implementation boundaries
+remain unchanged.

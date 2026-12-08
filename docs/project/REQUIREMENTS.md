@@ -506,3 +506,176 @@ requirements without replacing or relaxing them.
 All existing functional requirements, requirement identifiers,
 approved architecture and delivery phase boundaries remain
 unchanged.
+
+<!-- PHASE2-C01-REQUIREMENT-VERIFICATION -->
+
+## Milestone 2.1 - C01 requirement verification disposition
+
+Verification date: 8 December 2026.
+
+Implementation checkpoint: C01.
+
+Verification platform: macOS.
+
+This section records permanent implementation and
+component-level verification outcomes for execution
+configuration and parameter resolution.
+
+Existing requirement definitions and identifiers remain
+unchanged.
+
+### Implemented and component-verified requirements
+
+| Requirement | Verified implementation coverage                                              |
+| ----------- | ----------------------------------------------------------------------------- |
+| P2-REQ-001  | Unified Business, Brand, Product and Channel hierarchy                        |
+| P2-REQ-002  | Configuration-driven supported hierarchy combinations                         |
+| P2-REQ-003  | Allianz and Partnership business names                                        |
+| P2-REQ-004  | PCW channel classification                                                    |
+| P2-REQ-005  | Preservation of five actual channel values                                    |
+| P2-REQ-006  | Independently configurable mandatory hierarchy parameters                     |
+| P2-REQ-007  | Mandatory hierarchy input enforcement without default substitution            |
+| P2-REQ-008  | Filtering resolved hierarchy scope using supplied optional parameters         |
+| P2-REQ-009  | Unrestricted hierarchy scope for omitted optional parameters without defaults |
+| P2-REQ-010  | Lower-level selection without omitted optional higher levels                  |
+| P2-REQ-011  | Invalid parameter and unsupported relationship rejection                      |
+| P2-REQ-012  | Unrestricted hierarchy scope when all parameters are optional and omitted     |
+| P2-REQ-013  | Centralized execution configuration                                           |
+| P2-REQ-040  | Existing foundation regression and quality gate preservation                  |
+| P2-REQ-041  | Configurable channel group selectors                                          |
+| P2-REQ-042  | PCW expansion within valid hierarchy combinations                             |
+| P2-REQ-043  | Unique resolved hierarchy combinations within verified configuration          |
+| P2-REQ-049  | Approved default mandatory hierarchy policies                                 |
+| P2-REQ-050  | Single-value hierarchy parameter validation                                   |
+| P2-REQ-051  | Whitespace normalization and canonical case-insensitive resolution            |
+| P2-REQ-053  | Centrally extensible supported environment configuration                      |
+| P2-REQ-055  | Execution browser input and configurable Chromium default                     |
+| P2-REQ-058  | Hierarchy relationship validation, ownership and valid alternatives           |
+
+Total: 23 requirements verified within the C01
+component implementation scope.
+
+Requirements involving actual discovery, test selection
+or execution remain subject to applicable integrated
+verification.
+
+### Partially implemented requirements
+
+| Requirement | C01 implementation                                    | Outstanding verification or implementation                      |
+| ----------- | ----------------------------------------------------- | --------------------------------------------------------------- |
+| P2-REQ-035  | Structured configuration and parameter diagnostics    | Runtime execution diagnostics                                   |
+| P2-REQ-036  | Parameter and selected configuration validation       | Complete configuration validation and lifecycle enforcement     |
+| P2-REQ-044  | Actual channels preserved in resolved combinations    | Data and reporting integration                                  |
+| P2-REQ-052  | Explicit, environment and default input precedence    | Runtime input collection and environment variable binding       |
+| P2-REQ-054  | Required and optional environment resolution policies | Operation-specific discovery and execution enforcement          |
+| P2-REQ-056  | Execution-level browser fallback precedence           | Test-case browser override integration                          |
+| P2-REQ-059  | Discovery and Execution mode resolution               | Native discovery and execution mode integration                 |
+| P2-REQ-060  | Native-first component design                         | Complete native lifecycle integration                           |
+| P2-REQ-061  | Typed immutable resolved parameters                   | Immutable run, worker and test contexts                         |
+| P2-REQ-076  | Foundational structured framework error contract      | Runtime identity, timestamps, console, JSON and log diagnostics |
+| P2-REQ-077  | Cross-platform-compatible component implementation    | Permanent Windows and integrated compatibility verification     |
+
+Total: 11 partially implemented requirements.
+
+These requirements remain open until their remaining
+applicable implementation and verification criteria
+have been satisfied.
+
+### Approved architectural refinements
+
+AD-090 establishes dedicated browser configuration
+ownership without changing approved browser requirements.
+
+AD-091 centralizes shared parameter resolution logic
+and completes applicable channel-group diagnostic
+alternatives within the C01 scope.
+
+AD-092 establishes focused component verification files
+without changing production functionality or requirements.
+
+No additional functional requirement is introduced
+by these decisions.
+
+### Engineering and non-functional compliance
+
+| Requirement or control                  | C01 verification result                                      |
+| --------------------------------------- | ------------------------------------------------------------ |
+| FN002 - Strict TypeScript compilation   | Passed                                                       |
+| FN011 - ESLint and Prettier             | Passed                                                       |
+| FN012 - Dependency Cruiser              | Passed                                                       |
+| FN013 - Maximum 400 lines per code file | All 18 new TypeScript files compliant                        |
+| NFR-ENG-001 - Engineering compliance    | Satisfactory within C01 scope                                |
+| EP-01 through EP-15                     | Reviewed and accepted within applicable C01 responsibilities |
+| Configuration immutability              | Component verified                                           |
+| Resolved parameter immutability         | Component verified                                           |
+| Architectural dependency direction      | Reviewed within C01 scope                                    |
+| Circular and unresolved dependencies    | Automated verification passed                                |
+| Approved dependency baseline            | No dependency changes introduced                             |
+| Approved path aliases                   | Unchanged                                                    |
+
+The identified duplication and test-file length findings
+were resolved through AD-091 and AD-092.
+
+Automated quality verification supplements the engineering
+review and does not independently establish complete
+engineering compliance.
+
+NFR-ENG-001 remains applicable throughout all subsequent
+implementation checkpoints and delivery phases.
+
+### Consolidated verification results
+
+| Verification activity            | Result        |
+| -------------------------------- | ------------- |
+| Implementation source files      | 12            |
+| Component verification files     | 6             |
+| Component tests discovered       | 94            |
+| Component tests passed           | 94 of 94      |
+| Foundation regression            | 9 of 9 passed |
+| Total successful test executions | 103 of 103    |
+| Failed tests                     | 0             |
+| Skipped tests                    | 0             |
+| Mandatory quality gates          | 4 of 4 passed |
+| New files exceeding 400 lines    | 0             |
+
+Detailed implementation verification evidence and
+engineering findings are recorded in VERIFICATION_REPORT.md.
+
+### Requirement status preservation
+
+This section supersedes earlier pending implementation
+statuses only for the applicable C01 component coverage.
+
+All other approved requirements retain their existing
+implementation and verification disposition.
+
+Previously completed cross-platform foundation and
+technical POC verification records remain unchanged.
+
+P2-REQ-078 remains satisfied within the approved
+technical POC scope.
+
+The independently unverified .bat and .cmd line-ending
+exceptions under P2-REQ-046 remain outstanding.
+
+Actual Jenkins integration and execution verification
+remain within Phase 7.
+
+### Acceptance boundaries
+
+C01 component verification does not establish complete
+Phase 2 functional or cross-platform acceptance.
+
+Permanent execution context, lifecycle integration,
+native browser integration, discovery, execution planning,
+artifact management and controlled finalization remain
+within the approved subsequent checkpoints.
+
+No requirement has been added, removed, relaxed or
+redefined.
+
+All historical EX-series and P2-REQ identifiers remain
+unchanged.
+
+The approved Phase 2 delivery sequence and Phase 3
+through Phase 8 implementation boundaries remain unchanged.

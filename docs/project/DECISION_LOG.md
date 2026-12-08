@@ -800,3 +800,267 @@ engineering and architectural compliance review.
 
 No implementation compliance is claimed solely through
 approval of this decision.
+
+<!-- PHASE2-C01-ARCHITECTURAL-REFINEMENTS -->
+
+## AD-090 - Dedicated browser configuration
+
+Approval date: 8 December 2026.
+
+Status: Approved, implemented and component verified.
+
+Implementation checkpoint: C01.
+
+### Context
+
+Browser-related configuration requires a focused ownership
+boundary independent of general execution policies.
+
+Future browser-related settings must not unnecessarily
+increase the responsibilities of execution.config.ts.
+
+### Decision
+
+Introduce:
+
+    configLayer/execution/browser.config.ts
+
+Maintain supported browsers and the configurable default
+browser within this dedicated configuration component.
+
+Keep hierarchy, environment, browser and execution
+configuration independently maintained.
+
+Compose applicable configuration components within
+the consuming parameter resolver rather than aggregating
+them within execution.config.ts.
+
+Reuse the applicable native Playwright browser-name type.
+
+Derive supported browser values from the authoritative
+browser configuration.
+
+### Engineering alignment
+
+- EP-01 - Single Responsibility Principle.
+- EP-02 - Open/Closed Principle.
+- EP-07 - Single Source of Truth.
+- EP-10 - Separation of Concerns.
+- EP-13 - High Cohesion.
+- EP-15 - Native-first integration.
+
+### Implementation and verification
+
+The dedicated browser configuration and browser resolver
+have been implemented.
+
+All 22 browser resolver tests passed.
+
+The consolidated parameter resolver consumes the
+independently maintained configuration components.
+
+### Scope boundaries
+
+Browser version pinning, distribution channels and
+additional browser launch policies are not introduced.
+
+Test-case browser overrides and actual runtime browser
+identification remain within subsequent native execution
+integration.
+
+No new dependency or functional requirement is introduced.
+
+---
+
+## AD-091 - Shared parameter resolution utilities
+
+Approval date: 8 December 2026.
+
+Status: Approved, implemented and component verified.
+
+Implementation checkpoint: C01.
+
+### Context
+
+The C01 engineering review identified duplicated input
+precedence, parameter source attribution, normalization
+and canonical value resolution across parameter resolvers.
+
+The review also identified incomplete channel-group
+alternatives in hierarchy relationship diagnostics.
+
+### Decision
+
+Introduce:
+
+    frameworkLayer/execution/parameters/parameter-utils.ts
+
+Centralize common parameter input precedence and canonical
+value resolution in focused reusable functions.
+
+Preserve explicit input, environment input and configured
+fallback precedence.
+
+Preserve supplied empty and whitespace-only inputs so
+domain-specific validation can reject invalid values.
+
+Keep mandatory parameter policies and domain-specific
+validation within their responsible resolver components.
+
+Include applicable configured channel groups in hierarchy
+relationship diagnostics.
+
+A channel group is an applicable alternative when at least
+one configured group member belongs to the current
+hierarchy scope.
+
+Exclude groups without applicable members from scoped
+diagnostic alternatives.
+
+Reject groups without any configured actual channel members.
+
+### Engineering alignment
+
+- EP-01 - Single Responsibility Principle.
+- EP-06 - Don't Repeat Yourself.
+- EP-07 - Single Source of Truth.
+- EP-08 - Keep It Simple.
+- EP-10 - Separation of Concerns.
+- EP-13 - High Cohesion.
+- EP-14 - Immutability.
+
+### Implementation and verification
+
+The shared utilities are consumed by the hierarchy,
+environment, browser and consolidated parameter resolvers.
+
+Six focused shared utility tests and three additional
+channel-group diagnostic tests were introduced.
+
+All nine additional tests passed.
+
+The original 85 component tests continue to pass.
+
+The identified engineering findings are resolved
+within the C01 implementation scope.
+
+### Scope boundaries
+
+No generic utility framework, additional dependency
+or speculative parameter abstraction is introduced.
+
+The approved parameter precedence and hierarchy
+resolution requirements remain unchanged.
+
+---
+
+## AD-092 - Focused component test organization
+
+Approval date: 8 December 2026.
+
+Status: Approved, implemented and component verified.
+
+Implementation checkpoint: C01.
+
+### Context
+
+The additional AD-091 verification scenarios increased
+two existing component test files beyond the mandatory
+400-line source-file limit.
+
+The affected files were:
+
+- hierarchy-resolver.spec.ts: 435 lines.
+- parameter-resolver.spec.ts: 431 lines.
+
+Compressing otherwise readable tests solely to satisfy
+the line limit would reduce maintainability.
+
+### Decision
+
+Introduce two focused component verification files:
+
+    frameworkTests/execution/parameters/
+        hierarchy-diagnostics.spec.ts
+        parameter-utils.spec.ts
+
+Move the three additional channel-group diagnostic tests
+into hierarchy-diagnostics.spec.ts.
+
+Move the six shared parameter utility tests into
+parameter-utils.spec.ts.
+
+Preserve existing test scenarios, assertions and
+component verification coverage.
+
+Retain small local test setup where appropriate rather
+than introducing unnecessary shared test infrastructure.
+
+### Engineering alignment
+
+- EP-01 - Single Responsibility Principle.
+- EP-08 - Keep It Simple.
+- EP-09 - You Aren't Gonna Need It.
+- EP-10 - Separation of Concerns.
+- EP-12 - Loose Coupling.
+- EP-13 - High Cohesion.
+
+### Final C01 component verification inventory
+
+| Test file                     | Logical tests |
+| ----------------------------- | ------------: |
+| browser-resolver.spec.ts      |            22 |
+| environment-resolver.spec.ts  |            20 |
+| hierarchy-resolver.spec.ts    |            21 |
+| hierarchy-diagnostics.spec.ts |             3 |
+| parameter-resolver.spec.ts    |            22 |
+| parameter-utils.spec.ts       |             6 |
+| Total                         |            94 |
+
+### Implementation and verification
+
+Both test extractions have been completed.
+
+All six component test files comply with the
+mandatory 400-line limit.
+
+All 94 component tests passed.
+
+All nine existing foundation test executions passed.
+
+All four mandatory quality gates passed.
+
+No production functionality was changed by this decision.
+
+---
+
+## C01 architectural decision consolidation
+
+AD-090, AD-091 and AD-092 supplement AD-079, AD-080,
+AD-086, AD-087, AD-088 and AD-089 where applicable.
+
+The final C01 implementation inventory contains:
+
+- Twelve implementation source files.
+- Six component verification files.
+- Eighteen new TypeScript files in total.
+- Ninety-four logical component tests.
+
+The consolidated macOS verification completed successfully
+on 8 December 2026.
+
+Total successful test executions: 103 of 103.
+
+All applicable engineering principles EP-01 through EP-15
+were reviewed and accepted within the C01 scope.
+
+No functional requirements, approved dependencies,
+path aliases or delivery checkpoint allocations are changed.
+
+The C02, C03 and C04 implementation boundaries remain
+unchanged.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+Permanent Windows verification and integrated Phase 2
+acceptance remain outstanding.

@@ -1434,3 +1434,419 @@ subject to component-level review and verification.
 
 The next implementation activity is refinement of
 configLayer/execution/execution.types.ts within C01.
+
+<!-- PHASE2-C01-VERIFICATION-CLOSURE -->
+
+## Milestone 2.1 - C01 implementation verification
+
+Verification date: 8 December 2026.
+
+Checkpoint: C01 - Configuration and parameter resolution.
+
+Verification platform: macOS.
+
+Component verification result: PASS.
+
+Engineering compliance result: Satisfactory within C01 scope.
+
+Repository delivery closure: Pending.
+
+### Verification environment
+
+| Component  | Version |
+| ---------- | ------- |
+| Node.js    | 24.22.1 |
+| npm        | 11.19.1 |
+| Playwright | 1.62.1  |
+| TypeScript | 5.9.3   |
+
+Repository branch:
+
+    feature/phase-02-execution
+
+The approved dependency baseline remains unchanged.
+
+### AD-090 dedicated browser configuration verification
+
+The approved dedicated browser configuration was implemented
+in configLayer/execution/browser.config.ts.
+
+Verification confirmed:
+
+- Independent browser configuration ownership.
+- Support for Chromium, Firefox and WebKit.
+- Configurable default browser.
+- Execution-level browser input precedence.
+- Canonical browser value resolution.
+- Invalid browser input rejection.
+- Invalid configured default rejection.
+- Configuration and resolved browser immutability.
+
+All 22 browser resolver tests passed.
+
+Test-case browser overrides and actual runtime browser
+identification remain subject to subsequent native
+execution integration.
+
+No additional dependencies were introduced.
+
+### Initial implementation verification
+
+The initial C01 implementation contained:
+
+- Eleven implementation source files.
+- Four component verification files.
+- Eighty-five logical component tests.
+
+Initial verification results:
+
+| Verification activity            | Result          |
+| -------------------------------- | --------------- |
+| TypeScript type checking         | Passed          |
+| ESLint                           | Passed          |
+| Prettier                         | Passed          |
+| Dependency Cruiser               | Passed          |
+| Mandatory 400-line limit         | Passed          |
+| Component test discovery         | 85 of 85        |
+| Component test execution         | 85 of 85 passed |
+| Foundation regression            | 9 of 9 passed   |
+| Total successful test executions | 94 of 94        |
+
+Dependency Cruiser inspected 18 modules and 49 dependencies
+without violations.
+
+Component tests completed in 617 milliseconds.
+
+Foundation regression completed in 4.2 seconds.
+
+The initial automated verification passed before the
+subsequent engineering compliance review.
+
+### Engineering review findings
+
+The engineering review assessed the implementation
+against EP-01 through EP-15 and NFR-ENG-001.
+
+The review identified the following improvement areas:
+
+| Finding                                          | Engineering concern              | Disposition |
+| ------------------------------------------------ | -------------------------------- | ----------- |
+| Repeated input precedence logic                  | EP-06 - DRY                      | Corrected   |
+| Repeated parameter source attribution            | EP-06 - DRY                      | Corrected   |
+| Repeated normalization and canonical lookup      | EP-06 - DRY                      | Corrected   |
+| Incomplete channel-group diagnostic alternatives | Actionable hierarchy diagnostics | Corrected   |
+
+The identified duplication required corrective action
+before final engineering acceptance.
+
+### AD-091 corrective implementation
+
+The approved corrective implementation introduced:
+
+    frameworkLayer/execution/parameters/parameter-utils.ts
+
+The shared utilities centralize input precedence,
+parameter source attribution and canonical value resolution.
+
+Domain-specific validation remains within the responsible
+parameter resolver components.
+
+Hierarchy diagnostics now include applicable configured
+channel-group alternatives.
+
+Additional verification coverage:
+
+- Three channel-group diagnostic tests.
+- Six shared parameter utility tests.
+
+The revised component test inventory increased from
+85 to 94 logical tests.
+
+### Intermediate verification failure
+
+The first consolidated verification following AD-091
+identified two files exceeding the mandatory 400-line limit.
+
+| File                       | Line count | Result |
+| -------------------------- | ---------: | ------ |
+| hierarchy-resolver.spec.ts |        435 | Failed |
+| parameter-resolver.spec.ts |        431 | Failed |
+
+The verification sequence stopped at the file-length gate.
+
+Subsequent quality gates and regression tests were not
+executed during that interrupted verification attempt.
+
+The failure was not suppressed or accepted as an exception.
+
+### AD-092 corrective test organization
+
+The approved corrective action introduced:
+
+    frameworkTests/execution/parameters/
+        hierarchy-diagnostics.spec.ts
+        parameter-utils.spec.ts
+
+The three additional hierarchy diagnostic tests and six
+shared utility tests were moved into their dedicated files.
+
+Existing verification scenarios and assertions were preserved.
+
+| Existing file              | Before | After |
+| -------------------------- | -----: | ----: |
+| hierarchy-resolver.spec.ts |    435 |   357 |
+| parameter-resolver.spec.ts |    431 |   385 |
+
+No production functionality was changed by AD-092.
+
+The final implementation inventory contains twelve
+implementation source files and six component test files.
+
+### Final consolidated static verification
+
+| Verification activity            | Result   |
+| -------------------------------- | -------- |
+| Implementation source inventory  | 12 of 12 |
+| Component verification inventory | 6 of 6   |
+| Total new TypeScript files       | 18       |
+| Files exceeding 400 lines        | 0        |
+| Targeted Prettier formatting     | Passed   |
+| TypeScript type checking         | Passed   |
+| ESLint                           | Passed   |
+| Prettier verification            | Passed   |
+| Dependency Cruiser               | Passed   |
+
+Dependency Cruiser inspected 21 modules and 60 dependencies.
+
+No circular or unresolved dependency violations were reported.
+
+All four mandatory quality gates passed.
+
+All eighteen new TypeScript files comply with the
+mandatory 400-line limit.
+
+### Final component test verification
+
+Component test discovery used:
+
+    npx --no-install playwright test \
+        frameworkTests/execution/parameters \
+        --project=chromium --list --reporter=list
+
+Component test execution used:
+
+    npx --no-install playwright test \
+        frameworkTests/execution/parameters \
+        --project=chromium --reporter=list
+
+| Component test file           | Discovered | Passed |
+| ----------------------------- | ---------: | -----: |
+| browser-resolver.spec.ts      |         22 |     22 |
+| environment-resolver.spec.ts  |         20 |     20 |
+| hierarchy-resolver.spec.ts    |         21 |     21 |
+| hierarchy-diagnostics.spec.ts |          3 |      3 |
+| parameter-resolver.spec.ts    |         22 |     22 |
+| parameter-utils.spec.ts       |          6 |      6 |
+| Total                         |         94 |     94 |
+
+Component verification completed in 834 milliseconds.
+
+The existing Chromium project was selected to avoid
+repeating browser-independent component tests across
+all three foundation projects.
+
+These component tests do not require browser fixtures.
+
+### Foundation regression verification
+
+Foundation regression used:
+
+    npm run test:foundation
+
+| Browser  | Successful executions |
+| -------- | --------------------: |
+| Chromium |                3 of 3 |
+| Firefox  |                3 of 3 |
+| WebKit   |                3 of 3 |
+| Total    |                9 of 9 |
+
+Foundation regression completed in 3.8 seconds.
+
+The existing native three-project configuration and
+foundation verification coverage remain unchanged.
+
+### Final automated verification summary
+
+| Metric                      | Result        |
+| --------------------------- | ------------- |
+| Component tests discovered  | 94            |
+| Component tests passed      | 94            |
+| Foundation tests passed     | 9             |
+| Total successful executions | 103 of 103    |
+| Failed tests                | 0             |
+| Skipped tests               | 0             |
+| Mandatory quality gates     | 4 of 4 passed |
+| File-length compliance      | 18 of 18      |
+| Dependency violations       | 0             |
+| Git working-tree diff check | Passed        |
+
+The final consolidated verification supersedes the
+interrupted intermediate verification attempt.
+
+Execution durations are recorded as verification evidence,
+not as performance acceptance thresholds.
+
+### Final engineering compliance review
+
+| Principle                            | Reviewed implementation concern                               | Disposition               |
+| ------------------------------------ | ------------------------------------------------------------- | ------------------------- |
+| EP-01 - Single Responsibility        | Focused configuration, resolver and test responsibilities     | Satisfactory              |
+| EP-02 - Open/Closed                  | Configuration-driven hierarchy and environment extension      | Satisfactory              |
+| EP-03 - Liskov Substitution          | Applicable native Error behaviour and contract preservation   | Satisfactory              |
+| EP-04 - Interface Segregation        | Focused component options and configuration contracts         | Satisfactory              |
+| EP-05 - Dependency Inversion         | Configuration contracts and injectable resolver configuration | Satisfactory              |
+| EP-06 - DRY                          | Shared parameter resolution utilities                         | Satisfactory after AD-091 |
+| EP-07 - Single Source of Truth       | Authoritative configuration values and shared types           | Satisfactory              |
+| EP-08 - KISS                         | Focused functions and straightforward resolution logic        | Satisfactory              |
+| EP-09 - YAGNI                        | No speculative functionality or unnecessary infrastructure    | Satisfactory              |
+| EP-10 - Separation of Concerns       | Configuration, resolution, errors and verification boundaries | Satisfactory              |
+| EP-11 - Composition over Inheritance | Composition of focused resolver functions                     | Satisfactory              |
+| EP-12 - Loose Coupling               | Independent configuration and resolver components             | Satisfactory              |
+| EP-13 - High Cohesion                | Related responsibilities grouped within focused components    | Satisfactory              |
+| EP-14 - Immutability                 | Read-only contracts and runtime mutation protection           | Satisfactory              |
+| EP-15 - Native-first                 | Native Playwright types, testing and Error behaviour          | Satisfactory              |
+
+All fifteen engineering principles were reviewed within
+their applicable C01 implementation responsibilities.
+
+The identified engineering findings were resolved through
+AD-091 and AD-092.
+
+No unresolved compliance findings remain from the
+completed C01 engineering review.
+
+This disposition does not establish engineering compliance
+for components that have not yet been implemented.
+
+### Architectural dependency verification
+
+Manual architectural review confirmed that:
+
+- Configuration remains independent of framework runtime
+  and business implementation.
+- Parameter components consume approved configuration
+  and error contracts.
+- Shared parameter utilities do not introduce reverse
+  dependencies into domain-specific resolvers.
+- No dependency on future lifecycle, discovery, planning
+  or reporting components is introduced.
+- No business-specific execution branching is introduced.
+
+The existing Dependency Cruiser configuration verifies
+circular and unresolved dependencies.
+
+Detailed architectural dependency-direction compliance
+was assessed manually.
+
+Automated dependency-direction enforcement has not
+been introduced.
+
+### Requirements traceability
+
+The C01 requirements traceability review identified:
+
+- Twenty-three requirements verified within C01 scope.
+- Eleven partially implemented requirements requiring
+  subsequent integration or verification.
+- No new functional requirements.
+- No removed or relaxed requirements.
+
+Detailed requirement-level dispositions are recorded
+in REQUIREMENTS.md.
+
+### Repository verification limitations
+
+The working-tree git diff check passed.
+
+However, unstaged untracked source files are not covered
+by the ordinary git diff check.
+
+Staged diff validation remains mandatory before the
+checkpoint commit.
+
+frameworkLayer/.gitkeep was removed in accordance with
+AD-078 because permanent framework source files now
+preserve the directory.
+
+No dependency or path alias changes were introduced.
+
+### Known implementation limitations
+
+The following limitations remain applicable:
+
+- Runtime input collection and environment variable
+  binding are not yet integrated.
+- Operation-specific mandatory parameter policies require
+  lifecycle integration.
+- Complete runtime validation of malformed configuration
+  is not implemented.
+- Browser configuration key resolution relies on the
+  approved typed configuration contract.
+- Test-case browser override integration remains pending.
+- Invalid execution browser handling across native
+  discovery and execution entry points remains pending.
+- Run, worker and test contexts are not yet implemented.
+- Run-specific artifact management remains pending.
+- Structured runtime error reporting remains pending.
+- Discovery-only execution, test inventory and execution
+  planning remain pending.
+- Controlled finalization remains pending.
+- Permanent C01 Windows verification has not been performed.
+
+These limitations are retained within the applicable
+approved subsequent implementation checkpoints.
+
+### Cross-platform verification disposition
+
+The completed macOS and Windows technical POC verification
+remains valid within its approved scope.
+
+C01 permanent implementation verification was performed
+on macOS.
+
+The previous Windows POC results must not be interpreted
+as verification of the new permanent C01 source files.
+
+Permanent Windows and integrated Phase 2 verification
+remain outstanding.
+
+Actual Jenkins execution verification remains within
+Phase 7.
+
+### Final C01 verification disposition
+
+Component implementation: Completed.
+
+Component verification: PASS.
+
+Foundation regression: PASS.
+
+Engineering compliance: Satisfactory within C01 scope.
+
+Requirements traceability: Completed.
+
+Mandatory quality gates: PASS.
+
+Documentation and repository delivery closure: Pending.
+
+C01 is ready for final documentation verification and
+repository delivery activities.
+
+C01 component verification does not constitute complete
+Phase 2 acceptance.
+
+The approved C02, C03 and C04 implementation boundaries
+remain unchanged.
+
+Phase 3 through Phase 8 delivery boundaries remain
+unchanged.
