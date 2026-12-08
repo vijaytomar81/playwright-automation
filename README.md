@@ -1,4 +1,5 @@
 # playwright-automation
+
 Unified Playwright Automation Framework
 
 <!-- PHASE1-FINAL-DELIVERY -->
@@ -41,21 +42,21 @@ remain subject to future validation.
 
 ### Execution commands
 
-| Command | Purpose |
-|---|---|
-| npm test | Execute discovered tests |
-| npm run test:list | Discover tests without execution |
-| npm run test:headed | Execute in headed mode |
-| npm run test:foundation | Execute foundation regression |
-| npm run report:show | Open native Playwright HTML report |
-| npm run browser:install | Install Playwright browsers |
-| npm run quality:check | Execute all configured quality checks |
-| npm run typecheck | TypeScript compilation validation |
-| npm run lint | ESLint validation |
-| npm run lint:fix | Apply supported ESLint fixes |
-| npm run format | Apply configured source formatting |
-| npm run format:check | Verify source formatting |
-| npm run deps:check | Verify dependency rules |
+| Command                 | Purpose                               |
+| ----------------------- | ------------------------------------- |
+| npm test                | Execute discovered tests              |
+| npm run test:list       | Discover tests without execution      |
+| npm run test:headed     | Execute in headed mode                |
+| npm run test:foundation | Execute foundation regression         |
+| npm run report:show     | Open native Playwright HTML report    |
+| npm run browser:install | Install Playwright browsers           |
+| npm run quality:check   | Execute all configured quality checks |
+| npm run typecheck       | TypeScript compilation validation     |
+| npm run lint            | ESLint validation                     |
+| npm run lint:fix        | Apply supported ESLint fixes          |
+| npm run format          | Apply configured source formatting    |
+| npm run format:check    | Verify source formatting              |
+| npm run deps:check      | Verify dependency rules               |
 
 ### Browser configuration
 
@@ -83,12 +84,12 @@ npm test -- --project=chromium
 
 ### Native reporting
 
-| Artifact | Default location |
-|---|---|
-| HTML report | playwright-report/ |
-| JSON report | results.json |
-| JUnit report | results.xml |
-| Test artifacts | test-results/ |
+| Artifact       | Default location   |
+| -------------- | ------------------ |
+| HTML report    | playwright-report/ |
+| JSON report    | results.json       |
+| JUnit report   | results.xml        |
+| Test artifacts | test-results/      |
 
 Open the latest HTML report using:
 
@@ -102,17 +103,17 @@ will be implemented in Phase 5.
 
 ### Framework architecture
 
-| Layer | Responsibility |
-|---|---|
-| configLayer | Framework and execution configuration |
-| frameworkLayer | Shared framework capabilities |
-| dataLayer | Schema-driven test data |
-| automationLayer | Business automation |
-| reportingLayer | PostExecution reporting |
-| apiIntegration | External service integration |
-| testData | Test data assets |
-| frameworkTests | Framework verification |
-| docs | Project and framework documentation |
+| Layer           | Responsibility                        |
+| --------------- | ------------------------------------- |
+| configLayer     | Framework and execution configuration |
+| frameworkLayer  | Shared framework capabilities         |
+| dataLayer       | Schema-driven test data               |
+| automationLayer | Business automation                   |
+| reportingLayer  | PostExecution reporting               |
+| apiIntegration  | External service integration          |
+| testData        | Test data assets                      |
+| frameworkTests  | Framework verification                |
+| docs            | Project and framework documentation   |
 
 Only the Phase 1 foundation is implemented.
 The remaining layer responsibilities describe the
@@ -202,17 +203,16 @@ Intermediate GitHub releases are not mandatory under AD-073.
 
 Business -> Brand -> Product -> Channel.
 
-
-| Business | Brand | Product | Supported channels |
-|---|---|---|---|
-| Allianz | AZO | Motor | DJ, CTM, CNF, GoCo, MSM |
-| Allianz | AZO | Home | DJ, CTM, CNF, GoCo, MSM |
-| Allianz | BRI | Motor | DJ, CTM, CNF, GoCo, MSM |
-| Partnership | AUDI | Motor | DJ |
-| Partnership | CUPRA | Motor | DJ |
-| Partnership | SEAT | Motor | DJ |
-| Partnership | SKODA | Motor | DJ |
-| Partnership | VW | Motor | DJ |
+| Business    | Brand | Product | Supported channels      |
+| ----------- | ----- | ------- | ----------------------- |
+| Allianz     | AZO   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | AZO   | Home    | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | BRI   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Partnership | AUDI  | Motor   | DJ                      |
+| Partnership | CUPRA | Motor   | DJ                      |
+| Partnership | SEAT  | Motor   | DJ                      |
+| Partnership | SKODA | Motor   | DJ                      |
+| Partnership | VW    | Motor   | DJ                      |
 
 The configuration contains two businesses, seven brands,
 two products, five actual channels, eight Business/Brand/Product
@@ -237,7 +237,6 @@ as Business names in the unified framework.
 
 Existing reference repositories remain unchanged.
 
-
 ### Phase 2 scope
 
 - Configuration-driven business hierarchy.
@@ -256,20 +255,21 @@ The existing Phase 1 execution commands and dependency
 baseline remain unchanged during documentation alignment.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Cross-platform development verification
 
 Verified on 7 December 2026.
 
 The framework foundation is operational on both macOS and Windows.
 
-| Verification | macOS | Windows |
-|---|---|---|
-| Node.js 24.22.1 and npm 11.19.1 | Passed | Passed |
-| Quality gates | 4/4 passed | 4/4 passed |
-| Approved directory structure | 12/12 available | 12/12 available |
-| Foundation regression | 9/9 passed | 9/9 passed |
-| VS Code Test Explorer | Passed | 9/9 passed |
-| Native HTML, JSON and JUnit reports | Passed | Passed |
+| Verification                        | macOS           | Windows         |
+| ----------------------------------- | --------------- | --------------- |
+| Node.js 24.22.1 and npm 11.19.1     | Passed          | Passed          |
+| Quality gates                       | 4/4 passed      | 4/4 passed      |
+| Approved directory structure        | 12/12 available | 12/12 available |
+| Foundation regression               | 9/9 passed      | 9/9 passed      |
+| VS Code Test Explorer               | Passed          | 9/9 passed      |
+| Native HTML, JSON and JUnit reports | Passed          | Passed          |
 
 Cross-platform line-ending consistency is governed by AD-077.
 Git directory preservation is governed by AD-078.
@@ -326,14 +326,14 @@ Next milestone: 2.0.3 - Final source organization.
 
 Status as of 7 December 2026:
 
-| Milestone | Status |
-|---|---|
-| 2.0.1 - Architecture documentation | Completed |
-| 2.0.2 - Technical proof of concept | Closed |
-| 2.0.3 - Final source organization | Next |
-| Permanent execution implementation | Pending |
-| Integrated verification and acceptance | Pending |
-| v0.2.0 release | Pending |
+| Milestone                              | Status    |
+| -------------------------------------- | --------- |
+| 2.0.1 - Architecture documentation     | Completed |
+| 2.0.2 - Technical proof of concept     | Closed    |
+| 2.0.3 - Final source organization      | Next      |
+| Permanent execution implementation     | Pending   |
+| Integrated verification and acceptance | Pending   |
+| v0.2.0 release                         | Pending   |
 
 Technical verification results:
 
@@ -350,3 +350,117 @@ The accepted v0.1.0 release remains unchanged.
 
 Detailed verification results and limitations are maintained in
 docs/project/VERIFICATION_REPORT.md.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-README -->
+
+## Phase 2 - Approved permanent source organization
+
+Architecture approval date: 8 December 2026.
+
+The final Phase 2 source organization has been explicitly
+approved following the foundation review and successful
+technical POC milestone.
+
+Architectural decisions AD-079 through AD-088 establish
+the permanent source organization, component responsibilities,
+type ownership, dependency boundaries and implementation
+checkpoint allocation.
+
+### Planned permanent execution structure
+
+    configLayer/
+        execution/
+
+    frameworkLayer/
+        execution/
+            parameters/
+            context/
+            fixtures/
+            lifecycle/
+            discovery/
+            planning/
+            reporters/
+            artifacts/
+            errors/
+
+    frameworkTests/
+        foundation/
+        execution/
+            parameters/
+            context/
+            lifecycle/
+            discovery/
+            planning/
+            reporters/
+            artifacts/
+            integration/
+
+This structure represents the approved implementation target.
+The permanent execution components have not yet been implemented.
+
+The complete approved source file inventory and component
+dependency boundaries are documented in
+[ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
+
+### Execution architecture principles
+
+- Centralized configuration and parameter resolution.
+- Explicit business hierarchy and environment validation.
+- Typed immutable execution context.
+- Discovery-time initialization.
+- Single native Playwright execution project.
+- One native registration per logical business test.
+- Configurable browser fallback and test-case browser overrides.
+- Native browser, context and page lifecycle management.
+- Native mixed-browser parallel execution.
+- Explicit test metadata and execution planning.
+- Run-specific artifact paths.
+- Structured framework error reporting.
+- Controlled finalization preserving native execution outcomes.
+- Native HTML, JSON and JUnit reporting.
+
+The existing three-browser foundation verification coverage
+will be preserved during permanent implementation.
+
+### Phase 2 delivery status
+
+| Milestone | Description                                      | Status                                    |
+| --------- | ------------------------------------------------ | ----------------------------------------- |
+| 2.0.2     | Technical POC                                    | Completed                                 |
+| 2.0.3     | Final source organization                        | Approved; closure at documentation commit |
+| 2.1       | Execution configuration and parameter resolution | Pending                                   |
+| 2.2       | Execution context and lifecycle                  | Pending                                   |
+| 2.3       | Discovery and execution planning                 | Pending                                   |
+| 2.4       | Integrated verification and Phase 2 acceptance   | Pending                                   |
+
+### Permanent implementation checkpoints
+
+| Checkpoint | Implementation scope                                        |
+| ---------- | ----------------------------------------------------------- |
+| C01        | Configuration and parameter resolution                      |
+| C02        | Execution context, lifecycle and native fixture integration |
+| C03        | Discovery, selection, planning and reporter integration     |
+| C04        | Integrated verification and Phase 2 acceptance              |
+
+Each checkpoint will be implemented and verified before its
+corresponding commit.
+
+The approved dependencies, runtime versions, TypeScript aliases,
+quality gates and future-phase delivery boundaries remain unchanged.
+
+### Authoritative project documentation
+
+- [Project instructions](docs/project/PROJECT_INSTRUCTIONS.md)
+- [Requirements](docs/project/REQUIREMENTS.md)
+- [Architecture](docs/project/ARCHITECTURE.md)
+- [Decision log](docs/project/DECISION_LOG.md)
+- [Delivery plan](docs/project/DELIVERY_PLAN.md)
+- [Change tracker](docs/project/CHANGE_TRACKER.md)
+- [Verification report](docs/project/VERIFICATION_REPORT.md)
+- [Release notes](RELEASE_NOTES.md)
+
+The approved source organization does not constitute permanent
+implementation acceptance.
+
+Permanent runtime verification and Phase 2 acceptance remain
+pending.

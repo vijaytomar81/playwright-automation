@@ -7,28 +7,28 @@ supporting multiple businesses, brands, products and channels.
 
 ## Layer responsibilities
 
-| Layer | Responsibility |
-| --- | --- |
-| configLayer | Framework, environment and execution configuration |
-| frameworkLayer | Generic discovery, execution and shared infrastructure |
-| dataLayer | Excel validation, JSON generation and typed data access |
-| automationLayer | Business-specific tests, pages and journeys |
-| reportingLayer | Native report integration and EvidenceFactory |
-| apiIntegration | API and external service integration |
-| testData | Source test data |
-| frameworkTests | Framework verification and regression tests |
-| docs | Project, framework and onboarding documentation |
+| Layer           | Responsibility                                          |
+| --------------- | ------------------------------------------------------- |
+| configLayer     | Framework, environment and execution configuration      |
+| frameworkLayer  | Generic discovery, execution and shared infrastructure  |
+| dataLayer       | Excel validation, JSON generation and typed data access |
+| automationLayer | Business-specific tests, pages and journeys             |
+| reportingLayer  | Native report integration and EvidenceFactory           |
+| apiIntegration  | API and external service integration                    |
+| testData        | Source test data                                        |
+| frameworkTests  | Framework verification and regression tests             |
+| docs            | Project, framework and onboarding documentation         |
 
 ## TypeScript aliases
 
-| Alias | Directory |
-| --- | --- |
-| @config/* | configLayer |
-| @framework/* | frameworkLayer |
-| @data/* | dataLayer |
+| Alias         | Directory       |
+| ------------- | --------------- |
+| @config/*     | configLayer     |
+| @framework/*  | frameworkLayer  |
+| @data/*       | dataLayer       |
 | @automation/* | automationLayer |
-| @reporting/* | reportingLayer |
-| @api/* | apiIntegration |
+| @reporting/*  | reportingLayer  |
+| @api/*        | apiIntegration  |
 
 ## Current foundation
 
@@ -71,6 +71,7 @@ Run-specific artifacts and shared resource isolation will be introduced
 during the parallel execution phase.
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Approved Phase 1 Dependency Architecture
 
 ### Excel processing
@@ -94,47 +95,47 @@ Phases 3 and 4.
 
 ### Production dependencies
 
-| Package | Exact version |
-|---|---|
-| dotenv | 17.2.3 |
-| exceljs | 3.10.0 |
-| googleapis | 170.1.0 |
-| imap-simple | 1.6.3 |
-| mailparser | 3.15.2 |
-| open | 11.0.0 |
+| Package     | Exact version |
+| ----------- | ------------- |
+| dotenv      | 17.2.3        |
+| exceljs     | 3.10.0        |
+| googleapis  | 170.1.0       |
+| imap-simple | 1.6.3         |
+| mailparser  | 3.15.2        |
+| open        | 11.0.0        |
 
 ### Development dependencies
 
-| Package | Exact version |
-|---|---|
-| @eslint/js | 10.0.1 |
-| @playwright/test | 1.62.1 |
-| @types/node | 25.2.0 |
-| allure-js-commons | 3.13.0 |
-| allure-playwright | 3.13.0 |
-| chance | 1.1.13 |
-| cross-env | 10.1.0 |
-| dependency-cruiser | 18.7.1 |
-| eslint | 10.16.0 |
-| eslint-config-prettier | 10.1.8 |
-| eslint-plugin-playwright | 2.12.0 |
-| husky | 9.1.7 |
-| lint-staged | 16.4.0 |
-| prettier | 3.9.9 |
-| ts-node | 10.9.2 |
-| tsconfig-paths | 4.2.0 |
-| typescript | 5.9.3 |
-| typescript-eslint | 8.74.0 |
+| Package                  | Exact version |
+| ------------------------ | ------------- |
+| @eslint/js               | 10.0.1        |
+| @playwright/test         | 1.62.1        |
+| @types/node              | 25.2.0        |
+| allure-js-commons        | 3.13.0        |
+| allure-playwright        | 3.13.0        |
+| chance                   | 1.1.13        |
+| cross-env                | 10.1.0        |
+| dependency-cruiser       | 18.7.1        |
+| eslint                   | 10.16.0       |
+| eslint-config-prettier   | 10.1.8        |
+| eslint-plugin-playwright | 2.12.0        |
+| husky                    | 9.1.7         |
+| lint-staged              | 16.4.0        |
+| prettier                 | 3.9.9         |
+| ts-node                  | 10.9.2        |
+| tsconfig-paths           | 4.2.0         |
+| typescript               | 5.9.3         |
+| typescript-eslint        | 8.74.0        |
 
 ### Approved transitive overrides
 
-| Dependency selector | Target |
-|---|---|
-| brace-expansion@2.1.4 | 2.1.7 |
-| utf7 > semver | 5.7.2 |
-| cross-spawn@7.0.6 | 7.1.1 |
-| qs@6.15.3 | 6.17.1 |
-| gaxios@7.1.3 | 7.3.1 |
+| Dependency selector   | Target |
+| --------------------- | ------ |
+| brace-expansion@2.1.4 | 2.1.7  |
+| utf7 > semver         | 5.7.2  |
+| cross-spawn@7.0.6     | 7.1.1  |
+| qs@6.15.3             | 6.17.1 |
+| gaxios@7.1.3          | 7.3.1  |
 
 The brace-expansion override is retained in package.json,
 although its original affected dependency chain was removed
@@ -183,17 +184,16 @@ Status: Functional architecture approved; implementation pending.
 
 Business -> Brand -> Product -> Channel.
 
-
-| Business | Brand | Product | Supported channels |
-|---|---|---|---|
-| Allianz | AZO | Motor | DJ, CTM, CNF, GoCo, MSM |
-| Allianz | AZO | Home | DJ, CTM, CNF, GoCo, MSM |
-| Allianz | BRI | Motor | DJ, CTM, CNF, GoCo, MSM |
-| Partnership | AUDI | Motor | DJ |
-| Partnership | CUPRA | Motor | DJ |
-| Partnership | SEAT | Motor | DJ |
-| Partnership | SKODA | Motor | DJ |
-| Partnership | VW | Motor | DJ |
+| Business    | Brand | Product | Supported channels      |
+| ----------- | ----- | ------- | ----------------------- |
+| Allianz     | AZO   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | AZO   | Home    | DJ, CTM, CNF, GoCo, MSM |
+| Allianz     | BRI   | Motor   | DJ, CTM, CNF, GoCo, MSM |
+| Partnership | AUDI  | Motor   | DJ                      |
+| Partnership | CUPRA | Motor   | DJ                      |
+| Partnership | SEAT  | Motor   | DJ                      |
+| Partnership | SKODA | Motor   | DJ                      |
+| Partnership | VW    | Motor   | DJ                      |
 
 The configuration contains two businesses, seven brands,
 two products, five actual channels, eight Business/Brand/Product
@@ -217,7 +217,6 @@ Allianz supersedes LV and Partnership supersedes FERRY
 as Business names in the unified framework.
 
 Existing reference repositories remain unchanged.
-
 
 ### Approved architectural principles
 
@@ -313,6 +312,7 @@ Final source files and directory boundaries will be approved
 after the focused Playwright technical proofs of concept.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Phase 2 — Approved architectural refinements
 
 ### Configurable channel groups
@@ -334,11 +334,11 @@ Implementation remains pending.
 AD-077 establishes repository-level line-ending management
 through the root .gitattributes file.
 
-| File category | Working tree line ending |
-| --- | --- |
-| Standard text files | LF |
-| Windows batch files (.bat) | CRLF |
-| Windows command files (.cmd) | CRLF |
+| File category                | Working tree line ending |
+| ---------------------------- | ------------------------ |
+| Standard text files          | LF                       |
+| Windows batch files (.bat)   | CRLF                     |
+| Windows command files (.cmd) | CRLF                     |
 
 Git attributes provide consistent checkout behaviour across
 macOS, Windows and Linux without requiring global Git changes.
@@ -351,6 +351,7 @@ Windows verification remains pending.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## Phase 2 - Cross-platform directory preservation
 
 ### AD-078 - Preserve approved directory structure
@@ -397,6 +398,7 @@ and restored a clean working tree.
 No permanent source code changes were made from Windows.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Verified cross-platform repository architecture
 
 Verification completed: 7 December 2026.
@@ -686,3 +688,328 @@ Phase 3 through Phase 8 delivery boundaries remain unchanged.
 
 Detailed verification results and limitations are recorded in
 VERIFICATION_REPORT.md under the Milestone 2.0.2 closure.
+
+<!-- PHASE2-SOURCE-ORGANIZATION -->
+
+## Milestone 2.0.3 - Approved final source organization
+
+Approval date: 8 December 2026.
+
+The final source organization was approved following review of
+the existing foundation, consolidated technical POC source,
+component responsibilities, dependency boundaries and
+implementation checkpoint allocations.
+
+This section supersedes the earlier proposed Phase 2 source
+organization. All other approved architectural requirements
+and verified native integration principles remain applicable.
+
+### Approved architectural decisions
+
+- AD-079 - Final source directory and file organization.
+- AD-080 - Separation of configuration and runtime type ownership.
+- AD-081 - Dedicated native Playwright fixture components.
+- AD-082 - Dedicated native reporter integration components.
+- AD-083 - Discovery-time initialization separate from global setup.
+- AD-084 - Separation of lifecycle coordination and reporter integration.
+- AD-085 - Preservation of three-browser foundation verification.
+- AD-086 - Internal execution component dependency boundaries.
+- AD-087 - Component-oriented automated verification organization.
+- AD-088 - Permanent source allocation across C01-C04.
+
+### Approved permanent implementation structure
+
+The following structure identifies the planned permanent source
+files. Existing unrelated foundation files remain unchanged.
+
+C01, C02 and C03 identify the initial implementation checkpoint.
+
+    configLayer/
+        playwright.config.ts                     [C02 - modify]
+        execution/
+            execution.types.ts                   [C01]
+            hierarchy.config.ts                  [C01]
+            environment.config.ts                [C01]
+            execution.config.ts                  [C01]
+
+    frameworkLayer/
+        execution/
+            parameters/
+                parameter.types.ts               [C01]
+                parameter-resolver.ts            [C01]
+                hierarchy-resolver.ts            [C01]
+                environment-resolver.ts          [C01]
+                browser-resolver.ts              [C01]
+            context/
+                context.types.ts                 [C02]
+                run-context.ts                   [C02]
+                context-propagation.ts           [C02]
+            fixtures/
+                execution.fixture.ts             [C02]
+                browser.fixture.ts               [C02]
+            lifecycle/
+                initialize-execution.ts          [C02]
+                pre-execution.ts                 [C02]
+                post-execution.ts                [C02]
+                global-setup.ts                  [C02]
+            discovery/
+                discovery.types.ts               [C03]
+                test-metadata.ts                 [C03]
+                test-inventory.ts                [C03]
+                discovery-report.ts              [C03]
+            planning/
+                planning.types.ts                [C03]
+                test-selection.ts                [C03]
+                execution-plan.ts                [C03]
+            reporters/
+                execution.reporter.ts            [C03]
+            artifacts/
+                artifact-paths.ts                [C02]
+                execution-summary.ts             [C03]
+            errors/
+                framework-error.ts               [C01]
+                error-reporter.ts                [C02]
+
+    playwright.config.ts                         [C02 - modify]
+    package.json                                 [C03 - modify]
+
+Existing components may be extended in subsequent checkpoints
+where required by the approved implementation sequence.
+
+### Approved automated verification structure
+
+    frameworkTests/
+        foundation/
+            playwright.spec.ts                   [C02 - modify]
+        execution/
+            parameters/
+                parameter-resolver.spec.ts       [C01]
+                hierarchy-resolver.spec.ts       [C01]
+                environment-resolver.spec.ts     [C01]
+                browser-resolver.spec.ts         [C01]
+            context/
+                run-context.spec.ts              [C02]
+                context-propagation.spec.ts      [C02]
+            lifecycle/
+                initialization.spec.ts           [C02]
+                execution-lifecycle.spec.ts      [C02]
+                native-browser.spec.ts           [C02]
+                context-isolation.spec.ts        [C02]
+                failure-cleanup.spec.ts           [C02]
+            discovery/
+                test-metadata.spec.ts            [C03]
+                test-inventory.spec.ts           [C03]
+                discovery-report.spec.ts         [C03]
+            planning/
+                test-selection.spec.ts           [C03]
+                execution-plan.spec.ts           [C03]
+            reporters/
+                execution-reporter.spec.ts       [C03]
+            artifacts/
+                artifact-paths.spec.ts           [C02]
+                execution-summary.spec.ts        [C03]
+                native-artifacts.spec.ts         [C04]
+            integration/
+                execution-modes.spec.ts          [C04]
+                execution-integration.spec.ts    [C04]
+
+Supporting verification files and configurations may be
+introduced where necessary. Intentional failure scenarios
+must not cause routine framework verification to fail.
+
+### Component responsibilities
+
+| Component     | Responsibility                                               |
+| ------------- | ------------------------------------------------------------ |
+| Configuration | Centralized values, hierarchy, environments and policies     |
+| Parameters    | Input normalization, precedence, resolution and validation   |
+| Context       | Immutable execution context and process propagation          |
+| Fixtures      | Native Playwright extensions and runtime context integration |
+| Lifecycle     | Initialization, PreExecution and PostExecution coordination  |
+| Discovery     | Explicit metadata, logical inventory and discovery reports   |
+| Planning      | Test selection and execution plan generation                 |
+| Reporters     | Native reporter adapters and delegated outcome handling      |
+| Artifacts     | Run-specific paths and execution summary contracts           |
+| Errors        | Structured framework errors and safe diagnostics             |
+
+### Type ownership
+
+Configuration contracts belong to configLayer.
+
+Raw inputs, normalized parameters and resolved execution scope
+belong to the parameter components.
+
+Run, worker and test context contracts belong to the context
+components.
+
+Test identity, metadata and inventory contracts belong to
+discovery components.
+
+Selection and execution plan contracts belong to planning
+components.
+
+Shared types must be imported rather than independently
+redefined. Configuration must not depend on runtime components.
+
+### Layer dependency boundaries
+
+- configLayer remains independent of framework and business
+  implementation.
+- frameworkLayer consumes configuration and remains independent
+  of business test implementations.
+- automationLayer consumes generic framework functionality.
+- frameworkTests consumes the components under verification.
+- The root Playwright configuration may consume configuration
+  and applicable framework integration components.
+- Detailed dataLayer integration remains within Phase 3.
+- Detailed reportingLayer integration remains within Phase 4.
+- No new apiIntegration implementation is required in Phase 2.
+
+### Internal execution dependency boundaries
+
+The following table defines primary component dependencies.
+Type-only dependencies must also preserve architectural
+direction and must not introduce circular dependencies.
+
+| Component      | Primary dependencies                                  |
+| -------------- | ----------------------------------------------------- |
+| Errors         | Node.js APIs                                          |
+| Parameters     | Configuration and errors                              |
+| Artifact paths | Configuration and errors                              |
+| Context        | Parameters, artifact paths and errors                 |
+| Fixtures       | Context, parameters and native Playwright             |
+| Discovery      | Context, metadata, parameters and artifact paths      |
+| Planning       | Discovery inventory, parameters and errors            |
+| Lifecycle      | Applicable execution components and native Playwright |
+| Reporters      | Native Playwright and applicable execution components |
+
+Lower-level components must not depend on lifecycle
+coordination or reporter adapters.
+
+Execution summary generation may consume applicable execution
+outcome contracts without introducing reverse dependencies
+into artifact path resolution.
+
+The existing dependency verification gate remains mandatory.
+Detailed architectural boundary compliance must be reviewed
+during permanent implementation.
+
+### Discovery-time initialization
+
+Discovery-dependent configuration, context and required
+resources must be available before applicable test declarations.
+
+Discovery-time initialization must not rely exclusively on
+native global setup.
+
+Initialization must support applicable native Playwright
+processes and entry points without introducing a replacement
+runner or scheduler.
+
+Global setup and automatic worker-level validation remain
+applicable execution integration mechanisms.
+
+Invalid execution browser input must not prevent logical
+discovery but must prevent execution, including tests with
+explicit browser overrides.
+
+The exact initialization and context propagation mechanisms
+remain subject to permanent implementation verification.
+
+### Native reporter integration
+
+The execution reporter is a lightweight native integration
+adapter. It delegates inventory, planning, outcome processing
+and finalization to the responsible execution components.
+
+Candidate native reporter integration points include:
+
+- onBegin for applicable discovered test information.
+- onTestBegin for applicable execution identity.
+- onTestEnd for native attempt outcome information.
+- onError for applicable framework diagnostics.
+- onEnd for applicable controlled finalization.
+
+These integration points remain subject to implementation
+verification.
+
+Reporter callbacks alone must not be assumed to enforce
+selection validation or pre-execution planning requirements.
+
+The complete applicable execution plan must be persisted
+before test bodies execute. Invalid selections must prevent
+execution.
+
+Native HTML, JSON and JUnit reporters remain supported.
+The framework execution reporter supplements native reporting
+rather than replacing it.
+
+### Foundation regression preservation
+
+The existing foundation verifies three scenarios across
+Chromium, Firefox and WebKit.
+
+The transition from three native projects to one execution
+project must preserve all nine foundation test executions.
+
+Foundation scenarios will be explicitly registered for each
+supported browser using reusable native browser-specific
+test types.
+
+These are distinct framework verification scenarios and do
+not represent duplicate registration of logical business tests.
+
+Standalone framework verification remains exempt from
+mandatory business hierarchy and environment requirements.
+
+### Implementation checkpoint allocation
+
+| Checkpoint | Scope                                                       |
+| ---------- | ----------------------------------------------------------- |
+| C01        | Configuration and parameter resolution                      |
+| C02        | Execution context, lifecycle and native fixture integration |
+| C03        | Discovery, selection, planning and reporter integration     |
+| C04        | Integrated verification and Phase 2 acceptance              |
+
+The approved milestone sequence and commit checkpoints remain
+unchanged.
+
+The source inventory is a planning baseline, not a mandatory
+file count. Empty or unnecessary source files must not be
+introduced solely to satisfy the planned inventory.
+
+### Architectural safeguards
+
+- Preserve native Playwright scheduling and resource management.
+- Do not introduce custom browser, context or page managers.
+- Do not retain verification-only POC diagnostic wrappers.
+- Do not introduce business-specific execution branching.
+- Preserve immutable resolved execution configuration.
+- Preserve native outcomes, reporting and artifact behavior.
+- Preserve the existing four quality gates.
+- Enforce the approved 400-line source file limit.
+- Preserve strict TypeScript requirements.
+- Preserve approved dependency versions and path aliases.
+- Remove directory placeholders when permanent tracked content
+  makes them unnecessary.
+- Preserve macOS and Windows compatibility.
+- Preserve all approved future-phase implementation boundaries.
+
+### Implementation verification outstanding
+
+Source organization approval does not constitute permanent
+implementation acceptance.
+
+The following mechanisms require implementation verification:
+
+- Discovery-time initialization across native entry points.
+- Safe run context propagation between Playwright processes.
+- Complete applicable discovery inventory availability.
+- Selection enforcement before test body execution.
+- Execution plan persistence before test body execution.
+- Controlled finalization preserving native outcomes.
+- Isolation of intentional failure verification scenarios.
+- Preservation of existing three-browser foundation coverage.
+- Permanent source dependency boundary compliance.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.

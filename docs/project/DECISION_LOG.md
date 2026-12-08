@@ -3,52 +3,53 @@
 This is the initial consolidated decision baseline.
 Detailed decisions will be expanded as each component is implemented.
 
-| Decision | Status |
-| --- | --- |
-| Unified greenfield framework | Approved |
-| Preserve existing reference repositories | Approved |
-| Native Playwright runner | Approved |
-| Exact dependency versions | Approved |
-| Maximum 400 lines per code file | Approved |
-| Node.js 24.22.1 and npm 11.19.1 | Approved |
-| NVM and repository-level .nvmrc | Approved |
-| NodeNext module and module resolution | Approved |
-| ES2022 target and strict TypeScript | Approved |
-| CommonJS package type | Approved |
-| Six centralized TypeScript aliases | Approved |
-| tsconfig-paths 4.2.0 for ts-node aliases | Approved |
-| Three standard Playwright browser engines | Implemented |
-| Native HTML, JSON and JUnit locations | Approved |
-| Zero retries as initial foundation default | Implemented |
-| Configuration-driven execution hierarchy | Approved |
-| Independently configurable mandatory parameters | Approved |
-| Nested JSON and typed test data access | Approved |
-| Excel reporting during PostExecution | Approved |
-| Native JSON as primary reporting source | Approved |
-| Reuse and adapt EvidenceFactory | Approved |
-| Six mandatory Excel worksheets | Approved |
-| Final-attempt business values and actual retry count | Approved |
-| Multi-worker and simultaneous execution support | Approved |
-| One feature branch per phase | Approved |
-| Intermediate verified commits | Approved |
+| Decision                                             | Status      |
+| ---------------------------------------------------- | ----------- |
+| Unified greenfield framework                         | Approved    |
+| Preserve existing reference repositories             | Approved    |
+| Native Playwright runner                             | Approved    |
+| Exact dependency versions                            | Approved    |
+| Maximum 400 lines per code file                      | Approved    |
+| Node.js 24.22.1 and npm 11.19.1                      | Approved    |
+| NVM and repository-level .nvmrc                      | Approved    |
+| NodeNext module and module resolution                | Approved    |
+| ES2022 target and strict TypeScript                  | Approved    |
+| CommonJS package type                                | Approved    |
+| Six centralized TypeScript aliases                   | Approved    |
+| tsconfig-paths 4.2.0 for ts-node aliases             | Approved    |
+| Three standard Playwright browser engines            | Implemented |
+| Native HTML, JSON and JUnit locations                | Approved    |
+| Zero retries as initial foundation default           | Implemented |
+| Configuration-driven execution hierarchy             | Approved    |
+| Independently configurable mandatory parameters      | Approved    |
+| Nested JSON and typed test data access               | Approved    |
+| Excel reporting during PostExecution                 | Approved    |
+| Native JSON as primary reporting source              | Approved    |
+| Reuse and adapt EvidenceFactory                      | Approved    |
+| Six mandatory Excel worksheets                       | Approved    |
+| Final-attempt business values and actual retry count | Approved    |
+| Multi-worker and simultaneous execution support      | Approved    |
+| One feature branch per phase                         | Approved    |
+| Intermediate verified commits                        | Approved    |
 
 Detailed implementation decisions must be recorded before introducing
 new architectural behavior.
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Approved Dependency Security Decisions
 
-| ID | Decision | Status |
-|---|---|---|
-| AD-062 | Include security remediation in Phase 1. | Approved |
-| AD-063 | Standardize Excel processing on ExcelJS subject to compatibility verification. | Approved |
-| AD-064 | Remove xlsx after compatibility verification. | Approved and implemented |
-| AD-065 | Require zero critical findings and remediation or explicit acceptance of high findings. | Approved |
-| AD-066 | Accept the revised baseline of 24 direct dependencies. | Approved |
-| AD-067 | Retain ExcelJS 3.10.0 for Phase 1. | Approved |
-| AD-068 | Temporarily accept seven moderate package-level findings. | Approved |
-| AD-069 | Reassess ExcelJS security during Phases 3 and 4. | Approved |
-| AD-070 | Retain dependency installation-script restrictions. | Approved |
+| ID     | Decision                                                                                | Status                   |
+| ------ | --------------------------------------------------------------------------------------- | ------------------------ |
+| AD-062 | Include security remediation in Phase 1.                                                | Approved                 |
+| AD-063 | Standardize Excel processing on ExcelJS subject to compatibility verification.          | Approved                 |
+| AD-064 | Remove xlsx after compatibility verification.                                           | Approved and implemented |
+| AD-065 | Require zero critical findings and remediation or explicit acceptance of high findings. | Approved                 |
+| AD-066 | Accept the revised baseline of 24 direct dependencies.                                  | Approved                 |
+| AD-067 | Retain ExcelJS 3.10.0 for Phase 1.                                                      | Approved                 |
+| AD-068 | Temporarily accept seven moderate package-level findings.                               | Approved                 |
+| AD-069 | Reassess ExcelJS security during Phases 3 and 4.                                        | Approved                 |
+| AD-070 | Retain dependency installation-script restrictions.                                     | Approved                 |
 
 ### Approved remediation outcome
 
@@ -69,8 +70,8 @@ Residual risk acceptance approved on 2026-12-06.
 
 ## Versioned Delivery Decision
 
-| ID | Decision | Status |
-|---|---|---|
+| ID     | Decision                                                                                                 | Status   |
+| ------ | -------------------------------------------------------------------------------------------------------- | -------- |
 | AD-071 | Replace cumulative ZIP delivery with GitHub-based versioned repository delivery across all eight phases. | Approved |
 
 GitHub is the authoritative source.
@@ -85,8 +86,8 @@ phase acceptance requirements remain unchanged.
 
 ## Full-Page Screenshot Decision
 
-| ID | Decision | Status |
-|---|---|---|
+| ID     | Decision                                             | Status                             |
+| ------ | ---------------------------------------------------- | ---------------------------------- |
 | AD-072 | Enable native full-page screenshots on test failure. | Approved, implemented and verified |
 
 Decision details:
@@ -108,11 +109,11 @@ integration have not been independently verified.
 
 ## Phase 2 Approved Decisions
 
-| ID | Decision | Status |
-|---|---|---|
+| ID     | Decision                                                                                                                                                             | Status   |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
 | AD-073 | Use Git tags for accepted baselines without mandatory intermediate GitHub releases. Simplify routine Git verification and retain permanent repository documentation. | Approved |
-| AD-074 | Replace LV with Allianz as the Business name in the unified framework. | Approved |
-| AD-075 | Replace FERRY with Partnership as the Business name in the unified framework. | Approved |
+| AD-074 | Replace LV with Allianz as the Business name in the unified framework.                                                                                               | Approved |
+| AD-075 | Replace FERRY with Partnership as the Business name in the unified framework.                                                                                        | Approved |
 
 Approval date: 2026-12-06.
 
@@ -159,56 +160,56 @@ No approval of an unverified technical mechanism is implied.
 
 #### Group A - Configuration and parameters
 
-| ID | Decision | Approved direction | Status |
-|---|---|---|---|
-| P2-OD-01 | Default mandatory parameters | Independent Boolean flags: Business and Brand true; Product and Channel false. Standalone framework tests are exempt from business parameter requirements. | Approved |
-| P2-OD-02 | Single parameter values | One value per supplied hierarchy parameter. Reject comma-separated or multiple values. Multiple individual test selection remains supported. | Approved |
-| P2-OD-03 | Parameter normalization | Trim whitespace, match case-insensitively and return canonical configured values. | Approved |
-| P2-OD-04 | Parameter precedence | Explicit execution input, environment variables, configuration defaults. Defaults must not satisfy mandatory hierarchy inputs. | Approved |
-| P2-OD-05 | Environment configuration | Central extensible environment configuration: DEV, TEST, UAT, DEMO and NFT. Adding environments must not require core framework branching. | Approved |
-| P2-OD-06 | Environment selection | Explicit environment required for business execution and environment-dependent discovery. No default business environment. Environment-independent discovery and framework tests are exempt. | Approved |
-| P2-OD-07 | Browser selection | Single BROWSER input. Test-case browser override takes priority over explicit execution browser, BROWSER environment variable and configurable default Chromium. Support chromium, firefox and webkit. Resolve one browser per logical business test; preserve native Playwright execution. Exact VS Code integration requires proof of concept. | Approved |
-| P2-OD-08 | Execution mode | Explicit Discovery and Execution modes sharing parameter resolution, preparation and discovery logic. | Approved |
-| P2-OD-33 | PCW channel group | Approved under AD-076. PCW expands to CTM, CNF, GoCo and MSM within the valid hierarchy. Preserve actual channels and prevent duplicate combinations. | Approved |
+| ID       | Decision                     | Approved direction                                                                                                                                                                                                                                                                                                                               | Status   |
+| -------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| P2-OD-01 | Default mandatory parameters | Independent Boolean flags: Business and Brand true; Product and Channel false. Standalone framework tests are exempt from business parameter requirements.                                                                                                                                                                                       | Approved |
+| P2-OD-02 | Single parameter values      | One value per supplied hierarchy parameter. Reject comma-separated or multiple values. Multiple individual test selection remains supported.                                                                                                                                                                                                     | Approved |
+| P2-OD-03 | Parameter normalization      | Trim whitespace, match case-insensitively and return canonical configured values.                                                                                                                                                                                                                                                                | Approved |
+| P2-OD-04 | Parameter precedence         | Explicit execution input, environment variables, configuration defaults. Defaults must not satisfy mandatory hierarchy inputs.                                                                                                                                                                                                                   | Approved |
+| P2-OD-05 | Environment configuration    | Central extensible environment configuration: DEV, TEST, UAT, DEMO and NFT. Adding environments must not require core framework branching.                                                                                                                                                                                                       | Approved |
+| P2-OD-06 | Environment selection        | Explicit environment required for business execution and environment-dependent discovery. No default business environment. Environment-independent discovery and framework tests are exempt.                                                                                                                                                     | Approved |
+| P2-OD-07 | Browser selection            | Single BROWSER input. Test-case browser override takes priority over explicit execution browser, BROWSER environment variable and configurable default Chromium. Support chromium, firefox and webkit. Resolve one browser per logical business test; preserve native Playwright execution. Exact VS Code integration requires proof of concept. | Approved |
+| P2-OD-08 | Execution mode               | Explicit Discovery and Execution modes sharing parameter resolution, preparation and discovery logic.                                                                                                                                                                                                                                            | Approved |
+| P2-OD-33 | PCW channel group            | Approved under AD-076. PCW expands to CTM, CNF, GoCo and MSM within the valid hierarchy. Preserve actual channels and prevent duplicate combinations.                                                                                                                                                                                            | Approved |
 
 #### Group B - Lifecycle and context
 
-| ID | Decision | Approved direction | Status |
-|---|---|---|---|
-| P2-OD-09 | Execution orchestration | Minimal lifecycle coordination using native Playwright scheduling, execution, browser management, retries, fixtures and reporting. | Approved |
-| P2-OD-10 | VS Code lifecycle integration | Preserve native discovery, individual execution, file execution and debugging. Verify supported integration mechanisms before permanent implementation. | Approved |
-| P2-OD-11 | Context representation | Strongly typed immutable resolved run, worker and test configuration. Keep mutable runtime evidence and results separate. | Approved |
-| P2-OD-12 | Worker context propagation | Serializable run context with explicit supported propagation to isolated Playwright worker processes. Avoid cross-run leakage and unnecessary secret serialization. | Approved |
-| P2-OD-13 | Test hierarchy association | Explicit typed business metadata or registration. No inference from test titles or business test ID naming conventions. | Approved |
-| P2-OD-14 | Run identifier | Readable timestamp with milliseconds and a collision-resistant suffix. One identity across execution and artifact contracts. | Approved |
-| P2-OD-15 | Lifecycle failure handling | Controlled finalization after successful and unsuccessful runs. Preserve original execution outcomes. Interrupted execution receives best-effort finalization. | Approved |
-| P2-OD-16 | Context availability during discovery | Required context and discovery-dependent data must exist before business test declarations. Do not rely exclusively on globalSetup, hooks or fixtures. | Approved |
+| ID       | Decision                              | Approved direction                                                                                                                                                  | Status   |
+| -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| P2-OD-09 | Execution orchestration               | Minimal lifecycle coordination using native Playwright scheduling, execution, browser management, retries, fixtures and reporting.                                  | Approved |
+| P2-OD-10 | VS Code lifecycle integration         | Preserve native discovery, individual execution, file execution and debugging. Verify supported integration mechanisms before permanent implementation.             | Approved |
+| P2-OD-11 | Context representation                | Strongly typed immutable resolved run, worker and test configuration. Keep mutable runtime evidence and results separate.                                           | Approved |
+| P2-OD-12 | Worker context propagation            | Serializable run context with explicit supported propagation to isolated Playwright worker processes. Avoid cross-run leakage and unnecessary secret serialization. | Approved |
+| P2-OD-13 | Test hierarchy association            | Explicit typed business metadata or registration. No inference from test titles or business test ID naming conventions.                                             | Approved |
+| P2-OD-14 | Run identifier                        | Readable timestamp with milliseconds and a collision-resistant suffix. One identity across execution and artifact contracts.                                        | Approved |
+| P2-OD-15 | Lifecycle failure handling            | Controlled finalization after successful and unsuccessful runs. Preserve original execution outcomes. Interrupted execution receives best-effort finalization.      | Approved |
+| P2-OD-16 | Context availability during discovery | Required context and discovery-dependent data must exist before business test declarations. Do not rely exclusively on globalSetup, hooks or fixtures.              | Approved |
 
 #### Group C - Discovery and planning
 
-| ID | Decision | Approved direction | Status |
-|---|---|---|---|
-| P2-OD-17 | Discovery mechanism | Native Playwright discovery is authoritative. Avoid custom test scanners and parsing human-readable output where supported structured interfaces exist. | Approved |
-| P2-OD-18 | Discovery inventory | Typed inventory containing business identity, native test identity, source information, resolved browser, eligibility and applicable reasons. | Approved |
-| P2-OD-19 | Stable test identity | Business, Brand, Product, Channel and TestCaseId form the logical identity. Retain native Playwright identity for technical reconciliation. | Approved |
-| P2-OD-20 | Logical tests and execution instances | Distinguish logical tests, resolved browser instances and retry attempts. Execute each selected logical business test on its resolved browser without unintended duplication. | Approved |
-| P2-OD-21 | Zero discovered tests | Execution with zero applicable or executable tests is non-success. Valid discovery-only operations may produce an empty inventory with an explicit reason. | Approved |
-| P2-OD-22 | Test selection | Execute all eligible tests by default or explicitly selected individual or multiple tests. Reject unknown, ambiguous and out-of-scope selections. Prefer native Playwright selection. | Approved |
-| P2-OD-23 | Discovery reports | Structured JSON and simple readable HTML generated from one authoritative inventory without additional dependencies. | Approved |
-| P2-OD-24 | Execution plan persistence | Lightweight JSON execution plan derived from discovery and selection. Do not implement a custom scheduler. | Approved |
-| P2-OD-25 | Disabled and invalid tests | Preserve selected-scope disabled, invalid and unexecuted tests with meaningful reasons. Exclude out-of-scope and unselected tests. Preserve partial data validation success. | Approved |
+| ID       | Decision                              | Approved direction                                                                                                                                                                    | Status   |
+| -------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| P2-OD-17 | Discovery mechanism                   | Native Playwright discovery is authoritative. Avoid custom test scanners and parsing human-readable output where supported structured interfaces exist.                               | Approved |
+| P2-OD-18 | Discovery inventory                   | Typed inventory containing business identity, native test identity, source information, resolved browser, eligibility and applicable reasons.                                         | Approved |
+| P2-OD-19 | Stable test identity                  | Business, Brand, Product, Channel and TestCaseId form the logical identity. Retain native Playwright identity for technical reconciliation.                                           | Approved |
+| P2-OD-20 | Logical tests and execution instances | Distinguish logical tests, resolved browser instances and retry attempts. Execute each selected logical business test on its resolved browser without unintended duplication.         | Approved |
+| P2-OD-21 | Zero discovered tests                 | Execution with zero applicable or executable tests is non-success. Valid discovery-only operations may produce an empty inventory with an explicit reason.                            | Approved |
+| P2-OD-22 | Test selection                        | Execute all eligible tests by default or explicitly selected individual or multiple tests. Reject unknown, ambiguous and out-of-scope selections. Prefer native Playwright selection. | Approved |
+| P2-OD-23 | Discovery reports                     | Structured JSON and simple readable HTML generated from one authoritative inventory without additional dependencies.                                                                  | Approved |
+| P2-OD-24 | Execution plan persistence            | Lightweight JSON execution plan derived from discovery and selection. Do not implement a custom scheduler.                                                                            | Approved |
+| P2-OD-25 | Disabled and invalid tests            | Preserve selected-scope disabled, invalid and unexecuted tests with meaningful reasons. Exclude out-of-scope and unselected tests. Preserve partial data validation success.          | Approved |
 
 #### Group D - Artifacts and error handling
 
-| ID | Decision | Approved direction | Status |
-|---|---|---|---|
-| P2-OD-26 | Execution artifact directory | Central configurable reports root with unique run-specific directories. Establish path contracts in Phase 2 and complete simultaneous-run isolation in Phase 5. | Approved |
-| P2-OD-27 | Native artifact names | Preserve results.json, results.xml, playwright-report, test-results and approved Allure and evidence artifact names under the current run directory. | Approved |
-| P2-OD-28 | Discovery artifact names | Generate discovery.json and discovery.html for valid discovery and execution operations. Do not present failed discovery as successful. | Approved |
-| P2-OD-29 | Execution plan artifact | Generate execution-plan.json before execution with selected identities and resolved browsers. Reference discovery rather than duplicate its complete inventory. | Approved |
-| P2-OD-30 | Execution summary | Establish execution-summary.json and execution-summary.html contracts and basic outcome handling in Phase 2. Complete reporting and reconciliation in Phase 4. | Approved |
-| P2-OD-31 | Artifact preservation | Preserve previous and independent-run artifacts. Validate artifact paths. No indiscriminate cleanup. Retention policy is deferred. | Approved |
-| P2-OD-32 | Framework error handling | Lightweight structured errors with run identity, timestamp, category, code, message and safe details. Console, framework-errors.json and framework-errors.log. Preserve native assertion failures and original execution outcomes. | Approved |
+| ID       | Decision                     | Approved direction                                                                                                                                                                                                                 | Status   |
+| -------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| P2-OD-26 | Execution artifact directory | Central configurable reports root with unique run-specific directories. Establish path contracts in Phase 2 and complete simultaneous-run isolation in Phase 5.                                                                    | Approved |
+| P2-OD-27 | Native artifact names        | Preserve results.json, results.xml, playwright-report, test-results and approved Allure and evidence artifact names under the current run directory.                                                                               | Approved |
+| P2-OD-28 | Discovery artifact names     | Generate discovery.json and discovery.html for valid discovery and execution operations. Do not present failed discovery as successful.                                                                                            | Approved |
+| P2-OD-29 | Execution plan artifact      | Generate execution-plan.json before execution with selected identities and resolved browsers. Reference discovery rather than duplicate its complete inventory.                                                                    | Approved |
+| P2-OD-30 | Execution summary            | Establish execution-summary.json and execution-summary.html contracts and basic outcome handling in Phase 2. Complete reporting and reconciliation in Phase 4.                                                                     | Approved |
+| P2-OD-31 | Artifact preservation        | Preserve previous and independent-run artifacts. Validate artifact paths. No indiscriminate cleanup. Retention policy is deferred.                                                                                                 | Approved |
+| P2-OD-32 | Framework error handling     | Lightweight structured errors with run identity, timestamp, category, code, message and safe details. Console, framework-errors.json and framework-errors.log. Preserve native assertion failures and original execution outcomes. | Approved |
 
 Total approved decisions: 33.
 Outstanding functional decisions: 0.
@@ -235,6 +236,7 @@ and run-specific reporting require technical proof of concept.
 - Repeated routine Git screenshot verification.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Phase 2 — Additional approved decisions
 
 ### AD-076 — Configurable channel group selection
@@ -275,15 +277,16 @@ decision register above.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## AD-078 - Preserve framework directories across Git clones
 
-| Attribute | Value |
-|---|---|
-| Decision ID | AD-078 |
-| Date | 2026-12-07 |
-| Status | Approved |
-| Phase | Phase 2 |
-| Category | Repository structure and portability |
+| Attribute   | Value                                |
+| ----------- | ------------------------------------ |
+| Decision ID | AD-078                               |
+| Date        | 2026-12-07                           |
+| Status      | Approved                             |
+| Phase       | Phase 2                              |
+| Category    | Repository structure and portability |
 
 ### Context
 
@@ -330,6 +333,7 @@ AD-078 complements AD-077 and does not supersede
 the accepted Phase 1 architecture or release baseline.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## AD-077 and AD-078 — Final verification disposition
 
 Date: 7 December 2026.
@@ -446,3 +450,259 @@ into the applicable implementation milestones.
 No new AD or P2-OD identifiers are allocated by this closure.
 
 Permanent implementation and Phase 2 acceptance remain pending.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-DECISIONS -->
+
+## Milestone 2.0.3 - Final source organization decisions
+
+Approval date: 8 December 2026.
+
+All ten decisions were explicitly approved by the project owner
+following the foundation review, technical POC source review,
+dependency boundary review and implementation checkpoint mapping.
+
+These decisions refine the approved Phase 2 architecture without
+changing functional requirements, dependencies or delivery scope.
+
+### AD-079 - Final source directory and file organization
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Adopt the permanent source organization documented in
+ARCHITECTURE.md under Milestone 2.0.3.
+
+Organize execution components by their individual responsibilities
+within configLayer/execution and frameworkLayer/execution.
+
+Rationale:
+
+Maintain modular, independently verifiable components with clear
+responsibilities and compliance with the approved source file
+length limit.
+
+The approved inventory is a planning baseline rather than a
+mandatory file count.
+
+Supersedes the earlier proposed Phase 2 source organization.
+
+### AD-080 - Separation of configuration and runtime type ownership
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Maintain separate type ownership for configuration, parameters,
+execution context, discovery and execution planning.
+
+Configuration contracts must remain independent of runtime
+implementation components.
+
+Shared types must be imported rather than independently redefined.
+
+Rationale:
+
+Prevent duplicated contracts, reverse dependencies and unnecessary
+coupling between execution components.
+
+### AD-081 - Dedicated native Playwright fixture components
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Introduce frameworkLayer/execution/fixtures for reusable native
+Playwright fixture extensions.
+
+Use native browserName fixture options and applicable automatic
+worker-level validation.
+
+Preserve native browser, context and page lifecycle management.
+
+Rationale:
+
+Separate native fixture integration from configuration resolution,
+execution context and lifecycle coordination.
+
+Do not introduce custom browser, context or page managers.
+
+### AD-082 - Dedicated native reporter integration components
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Introduce frameworkLayer/execution/reporters for native Playwright
+reporter integration.
+
+The execution reporter must remain a lightweight adapter that
+delegates processing to responsible execution components.
+
+Preserve native HTML, JSON and JUnit reporting.
+
+Rationale:
+
+Separate native reporter integration from discovery, planning,
+execution outcome processing and finalization responsibilities.
+
+Complete EvidenceFactory reporting remains within Phase 4.
+
+### AD-083 - Discovery-time initialization separate from global setup
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Introduce a dedicated initialize-execution component for
+discovery-time initialization.
+
+Do not rely exclusively on native global setup for configuration,
+context or resources required before test declarations.
+
+Retain applicable native global setup and automatic worker-level
+validation for execution.
+
+Rationale:
+
+Support native terminal and VS Code discovery and execution
+without introducing a replacement runner or scheduler.
+
+Exact initialization and process propagation mechanisms remain
+subject to permanent implementation verification.
+
+### AD-084 - Separation of lifecycle coordination and reporter integration
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Maintain lifecycle coordination independently of native reporter
+implementation details.
+
+Native reporter callbacks may delegate applicable discovery,
+planning, outcome processing and finalization activities.
+
+Reporter callbacks alone must not be assumed to enforce test
+selection or pre-execution planning requirements.
+
+Rationale:
+
+Preserve clear component ownership and native execution outcomes.
+
+Invalid selections must prevent execution, and the complete
+applicable execution plan must be persisted before test bodies
+execute.
+
+Exact native integration mechanisms remain subject to permanent
+implementation verification.
+
+### AD-085 - Preservation of three-browser foundation verification
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Preserve the existing three foundation scenarios across Chromium,
+Firefox and WebKit during the transition to a single native
+Playwright execution project.
+
+Explicitly register the foundation verification scenarios using
+reusable native browser-specific test types.
+
+Preserve all nine foundation test executions.
+
+Rationale:
+
+Maintain existing cross-browser regression coverage without
+duplicating logical business test registrations.
+
+Standalone framework verification remains exempt from mandatory
+business hierarchy and environment requirements.
+
+### AD-086 - Internal execution component dependency boundaries
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Adopt the layer and internal execution component dependency
+boundaries documented in ARCHITECTURE.md.
+
+Lower-level components must not depend on lifecycle coordination
+or reporter adapters.
+
+Keep configuration independent of runtime implementation and
+generic framework components independent of business tests.
+
+Prevent circular dependencies, including type-only dependencies.
+
+Rationale:
+
+Maintain clear architectural direction, modularity and independent
+component verification.
+
+The existing dependency verification gate remains mandatory.
+Detailed boundary compliance must be reviewed during implementation.
+
+### AD-087 - Component-oriented automated verification organization
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Organize permanent Phase 2 automated verification under
+frameworkTests/execution according to component responsibility.
+
+Preserve existing foundation verification.
+
+Introduce supporting verification configurations and files only
+where necessary.
+
+Intentional failure verification scenarios must not cause routine
+framework verification to fail.
+
+Rationale:
+
+Maintain traceable component-level regression coverage and
+integrated native execution verification.
+
+Preserve all four approved quality gates.
+
+### AD-088 - Permanent source allocation across C01-C04
+
+Status: Approved; implementation pending.
+
+Decision:
+
+Allocate permanent implementation and automated verification
+according to the approved checkpoint mapping in ARCHITECTURE.md.
+
+- C01: Execution configuration and parameter resolution.
+- C02: Execution context, lifecycle and native fixture integration.
+- C03: Discovery, selection, planning and reporter integration.
+- C04: Integrated verification and Phase 2 acceptance.
+
+Each checkpoint must be implemented and verified before its
+corresponding commit and progression to the next checkpoint.
+
+Rationale:
+
+Maintain incremental, independently verifiable implementation
+without changing the approved delivery sequence.
+
+C02 establishes the lifecycle foundation. Complete discovery and
+planning coordination is introduced in C03.
+
+### Approval boundaries
+
+AD-079 through AD-088 are architectural approvals, not permanent
+implementation acceptance.
+
+No new functional requirements, dependencies, dependency upgrades,
+path aliases or future-phase scope changes are introduced.
+
+The existing approved Phase 2 functional decisions and verified
+native integration principles remain applicable.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.

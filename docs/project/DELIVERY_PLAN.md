@@ -1,15 +1,15 @@
 # Delivery Plan
 
-| Phase | Version | Scope |
-| --- | --- | --- |
-| 1 | v0.1.0 | Foundation setup |
-| 2 | v0.2.0 | Configuration and execution framework |
-| 3 | v0.3.0 | Data Layer |
-| 4 | v0.4.0 | Reporting and EvidenceFactory |
-| 5 | v0.5.0 | Parallel execution |
-| 6 | v0.6.0 | Business integration |
-| 7 | v0.7.0 | Jenkins integration |
-| 8 | v1.0.0 | Final validation and delivery |
+| Phase | Version | Scope                                 |
+| ----- | ------- | ------------------------------------- |
+| 1     | v0.1.0  | Foundation setup                      |
+| 2     | v0.2.0  | Configuration and execution framework |
+| 3     | v0.3.0  | Data Layer                            |
+| 4     | v0.4.0  | Reporting and EvidenceFactory         |
+| 5     | v0.5.0  | Parallel execution                    |
+| 6     | v0.6.0  | Business integration                  |
+| 7     | v0.7.0  | Jenkins integration                   |
+| 8     | v1.0.0  | Final validation and delivery         |
 
 ## Phase 1 delivery batches
 
@@ -26,17 +26,18 @@
 - Obtain explicit approval before merging the phase into main.
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Phase 1 Security Milestone
 
 The approved eight-phase delivery roadmap remains unchanged.
 
-| Batch | Scope | Status |
-|---|---|---|
-| Phase 1.1 | Playwright and TypeScript foundation | Completed |
-| Phase 1.2 | Code quality and repository standards | Completed |
-| Phase 1.3 | Documentation and foundation verification | Completed |
-| Phase 1.SEC | Dependency security remediation | Accepted |
-| Phase 1.4 | Final delivery and acceptance | Completed |
+| Batch       | Scope                                     | Status    |
+| ----------- | ----------------------------------------- | --------- |
+| Phase 1.1   | Playwright and TypeScript foundation      | Completed |
+| Phase 1.2   | Code quality and repository standards     | Completed |
+| Phase 1.3   | Documentation and foundation verification | Completed |
+| Phase 1.SEC | Dependency security remediation           | Accepted  |
+| Phase 1.4   | Final delivery and acceptance             | Completed |
 
 ### Phase 1.SEC completion evidence
 
@@ -48,13 +49,13 @@ The approved eight-phase delivery roadmap remains unchanged.
 
 ### Future security checkpoints
 
-| Phase | Required activity |
-|---|---|
-| Phase 3 | Reassess ExcelJS and validate Data Layer compatibility. |
+| Phase   | Required activity                                             |
+| ------- | ------------------------------------------------------------- |
+| Phase 3 | Reassess ExcelJS and validate Data Layer compatibility.       |
 | Phase 4 | Reassess ExcelJS and validate Evidence Factory compatibility. |
-| Phase 6 | Verify business-level integration dependencies. |
-| Phase 7 | Verify Jenkins installation and execution. |
-| Phase 8 | Complete final cross-platform and security validation. |
+| Phase 6 | Verify business-level integration dependencies.               |
+| Phase 7 | Verify Jenkins installation and execution.                    |
+| Phase 8 | Complete final cross-platform and security validation.        |
 
 Dependency changes remain subject to explicit approval.
 
@@ -67,16 +68,16 @@ No progression to Phase 2 before Phase 1 final acceptance.
 AD-071 supersedes the earlier cumulative ZIP delivery
 mechanism.
 
-| Phase | Scope | Version tag |
-|---|---|---|
-| 1 | Foundation | v0.1.0 |
-| 2 | Execution Architecture | v0.2.0 |
-| 3 | Data Layer | v0.3.0 |
-| 4 | Reporting Layer | v0.4.0 |
-| 5 | Parallel Execution | v0.5.0 |
-| 6 | Business Integration | v0.6.0 |
-| 7 | Jenkins Integration | v0.7.0 |
-| 8 | Final Validation | v1.0.0 |
+| Phase | Scope                  | Version tag |
+| ----- | ---------------------- | ----------- |
+| 1     | Foundation             | v0.1.0      |
+| 2     | Execution Architecture | v0.2.0      |
+| 3     | Data Layer             | v0.3.0      |
+| 4     | Reporting Layer        | v0.4.0      |
+| 5     | Parallel Execution     | v0.5.0      |
+| 6     | Business Integration   | v0.6.0      |
+| 7     | Jenkins Integration    | v0.7.0      |
+| 8     | Final Validation       | v1.0.0      |
 
 ### Standard delivery workflow
 
@@ -121,13 +122,13 @@ Branch: feature/phase-02-execution.
 
 ### Proposed consolidated implementation batches
 
-| Batch | Scope | Status |
-|---|---|---|
+| Batch     | Scope                                                                | Status      |
+| --------- | -------------------------------------------------------------------- | ----------- |
 | Phase 2.0 | Branch creation, documentation alignment and architectural decisions | In progress |
-| Phase 2.1 | Configuration and parameter resolution | Proposed |
-| Phase 2.2 | Execution context and lifecycle | Proposed |
-| Phase 2.3 | Discovery and execution planning | Proposed |
-| Phase 2.4 | Integrated verification and acceptance | Proposed |
+| Phase 2.1 | Configuration and parameter resolution                               | Proposed    |
+| Phase 2.2 | Execution context and lifecycle                                      | Proposed    |
+| Phase 2.3 | Discovery and execution planning                                     | Proposed    |
+| Phase 2.4 | Integrated verification and acceptance                               | Proposed    |
 
 ### Phase 2.1
 
@@ -185,6 +186,7 @@ The proposed implementation batches require approval.
 The existing eight-phase roadmap remains unchanged.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Phase 2 — Additional foundation correction commit
 
 Windows foundation verification identified a repository-level
@@ -217,6 +219,7 @@ Phase 1 acceptance remains unchanged.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## Phase 2 - Directory preservation corrective delivery
 
 An additional corrective commit is required to preserve
@@ -256,6 +259,7 @@ remain unchanged.
 The accepted Phase 1 release tag remains unchanged.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Phase 2 cross-platform verification milestone — completed
 
 Completion date: 7 December 2026.
@@ -291,16 +295,16 @@ The existing Phase 2 delivery scope and acceptance criteria remain unchanged.
 This sequence supersedes earlier proposals concerning the order
 of architecture approval, documentation and implementation preparation.
 
-| Milestone | Delivery scope |
-|---|---|
-| 2.0 | Approve all 33 functional architectural decisions |
-| 2.0.1 | Consolidate permanent documentation |
-| 2.0.2 | Conduct focused Playwright technical proofs of concept |
-| 2.0.3 | Finalize source files and directory boundaries |
-| 2.1 | Implement execution configuration and parameter resolution |
-| 2.2 | Implement execution context and lifecycle |
-| 2.3 | Implement discovery and execution planning |
-| 2.4 | Integrated macOS and Windows verification and formal acceptance |
+| Milestone | Delivery scope                                                  |
+| --------- | --------------------------------------------------------------- |
+| 2.0       | Approve all 33 functional architectural decisions               |
+| 2.0.1     | Consolidate permanent documentation                             |
+| 2.0.2     | Conduct focused Playwright technical proofs of concept          |
+| 2.0.3     | Finalize source files and directory boundaries                  |
+| 2.1       | Implement execution configuration and parameter resolution      |
+| 2.2       | Implement execution context and lifecycle                       |
+| 2.3       | Implement discovery and execution planning                      |
+| 2.4       | Integrated macOS and Windows verification and formal acceptance |
 
 Milestone 2.0 is approved.
 
@@ -309,12 +313,12 @@ rather than introducing unnecessary files or abstractions beforehand.
 
 ### Implementation checkpoints
 
-| Checkpoint | Commit message |
-|---|---|
-| C01 | feat: establish execution configuration and parameter resolution |
-| C02 | feat: implement execution context and lifecycle |
-| C03 | feat: implement test discovery and execution planning |
-| C04 | chore: validate and finalize phase 2 execution architecture |
+| Checkpoint | Commit message                                                   |
+| ---------- | ---------------------------------------------------------------- |
+| C01        | feat: establish execution configuration and parameter resolution |
+| C02        | feat: implement execution context and lifecycle                  |
+| C03        | feat: implement test discovery and execution planning            |
+| C04        | chore: validate and finalize phase 2 execution architecture      |
 
 Architecture documentation is delivered separately before implementation.
 
@@ -349,3 +353,188 @@ The next milestone is 2.0.3 - Final source organization.
 Phase 2 remains in progress. Permanent implementation,
 integrated verification, formal acceptance and the v0.2.0
 release remain pending.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-DELIVERY -->
+
+## Milestone 2.0.3 - Final source organization
+
+Architecture approval date: 8 December 2026.
+
+### Design activities completed
+
+- Review of authoritative project documentation.
+- Review of existing framework foundation source.
+- Review of consolidated technical POC source.
+- Definition of permanent execution source organization.
+- Definition of component responsibilities and type ownership.
+- Review of layer and internal component dependency boundaries.
+- Definition of permanent automated verification organization.
+- Allocation of source and verification files across C01-C04.
+- Explicit project owner approval of the final source organization.
+- Explicit approval of AD-079 through AD-088.
+
+The approved permanent source organization and dependency
+boundaries are documented in ARCHITECTURE.md.
+
+The corresponding architectural decisions are recorded in
+DECISION_LOG.md.
+
+### Permanent implementation sequence
+
+The existing approved Phase 2 milestones and implementation
+commit checkpoints remain unchanged.
+
+#### Milestone 2.1 - Execution configuration and parameter resolution
+
+Checkpoint: C01.
+
+Implementation scope:
+
+- Centralized execution configuration and configuration types.
+- Business hierarchy and supported combination configuration.
+- Environment configuration.
+- Mandatory and optional parameter policies.
+- Parameter normalization and precedence.
+- Hierarchy resolution and relationship validation.
+- Configurable channel group resolution.
+- Environment resolution and validation.
+- Browser resolution and validation.
+- Foundational structured framework error contract.
+- Component-level automated verification.
+
+Verification must preserve the existing foundation and pass
+all four approved quality gates.
+
+Expected commit:
+
+    feat: establish execution configuration and parameter resolution
+
+#### Milestone 2.2 - Execution context and lifecycle
+
+Checkpoint: C02.
+
+Implementation scope:
+
+- Typed immutable run, worker and test context contracts.
+- Run context initialization and process propagation.
+- Reusable native Playwright fixture extensions.
+- Discovery-time initialization.
+- PreExecution and PostExecution lifecycle foundation.
+- Native global setup integration.
+- Automatic worker-level execution validation.
+- Run-specific artifact path resolution.
+- Structured framework error reporting.
+- Transition to a single native Playwright execution project.
+- Preservation of all nine existing foundation test executions.
+- Native browser reuse, context isolation and failure recovery.
+- Component-level automated verification.
+
+C02 must remain independently verifiable without requiring
+unimplemented C03 discovery and planning components.
+
+Complete discovery and planning coordination is introduced
+during C03.
+
+Expected commit:
+
+    feat: implement execution context and lifecycle
+
+#### Milestone 2.3 - Discovery and execution planning
+
+Checkpoint: C03.
+
+Implementation scope:
+
+- Explicit typed logical test metadata.
+- Authoritative test discovery inventory.
+- Discovery-only execution mode.
+- JSON and HTML discovery reports.
+- Test eligibility and explicit selection validation.
+- Execution plan generation and persistence.
+- Native execution reporter integration.
+- Basic execution summary and outcome handling.
+- Integration with the C02 lifecycle foundation.
+- Applicable package script updates.
+- Component-level automated verification.
+
+Invalid selections must prevent execution.
+
+The complete applicable execution plan must be persisted
+before test bodies execute.
+
+Native Playwright outcomes and reporting must remain
+authoritative.
+
+Expected commit:
+
+    feat: implement test discovery and execution planning
+
+#### Milestone 2.4 - Integrated verification and Phase 2 acceptance
+
+Checkpoint: C04.
+
+Verification scope:
+
+- Complete Phase 2 requirements traceability.
+- Integrated execution mode verification.
+- macOS and Windows compatibility.
+- Native terminal and VS Code compatibility.
+- Chromium, Firefox and WebKit execution.
+- Mixed-browser parallel execution.
+- Native reporting and artifact compatibility.
+- Framework error handling and controlled finalization.
+- Existing foundation regression coverage.
+- Fresh clone and approved directory integrity.
+- Source file length compliance.
+- Architectural dependency boundary compliance.
+- All four approved quality gates.
+- Authoritative documentation updates.
+- Explicit project owner Phase 2 acceptance.
+
+Intentional failure verification scenarios must remain isolated
+from routine successful framework verification.
+
+Expected commit:
+
+    chore: validate and finalize phase 2 execution architecture
+
+### Checkpoint delivery controls
+
+Each implementation checkpoint must be completed and verified
+before its corresponding commit.
+
+The approved source inventory is a planning baseline rather
+than a mandatory file count.
+
+Do not create empty or unnecessary source files solely to
+match the planned inventory.
+
+Supporting verification files may be introduced where
+necessary within the approved implementation scope.
+
+Remove directory placeholders when permanent tracked content
+makes them unnecessary.
+
+Preserve approved dependencies, path aliases, native execution
+principles and project governance requirements.
+
+Any new architectural decision or scope change requires
+explicit project owner approval.
+
+### Milestone 2.0.3 closure conditions
+
+- Final source organization explicitly approved.
+- AD-079 through AD-088 recorded.
+- Authoritative project documentation updated.
+- Documentation changes verified.
+- Documentation checkpoint committed.
+
+Milestone 2.0.3 closes upon successful consolidated documentation
+verification and the documentation checkpoint commit.
+
+The next implementation milestone is 2.1, checkpoint C01.
+
+Windows synchronization and temporary POC cleanup remain
+outstanding pending confirmation.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.

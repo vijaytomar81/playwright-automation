@@ -2,24 +2,24 @@
 
 ## Automated verification
 
-| Verification | Result |
-| --- | --- |
-| Clean npm ci installation | PASS |
-| Lockfile integrity | PASS |
-| Direct dependency consistency | PASS |
-| TypeScript compilation | PASS |
-| ESLint positive and negative checks | PASS |
-| Prettier positive and negative checks | PASS |
-| Dependency Cruiser positive and circular dependency checks | PASS |
-| Six Playwright aliases | PASS |
-| Headed Chromium execution | PASS |
-| Multi-worker execution | PASS |
-| Failure screenshot | PASS |
-| Failure trace | PASS |
-| Native failure reporting | PASS |
-| Final Chromium, Firefox and WebKit regression | 9/9 PASS |
-| Native HTML, JSON and JUnit report presence | PASS |
-| Maximum 400-line rule | PASS |
+| Verification                                               | Result   |
+| ---------------------------------------------------------- | -------- |
+| Clean npm ci installation                                  | PASS     |
+| Lockfile integrity                                         | PASS     |
+| Direct dependency consistency                              | PASS     |
+| TypeScript compilation                                     | PASS     |
+| ESLint positive and negative checks                        | PASS     |
+| Prettier positive and negative checks                      | PASS     |
+| Dependency Cruiser positive and circular dependency checks | PASS     |
+| Six Playwright aliases                                     | PASS     |
+| Headed Chromium execution                                  | PASS     |
+| Multi-worker execution                                     | PASS     |
+| Failure screenshot                                         | PASS     |
+| Failure trace                                              | PASS     |
+| Native failure reporting                                   | PASS     |
+| Final Chromium, Firefox and WebKit regression              | 9/9 PASS |
+| Native HTML, JSON and JUnit report presence                | PASS     |
+| Maximum 400-line rule                                      | PASS     |
 
 ## Manual verification pending
 
@@ -30,6 +30,7 @@
 - Final delivery and phase acceptance.
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Consolidated Phase 1 Security Verification
 
 Verification date: 2026-12-06.
@@ -37,21 +38,21 @@ Verification date: 2026-12-06.
 ### Security audit comparison
 
 | Severity | Original | Batch 1 | Batch 2 |
-|---|---:|---:|---:|
-| Critical | 1 | 1 | 0 |
-| High | 9 | 0 | 0 |
-| Moderate | 18 | 12 | 7 |
-| Low | 0 | 0 | 0 |
-| Total | 28 | 13 | 7 |
+| -------- | -------: | ------: | ------: |
+| Critical |        1 |       1 |       0 |
+| High     |        9 |       0 |       0 |
+| Moderate |       18 |      12 |       7 |
+| Low      |        0 |       0 |       0 |
+| Total    |       28 |      13 |       7 |
 
 ### Production audit comparison
 
 | Severity | Original | Batch 1 | Batch 2 |
-|---|---:|---:|---:|
-| Critical | 1 | 1 | 0 |
-| High | 8 | 0 | 0 |
-| Moderate | 10 | 10 | 7 |
-| Total | 19 | 11 | 7 |
+| -------- | -------: | ------: | ------: |
+| Critical |        1 |       1 |       0 |
+| High     |        8 |       0 |       0 |
+| Moderate |       10 |      10 |       7 |
+| Total    |       19 |      11 |       7 |
 
 Full audit finding reduction: 75 percent.
 
@@ -63,41 +64,41 @@ gate passed.
 
 ### Dependency verification
 
-| Check | Result |
-|---|---|
-| Node.js 24.22.1 | PASS |
-| npm 11.19.1 | PASS |
-| Approved direct dependencies | PASS |
-| Candidate metadata compatibility | PASS |
-| Parent dependency ranges | PASS |
-| ESLint peer dependency compatibility | PASS |
-| Clean npm ci installation | PASS |
-| Dependency tree integrity | PASS |
-| XLSX removal | PASS |
-| ExcelJS synthetic regression | PASS |
-| Mailparser synthetic regression | PASS |
-| Cross-spawn synthetic execution | PASS |
-| Query-string processing | PASS |
-| Google APIs synthetic initialization | PASS |
-| TypeScript compilation | PASS |
-| ESLint | PASS |
-| Prettier | PASS |
-| Dependency Cruiser | PASS |
-| Playwright discovery | PASS |
-| Native JSON report | PASS |
-| Native JUnit report | PASS |
-| Native HTML report | PASS |
-| Lockfile integrity | PASS |
-| Mandatory security gate | PASS |
+| Check                                | Result |
+| ------------------------------------ | ------ |
+| Node.js 24.22.1                      | PASS   |
+| npm 11.19.1                          | PASS   |
+| Approved direct dependencies         | PASS   |
+| Candidate metadata compatibility     | PASS   |
+| Parent dependency ranges             | PASS   |
+| ESLint peer dependency compatibility | PASS   |
+| Clean npm ci installation            | PASS   |
+| Dependency tree integrity            | PASS   |
+| XLSX removal                         | PASS   |
+| ExcelJS synthetic regression         | PASS   |
+| Mailparser synthetic regression      | PASS   |
+| Cross-spawn synthetic execution      | PASS   |
+| Query-string processing              | PASS   |
+| Google APIs synthetic initialization | PASS   |
+| TypeScript compilation               | PASS   |
+| ESLint                               | PASS   |
+| Prettier                             | PASS   |
+| Dependency Cruiser                   | PASS   |
+| Playwright discovery                 | PASS   |
+| Native JSON report                   | PASS   |
+| Native JUnit report                  | PASS   |
+| Native HTML report                   | PASS   |
+| Lockfile integrity                   | PASS   |
+| Mandatory security gate              | PASS   |
 
 ### Browser regression
 
-| Browser | Passed | Failed |
-|---|---:|---:|
-| Chromium | 3 | 0 |
-| Firefox | 3 | 0 |
-| WebKit | 3 | 0 |
-| Total | 9 | 0 |
+| Browser  | Passed | Failed |
+| -------- | -----: | -----: |
+| Chromium |      3 |      0 |
+| Firefox  |      3 |      0 |
+| WebKit   |      3 |      0 |
+| Total    |      9 |      0 |
 
 Execution used two workers and completed in approximately
 3.5 seconds.
@@ -126,15 +127,15 @@ a2bb81b70c56fd9397a4103d4d2443c48d306e3bd8126217563573d0cae9328a
 
 ### Accepted residual findings
 
-| Package | Severity |
-|---|---|
-| exceljs | Moderate |
-| archiver | Moderate |
+| Package        | Severity |
+| -------------- | -------- |
+| exceljs        | Moderate |
+| archiver       | Moderate |
 | archiver-utils | Moderate |
-| glob | Moderate |
-| rimraf | Moderate |
-| uuid | Moderate |
-| zip-stream | Moderate |
+| glob           | Moderate |
+| rimraf         | Moderate |
+| uuid           | Moderate |
+| zip-stream     | Moderate |
 
 Underlying advisories:
 
@@ -149,16 +150,16 @@ must be reassessed during Phases 3 and 4.
 
 ### Installation warnings
 
-| Package | Version | Disposition |
-|---|---|---|
-| inflight | 1.0.6 | Temporarily retained |
-| rimraf | 2.7.1 | Temporarily retained |
-| lodash.isequal | 4.5.0 | Temporarily retained |
-| glob | 7.2.3 | Residual risk accepted |
-| fstream | 1.0.12 | Temporarily retained |
-| node-domexception | 1.0.0 | Temporarily retained |
-| uuid | 7.0.3 | Residual risk accepted |
-| fsevents | 2.3.2 | Installation script remains unapproved |
+| Package           | Version | Disposition                            |
+| ----------------- | ------- | -------------------------------------- |
+| inflight          | 1.0.6   | Temporarily retained                   |
+| rimraf            | 2.7.1   | Temporarily retained                   |
+| lodash.isequal    | 4.5.0   | Temporarily retained                   |
+| glob              | 7.2.3   | Residual risk accepted                 |
+| fstream           | 1.0.12  | Temporarily retained                   |
+| node-domexception | 1.0.0   | Temporarily retained                   |
+| uuid              | 7.0.3   | Residual risk accepted                 |
+| fsevents          | 2.3.2   | Installation script remains unapproved |
 
 ### Verification limitations
 
@@ -187,41 +188,41 @@ Verification timestamp: 2026-12-06T18:07:28.366Z.
 
 ### Automated verification
 
-| Check | Result |
-|---|---|
-| Node.js 24.22.1 | PASS |
-| npm 11.19.1 | PASS |
-| Approved manifest checksum | PASS |
-| Approved lockfile checksum | PASS |
-| 24 direct dependencies | PASS |
-| 498 lockfile package entries | PASS |
-| XLSX absence | PASS |
-| Required repository files | PASS |
-| Maximum 400 lines per source file | PASS |
-| Review directory exclusion rule | PASS |
-| Clean npm ci installation | PASS |
-| TypeScript compilation | PASS |
-| ESLint | PASS |
-| Prettier | PASS |
-| Dependency Cruiser | PASS |
-| Playwright discovery | PASS |
-| Native HTML report | PASS |
-| Native JSON report | PASS |
-| Native JUnit report | PASS |
-| Final security gate | PASS |
-| Accepted residual advisory baseline | PASS |
+| Check                               | Result |
+| ----------------------------------- | ------ |
+| Node.js 24.22.1                     | PASS   |
+| npm 11.19.1                         | PASS   |
+| Approved manifest checksum          | PASS   |
+| Approved lockfile checksum          | PASS   |
+| 24 direct dependencies              | PASS   |
+| 498 lockfile package entries        | PASS   |
+| XLSX absence                        | PASS   |
+| Required repository files           | PASS   |
+| Maximum 400 lines per source file   | PASS   |
+| Review directory exclusion rule     | PASS   |
+| Clean npm ci installation           | PASS   |
+| TypeScript compilation              | PASS   |
+| ESLint                              | PASS   |
+| Prettier                            | PASS   |
+| Dependency Cruiser                  | PASS   |
+| Playwright discovery                | PASS   |
+| Native HTML report                  | PASS   |
+| Native JSON report                  | PASS   |
+| Native JUnit report                 | PASS   |
+| Final security gate                 | PASS   |
+| Accepted residual advisory baseline | PASS   |
 
 ### Final regression
 
-| Metric | Result |
-|---|---:|
-| Passed | 9 |
-| Failed | 0 |
-| Flaky | 0 |
-| Skipped | 0 |
-| Global errors | 0 |
-| Workers | 2 |
-| Duration in seconds | 3.75 |
+| Metric              | Result |
+| ------------------- | -----: |
+| Passed              |      9 |
+| Failed              |      0 |
+| Flaky               |      0 |
+| Skipped             |      0 |
+| Global errors       |      0 |
+| Workers             |      2 |
+| Duration in seconds |   3.75 |
 
 ### Final security status
 
@@ -289,42 +290,42 @@ Verification date: 2026-12-06.
 
 ### Actual screenshot results
 
-| Browser | Width | Height | File size | Result |
-|---|---:|---:|---:|---|
-| chromium | 1280 | 2400 | 44951 bytes | PASS |
-| firefox | 1280 | 2400 | 49488 bytes | PASS |
-| webkit | 1280 | 2400 | 95122 bytes | PASS |
+| Browser  | Width | Height |   File size | Result |
+| -------- | ----: | -----: | ----------: | ------ |
+| chromium |  1280 |   2400 | 44951 bytes | PASS   |
+| firefox  |  1280 |   2400 | 49488 bytes | PASS   |
+| webkit   |  1280 |   2400 | 95122 bytes | PASS   |
 
 ### Failure evidence verification
 
-| Check | Result |
-|---|---|
-| Intentional failure reason | 3/3 PASS |
-| Native JSON screenshot attachments | 3/3 PASS |
-| Full-page PNG dimensions | 3/3 PASS |
-| Failure trace attachments | Generated on all three browsers |
-| Temporary test cleanup | PASS |
+| Check                              | Result                          |
+| ---------------------------------- | ------------------------------- |
+| Intentional failure reason         | 3/3 PASS                        |
+| Native JSON screenshot attachments | 3/3 PASS                        |
+| Full-page PNG dimensions           | 3/3 PASS                        |
+| Failure trace attachments          | Generated on all three browsers |
+| Temporary test cleanup             | PASS                            |
 
 ### Final quality checks
 
-| Check | Result |
-|---|---|
-| TypeScript compilation | PASS |
-| ESLint | PASS |
-| Prettier | PASS |
-| Dependency Cruiser | PASS |
+| Check                  | Result |
+| ---------------------- | ------ |
+| TypeScript compilation | PASS   |
+| ESLint                 | PASS   |
+| Prettier               | PASS   |
+| Dependency Cruiser     | PASS   |
 
 ### Latest foundation regression
 
-| Metric | Result |
-|---|---:|
-| Passed | 9 |
-| Failed | 0 |
-| Flaky | 0 |
-| Skipped | 0 |
-| Global errors | 0 |
-| Workers | 2 |
-| Duration in seconds | 3.113 |
+| Metric              | Result |
+| ------------------- | -----: |
+| Passed              |      9 |
+| Failed              |      0 |
+| Flaky               |      0 |
+| Skipped             |      0 |
+| Global errors       |      0 |
+| Workers             |      2 |
+| Duration in seconds |  3.113 |
 
 Native HTML, JSON and JUnit report presence verified.
 
@@ -360,7 +361,6 @@ Phase 1 final user acceptance: PENDING.
 This section supersedes earlier pending Phase 1
 acceptance and delivery status entries.
 
-
 Phase 1 was formally accepted on 2026-12-06.
 
 - Accepted version: v0.1.0.
@@ -381,7 +381,6 @@ Phase 1 closure is complete.
 Previously accepted residual security risks and deferred
 integration verification remain applicable.
 
-
 The latest accepted technical regression remains the
 AD-072 verification:
 
@@ -401,34 +400,34 @@ test execution or security audit.
 
 Status: Not yet executed.
 
-| Verification area | Status |
-|---|---|
-| Supported hierarchy combinations | Pending |
-| Mandatory parameter policies | Pending |
-| Optional parameter filtering | Pending |
-| Invalid parameter rejection | Pending |
+| Verification area                                                  | Status               |
+| ------------------------------------------------------------------ | -------------------- |
+| Supported hierarchy combinations                                   | Pending              |
+| Mandatory parameter policies                                       | Pending              |
+| Optional parameter filtering                                       | Pending              |
+| Invalid parameter rejection                                        | Pending              |
 | Single hierarchy parameter validation and multiple-value rejection | Pending verification |
-| Execution context integrity | Pending |
-| Lifecycle sequencing | Pending |
-| Controlled failure finalization | Pending |
-| Native discovery integration | Pending |
-| Structured inventory | Pending |
-| Execution planning | Pending |
-| Individual and multiple test selection | Pending |
-| Discovery-only execution | Pending |
-| Synthetic data-driven execution | Pending |
-| Native VS Code discovery and execution | Pending |
-| Terminal execution | Pending |
-| Artifact path contracts | Pending |
-| Framework error handling | Pending |
-| Phase 1 regression | Pending |
-| TypeScript compilation | Pending |
-| ESLint | Pending |
-| Prettier | Pending |
-| Dependency Cruiser | Pending |
-| Maximum 400-line rule | Pending |
-| Dependency baseline integrity | Pending |
-| Phase 2 formal acceptance | Pending |
+| Execution context integrity                                        | Pending              |
+| Lifecycle sequencing                                               | Pending              |
+| Controlled failure finalization                                    | Pending              |
+| Native discovery integration                                       | Pending              |
+| Structured inventory                                               | Pending              |
+| Execution planning                                                 | Pending              |
+| Individual and multiple test selection                             | Pending              |
+| Discovery-only execution                                           | Pending              |
+| Synthetic data-driven execution                                    | Pending              |
+| Native VS Code discovery and execution                             | Pending              |
+| Terminal execution                                                 | Pending              |
+| Artifact path contracts                                            | Pending              |
+| Framework error handling                                           | Pending              |
+| Phase 1 regression                                                 | Pending              |
+| TypeScript compilation                                             | Pending              |
+| ESLint                                                             | Pending              |
+| Prettier                                                           | Pending              |
+| Dependency Cruiser                                                 | Pending              |
+| Maximum 400-line rule                                              | Pending              |
+| Dependency baseline integrity                                      | Pending              |
+| Phase 2 formal acceptance                                          | Pending              |
 
 Windows foundation verification is completed in the later closure
 record. Phase 2 implementation requires macOS and Windows verification.
@@ -444,32 +443,33 @@ No Phase 2 technical verification result is claimed
 by the documentation alignment activity.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Windows foundation verification — 7 December 2026
 
 ### Environment and installation
 
-| Verification | Actual result |
-| --- | --- |
-| Environment | Corporate Windows laptop |
-| Repository branch | feature/phase-02-execution |
-| Remote synchronization | Up to date at initial verification |
-| Initial working tree | Clean |
-| Accepted baseline tag | v0.1.0 |
-| Node.js | 24.22.1 |
-| npm | 11.19.1 |
-| Git | 2.47.0.windows.2 |
-| Git Credential Manager | 2.6.0 |
-| VS Code | 1.144.0 x64 |
-| NVM | Not required on Windows |
-| Dependency installation | npm ci successful |
-| Packages installed | 497 |
-| Packages audited | 498 |
-| Critical vulnerabilities | 0 reported |
-| High vulnerabilities | 0 reported |
-| Moderate vulnerabilities | 7 reported |
-| Playwright | 1.62.1 |
-| Required VS Code extensions | User confirmed installed |
-| Workspace TypeScript | User confirmed 5.9.3 |
+| Verification                | Actual result                      |
+| --------------------------- | ---------------------------------- |
+| Environment                 | Corporate Windows laptop           |
+| Repository branch           | feature/phase-02-execution         |
+| Remote synchronization      | Up to date at initial verification |
+| Initial working tree        | Clean                              |
+| Accepted baseline tag       | v0.1.0                             |
+| Node.js                     | 24.22.1                            |
+| npm                         | 11.19.1                            |
+| Git                         | 2.47.0.windows.2                   |
+| Git Credential Manager      | 2.6.0                              |
+| VS Code                     | 1.144.0 x64                        |
+| NVM                         | Not required on Windows            |
+| Dependency installation     | npm ci successful                  |
+| Packages installed          | 497                                |
+| Packages audited            | 498                                |
+| Critical vulnerabilities    | 0 reported                         |
+| High vulnerabilities        | 0 reported                         |
+| Moderate vulnerabilities    | 7 reported                         |
+| Playwright                  | 1.62.1                             |
+| Required VS Code extensions | User confirmed installed           |
+| Workspace TypeScript        | User confirmed 5.9.3               |
 
 The vulnerability count matches the previously accepted baseline.
 Individual advisory identities were not independently compared
@@ -483,25 +483,25 @@ No dependency upgrades or audit fixes were performed.
 Browser installation completed without errors.
 Existing shared browser binaries were available.
 
-| Browser component | Installed revision |
-| --- | --- |
-| Chromium | 1234 |
-| Chromium Headless Shell | 1234 |
-| Firefox | 1538 |
-| WebKit | 2336 |
-| FFmpeg | 1011 |
-| WinLDD | 1007 |
+| Browser component       | Installed revision |
+| ----------------------- | ------------------ |
+| Chromium                | 1234               |
+| Chromium Headless Shell | 1234               |
+| Firefox                 | 1538               |
+| WebKit                  | 2336               |
+| FFmpeg                  | 1011               |
+| WinLDD                  | 1007               |
 
 Browser availability was verified using playwright install --list.
 Actual browser launch and execution remain pending.
 
 ### Initial Windows quality verification
 
-| Check | Result |
-| --- | --- |
-| TypeScript | Passed |
-| ESLint | Passed |
-| Prettier | Failed |
+| Check              | Result       |
+| ------------------ | ------------ |
+| TypeScript         | Passed       |
+| ESLint             | Passed       |
+| Prettier           | Failed       |
 | Dependency Cruiser | Not executed |
 
 All five matched source files had LF in the Git index
@@ -522,18 +522,18 @@ The initial Mac quality verification used system Node.js 23.5.0
 and Dependency Cruiser rejected that unsupported runtime.
 The approved runtime was subsequently activated using nvm use.
 
-| Check | Result |
-| --- | --- |
-| Active Phase 2 branch | Passed |
-| Node.js 24.22.1 | Passed |
-| npm 11.19.1 | Passed |
-| TypeScript | Passed |
-| ESLint | Passed |
-| Prettier | Passed |
-| Dependency Cruiser | Passed |
+| Check                    | Result             |
+| ------------------------ | ------------------ |
+| Active Phase 2 branch    | Passed             |
+| Node.js 24.22.1          | Passed             |
+| npm 11.19.1              | Passed             |
+| TypeScript               | Passed             |
+| ESLint                   | Passed             |
+| Prettier                 | Passed             |
+| Dependency Cruiser       | Passed             |
 | Source file line endings | Passed; five files |
-| Expected changed files | Passed |
-| Whitespace validation | Passed |
+| Expected changed files   | Passed             |
+| Whitespace validation    | Passed             |
 
 Final Mac correction verification: 10/10 checks passed.
 
@@ -553,6 +553,7 @@ Windows foundation verification is not yet accepted.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## Phase 2 - Cross-platform verification update
 
 Date: 2026-12-07
@@ -587,23 +588,23 @@ was not independently established.
 
 Final results:
 
-| Check | Result |
-|---|---|
-| Git index LF | 5/5 passed |
-| Windows working tree LF | 5/5 passed |
-| Effective repository attributes | 5/5 passed |
-| File hash integrity | 5/5 passed before final restore |
-| Final working tree status | Clean |
-| Windows framework commit | Not required |
-| System/global Git settings | Unchanged |
+| Check                           | Result                          |
+| ------------------------------- | ------------------------------- |
+| Git index LF                    | 5/5 passed                      |
+| Windows working tree LF         | 5/5 passed                      |
+| Effective repository attributes | 5/5 passed                      |
+| File hash integrity             | 5/5 passed before final restore |
+| Final working tree status       | Clean                           |
+| Windows framework commit        | Not required                    |
+| System/global Git settings      | Unchanged                       |
 
 ### Windows quality verification
 
-| Quality gate | Result |
-|---|---|
-| TypeScript | Passed |
-| ESLint | Passed |
-| Prettier | Passed |
+| Quality gate       | Result                          |
+| ------------------ | ------------------------------- |
+| TypeScript         | Passed                          |
+| ESLint             | Passed                          |
+| Prettier           | Passed                          |
 | Dependency-cruiser | Failed - missing frameworkLayer |
 
 The dependency-cruiser failure is independent of the
@@ -613,20 +614,20 @@ line-ending correction.
 
 Windows directory inspection confirmed:
 
-| Directory | Result |
-|---|---|
-| configLayer | Exists |
-| frameworkLayer | Missing |
-| dataLayer | Missing |
+| Directory       | Result  |
+| --------------- | ------- |
+| configLayer     | Exists  |
+| frameworkLayer  | Missing |
+| dataLayer       | Missing |
 | automationLayer | Missing |
-| reportingLayer | Missing |
-| apiIntegration | Missing |
-| frameworkTests | Exists |
-| testData | Missing |
-| docs/project | Exists |
-| docs/framework | Missing |
-| docs/guides | Missing |
-| docs/migration | Missing |
+| reportingLayer  | Missing |
+| apiIntegration  | Missing |
+| frameworkTests  | Exists  |
+| testData        | Missing |
+| docs/project    | Exists  |
+| docs/framework  | Missing |
+| docs/guides     | Missing |
+| docs/migration  | Missing |
 
 Three of twelve approved directories were present.
 Nine approved empty directories were missing.
@@ -640,19 +641,19 @@ Runtime:
 - Node.js: v24.22.1
 - npm: 11.19.1
 
-| Verification | Result |
-|---|---|
-| TypeScript | Passed |
-| ESLint | Passed |
-| Prettier | Passed |
-| Dependency-cruiser | Passed |
-| Dependency violations | Zero |
-| Modules cruised | 3 |
-| Dependencies cruised | 2 |
-| Placeholder existence | 9/9 passed |
+| Verification                   | Result     |
+| ------------------------------ | ---------- |
+| TypeScript                     | Passed     |
+| ESLint                         | Passed     |
+| Prettier                       | Passed     |
+| Dependency-cruiser             | Passed     |
+| Dependency violations          | Zero       |
+| Modules cruised                | 3          |
+| Dependencies cruised           | 2          |
+| Placeholder existence          | 9/9 passed |
 | Empty placeholder verification | 9/9 passed |
-| Unexpected tracked changes | None |
-| Git whitespace verification | Passed |
+| Unexpected tracked changes     | None       |
+| Git whitespace verification    | Passed     |
 
 All nine placeholder files were created successfully.
 
@@ -669,6 +670,7 @@ Outstanding checks must not be reported as passed
 until their actual results have been verified.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Final cross-platform verification report
 
 Verification completion date: 7 December 2026.
@@ -677,42 +679,42 @@ Accepted foundation baseline: v0.1.0.
 
 ### Runtime and environment
 
-| Verification | macOS | Windows |
-|---|---|---|
-| Node.js | 24.22.1 | 24.22.1 |
-| npm | 11.19.1 | 11.19.1 |
-| Dependency installation | Passed | Passed |
-| Browser installation | Passed | Passed |
-| VS Code configuration | Passed | Passed |
-| Approved directories | 12/12 | 12/12 |
+| Verification            | macOS   | Windows |
+| ----------------------- | ------- | ------- |
+| Node.js                 | 24.22.1 | 24.22.1 |
+| npm                     | 11.19.1 | 11.19.1 |
+| Dependency installation | Passed  | Passed  |
+| Browser installation    | Passed  | Passed  |
+| VS Code configuration   | Passed  | Passed  |
+| Approved directories    | 12/12   | 12/12   |
 
 ### Quality verification
 
-| Quality gate | macOS | Windows |
-|---|---|---|
-| TypeScript | Passed | Passed |
-| ESLint | Passed | Passed |
-| Prettier | Passed | Passed |
-| Dependency-cruiser | Passed | Passed |
-| Modules cruised | 3 | 3 |
-| Dependencies cruised | 2 | 2 |
-| Dependency violations | 0 | 0 |
+| Quality gate          | macOS  | Windows |
+| --------------------- | ------ | ------- |
+| TypeScript            | Passed | Passed  |
+| ESLint                | Passed | Passed  |
+| Prettier              | Passed | Passed  |
+| Dependency-cruiser    | Passed | Passed  |
+| Modules cruised       | 3      | 3       |
+| Dependencies cruised  | 2      | 2       |
+| Dependency violations | 0      | 0       |
 
 ### Windows foundation regression
 
 Command: npm run test:foundation -- --workers=2
 
-| Metric | Actual |
-|---|---|
-| Discovered test instances | 9 |
-| Chromium | 3 passed |
-| Firefox | 3 passed |
-| WebKit | 3 passed |
-| Workers | 2 |
-| Total passed | 9 |
-| Failed | 0 |
-| Skipped | 0 |
-| Execution duration | 32.2 seconds |
+| Metric                    | Actual       |
+| ------------------------- | ------------ |
+| Discovered test instances | 9            |
+| Chromium                  | 3 passed     |
+| Firefox                   | 3 passed     |
+| WebKit                    | 3 passed     |
+| Workers                   | 2            |
+| Total passed              | 9            |
+| Failed                    | 0            |
+| Skipped                   | 0            |
+| Execution duration        | 32.2 seconds |
 
 ### Windows VS Code execution
 
@@ -757,16 +759,16 @@ Fixed report paths retain the latest report-producing execution.
 
 A temporary independent clone was created directly from GitHub on macOS.
 
-| Acceptance criterion | Result |
-|---|---|
-| Independent clone | Passed |
-| Commit consistency | Passed |
-| Approved directories | 12/12 passed |
-| Tracked, empty placeholders | 9/9 passed |
-| Temporary working tree | Clean |
-| Overall result | Passed |
-| Temporary clone cleanup | Passed |
-| Original repository integrity | Passed |
+| Acceptance criterion          | Result       |
+| ----------------------------- | ------------ |
+| Independent clone             | Passed       |
+| Commit consistency            | Passed       |
+| Approved directories          | 12/12 passed |
+| Tracked, empty placeholders   | 9/9 passed   |
+| Temporary working tree        | Clean        |
+| Overall result                | Passed       |
+| Temporary clone cleanup       | Passed       |
+| Original repository integrity | Passed       |
 
 ### Repository integrity
 
@@ -812,13 +814,13 @@ Technical implementation verification: Not yet executed.
 
 ### Focused Playwright proofs of concept
 
-| ID | Verification | Acceptance criterion | Status |
-|---|---|---|---|
-| POC-01 | Native VS Code lifecycle | Discovery, individual Run, file Run and Debug remain functional | Pending |
-| POC-02 | Initialization timing | Required context and synthetic data exist before test declarations | Pending |
-| POC-03 | Browser override | Each logical test executes once on its resolved browser, including mixed-browser runs | Pending |
-| POC-04 | Worker context | Correct immutable run context is available across isolated workers | Pending |
-| POC-05 | Native reporting | Run-specific paths, native reports and controlled finalization work reliably | Pending |
+| ID     | Verification             | Acceptance criterion                                                                  | Status  |
+| ------ | ------------------------ | ------------------------------------------------------------------------------------- | ------- |
+| POC-01 | Native VS Code lifecycle | Discovery, individual Run, file Run and Debug remain functional                       | Pending |
+| POC-02 | Initialization timing    | Required context and synthetic data exist before test declarations                    | Pending |
+| POC-03 | Browser override         | Each logical test executes once on its resolved browser, including mixed-browser runs | Pending |
+| POC-04 | Worker context           | Correct immutable run context is available across isolated workers                    | Pending |
+| POC-05 | Native reporting         | Run-specific paths, native reports and controlled finalization work reliably          | Pending |
 
 ### Parameter and hierarchy acceptance
 
@@ -882,31 +884,31 @@ Closure approved: 7 December 2026.
 
 ### Verification environment
 
-| Component | Verified version |
-|---|---|
-| Node.js | 24.22.1 |
-| npm | 11.19.1 |
-| Playwright | 1.62.1 |
-| TypeScript | 5.9.3 |
-| Platforms | macOS and Windows |
+| Component       | Verified version             |
+| --------------- | ---------------------------- |
+| Node.js         | 24.22.1                      |
+| npm             | 11.19.1                      |
+| Playwright      | 1.62.1                       |
+| TypeScript      | 5.9.3                        |
+| Platforms       | macOS and Windows            |
 | Browser engines | Chromium, Firefox and WebKit |
 
 ### Consolidated technical verification
 
-| Activity | Result |
-|---|---|
-| Native Playwright fixture compatibility | PASS |
-| Mixed-browser parallel execution | PASS |
-| Single-project logical test discovery | PASS |
-| Native context configuration inheritance | PASS |
-| Execution browser precedence | PASS |
-| Browser-independent discovery | PASS |
-| Invalid browser parameter handling | PASS |
-| Native VS Code discovery, Run and Debug | PASS |
-| Browser reuse and resource cleanup | PASS |
-| Context isolation and assertion failure recovery | PASS |
-| Native artifacts and reporting | PASS |
-| Windows compatibility and non-interactive readiness | PASS |
+| Activity                                            | Result |
+| --------------------------------------------------- | ------ |
+| Native Playwright fixture compatibility             | PASS   |
+| Mixed-browser parallel execution                    | PASS   |
+| Single-project logical test discovery               | PASS   |
+| Native context configuration inheritance            | PASS   |
+| Execution browser precedence                        | PASS   |
+| Browser-independent discovery                       | PASS   |
+| Invalid browser parameter handling                  | PASS   |
+| Native VS Code discovery, Run and Debug             | PASS   |
+| Browser reuse and resource cleanup                  | PASS   |
+| Context isolation and assertion failure recovery    | PASS   |
+| Native artifacts and reporting                      | PASS   |
+| Windows compatibility and non-interactive readiness | PASS   |
 
 Total technical activity groups: 12.
 Passed: 12.
@@ -919,25 +921,25 @@ Verification date: 7 December 2026.
 Verification source commit:
 5cdd5c5c12f3eacb9eeca6e1c8affe1e77767c92.
 
-| Verification | Result |
-|---|---|
-| Default Chromium and parallel execution | PASS |
-| Firefox execution and override precedence | PASS |
-| WebKit execution and override precedence | PASS |
-| Whitespace and case normalization | PASS |
-| Invalid browser discovery independence | PASS |
-| Global setup invalid browser rejection | PASS |
-| Worker-level invalid browser rejection | PASS |
+| Verification                                            | Result   |
+| ------------------------------------------------------- | -------- |
+| Default Chromium and parallel execution                 | PASS     |
+| Firefox execution and override precedence               | PASS     |
+| WebKit execution and override precedence                | PASS     |
+| Whitespace and case normalization                       | PASS     |
+| Invalid browser discovery independence                  | PASS     |
+| Global setup invalid browser rejection                  | PASS     |
+| Worker-level invalid browser rejection                  | PASS     |
 | Browser reuse and context isolation - all three engines | 3/3 PASS |
-| Normal resource cleanup - all three engines | 3/3 PASS |
-| Assertion failure recovery - all three engines | 3/3 PASS |
-| Failure resource cleanup - all three engines | 3/3 PASS |
-| Full native artifact execution | PASS |
-| Full artifact and report validation | PASS |
-| Failure-only artifact execution | PASS |
-| Failure-only artifact validation | PASS |
-| Recovery and non-interactive execution | PASS |
-| Repository integrity | PASS |
+| Normal resource cleanup - all three engines             | 3/3 PASS |
+| Assertion failure recovery - all three engines          | 3/3 PASS |
+| Failure resource cleanup - all three engines            | 3/3 PASS |
+| Full native artifact execution                          | PASS     |
+| Full artifact and report validation                     | PASS     |
+| Failure-only artifact execution                         | PASS     |
+| Failure-only artifact validation                        | PASS     |
+| Recovery and non-interactive execution                  | PASS     |
+| Repository integrity                                    | PASS     |
 
 Total Windows verification checks: 25.
 Passed: 25.
@@ -983,12 +985,12 @@ implementation and verification.
 
 ### Original POC acceptance reconciliation
 
-| ID | Disposition | Remaining implementation verification |
-|---|---|---|
-| POC-01 | Verified | Permanent framework regression |
-| POC-02 | Partially verified | Complete business context and data initialization |
-| POC-03 | Verified | Permanent browser resolution regression |
-| POC-04 | Partially verified | Complete typed and immutable execution context |
+| ID     | Disposition        | Remaining implementation verification                 |
+| ------ | ------------------ | ----------------------------------------------------- |
+| POC-01 | Verified           | Permanent framework regression                        |
+| POC-02 | Partially verified | Complete business context and data initialization     |
+| POC-03 | Verified           | Permanent browser resolution regression               |
+| POC-04 | Partially verified | Complete typed and immutable execution context        |
 | POC-05 | Partially verified | Unique run-specific paths and controlled finalization |
 
 The original verification baseline is retained as historical evidence.
@@ -1042,3 +1044,285 @@ No dependency changes are introduced by this closure.
 The accepted Phase 1 baseline remains unchanged.
 
 Phase 2 remains in progress.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-VERIFICATION -->
+
+## Milestone 2.0.3 - Final source organization verification
+
+Design review and approval date: 8 December 2026.
+
+Verification classification: Architectural design review.
+
+Permanent implementation verification remains pending.
+
+### Repository baseline
+
+| Item                             | Verified value             |
+| -------------------------------- | -------------------------- |
+| Active branch                    | feature/phase-02-execution |
+| Baseline commit                  | 83183d5                    |
+| Previous completed milestone     | 2.0.2 - Technical POC      |
+| Permanent Phase 2 implementation | Not started                |
+
+The repository baseline was verified before documentation
+changes were introduced.
+
+The untracked CHAT_CONTINUATION_HANDOVER.md document remains
+outside the permanent implementation and documentation checkpoint.
+
+### Architectural design verification
+
+| Verification activity                      | Result |
+| ------------------------------------------ | ------ |
+| Authoritative documentation review         | Passed |
+| Existing foundation source review          | Passed |
+| Consolidated technical POC source review   | Passed |
+| Permanent source organization review       | Passed |
+| Component responsibility review            | Passed |
+| Type ownership review                      | Passed |
+| Layer dependency boundary design review    | Passed |
+| Internal dependency boundary design review | Passed |
+| Automated verification organization review | Passed |
+| Implementation checkpoint mapping review   | Passed |
+
+All ten architectural design review activities were completed.
+
+These results represent design-level verification and do not
+establish permanent runtime implementation correctness.
+
+### Architectural approval verification
+
+The project owner explicitly approved all ten proposed
+architectural decisions on 8 December 2026.
+
+| Decision | Approved subject                      | Result   |
+| -------- | ------------------------------------- | -------- |
+| AD-079   | Final source organization             | Approved |
+| AD-080   | Separate type ownership               | Approved |
+| AD-081   | Dedicated fixture components          | Approved |
+| AD-082   | Dedicated reporter components         | Approved |
+| AD-083   | Discovery-time initialization         | Approved |
+| AD-084   | Lifecycle and reporter separation     | Approved |
+| AD-085   | Three-browser foundation preservation | Approved |
+| AD-086   | Internal dependency boundaries        | Approved |
+| AD-087   | Component-oriented verification       | Approved |
+| AD-088   | Implementation checkpoint allocation  | Approved |
+
+Architectural approval result: 10 of 10 approved.
+
+The approved source organization is documented in
+ARCHITECTURE.md.
+
+The corresponding architectural decisions are documented in
+DECISION_LOG.md.
+
+### Technical POC compatibility review
+
+The approved permanent architecture retains the verified
+native integration principles established during Milestone 2.0.2.
+
+The consolidated POC source review covered:
+
+- Browser resolution and invalid input handling.
+- Native browser-specific test types.
+- Native global setup and automatic worker-level validation.
+- Single-project mixed-browser execution.
+- Native browser, context and page lifecycle.
+- Browser reuse and test context isolation.
+- Native failure cleanup and worker replacement.
+- Native reporting and artifact compatibility.
+- Explicit runtime browser metadata.
+
+Temporary POC source was reviewed as technical reference
+material rather than adopted directly as permanent implementation.
+
+Completed technical POC verification was not repeated during
+the source organization review.
+
+Existing POC results and documented limitations remain unchanged.
+
+### Existing foundation preservation review
+
+The approved architecture preserves:
+
+- Existing strict TypeScript configuration.
+- Existing approved path aliases.
+- Existing approved dependencies and exact versions.
+- Existing four quality gates.
+- Existing native reporting capabilities.
+- Existing native screenshot and trace retention policies.
+- Existing default video configuration.
+- Existing nine foundation test executions.
+- Existing cross-platform repository configuration.
+- Existing approved directory preservation requirements.
+
+Preservation of these capabilities during permanent implementation
+must be demonstrated through subsequent regression verification.
+
+### Implementation checkpoint verification
+
+| Checkpoint | Approved scope                         | Design status | Runtime status |
+| ---------- | -------------------------------------- | ------------- | -------------- |
+| C01        | Configuration and parameter resolution | Approved      | Pending        |
+| C02        | Execution context and lifecycle        | Approved      | Pending        |
+| C03        | Discovery and execution planning       | Approved      | Pending        |
+| C04        | Integrated verification and acceptance | Approved      | Pending        |
+
+The existing approved implementation sequence and commit
+checkpoints remain unchanged.
+
+### Documentation preservation verification
+
+The following documentation updates were individually formatted
+and verified before updating this verification report.
+
+| Document          | Historical content comparison | Result |
+| ----------------- | ----------------------------- | ------ |
+| ARCHITECTURE.md   | Exit code 0                   | Passed |
+| DECISION_LOG.md   | Exit code 0                   | Passed |
+| DELIVERY_PLAN.md  | Exit code 0                   | Passed |
+| CHANGE_TRACKER.md | Exit code 0                   | Passed |
+
+Historical content comparisons used the approved Prettier
+installation to normalize both the committed historical content
+and the historical portion of each updated document.
+
+Formatting differences were observed in existing Markdown
+tables. Normalized comparisons confirmed historical content
+preservation.
+
+All ten new architectural decision headings were verified.
+
+Git diff whitespace checks passed for the documentation
+updates completed before this report.
+
+All seven individual documentation updates passed historical
+content preservation and Git diff whitespace verification.
+
+Consolidated documentation verification is the final pre-commit
+verification gate.
+
+### Outstanding permanent implementation verification
+
+| Verification area                                | Status  |
+| ------------------------------------------------ | ------- |
+| Discovery-time initialization                    | Pending |
+| Execution context propagation                    | Pending |
+| Discovery inventory completeness                 | Pending |
+| Selection enforcement before test execution      | Pending |
+| Execution plan persistence before test execution | Pending |
+| Controlled finalization                          | Pending |
+| Intentional failure scenario isolation           | Pending |
+| Three-browser foundation regression              | Pending |
+| Permanent dependency boundary compliance         | Pending |
+| Permanent macOS compatibility                    | Pending |
+| Permanent Windows compatibility                  | Pending |
+| Permanent implementation quality gates           | Pending |
+| Phase 2 acceptance                               | Pending |
+
+Windows synchronization and temporary POC cleanup confirmation
+also remain outstanding.
+
+### Verification conclusion
+
+The permanent Phase 2 source organization and architectural
+decisions have been reviewed and explicitly approved.
+
+No permanent framework source implementation has been introduced
+during Milestone 2.0.3.
+
+No functional requirements, dependencies, path aliases or
+future-phase delivery boundaries have changed.
+
+Milestone 2.0.3 architectural design and individual documentation
+verification are complete.
+
+Milestone closure requires successful consolidated documentation
+verification and the documentation checkpoint commit.
+
+Permanent implementation will proceed through C01-C04 following
+Milestone 2.0.3 closure.
+
+### Requirements and project instructions consistency review
+
+Review date: 8 December 2026.
+
+All ten approved architectural decisions, AD-079 through AD-088,
+were reviewed against the existing project instructions and
+approved functional and non-functional requirements.
+
+#### Project instructions review
+
+PROJECT_INSTRUCTIONS.md already establishes the applicable
+implementation governance:
+
+- Native Playwright-first implementation.
+- Modular and independently testable source organization.
+- Generic framework independence.
+- Immutable resolved configuration and isolated runtime state.
+- Preservation of native execution outcomes and diagnostic artifacts.
+- Native VS Code discovery, Run and Debug compatibility.
+- Discovery initialization without mandatory global setup dependency.
+- Mandatory technical quality gates.
+- Maximum 400-line source-file limit.
+- Cross-platform implementation.
+- Consolidated implementation batches and verified commits.
+- Final source organization following technical proof of concept.
+
+Review result: PASS.
+
+No new project governance or development standards are required.
+
+PROJECT_INSTRUCTIONS.md remains unchanged.
+
+#### Requirements traceability review
+
+| Decision | Existing requirements coverage                       |
+| -------- | ---------------------------------------------------- |
+| AD-079   | P2-REQ-013; non-functional requirements              |
+| AD-080   | P2-REQ-014, 038, 061, 062, 063                       |
+| AD-081   | P2-REQ-024, 055, 056, 057, 060                       |
+| AD-082   | FN009; P2-REQ-032, 034, 074, 076                     |
+| AD-083   | P2-REQ-015, 025, 066                                 |
+| AD-084   | P2-REQ-033, 034, 065                                 |
+| AD-085   | FN005; P2-REQ-040, 055                               |
+| AD-086   | FN012; P2-REQ-060; non-functional requirements       |
+| AD-087   | P2-REQ-040, 077, 078; non-functional requirements    |
+| AD-088   | Existing implementation governance and delivery plan |
+
+The approved architectural decisions refine implementation
+organization, component responsibilities, dependency boundaries,
+verification organization and delivery checkpoint allocation.
+
+They do not introduce new functional requirements or relax
+existing acceptance criteria.
+
+Review result: PASS.
+
+All existing P2-REQ-001 through P2-REQ-078 identifiers are retained.
+
+REQUIREMENTS.md remains unchanged.
+
+#### Authoritative documentation disposition
+
+| Document                | Review result | Disposition        |
+| ----------------------- | ------------- | ------------------ |
+| PROJECT_INSTRUCTIONS.md | Passed        | Retained unchanged |
+| REQUIREMENTS.md         | Passed        | Retained unchanged |
+| ARCHITECTURE.md         | Passed        | Updated            |
+| DECISION_LOG.md         | Passed        | Updated            |
+| DELIVERY_PLAN.md        | Passed        | Updated            |
+| CHANGE_TRACKER.md       | Passed        | Updated            |
+| VERIFICATION_REPORT.md  | Passed        | Updated            |
+| README.md               | Passed        | Updated            |
+| RELEASE_NOTES.md        | Passed        | Updated            |
+
+Authoritative documentation review coverage: 9/9.
+
+Documents requiring updates: 7.
+
+Documents retained unchanged following consistency review: 2.
+
+This review establishes design-level consistency only.
+Permanent implementation compliance and runtime verification
+remain pending.

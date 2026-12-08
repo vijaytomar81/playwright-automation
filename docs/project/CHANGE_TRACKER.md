@@ -2,66 +2,67 @@
 
 ## Phase 1 - Foundation Setup
 
-| ID | Component | Status |
-| --- | --- | --- |
-| PH1-001 | Repository creation | Completed |
-| PH1-002 | VS Code setup | Completed |
-| PH1-003 | Directory structure | Completed |
-| PH1-004 | Runtime and package configuration | Completed |
-| PH1-005 | Dependency installation | Completed |
-| PH1-006 | TypeScript configuration | Completed |
-| PH1-007 | Playwright foundation | Completed |
-| PH1-008 | ESLint and Prettier | Implemented |
-| PH1-009 | Dependency Cruiser | Implemented |
-| PH1-010 | Git ignore configuration | Implemented |
-| PH1-011 | Project documentation | Implemented |
-| PH1-012 | Foundation validation | Completed |
-| PH1-013 | Repository delivery preparation | Completed; ZIP delivery cancelled |
-| PH1-014 | Final publishing | Completed |
-| PH1-015 | Phase acceptance | Approved |
+| ID      | Component                         | Status                            |
+| ------- | --------------------------------- | --------------------------------- |
+| PH1-001 | Repository creation               | Completed                         |
+| PH1-002 | VS Code setup                     | Completed                         |
+| PH1-003 | Directory structure               | Completed                         |
+| PH1-004 | Runtime and package configuration | Completed                         |
+| PH1-005 | Dependency installation           | Completed                         |
+| PH1-006 | TypeScript configuration          | Completed                         |
+| PH1-007 | Playwright foundation             | Completed                         |
+| PH1-008 | ESLint and Prettier               | Implemented                       |
+| PH1-009 | Dependency Cruiser                | Implemented                       |
+| PH1-010 | Git ignore configuration          | Implemented                       |
+| PH1-011 | Project documentation             | Implemented                       |
+| PH1-012 | Foundation validation             | Completed                         |
+| PH1-013 | Repository delivery preparation   | Completed; ZIP delivery cancelled |
+| PH1-014 | Final publishing                  | Completed                         |
+| PH1-015 | Phase acceptance                  | Approved                          |
 
 ## Commit checkpoints
 
-| ID | Description | Status |
-| --- | --- | --- |
-| C01 | Playwright and TypeScript foundation | Pushed |
-| C02 | Code quality and repository standards | Pushed |
+| ID  | Description                             | Status  |
+| --- | --------------------------------------- | ------- |
+| C01 | Playwright and TypeScript foundation    | Pushed  |
+| C02 | Code quality and repository standards   | Pushed  |
 | C03 | Documentation and foundation validation | Pending |
-| C04 | Final foundation changes, if required | Pending |
+| C04 | Final foundation changes, if required   | Pending |
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Phase 1 Security and Verification Status
 
 This status update supersedes earlier pending entries for
 the activities listed below.
 
-| Activity | Status |
-|---|---|
+| Activity                               | Status    |
+| -------------------------------------- | --------- |
 | PH1-005 dependency baseline validation | Completed |
-| PH1-008 code quality configuration | Completed |
-| PH1-009 formatting configuration | Completed |
-| PH1-010 repository standards | Completed |
-| PH1-011 foundation documentation | Completed |
-| PH1-012 foundation validation | Completed |
-| Phase 1.SEC security assessment | Completed |
-| Phase 1.SEC ExcelJS compatibility | Completed |
-| Phase 1.SEC XLSX removal | Completed |
-| Phase 1.SEC remediation Batch 1 | Completed |
-| Phase 1.SEC remediation Batch 2 | Completed |
-| Phase 1.SEC mandatory security gate | Passed |
-| Phase 1.SEC residual risk acceptance | Approved |
-| PH1-013 final delivery preparation | Pending |
-| PH1-014 final publishing activities | Pending |
-| PH1-015 Phase 1 acceptance | Pending |
+| PH1-008 code quality configuration     | Completed |
+| PH1-009 formatting configuration       | Completed |
+| PH1-010 repository standards           | Completed |
+| PH1-011 foundation documentation       | Completed |
+| PH1-012 foundation validation          | Completed |
+| Phase 1.SEC security assessment        | Completed |
+| Phase 1.SEC ExcelJS compatibility      | Completed |
+| Phase 1.SEC XLSX removal               | Completed |
+| Phase 1.SEC remediation Batch 1        | Completed |
+| Phase 1.SEC remediation Batch 2        | Completed |
+| Phase 1.SEC mandatory security gate    | Passed    |
+| Phase 1.SEC residual risk acceptance   | Approved  |
+| PH1-013 final delivery preparation     | Pending   |
+| PH1-014 final publishing activities    | Pending   |
+| PH1-015 Phase 1 acceptance             | Pending   |
 
 ### Commit status
 
-| Commit | Status |
-|---|---|
-| C01 | Completed and pushed |
-| C02 | Completed and pushed |
-| C03 | Pending consolidated documentation and security commit |
-| C04 | Pending if required for final delivery |
+| Commit | Status                                                 |
+| ------ | ------------------------------------------------------ |
+| C01    | Completed and pushed                                   |
+| C02    | Completed and pushed                                   |
+| C03    | Pending consolidated documentation and security commit |
+| C04    | Pending if required for final delivery                 |
 
 ### Deferred validation
 
@@ -81,23 +82,23 @@ Overall Phase 1 delivery acceptance remains pending.
 This section supersedes earlier delivery and commit
 status entries where applicable.
 
-| Activity | Status |
-|---|---|
-| C01 | Completed and pushed |
-| C02 | Completed and pushed |
-| C03 | Completed and pushed |
-| PH1-013.01 Final README | Prepared |
-| PH1-013.02 Release notes | Prepared |
-| PH1-013.03 Documentation update | Prepared |
+| Activity                           | Status                  |
+| ---------------------------------- | ----------------------- |
+| C01                                | Completed and pushed    |
+| C02                                | Completed and pushed    |
+| C03                                | Completed and pushed    |
+| PH1-013.01 Final README            | Prepared                |
+| PH1-013.02 Release notes           | Prepared                |
+| PH1-013.03 Documentation update    | Prepared                |
 | PH1-013.04 Repository verification | Automated checks passed |
-| PH1-013.05 Final regression | Passed |
-| PH1-013.06 ZIP generation | Cancelled under AD-071 |
-| PH1-013.07 ZIP verification | Cancelled under AD-071 |
-| PH1-014 Publishing preparation | Prepared |
-| C04 Final repository commit | Pending |
-| PH1-015 Final Phase 1 acceptance | Pending |
-| Pull request and merge | Pending |
-| v0.1.0 tag and release | Pending |
+| PH1-013.05 Final regression        | Passed                  |
+| PH1-013.06 ZIP generation          | Cancelled under AD-071  |
+| PH1-013.07 ZIP verification        | Cancelled under AD-071  |
+| PH1-014 Publishing preparation     | Prepared                |
+| C04 Final repository commit        | Pending                 |
+| PH1-015 Final Phase 1 acceptance   | Pending                 |
+| Pull request and merge             | Pending                 |
+| v0.1.0 tag and release             | Pending                 |
 
 The Phase 1 candidate remains on
 feature/phase-01-foundation until explicitly accepted.
@@ -106,22 +107,22 @@ feature/phase-01-foundation until explicitly accepted.
 
 ## AD-072 Final Foundation Adjustment
 
-| Activity | Status |
-|---|---|
-| Full-page screenshot configuration | Implemented |
-| Chromium full-page verification | Passed |
-| Firefox full-page verification | Passed |
-| WebKit full-page verification | Passed |
-| Native JSON screenshot attachments | Passed |
-| Temporary verification test cleanup | Passed |
-| Final quality checks | Passed |
-| Final foundation regression | 9/9 passed |
-| Dependency integrity | Passed |
-| AD-072 documentation alignment | Completed |
-| C04 final commit and push | Pending |
-| PH1-015 final acceptance | Pending |
-| Pull request and merge | Pending |
-| v0.1.0 tag and release | Pending |
+| Activity                            | Status      |
+| ----------------------------------- | ----------- |
+| Full-page screenshot configuration  | Implemented |
+| Chromium full-page verification     | Passed      |
+| Firefox full-page verification      | Passed      |
+| WebKit full-page verification       | Passed      |
+| Native JSON screenshot attachments  | Passed      |
+| Temporary verification test cleanup | Passed      |
+| Final quality checks                | Passed      |
+| Final foundation regression         | 9/9 passed  |
+| Dependency integrity                | Passed      |
+| AD-072 documentation alignment      | Completed   |
+| C04 final commit and push           | Pending     |
+| PH1-015 final acceptance            | Pending     |
+| Pull request and merge              | Pending     |
+| v0.1.0 tag and release              | Pending     |
 
 All planned Phase 1 framework implementation and
 mandatory technical verification activities are complete.
@@ -135,7 +136,6 @@ remain pending.
 
 This section supersedes all earlier pending Phase 1
 delivery, commit and acceptance status entries.
-
 
 Phase 1 was formally accepted on 2026-12-06.
 
@@ -157,31 +157,30 @@ Phase 1 closure is complete.
 Previously accepted residual security risks and deferred
 integration verification remain applicable.
 
-
 ## Phase 2 - Execution Architecture
 
 Target version: v0.2.0.
 
 Feature branch: feature/phase-02-execution.
 
-| ID | Component | Status |
-|---|---|---|
+| ID      | Component                                   | Status                                                                |
+| ------- | ------------------------------------------- | --------------------------------------------------------------------- |
 | PH2-000 | Branch creation and documentation alignment | Branch created; architecture documentation prepared; delivery pending |
-| PH2-001 | Business hierarchy | Approved; implementation pending |
-| PH2-002 | Centralized configuration | Pending |
-| PH2-003 | Execution parameters | Pending |
-| PH2-004 | Execution context | Pending |
-| PH2-005 | Execution lifecycle | Pending |
-| PH2-006 | Test discovery | Pending |
-| PH2-007 | Test inventory | Pending |
-| PH2-008 | Execution planning | Pending |
-| PH2-009 | Test selection | Pending |
-| PH2-010 | Execution modes | Pending |
-| PH2-011 | Entry point compatibility | Pending |
-| PH2-012 | Error handling | Pending |
-| PH2-013 | Automated verification | Pending |
-| PH2-014 | Documentation | In progress |
-| PH2-015 | Acceptance and delivery | Pending |
+| PH2-001 | Business hierarchy                          | Approved; implementation pending                                      |
+| PH2-002 | Centralized configuration                   | Pending                                                               |
+| PH2-003 | Execution parameters                        | Pending                                                               |
+| PH2-004 | Execution context                           | Pending                                                               |
+| PH2-005 | Execution lifecycle                         | Pending                                                               |
+| PH2-006 | Test discovery                              | Pending                                                               |
+| PH2-007 | Test inventory                              | Pending                                                               |
+| PH2-008 | Execution planning                          | Pending                                                               |
+| PH2-009 | Test selection                              | Pending                                                               |
+| PH2-010 | Execution modes                             | Pending                                                               |
+| PH2-011 | Entry point compatibility                   | Pending                                                               |
+| PH2-012 | Error handling                              | Pending                                                               |
+| PH2-013 | Automated verification                      | Pending                                                               |
+| PH2-014 | Documentation                               | In progress                                                           |
+| PH2-015 | Acceptance and delivery                     | Pending                                                               |
 
 These are proposed Phase 2 tracking identifiers.
 
@@ -199,12 +198,12 @@ Technical proof of concept and permanent implementation remain pending.
 
 ### Proposed commit checkpoints
 
-| ID | Description | Status |
-|---|---|---|
+| ID  | Description                                      | Status   |
+| --- | ------------------------------------------------ | -------- |
 | C01 | Execution configuration and parameter resolution | Proposed |
-| C02 | Execution context and lifecycle | Proposed |
-| C03 | Test discovery and execution planning | Proposed |
-| C04 | Integrated verification and finalization | Proposed |
+| C02 | Execution context and lifecycle                  | Proposed |
+| C03 | Test discovery and execution planning            | Proposed |
+| C04 | Integrated verification and finalization         | Proposed |
 
 Approved architecture documentation is delivered as a separate
 checkpoint before technical proof of concept and implementation.
@@ -213,6 +212,7 @@ No Phase 2 source functionality has been implemented
 or technically verified at this checkpoint.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Phase 2 — Cross-platform foundation correction
 
 ### PH2-016 — Repository-level line-ending consistency
@@ -246,19 +246,20 @@ Final Windows foundation acceptance remains pending.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## PH2-017 - Preserve framework directory structure
 
-| Attribute | Value |
-|---|---|
-| Change ID | PH2-017 |
-| Decision | AD-078 |
-| Requirement | P2-REQ-048 |
-| Priority | Required |
-| Status | In progress |
-| Implementation | Mac completed |
-| Mac quality verification | Passed |
-| Windows verification | Pending |
-| Fresh-clone verification | Pending |
+| Attribute                | Value         |
+| ------------------------ | ------------- |
+| Change ID                | PH2-017       |
+| Decision                 | AD-078        |
+| Requirement              | P2-REQ-048    |
+| Priority                 | Required      |
+| Status                   | In progress   |
+| Implementation           | Mac completed |
+| Mac quality verification | Passed        |
+| Windows verification     | Pending       |
+| Fresh-clone verification | Pending       |
 
 ### Implemented changes
 
@@ -295,14 +296,15 @@ The subsequent dependency-cruiser failure is a separate
 directory availability issue tracked under PH2-017.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Phase 2 cross-platform corrections — closure record
 
 Date: 7 December 2026.
 
-| Change ID | Decision | Status | Closure evidence |
-|---|---|---|---|
-| PH2-016 | AD-077 | Completed | macOS and Windows LF consistency and quality gates verified |
-| PH2-017 | AD-078 | Completed | Existing checkouts and independent fresh-clone directory preservation verified |
+| Change ID | Decision | Status    | Closure evidence                                                               |
+| --------- | -------- | --------- | ------------------------------------------------------------------------------ |
+| PH2-016   | AD-077   | Completed | macOS and Windows LF consistency and quality gates verified                    |
+| PH2-017   | AD-078   | Completed | Existing checkouts and independent fresh-clone directory preservation verified |
 
 PH2-016 retains the documented limitation that the .bat and .cmd CRLF
 exceptions have not been independently exercised.
@@ -324,16 +326,16 @@ for PH2-016 and PH2-017 while preserving their historical records.
 
 All 33 functional architectural decisions are approved.
 
-| Milestone | Scope | Status |
-|---|---|---|
-| 2.0 | Architecture decisions | Approved |
-| 2.0.1 | Consolidated documentation | Completed |
-| 2.0.2 | Playwright technical proof of concept | Closed; approved 7 December 2026 |
-| 2.0.3 | Final source organization | Pending |
-| 2.1 | Execution configuration and parameters | Pending |
-| 2.2 | Execution context and lifecycle | Pending |
-| 2.3 | Discovery and execution planning | Pending |
-| 2.4 | Integrated verification and acceptance | Pending |
+| Milestone | Scope                                  | Status                           |
+| --------- | -------------------------------------- | -------------------------------- |
+| 2.0       | Architecture decisions                 | Approved                         |
+| 2.0.1     | Consolidated documentation             | Completed                        |
+| 2.0.2     | Playwright technical proof of concept  | Closed; approved 7 December 2026 |
+| 2.0.3     | Final source organization              | Pending                          |
+| 2.1       | Execution configuration and parameters | Pending                          |
+| 2.2       | Execution context and lifecycle        | Pending                          |
+| 2.3       | Discovery and execution planning       | Pending                          |
+| 2.4       | Integrated verification and acceptance | Pending                          |
 
 PH2-002 through PH2-013 remain implementation or verification activities.
 PH2-014 documentation remains active.
@@ -342,3 +344,127 @@ PH2-015 formal acceptance remains pending.
 PH2-016 and PH2-017 remain completed.
 
 No permanent execution architecture implementation is claimed.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-TRACKING -->
+
+## Milestone 2.0.3 - Final source organization tracking
+
+Architecture approval date: 8 December 2026.
+
+### Completed design activities
+
+| Activity                                 | Status    |
+| ---------------------------------------- | --------- |
+| Authoritative documentation review       | Completed |
+| Existing foundation source review        | Completed |
+| Consolidated technical POC source review | Completed |
+| Permanent source organization definition | Completed |
+| Component responsibility definition      | Completed |
+| Type ownership definition                | Completed |
+| Dependency boundary review               | Completed |
+| Automated verification organization      | Completed |
+| Implementation checkpoint mapping        | Completed |
+| Project owner architectural approval     | Completed |
+
+All ten architectural decisions, AD-079 through AD-088,
+have been explicitly approved.
+
+The final source organization supersedes the earlier proposed
+Phase 2 source organization.
+
+### Approved architectural changes
+
+| Decision | Description                           | Approval | Implementation |
+| -------- | ------------------------------------- | -------- | -------------- |
+| AD-079   | Final source organization             | Approved | Pending        |
+| AD-080   | Separate type ownership               | Approved | Pending        |
+| AD-081   | Dedicated fixture components          | Approved | Pending        |
+| AD-082   | Dedicated reporter components         | Approved | Pending        |
+| AD-083   | Discovery-time initialization         | Approved | Pending        |
+| AD-084   | Lifecycle and reporter separation     | Approved | Pending        |
+| AD-085   | Three-browser foundation preservation | Approved | Pending        |
+| AD-086   | Internal dependency boundaries        | Approved | Pending        |
+| AD-087   | Component-oriented verification       | Approved | Pending        |
+| AD-088   | Implementation checkpoint allocation  | Approved | Pending        |
+
+### Permanent Phase 2 implementation tracking
+
+The existing Phase 2 change identifiers and functional scope
+remain unchanged.
+
+| Change ID | Implementation area                        | Status      |
+| --------- | ------------------------------------------ | ----------- |
+| PH2-001   | Business hierarchy                         | Pending     |
+| PH2-002   | Centralized execution configuration        | Pending     |
+| PH2-003   | Execution parameter resolution             | Pending     |
+| PH2-004   | Execution context                          | Pending     |
+| PH2-005   | Execution lifecycle                        | Pending     |
+| PH2-006   | Test discovery                             | Pending     |
+| PH2-007   | Discovery inventory                        | Pending     |
+| PH2-008   | Execution planning                         | Pending     |
+| PH2-009   | Explicit test selection                    | Pending     |
+| PH2-010   | Execution modes                            | Pending     |
+| PH2-011   | Native execution entry-point compatibility | Pending     |
+| PH2-012   | Framework error handling                   | Pending     |
+| PH2-013   | Permanent implementation verification      | Pending     |
+| PH2-014   | Authoritative documentation                | In progress |
+| PH2-015   | Phase 2 acceptance                         | Pending     |
+| PH2-016   | Repository line-ending consistency         | Completed   |
+| PH2-017   | Approved directory preservation            | Completed   |
+
+Completed technical POC activities remain completed.
+
+Technical POC verification does not constitute permanent
+implementation verification or Phase 2 acceptance.
+
+### Implementation checkpoint tracking
+
+| Checkpoint | Milestone | Scope                                  | Status  |
+| ---------- | --------- | -------------------------------------- | ------- |
+| C01        | 2.1       | Configuration and parameter resolution | Pending |
+| C02        | 2.2       | Execution context and lifecycle        | Pending |
+| C03        | 2.3       | Discovery and execution planning       | Pending |
+| C04        | 2.4       | Integrated verification and acceptance | Pending |
+
+The approved permanent source inventory and checkpoint
+allocation are documented in ARCHITECTURE.md.
+
+The approved delivery sequence is documented in DELIVERY_PLAN.md.
+
+### Outstanding implementation verification
+
+- Discovery-time initialization across native entry points.
+- Safe execution context propagation between processes.
+- Complete applicable discovery inventory availability.
+- Selection enforcement before test body execution.
+- Execution plan persistence before test body execution.
+- Controlled finalization preserving native outcomes.
+- Isolation of intentional failure verification scenarios.
+- Preservation of all nine foundation test executions.
+- Permanent architectural dependency boundary compliance.
+- Permanent macOS and Windows compatibility verification.
+
+### Documentation status
+
+Milestone 2.0.3 design documentation updates are complete.
+PH2-014 remains in progress because authoritative documentation
+must continue throughout permanent Phase 2 implementation.
+
+### Outstanding administrative activities
+
+- Complete consolidated Milestone 2.0.3 documentation verification.
+- Commit the approved documentation checkpoint to close Milestone 2.0.3.
+- Confirm Windows synchronization.
+- Confirm temporary Windows POC cleanup.
+
+### Scope and dependency controls
+
+No functional requirements have been added, removed or changed.
+
+No new dependencies, dependency upgrades or path aliases
+have been approved.
+
+No permanent framework source implementation has been
+introduced during Milestone 2.0.3.
+
+Phase 3 through Phase 8 delivery boundaries remain unchanged.

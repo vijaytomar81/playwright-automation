@@ -33,18 +33,18 @@ Release status: Formally accepted and tagged on 2026-12-06.
 
 ### Verification
 
-| Check | Result |
-|---|---|
-| Clean npm installation | PASS |
-| Approved dependency baseline | PASS |
-| TypeScript compilation | PASS |
-| ESLint | PASS |
-| Prettier | PASS |
-| Dependency Cruiser | PASS |
-| Source file line limit | PASS |
-| Foundation tests | 9/9 PASS |
-| Native reports | PASS |
-| Mandatory security gate | PASS |
+| Check                        | Result   |
+| ---------------------------- | -------- |
+| Clean npm installation       | PASS     |
+| Approved dependency baseline | PASS     |
+| TypeScript compilation       | PASS     |
+| ESLint                       | PASS     |
+| Prettier                     | PASS     |
+| Dependency Cruiser           | PASS     |
+| Source file line limit       | PASS     |
+| Foundation tests             | 9/9 PASS |
+| Native reports               | PASS     |
+| Mandatory security gate      | PASS     |
 
 Final regression duration: 3.75 seconds.
 
@@ -102,7 +102,6 @@ duration recorded in this release note.
 
 ### Final Phase 1 acceptance and delivery
 
-
 Phase 1 was formally accepted on 2026-12-06.
 
 - Accepted version: v0.1.0.
@@ -122,7 +121,6 @@ Phase 1 closure is complete.
 
 Previously accepted residual security risks and deferred
 integration verification remain applicable.
-
 
 ## Version 0.2.0 - Execution Architecture
 
@@ -152,6 +150,7 @@ No Phase 2 functionality is claimed as implemented or
 verified by this documentation update.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Phase 2 — Cross-platform foundation corrections
 
 Verification completed: 7 December 2026.
@@ -242,3 +241,104 @@ No dependency changes are introduced.
 This is an unreleased development milestone, not a v0.2.0 release.
 
 The accepted v0.1.0 release remains unchanged.
+
+<!-- PHASE2-SOURCE-ORGANIZATION-RELEASE-NOTES -->
+
+## Phase 2 - Milestone 2.0.3 - Final source organization
+
+Architecture approval date: 8 December 2026.
+
+Target framework version: 0.2.0.
+
+Status: Architecture approved; individual documentation updates verified.
+
+Milestone closure requires successful consolidated verification
+and the documentation checkpoint commit.
+
+### Completed architectural activities
+
+- Reviewed the authoritative project documentation.
+- Reviewed the existing framework foundation source.
+- Reviewed the consolidated technical POC source.
+- Defined the permanent execution source organization.
+- Defined component responsibilities and type ownership.
+- Reviewed layer and internal component dependency boundaries.
+- Defined permanent automated verification organization.
+- Allocated permanent source and verification files across C01-C04.
+- Obtained explicit project owner architectural approval.
+
+### Approved architectural decisions
+
+| Decision | Description                                                   |
+| -------- | ------------------------------------------------------------- |
+| AD-079   | Final source directory and file organization                  |
+| AD-080   | Separation of configuration and runtime type ownership        |
+| AD-081   | Dedicated native Playwright fixture components                |
+| AD-082   | Dedicated native reporter integration components              |
+| AD-083   | Discovery-time initialization separate from global setup      |
+| AD-084   | Separation of lifecycle coordination and reporter integration |
+| AD-085   | Preservation of three-browser foundation verification         |
+| AD-086   | Internal execution component dependency boundaries            |
+| AD-087   | Component-oriented automated verification organization        |
+| AD-088   | Permanent source allocation across C01-C04                    |
+
+All ten architectural decisions were explicitly approved.
+
+The approved source organization supersedes the earlier
+proposed Phase 2 source organization.
+
+### Native execution architecture
+
+The approved permanent architecture retains the verified
+technical POC integration principles:
+
+- Single native Playwright execution project.
+- One native registration per logical business test.
+- Native browser-specific test types.
+- Configurable browser fallback and test-case browser overrides.
+- Native browser, context and page lifecycle management.
+- Native mixed-browser parallel execution.
+- Native HTML, JSON and JUnit reporting.
+- Native screenshot, trace, video and attachment compatibility.
+- Explicit runtime browser metadata.
+
+The existing nine foundation test executions will be preserved
+during the transition to the permanent execution architecture.
+
+### Permanent implementation checkpoints
+
+| Checkpoint | Milestone | Scope                                  | Status  |
+| ---------- | --------- | -------------------------------------- | ------- |
+| C01        | 2.1       | Configuration and parameter resolution | Pending |
+| C02        | 2.2       | Execution context and lifecycle        | Pending |
+| C03        | 2.3       | Discovery and execution planning       | Pending |
+| C04        | 2.4       | Integrated verification and acceptance | Pending |
+
+The approved delivery sequence remains unchanged.
+
+### Compatibility and scope
+
+- No permanent framework source implementation introduced.
+- No functional requirements added, removed or changed.
+- No dependency additions or upgrades.
+- No runtime version changes.
+- No TypeScript path alias changes.
+- No quality gate changes.
+- No package version change.
+- No new release or version tag.
+- No changes to Phase 3 through Phase 8 delivery boundaries.
+
+### Outstanding activities
+
+- Final consolidated documentation verification.
+- Milestone 2.0.3 documentation checkpoint commit.
+- Windows synchronization confirmation.
+- Temporary Windows POC cleanup confirmation.
+- Permanent Phase 2 implementation and verification.
+- Explicit Phase 2 acceptance.
+
+Architectural approval does not constitute permanent
+implementation acceptance.
+
+The framework remains at its existing accepted version until
+the approved Phase 2 delivery and release workflow is completed.
