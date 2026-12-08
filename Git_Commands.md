@@ -6,46 +6,53 @@ Current working branch: `feature/phase-02-execution`. Replace this name when mov
 
 ## 1. Everyday commands
 
-  --------------------------------------------------------------------------------------------------------
-  Command                             Purpose
-  ----------------------------------- --------------------------------------------------------------------
-  `git status -sb`                    Current branch, changes and ahead/behind status
+---
 
-  `git status`                        Detailed working tree and staging status
+Command Purpose
 
-  `git branch --show-current`         Current branch name
+---
 
-  `git branch -a`                     Local and remote-tracking branches
+`git status -sb` Current branch, changes and ahead/behind status
 
-  `git remote -v`                     Fetch and push repository URLs
+`git status` Detailed working tree and staging status
 
-  `git fetch origin`                  Refresh remote-tracking information without changing working files
+`git branch --show-current` Current branch name
 
-  `git pull --ff-only`                Synchronize current branch without creating a merge commit
+`git branch -a` Local and remote-tracking branches
 
-  `git log -5 --oneline`              Latest five commits
+`git remote -v` Fetch and push repository URLs
 
-  `git diff`                          Unstaged tracked changes
+`git fetch origin` Refresh remote-tracking information without changing working files
 
-  `git diff --staged`                 Changes staged for the next commit
+`git pull --ff-only` Synchronize current branch without creating a merge commit
 
-  `git diff --check`                  Check unstaged changes for whitespace errors
+`git log -5 --oneline` Latest five commits
 
-  `git show --stat HEAD`              Files changed in the latest commit
-  --------------------------------------------------------------------------------------------------------
+`git diff` Unstaged tracked changes
+
+`git diff --staged` Changes staged for the next commit
+
+`git diff --check` Check unstaged changes for whitespace errors
+
+`git show --stat HEAD` Files changed in the latest commit
+--------------------------------------------------------------------------------------------------------
 
 ## 2. Synchronize before working
 
 Run `git status -sb`, then `git fetch origin`, then `git status -sb` again. Confirm the correct branch and a clean working tree before pulling.
 
-``` bash
+```bash
 git pull --ff-only origin feature/phase-02-execution
+
+or
+
+git pull --ff-only < /dev/null
 ```
 
--   `ahead 1`: one local commit has not been pushed to the tracked remote.
--   `behind 10`: ten remote-tracking commits are not in the local branch.
--   `ahead 1, behind 2`: branches have diverged; investigate before reconciling.
--   No ahead/behind indicator: aligned with the locally known upstream, not necessarily the live server until fetched.
+- `ahead 1`: one local commit has not been pushed to the tracked remote.
+- `behind 10`: ten remote-tracking commits are not in the local branch.
+- `ahead 1, behind 2`: branches have diverged; investigate before reconciling.
+- No ahead/behind indicator: aligned with the locally known upstream, not necessarily the live server until fetched.
 
 ## 3. Mac --- Commit through VS Code
 
@@ -56,13 +63,13 @@ git pull --ff-only origin feature/phase-02-execution
 5.  Fetch/check status before pushing; if diverged, investigate using section 6.
 6.  Push through VS Code or use the command below.
 
-``` bash
+```bash
 git push origin feature/phase-02-execution
 ```
 
 CLI alternatives (example for the line-ending correction):
 
-``` bash
+```bash
 git add -- .gitattributes
 git diff --staged
 git commit -m "fix: enforce cross-platform line endings"
@@ -80,7 +87,7 @@ Review all staged files before committing. `git commit` includes all staged chan
 5.  Commit directly to that branch, e.g. `chore: update terminal output`.
 6.  On Mac, ensure the working tree is clean, then run:
 
-``` bash
+```bash
 git pull --ff-only origin feature/phase-02-execution
 ```
 
@@ -90,27 +97,30 @@ Keep this file tracked as agreed. Exclude it from framework implementation inven
 
 ## 5. Branches and releases
 
-  ----------------------------------------------------------------------------------------------------------------------
-  Command                                            Purpose
-  -------------------------------------------------- -------------------------------------------------------------------
-  `git switch main`                                  Switch to main
+---
 
-  `git switch feature/phase-02-execution`            Switch to existing phase branch
+Command Purpose
 
-  `git switch -c feature/phase-03-data-layer`        Create next phase branch (only when approved, from updated main)
+---
 
-  `git push -u origin feature/phase-03-data-layer`   Publish new branch and set upstream
+`git switch main` Switch to main
 
-  `git tag --list`                                   List local tags
+`git switch feature/phase-02-execution` Switch to existing phase branch
 
-  `git show v0.1.0`                                  Inspect accepted Phase 1 tag
+`git switch -c feature/phase-03-data-layer` Create next phase branch (only when approved, from updated main)
 
-  `git branch -d feature/phase-02-execution`         Delete local branch after approved merge, while on another branch
-  ----------------------------------------------------------------------------------------------------------------------
+`git push -u origin feature/phase-03-data-layer` Publish new branch and set upstream
+
+`git tag --list` List local tags
+
+`git show v0.1.0` Inspect accepted Phase 1 tag
+
+`git branch -d feature/phase-02-execution` Delete local branch after approved merge, while on another branch
+----------------------------------------------------------------------------------------------------------------------
 
 Use GitHub pull requests to merge accepted phases into main. Create release tags only after approved acceptance and merge. Example, on verified updated main, after Phase 2 acceptance:
 
-``` bash
+```bash
 git tag -a v0.2.0 -m "Phase 2 execution architecture"
 git push origin v0.2.0
 ```
@@ -121,7 +131,7 @@ These are future examples, not instructions to close Phase 2 now.
 
 Read-only checks after fetching:
 
-``` bash
+```bash
 git status -sb
 git log --left-right --graph --oneline HEAD...origin/feature/phase-02-execution
 git show --stat HEAD
@@ -133,7 +143,7 @@ git diff --name-status origin/feature/phase-02-execution...HEAD
 
 If the working tree is clean, local commits are unpublished, and the changes have been reviewed, an approved rebase can replay local work on the remote branch:
 
-``` bash
+```bash
 git rebase origin/feature/phase-02-execution
 ```
 
@@ -141,7 +151,7 @@ If conflicts occur, stop and inspect `git status`. To abandon an in-progress reb
 
 ## 7. Cross-platform line endings
 
-``` bash
+```bash
 git ls-files --eol -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
 git config --show-origin --get core.autocrlf
 ```
@@ -150,7 +160,7 @@ Expected for these five files: `i/lf w/lf attr/text=auto eol=lf`. `w/crlf` indic
 
 If existing Windows files remain CRLF after pulling, inspect status first. Only with a clean working tree, correct attributes and approval, refresh the five affected files from the index:
 
-``` bash
+```bash
 git checkout-index -f -- .dependency-cruiser.cjs configLayer/playwright.config.ts eslint.config.mjs frameworkTests/foundation/playwright.spec.ts playwright.config.ts
 ```
 
@@ -158,9 +168,9 @@ This overwrites those working files. Recheck line endings and run `npm run quali
 
 ## 8. Safety rules
 
--   Prefer read-only diagnostics before any corrective action.
--   Do not use `git reset --hard`, `git clean -fd`, `git push --force` or history rewriting without explicit review and approval.
--   To unstage a file without deleting working changes: `git restore --staged -- filename` (replace filename).
--   Do not discard working changes with `git restore -- filename` unless intentionally approved.
--   Never commit secrets, authentication state or confidential corporate output. `.gitignore` does not untrack already tracked files.
--   Do not change dependencies, tags or phase acceptance status as part of routine synchronization.
+- Prefer read-only diagnostics before any corrective action.
+- Do not use `git reset --hard`, `git clean -fd`, `git push --force` or history rewriting without explicit review and approval.
+- To unstage a file without deleting working changes: `git restore --staged -- filename` (replace filename).
+- Do not discard working changes with `git restore -- filename` unless intentionally approved.
+- Never commit secrets, authentication state or confidential corporate output. `.gitignore` does not untrack already tracked files.
+- Do not change dependencies, tags or phase acceptance status as part of routine synchronization.
