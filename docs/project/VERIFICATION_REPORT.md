@@ -1326,3 +1326,111 @@ Documents retained unchanged following consistency review: 2.
 This review establishes design-level consistency only.
 Permanent implementation compliance and runtime verification
 remain pending.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering compliance verification
+
+Review date: 8 December 2026.
+
+Decision reference: AD-089.
+Requirement reference: NFR-ENG-001.
+
+### Documentation review
+
+The existing project documentation was reviewed against
+the approved SOLID and complementary engineering principles.
+
+Several principles were already established through
+configuration-driven extensibility, component boundaries,
+immutability, native Playwright integration and existing
+implementation governance.
+
+The review identified a need for consistent framework-wide
+engineering standards and explicit compliance verification.
+
+The authoritative standards EP-01 through EP-15 are
+maintained in PROJECT_INSTRUCTIONS.md.
+
+### Engineering verification criteria
+
+| Verification area                       | Verification approach                        |
+| --------------------------------------- | -------------------------------------------- |
+| Component responsibility and cohesion   | Source and architecture review               |
+| Configuration-driven extensibility      | Source review and applicable automated tests |
+| Shared value and type ownership         | Configuration and contract review            |
+| Interface and behavioural compatibility | Contract review and applicable tests         |
+| Dependency direction and coupling       | Source review and Dependency Cruiser         |
+| Simplicity and maintainability          | Source review                                |
+| Configuration and context immutability  | Contract review and applicable tests         |
+| Native Playwright reuse                 | Public API and integration review            |
+| Independent component testability       | Component-level automated tests              |
+| Source-file length                      | Maximum 400-line compliance check            |
+| Technical quality                       | Existing four mandatory quality gates        |
+
+### Verification boundaries
+
+Automated quality gates do not independently establish
+complete compliance with SOLID or complementary
+engineering principles.
+
+Engineering compliance must be assessed against the
+applicable component responsibilities and approved
+requirements.
+
+Record material findings and their resolution within
+the corresponding implementation verification record.
+
+### Current verification disposition
+
+- Engineering standards approval: Confirmed.
+- Documentation gap analysis: Completed.
+- Consolidated documentation verification: Passed.
+- Initial configuration contract TypeScript check: Passed.
+- Initial configuration contract ESLint check: Passed.
+- Configuration contract engineering refinement: Pending.
+- Permanent implementation engineering compliance: Pending.
+
+Existing technical POC and foundation verification
+results remain valid within their original verified scope.
+
+No permanent implementation compliance or Phase 2
+acceptance is claimed through this documentation update.
+
+### Consolidated engineering documentation verification
+
+Verification date: 8 December 2026.
+
+| Verification                                | Result       |
+| ------------------------------------------- | ------------ |
+| Approved Node.js and npm runtime            | Passed       |
+| Authoritative documentation formatting      | 9/9 passed   |
+| Normalized historical content preservation  | 9/9 passed   |
+| Engineering standards traceability          | 9/9 passed   |
+| Engineering principle identifier uniqueness | 15/15 passed |
+| NFR-ENG-001 uniqueness                      | Passed       |
+| AD-089 uniqueness                           | Passed       |
+| Expected tracked documentation changes      | 9/9 passed   |
+| Git diff integrity                          | Passed       |
+| TypeScript                                  | Passed       |
+| ESLint                                      | Passed       |
+| Prettier                                    | Passed       |
+| Dependency Cruiser                          | Passed       |
+| Existing uncommitted configuration source   | Preserved    |
+
+The initial verification command encountered a Zsh loop
+variable naming error. The command was corrected and all
+remaining verification checks passed.
+
+No framework source or documentation correction was
+required to resolve that command error.
+
+AD-089 documentation adoption is complete and verified.
+
+The documentation checkpoint commit remains pending.
+
+Permanent implementation engineering compliance remains
+subject to component-level review and verification.
+
+The next implementation activity is refinement of
+configLayer/execution/execution.types.ts within C01.

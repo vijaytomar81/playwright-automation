@@ -342,3 +342,51 @@ implementation acceptance.
 
 The framework remains at its existing accepted version until
 the approved Phase 2 delivery and release workflow is completed.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Phase 2 - Unreleased engineering governance refinement
+
+Approval date: 8 December 2026.
+
+Target framework version: 0.2.0.
+
+Decision reference: AD-089.
+Requirement reference: NFR-ENG-001.
+
+### Approved engineering improvements
+
+- Formally adopted SOLID as framework-wide engineering
+  principles.
+- Established complementary engineering standards covering
+  shared ownership, simplicity, composition, coupling,
+  cohesion, immutability and native-first implementation.
+- Established engineering compliance review within
+  existing implementation checkpoints.
+- Established explicit engineering verification criteria.
+- Identified configuration contract refinement before
+  continuing centralized execution configuration.
+
+### Compatibility and scope
+
+- No functional behaviour changes.
+- No dependency or runtime version changes.
+- No approved source organization changes.
+- No additional mandatory quality tools.
+- No package version change.
+- No new release or version tag.
+- No changes to future-phase delivery boundaries.
+
+### Current delivery status
+
+Milestone 2.0.3 is complete.
+
+Milestone 2.1, checkpoint C01, is in progress.
+
+Engineering standards documentation adoption is complete and verified.
+
+Permanent implementation compliance and Phase 2
+acceptance remain pending.
+
+This is an unreleased development governance refinement,
+not a new accepted framework release.

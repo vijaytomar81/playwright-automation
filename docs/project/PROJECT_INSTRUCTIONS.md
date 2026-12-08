@@ -33,6 +33,7 @@
 - Prefer VS Code and GitHub UI for Git operations. Git commands may be used when explicitly requested or agreed.
 
 <!-- PHASE1-SECURITY-BASELINE -->
+
 ## Phase 1 Security Governance
 
 Approved on 2026-12-06.
@@ -137,6 +138,7 @@ mandatory.
   implemented functionality and verified functionality.
 
 <!-- PHASE2-CROSS-PLATFORM-CORRECTION -->
+
 ## Cross-platform development rules
 
 Decision reference: AD-077.
@@ -159,6 +161,7 @@ Decision reference: AD-077.
 ---
 
 <!-- PHASE2-DIRECTORY-PRESERVATION-CORRECTION -->
+
 ## Repository portability and cross-platform working practices
 
 ### Directory preservation - AD-078
@@ -216,6 +219,7 @@ It is a supporting reference document, not a framework
 implementation source file.
 
 <!-- PHASE2-CROSS-PLATFORM-VERIFICATION-CLOSURE -->
+
 ## Verified cross-platform development workflow
 
 Effective 7 December 2026.
@@ -336,3 +340,99 @@ implementation acceptance.
 
 Preserve verified results, limitations and outstanding
 acceptance criteria in the authoritative project documentation.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering standards
+
+Approved: 8 December 2026.
+
+Decision reference: AD-089.
+
+These engineering standards apply to all framework layers,
+implementation milestones and future delivery phases.
+
+They supplement the existing development, security,
+architecture and verification requirements.
+
+### SOLID principles
+
+| ID    | Principle             | Mandatory implementation expectation                                                                            |
+| ----- | --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| EP-01 | Single Responsibility | Give each component a focused responsibility and a clear reason to change.                                      |
+| EP-02 | Open/Closed           | Support configuration-driven extension without unnecessary changes to established generic framework logic.      |
+| EP-03 | Liskov Substitution   | Preserve established behavioural contracts when substituting implementations or extending native functionality. |
+| EP-04 | Interface Segregation | Use focused contracts containing only the information required by their consumers.                              |
+| EP-05 | Dependency Inversion  | Depend on stable contracts rather than unnecessary concrete implementation details.                             |
+
+### Complementary engineering principles
+
+| ID    | Principle                    | Mandatory implementation expectation                                                                                      |
+| ----- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| EP-06 | DRY                          | Avoid unnecessary duplication of logic, values, types and contracts.                                                      |
+| EP-07 | Single Source of Truth       | Maintain one authoritative definition for each shared configuration value and contract.                                   |
+| EP-08 | KISS                         | Prefer the simplest maintainable solution that satisfies approved requirements.                                           |
+| EP-09 | YAGNI                        | Do not implement speculative functionality or abstractions before they are required.                                      |
+| EP-10 | Separation of Concerns       | Maintain clear boundaries between configuration, execution, data, automation, integration and reporting responsibilities. |
+| EP-11 | Composition over Inheritance | Prefer focused functions, modules and component composition over unnecessary class hierarchies.                           |
+| EP-12 | Loose Coupling               | Minimize unnecessary dependencies and preserve approved dependency direction.                                             |
+| EP-13 | High Cohesion                | Keep closely related functionality together within focused components.                                                    |
+| EP-14 | Immutability                 | Protect configuration and resolved execution context from unintended mutation.                                            |
+| EP-15 | Native-first                 | Prefer native Playwright functionality and public contracts over custom replacements.                                     |
+
+### Practical implementation rules
+
+- Reuse applicable native Playwright and TypeScript contracts.
+- Import or derive shared types rather than independently
+  redefining equivalent contracts.
+- Define framework-owned finite value collections once and
+  derive associated types where practical.
+- Keep configurable business and environment values independent
+  of generic framework implementation.
+- Keep configuration contracts independent of runtime components.
+- Avoid hardcoded business-specific branching in generic logic.
+- Preserve compile-time and applicable runtime immutability.
+- Separate immutable configuration from mutable runtime state.
+- Keep interfaces and abstractions proportional to actual needs.
+- Do not introduce classes, factories, wrappers, dependency
+  injection containers or additional files solely to demonstrate
+  compliance with a design principle.
+- Preserve approved component responsibilities and dependency
+  boundaries, including type-only dependencies.
+- Keep components readable, independently testable and
+  maintainable.
+- Preserve native Playwright execution, resource management,
+  discovery, reporting and diagnostic behaviour.
+
+### Engineering compliance review
+
+Review applicable engineering principles during every
+implementation batch and before its checkpoint commit.
+
+The review must consider:
+
+- Component responsibility and cohesion.
+- Configuration-driven extensibility.
+- Shared value and type ownership.
+- Unnecessary duplication and abstraction.
+- Dependency direction and coupling.
+- Contract compatibility and interface size.
+- Configuration and context immutability.
+- Native functionality reuse.
+- Independent testability and maintainability.
+- Compliance with the approved 400-line source-file limit.
+
+Automated quality gates support engineering compliance but
+do not replace architectural and source-code review.
+
+Record material findings and their resolution in the
+applicable implementation verification record.
+
+Do not claim compliance for functionality that has not
+been implemented and reviewed.
+
+These standards do not introduce new dependencies, change
+approved functional behaviour or expand existing phase scope.
+
+All existing approval, security, source control and
+technical verification requirements remain mandatory.

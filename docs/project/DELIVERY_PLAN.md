@@ -538,3 +538,54 @@ Windows synchronization and temporary POC cleanup remain
 outstanding pending confirmation.
 
 Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering compliance delivery
+
+Effective: 8 December 2026.
+
+Decision reference: AD-089.
+Requirement reference: NFR-ENG-001.
+
+Apply the engineering standards EP-01 through EP-15
+defined in PROJECT_INSTRUCTIONS.md throughout all
+implementation milestones and delivery phases.
+
+### Implementation checkpoint controls
+
+Each implementation checkpoint must include:
+
+1. Review of applicable engineering standards.
+2. Implementation within approved component responsibilities.
+3. Review of shared configuration and contract ownership.
+4. Review of architectural dependency boundaries.
+5. Component-level automated verification.
+6. Execution of all existing mandatory quality gates.
+7. Resolution and documentation of material compliance findings.
+8. Verification before the corresponding checkpoint commit.
+
+Engineering compliance review supplements the existing
+checkpoint controls and does not replace automated testing.
+
+### Current implementation position
+
+Milestone 2.0.3 has been completed.
+
+Windows synchronization and temporary Windows POC cleanup
+have been confirmed.
+
+Milestone 2.1, checkpoint C01, is in progress.
+
+The immediate implementation activity is refinement of
+the existing execution.types.ts configuration contracts
+following AD-089 adoption.
+
+Complete engineering standards documentation verification
+before resuming configuration implementation.
+
+The approved C01-C04 checkpoint allocations and Phase 3
+through Phase 8 delivery boundaries remain unchanged.
+
+No additional implementation milestone or quality tool
+is introduced by this decision.

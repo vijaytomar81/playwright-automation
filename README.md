@@ -464,3 +464,41 @@ implementation acceptance.
 
 Permanent runtime verification and Phase 2 acceptance remain
 pending.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering standards
+
+The framework follows SOLID and complementary engineering
+principles approved under AD-089.
+
+Development emphasizes focused component responsibilities,
+configuration-driven extensibility, authoritative shared
+contracts, loose coupling, simplicity, immutability and
+native Playwright functionality.
+
+Engineering compliance is reviewed during implementation
+and before each checkpoint commit.
+
+The authoritative engineering standards are documented in
+[PROJECT_INSTRUCTIONS.md](docs/project/PROJECT_INSTRUCTIONS.md).
+
+The corresponding non-functional requirement NFR-ENG-001
+is documented in
+[REQUIREMENTS.md](docs/project/REQUIREMENTS.md).
+
+Architectural application is documented in
+[ARCHITECTURE.md](docs/project/ARCHITECTURE.md).
+
+### Latest development status
+
+Milestone 2.0.3 is complete.
+
+Milestone 2.1, checkpoint C01, is in progress.
+
+Configuration contract refinement is being performed
+following adoption of the framework-wide engineering
+standards.
+
+Permanent Phase 2 implementation, integrated verification
+and acceptance remain pending.

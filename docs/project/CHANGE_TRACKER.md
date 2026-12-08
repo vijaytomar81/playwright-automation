@@ -468,3 +468,50 @@ No permanent framework source implementation has been
 introduced during Milestone 2.0.3.
 
 Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering standards tracking
+
+Updated: 8 December 2026.
+
+| Reference           | Description                                      | Status      |
+| ------------------- | ------------------------------------------------ | ----------- |
+| AD-089              | Framework-wide engineering standards             | Approved    |
+| NFR-ENG-001         | Engineering design and implementation compliance | Approved    |
+| EP-01 through EP-15 | Authoritative engineering principles             | Defined     |
+| PH2-014             | Authoritative documentation                      | In progress |
+| PH2-002             | Centralized execution configuration              | In progress |
+| C01                 | Configuration and parameter resolution           | In progress |
+
+The authoritative engineering principles are maintained
+in PROJECT_INSTRUCTIONS.md.
+
+### Current implementation activity
+
+The initial execution.types.ts configuration contracts
+have been created and passed TypeScript and ESLint checks.
+
+Engineering review identified an opportunity to improve
+shared type ownership and eliminate unnecessary duplication.
+
+Refinement is pending completion of the AD-089
+documentation checkpoint.
+
+### Latest administrative disposition
+
+- Milestone 2.0.3: Completed.
+- Milestone 2.0.3 documentation checkpoint: Committed.
+- Windows repository synchronization: Confirmed.
+- Temporary Windows POC cleanup: Confirmed.
+- AD-089 documentation adoption: Completed and verified.
+- Permanent C01 implementation: In progress.
+- Permanent Phase 2 acceptance: Pending.
+
+This section updates the current disposition of activities
+previously recorded as outstanding.
+
+Historical verification records remain preserved.
+
+No functional scope, dependency baseline or approved
+implementation checkpoint allocation has changed.

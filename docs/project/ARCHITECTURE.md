@@ -1013,3 +1013,131 @@ The following mechanisms require implementation verification:
 - Permanent source dependency boundary compliance.
 
 Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## Framework-wide engineering architecture
+
+Approved: 8 December 2026.
+
+Decision reference: AD-089.
+Requirement reference: NFR-ENG-001.
+
+The framework follows the engineering standards EP-01
+through EP-15 defined in PROJECT_INSTRUCTIONS.md.
+
+The following architectural practices establish their
+application across all framework layers and delivery phases.
+
+### Component design
+
+- Maintain focused component responsibilities.
+- Keep closely related functionality together.
+- Prefer composition of focused functions and modules.
+- Introduce abstractions only where justified by actual
+  implementation requirements.
+- Keep component interfaces focused on consumer needs.
+- Preserve established behavioural contracts.
+- Maintain independently testable components.
+
+### Configuration and shared contract ownership
+
+- Maintain one authoritative source for each shared
+  configuration value and contract.
+- Reuse applicable native Playwright and TypeScript types.
+- Derive types from authoritative value collections where
+  practical.
+- Import shared contracts rather than independently
+  redefining equivalent types.
+- Keep generic configuration contracts independent of
+  concrete business values and runtime implementation.
+- Maintain configuration-driven Business, Brand, Product,
+  Channel and environment extensibility.
+- Keep configuration values separate from parameter
+  resolution and runtime execution state.
+
+### Dependency management
+
+- Preserve approved layer and component dependency direction.
+- Apply dependency boundaries to runtime and type-only imports.
+- Depend on focused, stable contracts where appropriate.
+- Avoid circular dependencies and unnecessary coupling.
+- Do not introduce reverse dependencies solely to reuse
+  configuration values or derive types.
+- Introduce dependency injection only where it provides
+  a justified implementation or testability benefit.
+
+### Configuration-driven extensibility
+
+Adding supported businesses, brands, products, channels
+or environments must not require business-specific
+branching in generic framework resolution logic.
+
+Changes to configurable policies must remain within their
+responsible configuration components wherever practical.
+
+New functional capabilities may require implementation
+changes within their responsible components.
+
+Configuration-driven extensibility does not require
+speculative abstractions or support for unapproved features.
+
+### Immutability and runtime state
+
+- Use read-only contracts for immutable configuration.
+- Apply runtime immutability protection where required.
+- Do not assume TypeScript readonly declarations alone
+  prevent runtime mutation.
+- Separate immutable resolved configuration and execution
+  context from mutable runtime evidence and results.
+- Preserve applicable run, worker and test isolation.
+
+### Native-first integration
+
+- Prefer native Playwright public APIs, types and fixtures.
+- Preserve native scheduling, resource management,
+  discovery, reporting and diagnostic behaviour.
+- Introduce custom functionality only for approved
+  requirements not adequately supported by native features.
+- Avoid unnecessary wrappers around native functionality.
+- Verify uncertain integration mechanisms before permanent
+  implementation.
+
+### Architectural compliance review
+
+Review applicable engineering standards during every
+implementation batch and before its checkpoint commit.
+
+The review must establish that:
+
+- Components preserve their approved responsibilities.
+- Shared values and contracts have authoritative ownership.
+- Generic logic remains independent of business-specific
+  implementation.
+- Dependencies follow approved architectural direction.
+- Interfaces and abstractions remain proportional to need.
+- Configuration and context immutability are preserved.
+- Native functionality is reused wherever applicable.
+- Components remain readable, maintainable and testable.
+
+Record material findings and their resolution in the
+applicable verification documentation.
+
+Automated quality gates support but do not replace
+architectural compliance review.
+
+### Impact on approved architecture
+
+AD-089 supplements the existing architectural decisions,
+including AD-080 and AD-086.
+
+The approved source organization, component boundaries,
+functional behaviour, dependency baseline and implementation
+checkpoint allocations remain unchanged.
+
+No additional framework layer, mandatory design pattern,
+dependency injection container or replacement Playwright
+execution mechanism is introduced.
+
+All existing phase boundaries and acceptance criteria
+remain applicable.

@@ -706,3 +706,97 @@ The existing approved Phase 2 functional decisions and verified
 native integration principles remain applicable.
 
 Phase 3 through Phase 8 delivery boundaries remain unchanged.
+
+<!-- FRAMEWORK-ENGINEERING-STANDARDS -->
+
+## AD-089 - Framework-wide engineering standards
+
+Decision date: 8 December 2026.
+
+Status: Approved.
+
+### Context
+
+The existing framework architecture incorporates several
+engineering principles through configuration-driven design,
+component responsibilities, dependency boundaries,
+immutability and native Playwright integration.
+
+During C01 configuration implementation, the need for
+consistent application of SOLID and complementary
+engineering principles across all framework layers
+was identified.
+
+The existing configuration type definitions also
+identified an opportunity to improve shared contract
+ownership and avoid unnecessary duplication.
+
+### Approved decision
+
+Formally adopt SOLID and complementary engineering
+principles as mandatory framework-wide implementation
+standards.
+
+The authoritative engineering standards EP-01 through
+EP-15 are maintained in PROJECT_INSTRUCTIONS.md.
+
+The corresponding non-functional requirement is
+NFR-ENG-001 in REQUIREMENTS.md.
+
+Their architectural application is defined in
+ARCHITECTURE.md.
+
+These standards apply to all current and future
+implementation milestones and framework layers.
+
+### Decision rationale
+
+- Improve maintainability, extensibility and reusability.
+- Establish consistent component responsibilities.
+- Prevent unnecessary duplication of values and contracts.
+- Preserve clear dependency boundaries.
+- Reduce unnecessary coupling and implementation complexity.
+- Maintain configuration-driven generic framework behaviour.
+- Preserve native Playwright functionality.
+- Support independent component verification.
+- Prevent unnecessary abstractions and speculative design.
+
+### Implementation implications
+
+- Review existing configuration type definitions before
+  continuing C01 configuration implementation.
+- Reuse applicable native Playwright and TypeScript contracts.
+- Establish authoritative ownership of shared values and types.
+- Apply the engineering standards during all subsequent
+  implementation batches.
+- Review applicable compliance before checkpoint commits.
+- Record material findings and their resolution.
+- Retain all existing technical quality gates.
+
+### Architectural boundaries
+
+This decision supplements AD-080 and AD-086.
+
+It does not supersede the approved source organization
+or implementation checkpoint allocations.
+
+No additional dependencies, framework layers, mandatory
+design patterns, replacement execution mechanisms or
+functional scope changes are approved by this decision.
+
+Existing phase acceptance and approval requirements
+remain unchanged.
+
+### Verification disposition
+
+Engineering standards: Approved.
+
+Documentation adoption: Completed and verified.
+
+Implementation compliance: Requires component-level review.
+
+Automated quality gates support but do not replace
+engineering and architectural compliance review.
+
+No implementation compliance is claimed solely through
+approval of this decision.
