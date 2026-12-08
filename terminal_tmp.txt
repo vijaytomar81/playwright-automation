@@ -1,19 +1,18 @@
 set -o pipefail
 
-sed -n '/^($/,/^)$/{p;}' terminal_output.txt |
-    bash 2>&1 |
+awk '
+    { sub(/\r$/, "") }
+    /^WINDOWS VERIFICATION COMMAND$/ {
+        extracting = 1
+        next
+    }
+    /^EXPECTED VERIFICATION RESULTS$/ {
+        exit
+    }
+    extracting && !/^=+$/ {
+        print
+    }
+' terminal_output.txt > ../C01_WINDOWS_VERIFICATION.sh &&
+bash -n ../C01_WINDOWS_VERIFICATION.sh &&
+bash ../C01_WINDOWS_VERIFICATION.sh 2>&1 |
     tee ../C01_WINDOWS_VERIFICATION_OUTPUT.txt
-
-
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ set -o pipefail
-
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ sed -n '/^($/,/^)$/{p;}' terminal_output.txt |
-    bash 2>&1 |
-    tee ../C01_WINDOWS_VERIFICATION_OUTPUT.txt
-bash: line 119: warning: here-document at line 103 delimited by end-of-file (wanted `NODE')
-bash: line 120: syntax error: unexpected end of file
-
-tp70707@AVD-HEX-73 MINGW64 ~/OneDrive - Allianz/My Documents/Automation/Athena_Automation/playwright-automation (feature/phase-02-execution)
-$ 
