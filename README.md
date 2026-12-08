@@ -769,3 +769,292 @@ integrated Phase 2 acceptance remain pending.
 Phase 2 remains under development.
 
 Release v0.2.0 has not yet been published.
+
+<!-- PHASE2-CORRECTED-ARCHITECTURE-OVERVIEW -->
+
+## Phase 2 - Corrected execution architecture overview
+
+Updated: 8 December 2026.
+
+Architectural references: AD-093 through AD-097.
+
+Status: Approved architecture; implementation in progress.
+
+This section reflects the current approved execution
+architecture and supersedes conflicting earlier
+architecture descriptions.
+
+### Framework design
+
+The framework follows a native Playwright-first
+architecture with centralized configuration,
+typed execution context and modular responsibilities.
+
+Native Playwright remains responsible for:
+
+- Test discovery and registration.
+- Test scheduling and execution.
+- Browser, context and page management.
+- Parallel workers and retries.
+- Assertions and native execution outcomes.
+- Native reporting and artifact generation.
+
+The framework provides:
+
+- Execution parameter resolution.
+- Business test directory resolution.
+- Structured discovery inventory.
+- Test selection and execution planning.
+- Immutable execution context.
+- PreExecution and PostExecution coordination.
+- Native artifact preservation.
+- Structured framework diagnostics.
+
+### Execution configuration
+
+    configLayer/
+        execution/
+            execution.types.ts
+            hierarchy.config.ts
+            environment.config.ts
+            execution.config.ts
+            browser.config.ts
+            execution-registry.config.ts
+
+The execution registry is an approved C03 addition.
+
+The hierarchy configuration defines valid business
+combinations.
+
+The execution registry associates those combinations
+with their applicable business test directories.
+
+Individual spec filenames and TestCaseIds are not
+maintained in the registry.
+
+### Business test organization
+
+Each registered business test directory supports
+spec-driven and Test Data-driven execution.
+
+Illustrative structure:
+
+    automationLayer/
+        Allianz/
+            AZO/
+                Motor/
+                    DJ/
+                        specDriven/
+                            quote.spec.ts
+                        dataDriven/
+                            quote.spec.ts
+
+The framework resolves applicable business directories
+from the requested execution parameters.
+
+Native Playwright discovers applicable spec files
+using its native discovery configuration.
+
+New spec files within registered directories do not
+require individual registry updates.
+
+Business hierarchy is associated through the explicit
+execution registry mapping.
+
+Individual business spec files do not require
+hardcoded Business, Brand, Product and Channel values.
+
+Explicit TestCaseId metadata remains required.
+
+Actual business test implementation remains
+assigned to Phase 6.
+
+### Execution lifecycle
+
+    Configuration and parameter resolution
+        -> Business directory resolution
+        -> Native Playwright discovery
+        -> Inventory and selection validation
+        -> Execution-specific identity
+        -> PreExecution and execution planning
+        -> Native Playwright execution
+        -> Native reporter completion
+        -> PostExecution artifact preservation
+        -> Applicable framework finalization
+
+Discovery-time configuration context is separate
+from execution-specific runtime identity.
+
+Every independent execution receives its own
+execution identity.
+
+Both execution approaches share the same applicable
+framework lifecycle.
+
+### Discovery and Execution modes
+
+Discovery mode:
+
+- Resolves applicable configuration and scope.
+- Discovers applicable native Playwright tests.
+- Produces structured discovery information.
+- Does not execute business test bodies.
+- Does not perform execution-specific native report
+  preservation or Excel generation.
+
+Execution mode:
+
+- Discovers applicable tests.
+- Validates selection and eligibility.
+- Prepares execution context and execution plan.
+- Executes applicable tests using native Playwright.
+- Preserves applicable completed execution artifacts.
+
+Native terminal and VS Code compatibility remain
+mandatory.
+
+### Browser resolution
+
+Supported browsers:
+
+- Chromium.
+- Firefox.
+- WebKit.
+
+Browser precedence:
+
+1. Explicit test-case browser override.
+2. Explicit execution browser input.
+3. BROWSER environment variable.
+4. Configured default browser.
+
+The configured default is Chromium.
+
+The framework retains a single native Playwright
+execution project.
+
+Native Playwright remains responsible for actual
+browser and resource management.
+
+### Execution identity and artifacts
+
+The approved execution directory naming convention is:
+
+    <Brand>_<Product>_<Channel>_<LocalTimestamp>
+
+Illustrative execution directory:
+
+    reports/AZO_Motor_DJ_20261208_153045_123/
+
+Execution identities must remain unique.
+
+Previous preserved execution artifacts must not
+be overwritten.
+
+Native Playwright reports are generated at their
+standard configured locations.
+
+During PostExecution, applicable completed native
+reports and artifacts are preserved under:
+
+    reports/<runId>/
+
+Applicable native artifact names include:
+
+    results.json
+    results.xml
+    playwright-report/
+    test-results/
+
+The framework preserves native report contents
+rather than regenerating native reports.
+
+Framework-generated discovery, execution planning,
+summary and diagnostic artifacts use the applicable
+centralized artifact path contracts.
+
+Actual Allure integration and schema-driven Excel
+reporting remain assigned to Phase 4.
+
+Full simultaneous independent-run isolation remains
+assigned to Phase 5.
+
+### Current implementation status
+
+| Checkpoint | Scope                                       | Status                                |
+| ---------- | ------------------------------------------- | ------------------------------------- |
+| C01        | Configuration and parameter resolution      | Completed and verified                |
+| C02        | Execution context and lifecycle             | Corrective implementation in progress |
+| C03        | Discovery, selection and execution planning | Pending                               |
+| C04        | Integrated verification and acceptance      | Pending                               |
+
+C01 completed 103 test executions on macOS and
+103 test executions on Windows.
+
+All 206 executions passed.
+
+The original native compatibility verification
+remains valid within its verified scope.
+
+Initial C02 static quality verification was completed
+before subsequent engineering corrections.
+
+Targeted diagnostics demonstrated the feasibility
+of execution-specific identity propagation and
+native artifact preservation.
+
+Permanent C02, C03 and C04 runtime acceptance
+remains pending.
+
+### Remaining delivery sequence
+
+1. Complete authoritative documentation corrections.
+2. Complete C02 corrective implementation.
+3. Complete C03 implementation.
+4. Complete C04 integrated acceptance tests.
+5. Perform consolidated engineering and quality review.
+6. Perform consolidated macOS runtime verification.
+7. Perform consolidated Windows runtime verification.
+8. Complete requirements traceability and acceptance.
+9. Complete Phase 2 repository delivery.
+
+Applicable checkpoint-level static checks remain
+mandatory.
+
+### Engineering standards
+
+The framework follows approved engineering
+principles EP-01 through EP-15.
+
+Implementation remains subject to:
+
+- TypeScript strict type checking.
+- ESLint verification.
+- Prettier formatting verification.
+- Dependency Cruiser verification.
+- Mandatory 400-line source-file limit.
+- Approved component dependency boundaries.
+- Native-first implementation.
+- Cross-platform compatibility.
+
+### Authoritative project documentation
+
+Detailed requirements, architectural decisions,
+implementation status and verification evidence
+are maintained in:
+
+- docs/project/PROJECT_INSTRUCTIONS.md
+- docs/project/REQUIREMENTS.md
+- docs/project/ARCHITECTURE.md
+- docs/project/DECISION_LOG.md
+- docs/project/DELIVERY_PLAN.md
+- docs/project/CHANGE_TRACKER.md
+- docs/project/VERIFICATION_REPORT.md
+- RELEASE_NOTES.md
+
+The accepted release remains v0.1.0.
+
+Phase 2 targets v0.2.0 and remains in progress.
+
+No permanent Phase 2 acceptance or release
+completion is claimed.

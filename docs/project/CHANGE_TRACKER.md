@@ -821,3 +821,281 @@ under their respective approved checkpoints.
 
 No new architectural decisions, functional requirements
 or implementation scope changes arise from C01 closure.
+
+<!-- PHASE2-ARCHITECTURAL-CORRECTION-TRACKING -->
+
+## Phase 2 - Architectural correction change tracking
+
+Date: 8 December 2026.
+
+Feature branch: feature/phase-02-execution.
+
+Target version: v0.2.0.
+
+Status: In progress.
+
+### Repository baseline
+
+- Accepted Phase 1 version: v0.1.0.
+- C01 implementation commit: 58f1130.
+- C01 verification closure commit: 68ce624.
+- C01 implementation and cross-platform verification:
+  completed.
+- C02 initial implementation: created locally.
+- C02 corrective implementation: in progress.
+- C03 implementation: pending.
+- C04 implementation: pending.
+
+The C02 implementation remains uncommitted at the
+architectural correction documentation checkpoint.
+
+### Approved architectural corrections
+
+| Decision | Description                                           | Approval | Implementation            |
+| -------- | ----------------------------------------------------- | -------- | ------------------------- |
+| AD-093   | Execution identity and run directory naming           | Approved | Pending correction        |
+| AD-094   | Simplified native lifecycle and artifact preservation | Approved | Pending correction        |
+| AD-095   | Directory-based business execution registry           | Approved | Pending                   |
+| AD-096   | Spec-driven and Test Data-driven organization         | Approved | Pending                   |
+| AD-097   | Consolidated implementation and verification sequence | Approved | Adopted; delivery pending |
+
+The authoritative decision details and supersession
+boundaries are maintained in DECISION_LOG.md.
+
+### Current Phase 2 change disposition
+
+| Change ID | Implementation area                   | Current disposition                                                   |
+| --------- | ------------------------------------- | --------------------------------------------------------------------- |
+| PH2-001   | Business hierarchy                    | C01 implemented and verified on both platforms                        |
+| PH2-002   | Centralized configuration             | C01 verified; execution registry extension pending                    |
+| PH2-003   | Execution parameter resolution        | C01 verified; applicable runtime integration pending                  |
+| PH2-004   | Execution context                     | Initial C02 implementation created; corrective implementation pending |
+| PH2-005   | Execution lifecycle                   | Initial C02 implementation created; corrective implementation pending |
+| PH2-006   | Test discovery                        | Native feasibility verified; permanent C03 implementation pending     |
+| PH2-007   | Discovery inventory                   | Pending C03                                                           |
+| PH2-008   | Execution planning                    | Pending C03                                                           |
+| PH2-009   | Explicit test selection               | Pending C03                                                           |
+| PH2-010   | Execution modes                       | Parameter resolution verified; native integration pending             |
+| PH2-011   | Native entry-point compatibility      | Diagnostic verification completed; permanent integration pending      |
+| PH2-012   | Framework error handling              | Foundational contract verified; runtime reporting correction pending  |
+| PH2-013   | Permanent implementation verification | C01 completed; consolidated remaining verification pending            |
+| PH2-014   | Authoritative documentation           | Architectural correction updates in progress                          |
+| PH2-015   | Phase 2 acceptance                    | Pending                                                               |
+| PH2-016   | Repository line-ending consistency    | Previously completed                                                  |
+| PH2-017   | Approved directory preservation       | Previously completed                                                  |
+
+These dispositions supersede earlier implementation
+status statements where applicable.
+
+Previously completed verification remains valid
+within its original verified scope.
+
+### C02 initial implementation disposition
+
+Initial implementation components have been created
+for the following responsibilities:
+
+- Immutable run, worker and test context contracts.
+- Run identity creation.
+- Serializable context propagation.
+- Runtime input collection.
+- Discovery-time initialization.
+- Native execution and browser fixtures.
+- PreExecution preparation.
+- PostExecution coordination.
+- Native global setup integration.
+- Centralized artifact path resolution.
+- Structured framework error reporting.
+- Single native Playwright project integration.
+- Preservation of three-browser foundation coverage.
+- Component-level automated tests.
+
+Initial static quality verification was completed
+before the subsequent engineering corrections.
+
+Permanent runtime acceptance has not been completed.
+
+The initial implementation shall be refined according
+to AD-093 and AD-094.
+
+Reuse suitable existing components.
+
+Remove or simplify superseded implementation where
+appropriate.
+
+### C02 engineering review findings
+
+| Finding | Description                                        | Current disposition                                                  |
+| ------- | -------------------------------------------------- | -------------------------------------------------------------------- |
+| ER-001  | Incomplete propagated context validation           | Initial correction applied; reassessment pending                     |
+| ER-002  | Artifact destinations trusted before validation    | Partial correction applied; revised architecture integration pending |
+| ER-003  | Native artifact preparation ordering               | Revised lifecycle implementation pending                             |
+| ER-004  | Stale execution context reuse                      | Architectural correction approved; implementation pending            |
+| ER-005  | Duplicated framework requirements policy           | Initial correction applied; verification pending                     |
+| ER-006  | Incorrect fixture dependency direction             | Initial correction applied; verification pending                     |
+| ER-007  | Resolved parameter consistency                     | Initial correction applied; reassessment pending                     |
+| ER-008  | Native reporter environment destination overrides  | Partial correction applied; reassessment pending                     |
+| ER-009  | Global setup is not a universal execution boundary | Architectural correction approved; implementation pending            |
+
+No finding is considered finally closed solely
+because an initial correction has been applied.
+
+Review each finding against the corrected
+architecture and permanent implementation.
+
+Record final dispositions during consolidated
+engineering and acceptance verification.
+
+### Targeted native diagnostic verification
+
+Native lifecycle inspection and targeted diagnostic
+verification were performed to investigate C02
+engineering findings.
+
+The investigation established the following
+within the tested diagnostic scope:
+
+- Persistent configuration-session behavior.
+- Independent native execution boundaries.
+- Native global setup lifecycle differences.
+- Native artifact cleanup and replacement behavior.
+- Native reporter destination environment overrides.
+- Reporter-based PostExecution artifact preservation.
+- Independent execution identity propagation.
+- Repeated VS Code Run operation isolation.
+- Preservation of previously copied artifacts.
+
+Diagnostic implementation remains temporary.
+
+Diagnostic success does not establish permanent
+framework implementation acceptance.
+
+Further standalone diagnostic expansion has been
+discontinued in favor of permanent implementation
+and integrated verification.
+
+Detailed evidence and limitations are maintained
+in VERIFICATION_REPORT.md and projectReview.
+
+### Remaining corrective implementation
+
+#### C02 - Execution context and lifecycle
+
+- Separate discovery context from execution identity.
+- Implement approved business-readable run naming.
+- Maintain collision protection.
+- Correct context ownership and propagation.
+- Prevent stale execution context reuse.
+- Refine native global setup responsibilities.
+- Retain applicable strict parameter validation.
+- Separate native artifact sources from final
+  run-specific preservation destinations.
+- Implement applicable native artifact preservation.
+- Preserve original native execution outcomes.
+- Update affected component tests.
+- Complete applicable static quality verification.
+
+#### C03 - Discovery and execution planning
+
+- Introduce execution-registry.config.ts.
+- Validate all twenty approved registry associations.
+- Resolve applicable business test directories.
+- Integrate native discovery configuration.
+- Support specDriven and dataDriven organization.
+- Associate logical business identity through
+  the explicit registry mapping.
+- Retain explicit TestCaseId metadata.
+- Implement structured discovery inventory.
+- Implement Discovery mode.
+- Generate discovery JSON and HTML.
+- Implement selection and eligibility validation.
+- Persist execution plans before test bodies execute.
+- Integrate native reporter lifecycle coordination.
+- Integrate PostExecution artifact preservation.
+- Implement basic execution summaries.
+- Complete applicable component tests and
+  static quality verification.
+
+#### C04 - Integrated acceptance
+
+- Complete integrated acceptance test implementation.
+- Complete consolidated engineering review.
+- Complete consolidated technical quality verification.
+- Complete consolidated macOS runtime verification.
+- Complete consolidated Windows runtime verification.
+- Resolve outstanding implementation findings.
+- Complete requirements traceability.
+- Obtain explicit project owner acceptance.
+- Complete approved repository delivery.
+
+### Verification status
+
+| Verification activity                               | Status                               |
+| --------------------------------------------------- | ------------------------------------ |
+| Original native compatibility POC                   | Completed                            |
+| C01 macOS component and foundation verification     | Passed                               |
+| C01 Windows component and foundation verification   | Passed                               |
+| Initial C02 static quality verification             | Passed before subsequent corrections |
+| C02 engineering review                              | Findings recorded                    |
+| Targeted native lifecycle diagnostics               | Completed within investigated scope  |
+| Corrected permanent C02 implementation verification | Pending                              |
+| Permanent C03 implementation verification           | Pending                              |
+| C04 integrated acceptance verification              | Pending                              |
+| Consolidated macOS runtime verification             | Pending                              |
+| Consolidated Windows runtime verification           | Pending                              |
+| Final Phase 2 requirements traceability             | Pending                              |
+| Explicit Phase 2 acceptance                         | Pending                              |
+
+### Documentation checkpoint
+
+Update all nine authoritative project documents
+to incorporate AD-093 through AD-097.
+
+Perform consolidated documentation verification
+after completing all affected document updates.
+
+Commit and push the documentation corrections
+separately from uncommitted implementation changes.
+
+Do not stage incomplete framework implementation
+as part of the documentation checkpoint.
+
+### Scope preservation
+
+- No new dependencies.
+- No new path aliases.
+- No replacement Playwright runner.
+- No custom test discovery engine.
+- No custom browser resource manager.
+- No actual business implementation during Phase 2.
+- Actual Data Layer integration remains in Phase 3.
+- Actual Allure and Excel reporting remain in Phase 4.
+- Simultaneous independent-run isolation remains
+  in Phase 5.
+
+Phase 3 through Phase 8 delivery boundaries
+remain unchanged.
+
+### Review evidence retention
+
+Retain relevant temporary review files, diagnostic
+sources, verification logs and manifests within
+projectReview until Phase 2 closure.
+
+Archive applicable evidence outside the repository
+and verify the archive before cleaning projectReview.
+
+Do not commit temporary review artifacts.
+
+### Current implementation position
+
+Complete the architectural correction documentation
+checkpoint before resuming permanent implementation.
+
+The next permanent implementation activity is
+completion of C02 corrective implementation.
+
+Phase 2 remains in progress.
+
+Permanent implementation, consolidated verification,
+formal acceptance and v0.2.0 delivery remain pending.

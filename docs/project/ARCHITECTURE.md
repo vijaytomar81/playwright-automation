@@ -1459,3 +1459,836 @@ Phase 3 through Phase 8 delivery boundaries remain unchanged.
 
 C01 component verification does not constitute complete
 Phase 2 acceptance.
+
+<!-- PHASE2-CORRECTED-EXECUTION-ARCHITECTURE -->
+
+## Phase 2 - Corrected execution architecture
+
+Approval date: 8 December 2026.
+
+Architectural references: AD-093 through AD-097.
+
+Status: Approved; permanent implementation and
+integrated verification pending.
+
+### Architecture precedence
+
+This section establishes the current approved
+execution architecture.
+
+Where earlier architectural descriptions conflict
+with this section, AD-093 through AD-097 govern.
+
+Previously verified native compatibility mechanisms,
+completed C01 implementation and accepted engineering
+standards remain applicable.
+
+### Architectural objectives
+
+- Native Playwright-first implementation.
+- Centralized configuration and parameter resolution.
+- Directory-based business test discovery.
+- Explicit logical test identity.
+- Independent execution context ownership.
+- Native browser and worker resource management.
+- Native report generation.
+- Simple PostExecution artifact preservation.
+- Common lifecycle for both execution approaches.
+- Cross-platform compatibility.
+- Minimal framework-specific abstractions.
+
+### Execution configuration ownership
+
+The execution configuration consists of independently
+owned configuration components:
+
+    configLayer/
+        execution/
+            execution.types.ts
+            hierarchy.config.ts
+            environment.config.ts
+            execution.config.ts
+            browser.config.ts
+            execution-registry.config.ts
+
+Component responsibilities:
+
+| Component                    | Responsibility                                        |
+| ---------------------------- | ----------------------------------------------------- |
+| execution.types.ts           | Shared execution configuration contracts              |
+| hierarchy.config.ts          | Valid hierarchy combinations and channel groups       |
+| environment.config.ts        | Supported environments and applicable settings        |
+| execution.config.ts          | Mandatory parameters, defaults and execution policies |
+| browser.config.ts            | Supported browsers and configurable default browser   |
+| execution-registry.config.ts | Business test directory associations                  |
+
+The existing hierarchy configuration remains
+authoritative for valid business combinations.
+
+The execution registry owns business test directory
+locations, not hierarchy validation policy.
+
+Configuration components shall remain independent
+and immutable.
+
+Do not aggregate unrelated configuration components
+into an unnecessary central configuration object.
+
+### Business execution registry
+
+The execution registry associates each valid hierarchy
+combination with its business test directory.
+
+Registry paths are relative to automationLayer.
+
+The following illustrates the complete approved
+registry mapping:
+
+    Allianz:
+        AZO:
+            Motor:
+                DJ: Allianz/AZO/Motor/DJ
+                CTM: Allianz/AZO/Motor/CTM
+                CNF: Allianz/AZO/Motor/CNF
+                GoCo: Allianz/AZO/Motor/GoCo
+                MSM: Allianz/AZO/Motor/MSM
+            Home:
+                DJ: Allianz/AZO/Home/DJ
+                CTM: Allianz/AZO/Home/CTM
+                CNF: Allianz/AZO/Home/CNF
+                GoCo: Allianz/AZO/Home/GoCo
+                MSM: Allianz/AZO/Home/MSM
+        BRI:
+            Motor:
+                DJ: Allianz/BRI/Motor/DJ
+                CTM: Allianz/BRI/Motor/CTM
+                CNF: Allianz/BRI/Motor/CNF
+                GoCo: Allianz/BRI/Motor/GoCo
+                MSM: Allianz/BRI/Motor/MSM
+    Partnership:
+        AUDI:
+            Motor:
+                DJ: Partnership/AUDI/Motor/DJ
+        CUPRA:
+            Motor:
+                DJ: Partnership/CUPRA/Motor/DJ
+        SEAT:
+            Motor:
+                DJ: Partnership/SEAT/Motor/DJ
+        SKODA:
+            Motor:
+                DJ: Partnership/SKODA/Motor/DJ
+        VW:
+            Motor:
+                DJ: Partnership/VW/Motor/DJ
+
+The registry contains twenty business directory
+associations.
+
+It shall not contain:
+
+- Individual spec filenames.
+- Individual TestCaseIds.
+- Test data filenames.
+- Business test implementation.
+- Browser launch configuration.
+- Execution scheduling logic.
+
+Validate registry coverage and associations against
+the authoritative hierarchy configuration.
+
+Reject invalid paths and ambiguous associations.
+
+Do not create a separate PCW directory.
+
+PCW is a configured selector that resolves to
+applicable actual channel combinations.
+
+### Business test directory organization
+
+Each registered business test directory supports
+two execution approach directories.
+
+Example:
+
+    automationLayer/
+        Allianz/
+            AZO/
+                Motor/
+                    DJ/
+                        specDriven/
+                            quote.spec.ts
+                            purchase.spec.ts
+                        dataDriven/
+                            quote.spec.ts
+                            purchase.spec.ts
+
+The filenames above are illustrative only.
+
+The registry references the DJ directory rather
+than individual spec files.
+
+Reusable page objects, journeys and supporting
+business components remain separate from the
+individual spec registration responsibilities.
+
+Their detailed organization remains within
+the approved business integration phase.
+
+Actual business test directories and business
+implementation are introduced during Phase 6.
+
+Do not create unnecessary empty business directories
+during Phase 2.
+
+### Native discovery integration
+
+The framework determines the applicable business
+test directory scope.
+
+Playwright determines which tests exist within
+that scope.
+
+The discovery configuration flow is:
+
+    Requested execution parameters
+        -> Parameter resolution
+        -> Resolved hierarchy combinations
+        -> Execution registry directory resolution
+        -> Native Playwright testDir and testMatch
+        -> Native spec file discovery
+        -> Native test registration
+        -> Structured discovery inventory
+
+The framework shall use native testDir and testMatch
+capabilities to configure applicable discovery scope.
+
+Use multiple native testMatch patterns where the
+resolved scope contains multiple business directories.
+
+Example requested scope:
+
+    Business: Allianz
+    Brand: AZO
+    Product: Motor
+    Channel: PCW
+
+Resolved actual channels:
+
+    CTM
+    CNF
+    GoCo
+    MSM
+
+Illustrative business-only native configuration:
+
+    testDir: "./automationLayer"
+
+    testMatch:
+        - "**/Allianz/AZO/Motor/CTM/**/*.spec.ts"
+        - "**/Allianz/AZO/Motor/CNF/**/*.spec.ts"
+        - "**/Allianz/AZO/Motor/GoCo/**/*.spec.ts"
+        - "**/Allianz/AZO/Motor/MSM/**/*.spec.ts"
+
+The final root configuration must also preserve
+applicable independent framework test discovery.
+
+The example demonstrates business directory filtering,
+not the complete root Playwright configuration.
+
+Do not introduce a custom filesystem test scanner,
+dynamic spec loader or replacement discovery engine.
+
+New applicable spec files shall be discovered
+without individual execution registry modifications.
+
+Retain a single native Playwright execution project.
+
+### Discovery-time configuration context
+
+Discovery-time configuration initialization provides
+the information required to register applicable tests.
+
+Responsibilities include:
+
+- Collect requested execution parameters.
+- Resolve applicable configuration and hierarchy.
+- Resolve discovery scope.
+- Make discovery-dependent data available.
+- Establish applicable native discovery configuration.
+- Resolve browser fallback for native registration.
+
+Discovery-time initialization shall not assume
+that an actual test execution will follow.
+
+Do not create an execution-specific identity merely
+because Playwright loads its configuration.
+
+Do not depend exclusively on global setup for
+discovery-time initialization.
+
+Preserve native VS Code Test Explorer discovery.
+
+Independent framework operations remain exempt from
+mandatory business hierarchy and environment inputs.
+
+Invalid execution browser input shall not prevent
+logical test discovery.
+
+Strict execution validation remains applicable before
+test bodies execute.
+
+### Logical business test identity
+
+The authoritative logical business identity remains:
+
+    Business
+    Brand
+    Product
+    Channel
+    TestCaseId
+
+Business hierarchy association is established through
+the explicit execution registry mapping.
+
+The source location of a registered native test
+shall be associated with its applicable registry entry.
+
+Do not infer business hierarchy from arbitrary
+folder names, test titles or TestCaseId conventions.
+
+Individual business spec files shall not require
+hardcoded Business, Brand, Product and Channel values.
+
+Explicit TestCaseId metadata remains required.
+
+Retain native Playwright test identity for technical
+reconciliation.
+
+Distinguish:
+
+- Logical business test identity.
+- Resolved execution instance.
+- Native execution attempt.
+- Retry attempt.
+
+Reject ambiguous business identity associations.
+
+The exact native metadata representation and
+association mechanism remain implementation details
+subject to integrated verification.
+
+### Spec-driven execution
+
+Spec-driven files declare individual tests using
+native Playwright test registration.
+
+Each logical business test has explicit TestCaseId
+metadata and its applicable test implementation.
+
+The framework shall not maintain a separate list
+of individual spec-driven test registrations.
+
+### Test Data-driven execution
+
+Test Data-driven files register individual native
+Playwright tests using applicable data records.
+
+Required records must be available before native
+test registration.
+
+Each applicable record shall produce its intended
+logical test registration without unintended
+duplication.
+
+Actual Data Layer integration remains within Phase 3.
+
+Phase 2 shall use synthetic verification data
+where required.
+
+Both execution approaches share the same discovery,
+selection, execution context, planning and reporting
+architecture.
+
+### Execution selection and planning
+
+Native Playwright discovery is authoritative.
+
+The framework shall derive its structured inventory
+from applicable native discovery information.
+
+The inventory shall retain:
+
+- Logical business identity.
+- Native technical identity.
+- Applicable source information.
+- Resolved browser.
+- Eligibility.
+- Applicable non-execution reasons.
+
+Execute all eligible tests within the selected
+scope by default.
+
+Support individual and multiple test selection.
+
+Validate explicit selections before execution.
+
+Reject unknown, ambiguous and out-of-scope selections.
+
+Retain applicable selected-scope ineligible and
+unexecuted tests with meaningful reasons.
+
+Exclude out-of-scope and unselected tests.
+
+Use supported native Playwright selection mechanisms.
+
+Persist the applicable execution plan before
+test bodies execute.
+
+Do not introduce a custom test scheduler.
+
+### Execution-specific identity
+
+An actual independent execution shall receive
+a fresh execution identity.
+
+Configuration-session identity and execution
+identity have separate responsibilities.
+
+The approved business-readable naming convention is:
+
+    <Brand>_<Product>_<Channel>_<LocalTimestamp>
+
+Illustrative run directory:
+
+    reports/AZO_Motor_DJ_20261208_153045_123/
+
+Use a cross-platform-safe local timestamp with
+millisecond precision.
+
+Support optional hierarchy parameters, channel
+groups and independent framework operations.
+
+Maintain collision protection and prevent overwriting
+previous preserved artifacts.
+
+The exact optional parameter labels and collision
+handling mechanism remain implementation details.
+
+The execution identity shall remain authoritative
+throughout the applicable execution lifecycle.
+
+### Runtime context ownership
+
+Retain separate typed immutable contracts for
+run, worker and test contexts.
+
+Run context owns:
+
+- Execution identity.
+- Requested execution parameters.
+- Resolved execution parameters and scope.
+- Effective environment and browser fallback.
+- Execution mode.
+- Applicable artifact locations.
+
+Worker context owns:
+
+- Associated run context.
+- Native worker identity.
+- Native parallel worker identity.
+- Applicable native browser identity.
+
+Test context owns:
+
+- Associated worker context.
+- Logical business test identity where applicable.
+- Native test identity.
+- Execution attempt identity.
+- Actual runtime browser name and version.
+
+Mutable business evidence and execution results
+shall remain separate from immutable context.
+
+Propagate the execution-specific context using
+supported native integration mechanisms.
+
+Prevent stale context reuse between independent
+executions within persistent native sessions.
+
+Replacement workers shall receive the correct
+current execution context.
+
+Do not serialize unnecessary sensitive information.
+
+### Native execution lifecycle
+
+The corrected execution lifecycle separates
+discovery initialization from actual execution.
+
+Conceptual execution flow:
+
+    Configuration and discovery initialization
+        -> Native test discovery and registration
+        -> Inventory and selection validation
+        -> Execution-specific identity
+        -> PreExecution coordination
+        -> Execution plan persistence
+        -> Native Playwright execution
+        -> Native reporter completion
+        -> PostExecution artifact preservation
+        -> Applicable framework finalization
+
+This flow describes responsibility boundaries.
+
+The precise native callback sequence shall follow
+the supported Playwright lifecycle.
+
+Do not assume that terminal and persistent VS Code
+sessions have identical global setup boundaries.
+
+Native global setup may perform applicable
+initialization and validation.
+
+It shall not be the sole owner of independent
+execution identity or per-execution finalization.
+
+Native reporter integration shall coordinate
+applicable execution-specific lifecycle activities.
+
+Native fixtures shall consume applicable runtime
+context without assuming ownership of the complete
+execution lifecycle.
+
+### PreExecution responsibilities
+
+PreExecution coordinates applicable framework
+preparation before test bodies execute.
+
+Responsibilities include:
+
+- Strict applicable parameter validation.
+- Execution identity and context preparation.
+- Applicable artifact destination preparation.
+- Discovery inventory and selection validation.
+- Execution plan persistence.
+- Applicable resource preparation.
+
+Discovery-dependent preparation must occur before
+native test registration where required.
+
+Do not delay discovery-dependent data preparation
+until test execution fixtures run.
+
+### Native browser and resource ownership
+
+Retain the previously approved native browser
+integration mechanism.
+
+Browser precedence remains:
+
+1. Explicit test-case browser override.
+2. Explicit execution browser input.
+3. BROWSER environment variable.
+4. Configured default browser.
+
+The configured default remains Chromium.
+
+Native Playwright owns:
+
+- Browser creation and reuse.
+- Browser context creation and isolation.
+- Page creation and cleanup.
+- Worker scheduling.
+- Parallel execution.
+- Retry handling.
+- Worker replacement.
+- Native assertion outcomes.
+
+Do not introduce a custom browser resource manager.
+
+Retain actual native runtime browser identification.
+
+Preserve all nine existing foundation test
+executions across Chromium, Firefox and WebKit.
+
+### Native artifact generation
+
+Native Playwright reports and test artifacts shall
+be generated at their standard configured locations.
+
+Applicable native artifact names remain:
+
+    results.json
+    results.xml
+    playwright-report/
+    test-results/
+
+The framework shall not regenerate native
+Playwright reports.
+
+Native reporting configuration remains responsible
+for native report generation.
+
+Centralized artifact path handling shall distinguish:
+
+- Native artifact source locations.
+- Framework-generated artifact locations.
+- Final run-specific preservation destinations.
+
+Validate applicable source and destination paths.
+
+Prevent accidental association of stale artifacts
+with a subsequent execution.
+
+Do not perform indiscriminate cleanup of unrelated
+or previously preserved artifacts.
+
+### PostExecution artifact preservation
+
+After applicable native reporters have completed,
+PostExecution shall preserve applicable native
+execution artifacts.
+
+The final run directory structure is:
+
+    reports/
+        <runId>/
+            discovery.json
+            discovery.html
+            execution-plan.json
+            execution-summary.json
+            execution-summary.html
+            framework-errors.json
+            framework-errors.log
+            results.json
+            results.xml
+            playwright-report/
+            test-results/
+            allure-results/
+            allure-report/
+            evidence-reports/
+
+Not every artifact is applicable to every mode
+or delivery phase.
+
+Native artifact preservation shall retain filenames,
+contents and applicable directory structures.
+
+Preserve native report portability and applicable
+evidence attachment relationships.
+
+Native Playwright JSON remains authoritative
+for native execution outcomes.
+
+Do not overwrite previously preserved run directories.
+
+Full simultaneous independent-run artifact isolation
+remains assigned to Phase 5.
+
+Phase 2 establishes sequential execution preservation
+and the applicable path contracts.
+
+### Discovery-only lifecycle
+
+Discovery mode shall use the same applicable
+configuration resolution and native discovery logic.
+
+Conceptual flow:
+
+    Configuration and discovery initialization
+        -> Native test discovery and registration
+        -> Structured discovery inventory
+        -> Applicable discovery JSON and HTML
+        -> Applicable diagnostics
+
+Discovery-only operations shall not:
+
+- Execute business test bodies.
+- Perform execution-specific native report preservation.
+- Generate execution-specific Excel reports.
+
+Valid empty discovery is supported with an explicit
+reason.
+
+Execution with no applicable executable tests
+shall produce a non-success outcome.
+
+### Reporting Layer integration boundary
+
+Phase 4 introduces actual native Allure integration,
+Evidence Factory and schema-driven Excel reporting.
+
+The applicable PostExecution reporting sequence is:
+
+    Native report completion
+        -> Native artifact preservation
+        -> Native results and business evidence consumption
+        -> Schema-driven Excel report generation
+
+Native Playwright and Allure reporting mechanisms
+remain authoritative for their native artifacts.
+
+Excel reporting consumes applicable native results
+and captured business evidence.
+
+Existing approved Excel report naming and schema
+requirements remain applicable.
+
+Do not introduce Excel generation or actual Allure
+integration prematurely during Phase 2.
+
+### Error handling and controlled finalization
+
+Retain the existing lightweight structured
+framework error contract.
+
+Preserve:
+
+- Execution identity where available.
+- Timestamp.
+- Error category.
+- Error code.
+- Actionable message.
+- Safe diagnostic details.
+
+Provide applicable console, JSON and log diagnostics.
+
+Preserve native assertion failures and original
+native execution outcomes.
+
+Do not replace native test failures with unrelated
+framework finalization errors.
+
+Required framework finalization failures shall
+remain visible in the overall execution disposition.
+
+Attempt applicable controlled finalization after
+successful and unsuccessful executions.
+
+Forced termination remains subject to native
+process lifecycle limitations.
+
+Do not introduce elaborate recovery infrastructure
+without a justified requirement.
+
+### Permanent source organization refinement
+
+Retain the previously approved execution component
+organization and C01 implementation.
+
+Extend the planned configuration inventory with:
+
+    configLayer/
+        execution/
+            execution-registry.config.ts    [C03]
+
+The existing component organization remains:
+
+    frameworkLayer/
+        execution/
+            parameters/
+            context/
+            fixtures/
+            lifecycle/
+            discovery/
+            planning/
+            reporters/
+            artifacts/
+            errors/
+
+Refine existing C02 components to separate
+configuration-session and execution-specific ownership.
+
+Integrate execution registry resolution with
+applicable C03 discovery configuration components.
+
+Introduce supporting source and verification files
+only where justified by component responsibilities.
+
+The previous source-file inventory is a planning
+baseline, not a mandatory file count.
+
+Do not retain unnecessary components solely to
+match the previous planned inventory.
+
+### Component dependency boundaries
+
+Maintain the approved configuration and runtime
+type ownership separation.
+
+The following responsibility boundaries apply:
+
+| Component     | Responsibility                                      |
+| ------------- | --------------------------------------------------- |
+| Configuration | Immutable settings and directory associations       |
+| Parameters    | Input normalization and parameter resolution        |
+| Context       | Configuration and runtime context contracts         |
+| Fixtures      | Native fixture extensions and context consumption   |
+| Discovery     | Registry integration, metadata and native inventory |
+| Planning      | Selection validation and execution plan             |
+| Lifecycle     | PreExecution and PostExecution coordination         |
+| Reporters     | Native lifecycle integration                        |
+| Artifacts     | Path validation, preservation and summaries         |
+| Errors        | Structured framework diagnostics                    |
+
+Configuration shall not depend on runtime lifecycle
+or reporter components.
+
+Lower-level components shall not depend on
+higher-level lifecycle coordination.
+
+Fixtures shall not own execution-wide finalization.
+
+Artifact path resolution shall not depend on
+reporter implementation.
+
+Native reporter integration shall delegate applicable
+framework operations to their responsible components.
+
+Avoid circular dependencies, unnecessary abstractions
+and duplicated configuration ownership.
+
+### Engineering and verification boundaries
+
+Apply engineering principles EP-01 through EP-15.
+
+Retain the mandatory 400-line source-file limit.
+
+Retain TypeScript, ESLint, Prettier and Dependency
+Cruiser verification.
+
+Complete remaining C02, C03 and C04 implementation
+before consolidated runtime verification.
+
+Retain applicable checkpoint-level static checks.
+
+Perform consolidated macOS verification followed
+by consolidated Windows verification.
+
+Reuse existing verified native compatibility
+evidence within its original verified scope.
+
+Do not repeat standalone technical POCs without
+a genuine implementation blocker.
+
+### Phase boundaries
+
+| Phase   | Applicable scope                                            |
+| ------- | ----------------------------------------------------------- |
+| Phase 2 | Execution architecture and sequential artifact preservation |
+| Phase 3 | Data Layer integration                                      |
+| Phase 4 | Reporting Layer, Allure and Evidence Factory                |
+| Phase 5 | Simultaneous independent-run and resource isolation         |
+| Phase 6 | Actual business test and journey implementation             |
+| Phase 7 | Jenkins integration                                         |
+| Phase 8 | Final integrated validation                                 |
+
+No additional dependency, path alias, replacement
+Playwright runner or business-specific execution
+engine is introduced.
+
+The corrected architecture is approved.
+
+Permanent implementation, integrated verification
+and Phase 2 acceptance remain outstanding.

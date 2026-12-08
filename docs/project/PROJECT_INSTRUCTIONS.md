@@ -436,3 +436,278 @@ approved functional behaviour or expand existing phase scope.
 
 All existing approval, security, source control and
 technical verification requirements remain mandatory.
+
+<!-- PHASE2-CORRECTED-IMPLEMENTATION-INSTRUCTIONS -->
+
+## Phase 2 - Corrected implementation instructions
+
+Approval date: 8 December 2026.
+
+Architectural references: AD-093 through AD-097.
+
+These instructions govern the remaining Phase 2
+implementation and verification activities.
+
+Where earlier implementation instructions conflict
+with these instructions, the approved architectural
+corrections govern.
+
+### Native-first implementation
+
+- Prefer supported native Playwright capabilities.
+- Do not introduce a custom test runner.
+- Do not introduce a custom test discovery engine.
+- Do not introduce a custom test scheduler.
+- Do not introduce a custom browser resource manager.
+- Preserve native browser, context and page ownership.
+- Preserve native worker scheduling and retry behavior.
+- Preserve native terminal and VS Code compatibility.
+- Retain the approved single native execution project.
+- Introduce framework components only where required
+  by approved framework responsibilities.
+
+### Engineering standards
+
+Continue applying all approved engineering principles:
+
+- EP-01 - Single Responsibility Principle.
+- EP-02 - Open/Closed Principle.
+- EP-03 - Liskov Substitution Principle.
+- EP-04 - Interface Segregation Principle.
+- EP-05 - Dependency Inversion Principle.
+- EP-06 - Don't Repeat Yourself.
+- EP-07 - Single Source of Truth.
+- EP-08 - Keep It Simple.
+- EP-09 - You Aren't Gonna Need It.
+- EP-10 - Separation of Concerns.
+- EP-11 - Composition over Inheritance.
+- EP-12 - Loose Coupling.
+- EP-13 - High Cohesion.
+- EP-14 - Immutability.
+- EP-15 - Native-first implementation.
+
+Avoid unnecessary wrappers, generic utility frameworks,
+speculative abstractions and duplicated configuration.
+
+Retain centralized type ownership and approved
+component dependency boundaries.
+
+Retain the mandatory 400-line source-file limit.
+
+Do not introduce additional dependencies or path
+aliases without explicit approval.
+
+### Business test discovery
+
+- Maintain business test directory associations
+  in execution-registry.config.ts.
+- Retain hierarchy.config.ts as the authoritative
+  source of valid business combinations.
+- Validate registry associations against the
+  authoritative hierarchy configuration.
+- Maintain directory paths only in the registry.
+- Do not register individual spec filenames or
+  TestCaseIds in the registry.
+- Translate resolved business directories into
+  native Playwright discovery configuration.
+- Use native testDir and testMatch capabilities.
+- Support specDriven and dataDriven directories.
+- Allow native discovery of newly added spec files.
+- Do not hardcode business hierarchy values within
+  individual business spec files.
+- Retain explicit TestCaseId metadata.
+- Preserve composite logical business test identity.
+- Preserve independent framework test discovery.
+
+Do not introduce actual business test implementation
+or unnecessary empty business directories during
+Phase 2.
+
+### Execution context and lifecycle
+
+- Separate discovery-time configuration context
+  from execution-specific runtime identity.
+- Generate a fresh identity for every independent
+  execution.
+- Do not reuse configuration-session identity as
+  the identity of subsequent independent executions.
+- Use the approved business-readable run naming
+  convention with a local timestamp.
+- Maintain collision protection.
+- Preserve immutable run, worker and test contexts.
+- Prevent stale execution context propagation.
+- Prepare discovery-dependent information before
+  native test registration.
+- Do not rely exclusively on native global setup
+  for per-execution lifecycle ownership.
+- Use supported native lifecycle integration points.
+- Preserve applicable execution validation before
+  test bodies execute.
+
+### Native reporting and artifact preservation
+
+- Preserve native Playwright report generation.
+- Preserve native report filenames and contents.
+- Allow native reporters to complete generation
+  before applicable artifact preservation.
+- Preserve completed native execution artifacts
+  during PostExecution.
+- Use the approved reports/<runId>/ destination.
+- Validate applicable artifact source and
+  destination paths.
+- Prevent stale artifact association.
+- Preserve previous execution artifacts.
+- Do not perform indiscriminate cleanup.
+- Preserve original native execution outcomes.
+- Report required framework finalization failures
+  separately from native test failures.
+- Do not regenerate native Playwright reports.
+
+Discovery-only operations shall not execute test
+bodies, perform execution-specific report preservation
+or generate execution-specific Excel reports.
+
+Actual Allure integration, Evidence Factory and
+Excel reporting remain assigned to Phase 4.
+
+Full simultaneous independent-run isolation
+remains assigned to Phase 5.
+
+### Remaining implementation sequence
+
+Complete the following activities in order:
+
+1. Complete authoritative documentation corrections.
+2. Complete C02 corrective implementation.
+3. Complete C03 implementation.
+4. Complete C04 integrated acceptance tests.
+5. Perform consolidated engineering review.
+6. Perform consolidated technical quality verification.
+7. Perform consolidated macOS runtime verification.
+8. Perform consolidated Windows runtime verification.
+9. Complete requirements traceability.
+10. Obtain explicit Phase 2 acceptance.
+11. Complete repository delivery and version tagging.
+12. Archive relevant review evidence and clean
+    projectReview.
+
+Retain the existing Phase 2 feature branch.
+
+Preserve the completed C01 baseline.
+
+### Verification discipline
+
+Do not perform individual verification after every
+source file or documentation update.
+
+Perform consolidated documentation verification
+after completing all affected documentation updates.
+
+Retain applicable checkpoint-level static checks.
+
+Complete remaining C02, C03 and C04 implementation
+before consolidated runtime verification.
+
+Retain all four mandatory technical quality gates:
+
+- TypeScript type checking.
+- ESLint verification.
+- Prettier formatting verification.
+- Dependency Cruiser verification.
+
+Reuse existing verified native compatibility
+evidence within its original verified scope.
+
+Do not repeat completed native Playwright
+verification without a justified implementation need.
+
+Do not perform additional standalone technical POCs
+unless a genuine technical blocker requires them.
+
+Do not treat diagnostic verification as permanent
+implementation acceptance.
+
+Do not claim successful verification without
+supporting execution evidence.
+
+### Working practices
+
+- Continue one implementation step at a time.
+- Request project owner approval only for new
+  decisions or scope changes.
+- Do not reopen previously approved decisions
+  without a justified reason.
+- Keep routine verification responses concise.
+- Do not assume direct access to the local repository.
+- Use cross-platform Node.js APIs for permanent
+  framework filesystem and path operations.
+- Use shell and Node.js for repository activities.
+- Do not introduce Python-based repository tooling.
+- Keep temporary review files and diagnostics
+  within projectReview.
+- Preserve authoritative project documentation.
+- Clearly distinguish approved, implemented,
+  verified and accepted functionality.
+- Disclose known limitations, blockers and
+  unapproved implementation assumptions.
+
+Retain projectReview evidence until Phase 2 closure.
+
+Archive relevant evidence outside the repository
+and verify the archive before cleaning projectReview.
+
+Do not modify Git ignore policies solely to
+accommodate temporary review artifacts.
+
+### Scope preservation
+
+Phase 3 through Phase 8 delivery boundaries
+remain unchanged.
+
+The architectural corrections do not authorize
+additional functional scope.
+
+Permanent implementation and integrated acceptance
+remain outstanding.
+
+## Documentation maintenance policy
+
+Architectural reference: AD-098.
+
+Effective from 8 December 2026.
+
+| Document                | Update trigger                                            |
+| ----------------------- | --------------------------------------------------------- |
+| PROJECT_INSTRUCTIONS.md | Project-wide instructions or engineering standards change |
+| REQUIREMENTS.md         | Functional or non-functional requirements change          |
+| ARCHITECTURE.md         | Architectural changes are approved                        |
+| DECISION_LOG.md         | Significant decisions are approved or superseded          |
+| DELIVERY_PLAN.md        | Scope, milestones or delivery sequence changes            |
+| CHANGE_TRACKER.md       | Implementation checkpoint completion, where necessary     |
+| VERIFICATION_REPORT.md  | Formal verification completion                            |
+| README.md               | Phase completion                                          |
+| RELEASE_NOTES.md        | Phase completion before release                           |
+
+During implementation:
+
+- Prioritize permanent source code and automated tests.
+- Update only directly affected authoritative documents.
+- Retain temporary evidence within projectReview.
+- Avoid unnecessary documentation duplication.
+- Apply DRY, SSOT and KISS to documentation.
+- Perform consolidated documentation review at phase closure.
+
+### Native-first implementation priority
+
+Use supported native Playwright capabilities as
+the first implementation choice.
+
+Build framework functionality around native
+Playwright rather than replacing its capabilities.
+
+Introduce custom functionality only where an
+approved requirement cannot adequately be satisfied
+using supported native capabilities.
+
+Retain all approved engineering principles
+EP-01 through EP-15.

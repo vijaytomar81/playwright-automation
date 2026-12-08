@@ -1955,3 +1955,513 @@ Phase 2 acceptance remain within subsequent checkpoints.
 
 This acceptance does not constitute complete Phase 2
 acceptance or publication of release v0.2.0.
+
+<!-- PHASE2-C02-ENGINEERING-AND-ARCHITECTURAL-REVIEW -->
+
+## Phase 2 - C02 engineering and architectural correction review
+
+Review date: 8 December 2026.
+
+Checkpoint: C02 - Execution context and lifecycle.
+
+Architectural references: AD-093 through AD-097.
+
+Verification classification:
+
+- Initial permanent implementation static verification.
+- Engineering design and source review.
+- Targeted native lifecycle diagnostic verification.
+- Architectural correction approval.
+
+Permanent implementation runtime acceptance remains
+pending.
+
+### Previously completed verification
+
+The following completed verification remains valid
+within its original verified scope:
+
+| Verification activity                    | Result                      |
+| ---------------------------------------- | --------------------------- |
+| Original approved functional decisions   | 33/33 approved              |
+| Native compatibility POC activity groups | 12/12 passed                |
+| Consolidated Windows POC verification    | 25/25 passed                |
+| C01 macOS component tests                | 94/94 passed                |
+| C01 Windows component tests              | 94/94 passed                |
+| C01 macOS foundation regression          | 9/9 passed                  |
+| C01 Windows foundation regression        | 9/9 passed                  |
+| Combined C01 test executions             | 206/206 passed              |
+| C01 mandatory quality gates              | 4/4 passed on each platform |
+
+C01 implementation and delivery closure are complete.
+
+Repository references:
+
+- C01 implementation commit: 58f1130.
+- C01 verification closure commit: 68ce624.
+- Active branch: feature/phase-02-execution.
+
+The architectural corrections do not invalidate
+completed C01 verification.
+
+### Initial C02 implementation
+
+Initial permanent implementation components were
+created for:
+
+- Run, worker and test context contracts.
+- Run identity generation.
+- Context serialization and propagation.
+- Runtime input collection.
+- Discovery-time initialization.
+- Native execution fixtures.
+- Native browser fixtures.
+- PreExecution preparation.
+- PostExecution coordination.
+- Native global setup.
+- Centralized artifact paths.
+- Structured framework error reporting.
+- Single native Playwright project integration.
+- Foundation test migration.
+
+Eight initial C02 component test files were created.
+
+Permanent runtime execution of the complete C02
+test inventory has not yet been performed.
+
+### Initial static quality verification
+
+The initial C02 implementation completed static
+quality verification before subsequent engineering
+corrections.
+
+| Quality gate             | Initial result                      |
+| ------------------------ | ----------------------------------- |
+| TypeScript type checking | Passed                              |
+| ESLint                   | Passed after applicable corrections |
+| Prettier formatting      | Passed                              |
+| Dependency Cruiser       | Passed                              |
+
+The initial file-length review covered 39
+applicable source and test files.
+
+All files included in that review satisfied
+the mandatory 400-line limit.
+
+Dependency Cruiser reported:
+
+- Modules: 44.
+- Dependencies: 155.
+- Circular or unresolved dependency violations: zero.
+
+These results apply to the initial implementation
+state only.
+
+Subsequent source corrections require renewed
+static verification.
+
+The initial static verification does not establish
+complete engineering compliance or runtime
+acceptance.
+
+### Engineering review findings
+
+The engineering review identified nine findings
+requiring correction or reassessment.
+
+| Finding | Description                                        | Severity | Disposition                                      |
+| ------- | -------------------------------------------------- | -------- | ------------------------------------------------ |
+| ER-001  | Incomplete propagated context validation           | High     | Initial correction applied; reassessment pending |
+| ER-002  | Artifact destinations trusted before validation    | High     | Partial correction applied                       |
+| ER-003  | Native artifact preparation ordering               | High     | Revised lifecycle implementation pending         |
+| ER-004  | Stale execution context reuse                      | High     | Architectural correction approved                |
+| ER-005  | Duplicated framework requirements policy           | Medium   | Initial correction applied                       |
+| ER-006  | Incorrect fixture dependency direction             | Medium   | Initial correction applied                       |
+| ER-007  | Resolved parameter consistency                     | High     | Initial correction applied                       |
+| ER-008  | Native reporter environment destination overrides  | High     | Partial correction applied                       |
+| ER-009  | Global setup is not a universal execution boundary | High     | Architectural correction approved                |
+
+Initial corrections included:
+
+- Centralized framework parameter validation policy.
+- Corrected fixture dependency direction.
+- Strengthened serialized context validation.
+- Resolved parameter consistency validation.
+- Centralized artifact destination validation.
+- Artifact destination collision validation.
+- Native reporter destination override validation.
+- Physical artifact path inspection.
+
+The corrected architecture changes the ownership
+and timing of several of these responsibilities.
+
+Existing corrections shall therefore be reassessed
+against the permanent corrected implementation.
+
+No engineering finding is considered finally
+closed at this documentation checkpoint.
+
+### Native lifecycle source inspection
+
+The installed Playwright implementation was
+inspected to understand the lifecycle ordering
+relevant to the identified findings.
+
+The inspected version was Playwright 1.62.1.
+
+The inspection established that:
+
+- Native reporter construction can occur before
+  native global setup.
+- Native output directory cleanup can occur before
+  native global setup.
+- Discovery-only operations do not necessarily
+  execute global setup.
+- Persistent native test server sessions have
+  different global setup boundaries from independent
+  terminal executions.
+- Native test server execution can occur without
+  repeating global setup for every execution.
+- Native reporter environment variables can
+  override configured artifact destinations.
+- Reporter completion and exit callbacks provide
+  applicable finalization integration points.
+
+Internal Playwright implementation inspection was
+used to understand observed behavior.
+
+It does not authorize dependencies on unsupported
+internal APIs or undocumented process markers.
+
+Permanent implementation shall prefer supported
+native integration mechanisms.
+
+### Targeted native runtime diagnostics
+
+Diagnostic verification was conducted on macOS
+using temporary sources and configurations within
+projectReview.
+
+The diagnostic investigation addressed lifecycle
+ownership, artifact preservation and execution
+context propagation.
+
+The initial diagnostic sequence covered:
+
+| Reference | Investigation                                 | Disposition |
+| --------- | --------------------------------------------- | ----------- |
+| RV01      | Native configuration and execution lifecycle  | Completed   |
+| RV02      | Independent terminal execution ownership      | Completed   |
+| RV03      | Configuration module caching                  | Completed   |
+| RV04      | Independent execution artifact preservation   | Completed   |
+| RV05      | Repeated VS Code execution behavior           | Completed   |
+| RV06      | Native global teardown lifecycle              | Completed   |
+| RV07      | Native reporter destination override behavior | Completed   |
+
+The diagnostics established that configuration
+session identity alone is insufficient to identify
+each independent execution.
+
+Three consecutive VS Code Run operations were
+observed within the same persistent parent session.
+
+The initial diagnostic implementation reused
+the configuration-session identity.
+
+Global setup executed once for that session.
+
+The fixed execution artifact destination retained
+only the latest applicable execution artifacts.
+
+These observations established the need for
+separate execution-specific identity ownership.
+
+### Alternative lifecycle integration review
+
+Two integration approaches were investigated.
+
+#### Option A - Early run-specific native destinations
+
+Native lifecycle inspection identified limitations
+in assigning independent run-specific native
+artifact destinations through a single supported
+integration point across all applicable entry points.
+
+Native reporter construction and output cleanup
+can precede applicable reporter execution callbacks.
+
+Persistent native sessions introduce additional
+configuration and execution ownership boundaries.
+
+This approach was not selected as the standalone
+permanent architecture.
+
+#### Option B - Native generation followed by preservation
+
+The selected architectural direction retains
+native report generation at configured native
+artifact locations.
+
+Applicable completed native artifacts are copied
+during PostExecution into an independent preserved
+execution directory.
+
+Temporary diagnostic verification demonstrated
+the feasibility of this approach.
+
+### Artifact preservation diagnostic results
+
+A failed terminal diagnostic execution was
+preserved successfully.
+
+The initial failure resulted from a diagnostic
+assertion using an incorrect expected artifact path.
+
+The native failed outcome remained unchanged.
+
+The diagnostic assertion was subsequently corrected.
+
+Preservation verification established:
+
+- Failed terminal execution: 6/6 preserved files
+  matched native source SHA-256 hashes.
+- Successful terminal execution: 5/5 preserved files
+  matched native source SHA-256 hashes.
+- The previous failed execution remained unchanged
+  after the successful execution.
+- Native successful and unsuccessful outcomes
+  were preserved.
+
+Three additional consecutive VS Code Run operations
+were completed using the preservation approach.
+
+The consolidated initial preservation inventory
+contained five independent executions and
+23 preserved files.
+
+Historical preserved artifacts remained unchanged.
+
+The latest applicable native artifacts matched
+their preserved copies.
+
+Earlier native source artifacts from repeated
+VS Code executions had already been replaced.
+
+Retrospective byte-for-byte comparison against
+those earlier native source files was therefore
+not possible.
+
+Preserved historical artifact integrity was
+verified against the available recorded evidence.
+
+### Preserved HTML report verification
+
+The preserved failed terminal HTML report and
+a preserved VS Code HTML report were opened
+successfully.
+
+Applicable report content and available failure
+diagnostics remained accessible.
+
+This establishes report usability for the tested
+diagnostic scenarios only.
+
+Complete portability of copied browser traces,
+videos and all attachment types remains subject
+to applicable permanent implementation verification.
+
+### Execution-specific context propagation
+
+The preservation diagnostic was extended to
+separate configuration-session identity from
+execution-specific identity.
+
+The diagnostic reporter established a fresh
+execution identity before applicable test bodies.
+
+The worker received the corresponding execution
+identity.
+
+Applicable finalization preserved artifacts and
+cleared the diagnostic execution context.
+
+Terminal verification demonstrated:
+
+- Separate configuration-session and execution
+  identities.
+- Matching execution identity in reporter and
+  worker evidence.
+- Successful native execution.
+- Successful artifact preservation.
+- Byte-identical current artifact copies.
+- Preservation of previous execution artifacts.
+
+Three additional consecutive VS Code Run operations
+were verified within one persistent native session.
+
+The verification established:
+
+- One persistent configuration-session identity.
+- Three independent execution identities.
+- Correct worker execution identity association.
+- Independent reporter lifecycle coordination.
+- Successful native execution outcomes.
+- Applicable execution context cleanup.
+- Preservation of previous execution artifacts.
+
+The final diagnostic preservation inventory
+contained nine independent executions.
+
+Previously preserved execution artifacts remained
+unchanged.
+
+These results establish diagnostic feasibility.
+
+They do not establish permanent framework
+implementation acceptance.
+
+### Diagnostic evidence retention
+
+Relevant evidence remains within projectReview.
+
+Applicable retained evidence includes:
+
+    C02_ENGINEERING_REVIEW_SOURCE.txt
+    C02_NATIVE_LIFECYCLE_DETAILS.txt
+    C02_CONTEXT_INTEGRITY_REVIEW.txt
+    C02_RV05_VSCODE_EXECUTION.txt
+    C02_OPTION_B_FAILED_RUN_MANIFEST.json
+    C02_OPTION_B_SUCCESSFUL_RUN_MANIFEST.json
+    C02_OPTION_B_ALL_RUNS_MANIFEST.json
+    C02_OPTION_B_CONTEXT_TERMINAL.txt
+    C02_OPTION_B_CONTEXT_RUN_MANIFEST.json
+    C02_OPTION_B_CONTEXT_VSCODE_MANIFEST.json
+    C02_OPTION_B_CONTEXT_VSCODE_MANIFEST.txt
+    C02_NATIVE_RUNTIME/
+
+This is a relevant evidence inventory rather
+than an exhaustive temporary file inventory.
+
+Evidence shall be retained until Phase 2 closure.
+
+Archive applicable evidence outside the repository
+and verify the archive before cleaning projectReview.
+
+### Architectural correction disposition
+
+The engineering review and targeted diagnostic
+verification informed the following approved
+architectural corrections:
+
+| Decision | Description                                           | Status   |
+| -------- | ----------------------------------------------------- | -------- |
+| AD-093   | Execution identity and run directory naming           | Approved |
+| AD-094   | Simplified native lifecycle and artifact preservation | Approved |
+| AD-095   | Directory-based business execution registry           | Approved |
+| AD-096   | Spec-driven and Test Data-driven organization         | Approved |
+| AD-097   | Consolidated implementation and verification sequence | Approved |
+
+AD-095 and AD-096 establish approved discovery
+organization requirements.
+
+They have not yet been implemented or verified
+through permanent framework integration.
+
+The detailed architectural decisions are
+maintained in DECISION_LOG.md.
+
+### Outstanding permanent verification
+
+The following remain subject to permanent
+implementation and consolidated acceptance:
+
+- Business-readable execution identity.
+- Collision protection.
+- Discovery and execution context separation.
+- Context integrity and consistency validation.
+- Correct context propagation to replacement workers.
+- Native terminal and VS Code discovery.
+- Repeated VS Code Run operation isolation.
+- Native VS Code Debug integration.
+- Registry coverage and directory association.
+- Native recursive spec discovery.
+- Spec-driven registration.
+- Synthetic Test Data-driven registration.
+- Composite logical identity.
+- Individual and multiple test selection.
+- Invalid and ambiguous selection handling.
+- Discovery-only operation.
+- Valid empty discovery.
+- Zero executable test handling.
+- Execution plan persistence before test bodies.
+- Applicable execution parameter validation.
+- Native browser precedence and runtime identity.
+- Existing foundation regression coverage.
+- Native artifact source and destination validation.
+- Native reporter destination override handling.
+- Stale artifact prevention across different tests.
+- Successful and unsuccessful execution preservation.
+- Applicable copied browser artifact portability.
+- Artifact preservation failure handling.
+- Structured framework error persistence.
+- Preservation of original native outcomes.
+- Final engineering finding closure.
+- Complete permanent macOS verification.
+- Complete permanent Windows verification.
+
+Actual Allure integration and Excel generation
+remain assigned to Phase 4.
+
+Simultaneous independent-run isolation remains
+assigned to Phase 5.
+
+### Revised verification sequence
+
+Under AD-097, complete remaining C02, C03 and
+C04 implementation before consolidated runtime
+verification.
+
+Retain applicable checkpoint-level static checks.
+
+The consolidated acceptance sequence shall include:
+
+1. Engineering compliance review.
+2. Mandatory source-file length verification.
+3. All four technical quality gates.
+4. Consolidated macOS runtime verification.
+5. Consolidated Windows runtime verification.
+6. Engineering finding closure.
+7. Requirements traceability.
+8. Explicit project owner Phase 2 acceptance.
+
+Previously verified native compatibility
+mechanisms shall not be repeatedly investigated
+without implementation-specific justification.
+
+Additional standalone diagnostic expansion has
+been discontinued unless a genuine technical
+blocker requires investigation.
+
+### Verification conclusion
+
+The original native compatibility verification
+and completed C01 verification remain valid.
+
+Initial C02 static verification was successful
+within its original implementation scope.
+
+The engineering review identified outstanding
+lifecycle and context ownership corrections.
+
+Targeted diagnostics demonstrated the feasibility
+of the selected native artifact preservation
+and execution-specific context approach.
+
+The corrected architecture is approved.
+
+Permanent corrective implementation, consolidated
+cross-platform verification and Phase 2 acceptance
+remain outstanding.
+
+No permanent C02, C03 or C04 runtime acceptance
+is claimed by this report.

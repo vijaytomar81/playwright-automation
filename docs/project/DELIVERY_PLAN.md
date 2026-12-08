@@ -848,3 +848,358 @@ No completed C01 verification shall be repeated
 without a justified regression or change-related need.
 
 Phase 2 acceptance and release v0.2.0 remain pending.
+
+<!-- PHASE2-CORRECTED-DELIVERY-PLAN -->
+
+## Phase 2 - Corrected remaining delivery plan
+
+Approval date: 8 December 2026.
+
+Architectural references: AD-093 through AD-097.
+
+Status: In progress.
+
+### Delivery precedence
+
+This section establishes the current approved
+remaining Phase 2 delivery sequence.
+
+Earlier checkpoint-level runtime verification
+instructions are superseded by AD-097.
+
+Completed milestones, C01 acceptance and previously
+verified native compatibility evidence remain valid
+within their original scope.
+
+### Current delivery baseline
+
+| Milestone        | Description                            | Status      |
+| ---------------- | -------------------------------------- | ----------- |
+| 2.0.1            | Architecture documentation             | Completed   |
+| 2.0.2            | Native compatibility verification      | Closed      |
+| 2.0.3            | Final source organization              | Closed      |
+| 2.1 / C01        | Configuration and parameter resolution | Closed      |
+| 2.2 / C02        | Execution context and lifecycle        | In progress |
+| 2.3 / C03        | Discovery and execution planning       | Pending     |
+| 2.4 / C04        | Integrated verification and acceptance | Pending     |
+| Phase 2 delivery | Version v0.2.0                         | Pending     |
+
+The accepted Phase 1 baseline remains unchanged.
+
+The active Phase 2 implementation branch remains:
+
+    feature/phase-02-execution
+
+### Activity 1 - Architectural documentation corrections
+
+Update all nine authoritative project documents:
+
+- docs/project/DECISION_LOG.md
+- docs/project/REQUIREMENTS.md
+- docs/project/ARCHITECTURE.md
+- docs/project/PROJECT_INSTRUCTIONS.md
+- docs/project/DELIVERY_PLAN.md
+- docs/project/CHANGE_TRACKER.md
+- docs/project/VERIFICATION_REPORT.md
+- README.md
+- RELEASE_NOTES.md
+
+Record AD-093 through AD-097.
+
+Identify superseded architectural statements.
+
+Preserve completed implementation and verification
+history.
+
+Perform one consolidated documentation review.
+
+Commit and push the documentation changes separately
+from uncommitted implementation changes.
+
+Expected documentation commit:
+
+    docs: align phase 2 execution architecture
+
+### Activity 2 - Complete Milestone 2.2 / C02
+
+Complete the corrective execution context and
+lifecycle implementation.
+
+Implementation scope:
+
+- Separate configuration-session context from
+  execution-specific runtime identity.
+- Implement business-readable execution identity.
+- Maintain run identity collision protection.
+- Correct context ownership and propagation.
+- Preserve immutable run, worker and test contracts.
+- Prevent stale execution context reuse.
+- Preserve discovery-time initialization.
+- Correct applicable native global setup integration.
+- Preserve strict execution parameter validation.
+- Preserve native browser fixture integration.
+- Retain the single native Playwright project.
+- Preserve all nine foundation test executions.
+- Separate native artifact sources from final
+  run-specific preservation destinations.
+- Implement applicable PostExecution artifact
+  preservation components.
+- Preserve original native execution outcomes.
+- Retain structured framework error reporting.
+- Address applicable C02 engineering review findings.
+- Update affected component verification tests.
+
+Reuse existing implementation where appropriate.
+
+Remove or simplify unnecessary implementation
+introduced by the superseded architecture.
+
+Complete applicable checkpoint-level static checks.
+
+Do not claim C02 runtime acceptance before
+consolidated verification.
+
+Expected implementation commit:
+
+    feat: implement execution context and lifecycle
+
+### Activity 3 - Complete Milestone 2.3 / C03
+
+Implement discovery, execution planning and native
+reporter integration.
+
+Implementation scope:
+
+- Dedicated execution-registry.config.ts.
+- Registry coverage for all twenty approved
+  hierarchy combinations.
+- Registry validation against hierarchy configuration.
+- Applicable business directory resolution.
+- Native testDir and testMatch integration.
+- Spec-driven and Test Data-driven organization.
+- Explicit TestCaseId metadata.
+- Registry-based business hierarchy association.
+- Composite logical business test identity.
+- Native technical identity reconciliation.
+- Structured discovery inventory.
+- Discovery-only execution mode.
+- Discovery JSON and HTML generation.
+- Individual and multiple test selection.
+- Selection and eligibility validation.
+- Execution plan generation and persistence.
+- Native reporter lifecycle integration.
+- Per-execution context coordination.
+- PostExecution artifact preservation integration.
+- Basic execution summary generation.
+- Applicable package script updates.
+- Component verification tests.
+
+Preserve native terminal and VS Code compatibility.
+
+Invalid explicit selections must prevent execution.
+
+The applicable execution plan must be persisted
+before test bodies execute.
+
+Discovery-only operations must not execute business
+test bodies or perform execution-specific native
+artifact preservation.
+
+Complete applicable checkpoint-level static checks.
+
+Expected implementation commit:
+
+    feat: implement test discovery and execution planning
+
+### Activity 4 - Complete Milestone 2.4 / C04 implementation
+
+Complete integrated acceptance test implementation.
+
+Applicable verification coverage:
+
+- Execution parameter resolution.
+- Registry coverage and directory association.
+- Native recursive spec discovery.
+- Spec-driven logical test registration.
+- Synthetic Test Data-driven registration.
+- Composite logical identity.
+- Individual and multiple test selection.
+- Invalid and ambiguous selection handling.
+- Discovery-only operation.
+- Valid empty discovery.
+- Zero executable test handling.
+- Execution plan persistence before test bodies.
+- Execution context propagation.
+- Independent execution identities.
+- Repeated VS Code execution isolation.
+- Native VS Code discovery, Run and Debug.
+- Approved browser precedence.
+- Native browser and context isolation.
+- Native retry and replacement worker compatibility.
+- Successful and unsuccessful execution finalization.
+- Native report preservation.
+- Previous run artifact preservation.
+- Stale native artifact prevention.
+- Applicable native report portability.
+- Artifact preservation failure handling.
+- Structured framework diagnostics.
+- Existing foundation regression coverage.
+
+Reuse existing verified native compatibility
+evidence within its original verified scope.
+
+Do not repeat standalone native compatibility
+POCs without a genuine implementation blocker.
+
+Expected implementation commit:
+
+    test: complete phase 2 integrated acceptance coverage
+
+### Activity 5 - Consolidated engineering and quality review
+
+Review the complete C02, C03 and C04 implementation.
+
+Verify:
+
+- Approved functional requirements.
+- Approved architectural decisions.
+- Engineering principles EP-01 through EP-15.
+- Configuration and runtime type ownership.
+- Component dependency boundaries.
+- Native-first implementation.
+- Mandatory 400-line source-file limit.
+- Absence of unnecessary abstractions.
+- Absence of unapproved dependencies and aliases.
+- Repository hygiene and credential protection.
+
+Complete all four mandatory technical quality gates:
+
+    npm run typecheck
+    npm run lint
+    npm run format:check
+    npm run deps:check
+
+Resolve applicable findings before final acceptance.
+
+### Activity 6 - Consolidated macOS runtime verification
+
+Verify the complete permanent Phase 2 implementation.
+
+Include existing C01 regression coverage,
+foundation coverage and applicable C02, C03
+and C04 acceptance scenarios.
+
+Record actual verification results.
+
+Distinguish successful tests, intentional failure
+scenarios, skipped tests and unresolved findings.
+
+Do not infer permanent implementation success
+from diagnostic verification.
+
+Resolve identified implementation defects before
+proceeding to final Windows acceptance.
+
+### Activity 7 - Consolidated Windows runtime verification
+
+Synchronize the approved implementation through
+the authoritative GitHub repository.
+
+Verify the complete permanent Phase 2 implementation
+on Windows.
+
+Retain approved cross-platform working practices.
+
+Record actual Windows verification evidence.
+
+Resolve cross-platform implementation defects
+through the authoritative development workflow.
+
+Do not introduce independent Windows framework
+implementation changes.
+
+### Activity 8 - Requirements traceability and acceptance
+
+Consolidate:
+
+- Implemented functional requirements.
+- Non-functional requirements.
+- Architectural decision implementation.
+- Component verification results.
+- Integrated macOS verification results.
+- Integrated Windows verification results.
+- Engineering review findings.
+- Remaining limitations.
+- Approved deferred functionality.
+
+Update all applicable authoritative documentation.
+
+Obtain explicit project owner Phase 2 acceptance.
+
+Do not merge or publish the Phase 2 version before
+the required acceptance is obtained.
+
+### Activity 9 - Repository delivery
+
+Complete the approved versioned delivery process.
+
+- Confirm the Phase 2 feature branch is synchronized.
+- Confirm the final repository state is clean.
+- Complete the approved pull request and merge.
+- Apply the accepted v0.2.0 version tag.
+- Verify the accepted main baseline.
+
+A separate GitHub release is required only where
+explicitly approved under existing delivery policy.
+
+### Activity 10 - Review evidence archival
+
+Retain projectReview throughout Phase 2
+implementation and verification.
+
+After Phase 2 closure:
+
+- Identify relevant verification and review evidence.
+- Archive applicable evidence outside the repository.
+- Verify the archived evidence.
+- Clean projectReview for the next phase.
+
+Do not commit temporary review artifacts.
+
+Do not modify Git ignore policies solely to
+accommodate temporary review files.
+
+### Checkpoint verification policy
+
+C02, C03 and C04 remain distinct implementation
+checkpoints within the same Phase 2 feature branch.
+
+Applicable static quality gates remain required
+at checkpoint boundaries.
+
+Consolidated runtime verification follows completion
+of all remaining implementation checkpoints.
+
+No separate runtime acceptance is claimed for
+C02 or C03 before consolidated verification.
+
+### Subsequent phase boundaries
+
+| Phase   | Delivery scope                                      |
+| ------- | --------------------------------------------------- |
+| Phase 3 | Data Layer integration                              |
+| Phase 4 | Reporting Layer, Allure and Evidence Factory        |
+| Phase 5 | Simultaneous independent-run and resource isolation |
+| Phase 6 | Business test and journey implementation            |
+| Phase 7 | Jenkins integration                                 |
+| Phase 8 | Final integrated validation                         |
+
+These delivery boundaries remain unchanged.
+
+No additional dependency, path alias or unapproved
+functional scope is introduced.
+
+Phase 2 remains in progress.
+
+Permanent corrective implementation, consolidated
+verification and formal acceptance remain outstanding.

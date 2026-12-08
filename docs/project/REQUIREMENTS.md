@@ -679,3 +679,412 @@ unchanged.
 
 The approved Phase 2 delivery sequence and Phase 3
 through Phase 8 implementation boundaries remain unchanged.
+
+<!-- PHASE2-ARCHITECTURAL-CORRECTION-REQUIREMENTS -->
+
+## Phase 2 - Architectural correction requirements
+
+Approval date: 8 December 2026.
+
+Architectural references: AD-093 through AD-097.
+
+Status: Approved; permanent implementation and
+integrated verification pending.
+
+### Requirement precedence
+
+The following refinements establish the current
+approved interpretation of the affected requirements.
+
+Where an earlier requirement statement conflicts
+with these refinements, this section governs.
+
+Existing requirement identifiers, historical
+verification records and completed C01 acceptance
+remain unchanged.
+
+### Execution identity and context
+
+Architectural reference: AD-093.
+
+Applicable requirements:
+
+- P2-REQ-014.
+- P2-REQ-038.
+- P2-REQ-061.
+- P2-REQ-062.
+- P2-REQ-064.
+
+Acceptance criteria:
+
+- Distinguish discovery-time configuration context
+  from execution-specific runtime identity.
+- Generate a fresh identity for every independent
+  execution.
+- Prevent identity reuse across consecutive executions
+  within persistent native Playwright sessions.
+- Use the approved business-readable naming convention:
+
+      <Brand>_<Product>_<Channel>_<LocalTimestamp>
+
+- Use a cross-platform-safe local timestamp with
+  millisecond precision.
+- Maintain collision protection.
+- Support omitted optional hierarchy parameters,
+  channel groups and independent framework operations.
+- Propagate the authoritative execution identity to
+  applicable workers and test attempts.
+- Preserve immutable context contracts.
+- Prevent stale execution context from affecting
+  subsequent executions.
+- Prevent overwriting previous preserved artifacts.
+
+P2-REQ-064 is refined to require the business-readable
+run identity convention instead of the earlier
+timestamp-first naming convention.
+
+The existing uniqueness and collision protection
+requirements remain applicable.
+
+### Native execution lifecycle
+
+Architectural reference: AD-094.
+
+Applicable requirements:
+
+- P2-REQ-015.
+- P2-REQ-024.
+- P2-REQ-025.
+- P2-REQ-026.
+- P2-REQ-033.
+- P2-REQ-034.
+- P2-REQ-036.
+- P2-REQ-057.
+- P2-REQ-060.
+- P2-REQ-065.
+- P2-REQ-066.
+- P2-REQ-071.
+
+Acceptance criteria:
+
+- Prepare required discovery context and applicable
+  data before native test registration.
+- Do not depend exclusively on global setup for
+  discovery initialization.
+- Do not assume that global setup executes separately
+  for every VS Code Run operation.
+- Establish execution-specific context before
+  applicable test bodies execute.
+- Validate required execution parameters before
+  applicable business test bodies execute.
+- Persist the applicable execution plan before
+  test bodies execute.
+- Delegate test registration, scheduling, execution,
+  retries and browser resource management to
+  native Playwright.
+- Preserve the approved browser precedence.
+- Preserve actual native runtime browser identification.
+- Preserve native terminal and VS Code discovery,
+  Run and Debug compatibility.
+- Perform applicable controlled finalization after
+  successful and unsuccessful executions.
+- Preserve original native execution outcomes.
+- Report required framework finalization failures
+  separately from native test failures.
+- Do not report unsuccessful required finalization
+  as a completely successful framework execution.
+
+### Native artifact generation and preservation
+
+Architectural reference: AD-094.
+
+Applicable requirements:
+
+- P2-REQ-032.
+- P2-REQ-033.
+- P2-REQ-034.
+- P2-REQ-037.
+- P2-REQ-039.
+- P2-REQ-065.
+- P2-REQ-073.
+- P2-REQ-074.
+- P2-REQ-075.
+- P2-REQ-076.
+
+Acceptance criteria:
+
+- Retain native Playwright artifact generation at
+  the standard configured native output locations.
+- Allow applicable native reporters to complete
+  artifact generation before preservation.
+- Copy applicable completed native reports and
+  execution artifacts during PostExecution.
+- Preserve completed execution artifacts under:
+
+      reports/<runId>/
+
+- Preserve native artifact filenames, contents and
+  applicable directory structures.
+- Preserve native Playwright JSON as the authoritative
+  technical execution result source.
+- Preserve applicable screenshot, trace, video and
+  other native execution artifacts.
+- Maintain centralized artifact path resolution.
+- Validate artifact sources and destinations.
+- Prevent stale native artifacts from previous
+  executions from entering the current preserved run.
+- Preserve previous run directories and unrelated
+  artifacts.
+- Do not perform indiscriminate artifact cleanup.
+- Report artifact preservation failures through
+  the applicable structured framework error mechanism.
+- Preserve original native test outcomes when
+  artifact preservation fails.
+
+P2-REQ-073 is refined to distinguish native artifact
+generation locations from final run-specific
+preservation locations.
+
+The earlier requirement for direct native artifact
+generation inside the final run directory is superseded.
+
+Sequential execution artifact preservation is required
+within Phase 2.
+
+Full simultaneous independent-run isolation remains
+assigned to Phase 5.
+
+### Directory-based execution registry
+
+Architectural reference: AD-095.
+
+Applicable requirements:
+
+- P2-REQ-001.
+- P2-REQ-002.
+- P2-REQ-013.
+- P2-REQ-016.
+- P2-REQ-017.
+- P2-REQ-020.
+- P2-REQ-025.
+- P2-REQ-030.
+- P2-REQ-041.
+- P2-REQ-042.
+- P2-REQ-043.
+- P2-REQ-063.
+- P2-REQ-067.
+
+Acceptance criteria:
+
+- Maintain a dedicated execution registry configuration.
+- Associate every approved hierarchy combination
+  with its applicable business test directory.
+- Maintain registry paths relative to automationLayer.
+- Retain hierarchy configuration as the authoritative
+  source of valid business combinations.
+- Validate registry entries against the approved
+  hierarchy configuration.
+- Cover all twenty approved hierarchy combinations.
+- Reject invalid or ambiguous registry associations.
+- Resolve applicable registry paths using the
+  existing hierarchy parameter resolution mechanism.
+- Translate applicable directory paths into native
+  Playwright discovery configuration.
+- Use native testDir and testMatch capabilities.
+- Discover applicable spec files recursively using
+  native Playwright.
+- Automatically discover newly added applicable
+  spec files without individual registry changes.
+- Retain the approved single native Playwright project.
+- Preserve independent framework test discovery
+  and execution without mandatory business parameters.
+- Preserve native VS Code discovery and execution.
+- Do not introduce a custom file scanner, spec loader
+  or test discovery engine.
+
+The execution registry shall contain directory
+locations only.
+
+Individual spec filenames, TestCaseIds, test data
+filenames and business implementation logic shall
+not be maintained in the registry.
+
+Associate business hierarchy through the explicit
+registry mapping rather than through test title,
+TestCaseId or arbitrary folder-name inference.
+
+Individual business spec files shall not require
+hardcoded Business, Brand, Product and Channel values.
+
+Explicit TestCaseId metadata remains mandatory
+for business tests.
+
+### Spec-driven and Test Data-driven execution
+
+Architectural reference: AD-096.
+
+Applicable requirements:
+
+- P2-REQ-015.
+- P2-REQ-016.
+- P2-REQ-017.
+- P2-REQ-019.
+- P2-REQ-021.
+- P2-REQ-022.
+- P2-REQ-028.
+- P2-REQ-029.
+- P2-REQ-031.
+- P2-REQ-063.
+- P2-REQ-066.
+- P2-REQ-067.
+- P2-REQ-069.
+- P2-REQ-072.
+
+Acceptance criteria:
+
+- Support specDriven and dataDriven subdirectories
+  within each registered business test directory.
+- Register spec-driven tests using native Playwright
+  test declarations.
+- Register individual Test Data-driven instances
+  using applicable discovery-time data records.
+- Make discovery-dependent records available before
+  native test registration.
+- Use the same execution lifecycle for both
+  execution approaches.
+- Preserve explicit TestCaseId metadata.
+- Preserve composite business test identity.
+- Retain native Playwright technical test identity.
+- Distinguish logical tests, resolved execution
+  instances and retry attempts.
+- Prevent unintended duplicate test registration
+  and execution.
+- Execute all applicable eligible tests by default.
+- Support individual and multiple test selection.
+- Reject unknown, ambiguous and out-of-scope
+  test selections.
+- Preserve applicable ineligible and unexecuted
+  test instances with meaningful reasons.
+
+The PCW channel group shall resolve to its
+configured actual channel members.
+
+No separate PCW business test directory is required.
+
+Actual business test directories and business
+implementation remain assigned to Phase 6.
+
+Actual Data Layer integration remains assigned
+to Phase 3.
+
+### Discovery-only operation
+
+Architectural references: AD-094, AD-095 and AD-096.
+
+Applicable requirements:
+
+- P2-REQ-016.
+- P2-REQ-017.
+- P2-REQ-023.
+- P2-REQ-059.
+- P2-REQ-068.
+- P2-REQ-070.
+
+Acceptance criteria:
+
+- Use the same applicable parameter resolution
+  and native discovery mechanism for Discovery
+  and Execution modes.
+- Produce an authoritative discovered test inventory.
+- Generate applicable discovery JSON and HTML
+  from the same inventory.
+- Do not execute business test bodies.
+- Do not perform execution-specific native report
+  preservation.
+- Do not generate execution-specific Excel reports.
+- Support valid empty discovery with an explicit reason.
+- Treat execution with no applicable executable
+  tests as non-success.
+- Do not present failed discovery as successful.
+
+### Reporting Layer requirements
+
+Architectural reference: AD-094.
+
+The approved Phase 4 Reporting Layer requirements
+remain applicable.
+
+The PostExecution reporting sequence shall:
+
+1. Allow applicable native reporters to complete.
+2. Preserve applicable native execution artifacts.
+3. Generate schema-driven Excel reports using
+   native results and captured business evidence.
+
+Native Playwright and Allure reporting shall retain
+their native generation mechanisms.
+
+The framework shall not replace or regenerate
+native Playwright or Allure reports.
+
+Actual Allure integration, Evidence Factory and
+Excel generation remain assigned to Phase 4.
+
+Existing Excel schema and report naming requirements
+are not changed by the execution run directory
+naming convention.
+
+### Engineering and verification requirements
+
+Architectural reference: AD-097.
+
+Applicable requirements:
+
+- NFR-ENG-001.
+- DEL-REQ-003.
+- DEL-REQ-004.
+- P2-REQ-040.
+- P2-REQ-077.
+
+Acceptance criteria:
+
+- Preserve the completed C01 baseline.
+- Apply engineering principles EP-01 through EP-15.
+- Retain the mandatory 400-line source-file limit.
+- Retain all four mandatory technical quality gates.
+- Preserve existing foundation regression coverage.
+- Complete remaining C02, C03 and C04 implementation
+  before consolidated runtime verification.
+- Retain applicable checkpoint-level static checks.
+- Perform consolidated macOS verification.
+- Perform consolidated Windows verification.
+- Reuse previously verified native compatibility
+  evidence within its original verified scope.
+- Avoid unnecessary repeated verification and
+  standalone technical POCs.
+- Complete requirements traceability before
+  Phase 2 acceptance.
+- Obtain explicit project owner acceptance before
+  Phase 2 merge and version publication.
+
+### Requirements status and scope preservation
+
+These refinements do not invalidate completed
+C01 component verification.
+
+No new dependency, path alias, replacement runner
+or business-specific execution engine is approved.
+
+Existing parameter precedence, mandatory parameter
+policies, hierarchy combinations and browser
+configuration requirements remain unchanged.
+
+Phase 3 through Phase 8 delivery boundaries
+remain unchanged.
+
+All newly refined implementation acceptance criteria
+remain subject to permanent implementation and
+consolidated verification.
+
+No Phase 2 acceptance is claimed by this
+documentation update.

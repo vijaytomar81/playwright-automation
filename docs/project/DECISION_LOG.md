@@ -1064,3 +1064,512 @@ Phase 3 through Phase 8 delivery boundaries remain unchanged.
 
 Permanent Windows verification and integrated Phase 2
 acceptance remain outstanding.
+
+<!-- PHASE2-ARCHITECTURAL-CORRECTIONS -->
+
+## AD-093 - Execution identity and run directory naming
+
+Approval date: 8 December 2026.
+
+Status: Approved; implementation and verification pending.
+
+Implementation checkpoint: C02.
+
+### Context
+
+Configuration loading and actual test execution have
+different lifecycle boundaries.
+
+A persistent native Playwright session may initiate
+multiple independent executions.
+
+A configuration-session identity must not be reused
+as the identity of subsequent independent executions.
+
+### Decision
+
+Maintain a clear distinction between discovery-time
+configuration context and execution-specific identity.
+
+Generate a fresh execution identity for each independent
+execution, including repeated VS Code Run operations.
+
+Use the following business-readable run naming convention:
+
+    <Brand>_<Product>_<Channel>_<LocalTimestamp>
+
+Use a cross-platform-safe local timestamp with
+millisecond precision.
+
+Maintain collision protection and prevent overwriting
+previous execution artifacts.
+
+Support omitted optional hierarchy parameters,
+channel groups and independent framework operations.
+
+Use one authoritative execution identity across
+runtime context, diagnostics and preserved artifacts.
+
+Keep run, worker and test context contracts typed
+and immutable.
+
+### Supersession
+
+Refines P2-OD-14 and P2-REQ-064.
+
+The previous timestamp-first naming convention is
+superseded by the business-readable naming convention.
+
+The existing uniqueness, collision protection and
+context isolation requirements remain applicable.
+
+### Implementation boundaries
+
+The precise timestamp representation, optional parameter
+labels and collision handling mechanism shall be finalized
+during implementation.
+
+No additional dependency or custom execution runner
+is introduced.
+
+---
+
+## AD-094 - Simplified native execution lifecycle and artifact preservation
+
+Approval date: 8 December 2026.
+
+Status: Approved; implementation and verification pending.
+
+Implementation checkpoints: C02, C03 and C04.
+
+### Context
+
+The initial C02 implementation attempted to establish
+run-specific native artifact destinations during
+configuration initialization.
+
+Native lifecycle review identified differences between
+terminal execution and persistent VS Code sessions.
+
+Native reporter construction, output directory cleanup,
+global setup and individual execution boundaries do not
+occur identically across these entry points.
+
+Targeted diagnostic verification demonstrated the
+feasibility of preserving completed native artifacts
+during reporter-based finalization.
+
+### Decision
+
+Retain native Playwright ownership of:
+
+- Test discovery and registration.
+- Test execution and worker scheduling.
+- Browser, context and page lifecycle.
+- Retry and failure handling.
+- Native reporting and evidence generation.
+
+Prepare discovery-dependent configuration and data
+before native test registration.
+
+Do not depend exclusively on native global setup
+for discovery or per-execution identity ownership.
+
+Use supported native lifecycle integration points
+for framework execution coordination.
+
+Establish the execution-specific context before
+applicable test bodies execute.
+
+Preserve native report generation at the standard
+configured native artifact locations.
+
+During PostExecution, copy applicable completed native
+reports and execution artifacts into:
+
+    reports/<runId>/
+
+Preserve native artifact names, contents and applicable
+directory structures.
+
+Do not regenerate native Playwright reports.
+
+Perform preservation after applicable native reporters
+have completed artifact generation.
+
+Retain previous preserved runs and unrelated artifacts.
+
+Prevent stale artifacts from previous executions from
+being incorrectly associated with the current execution.
+
+Preserve original native test outcomes when framework
+finalization encounters an error.
+
+Required finalization failures must remain visible
+and must not produce a misleading successful result.
+
+Discovery-only operations shall not execute test bodies
+or perform execution-specific report preservation
+and Excel generation.
+
+Applicable discovery reports and diagnostics remain
+supported during discovery-only operations.
+
+### Reporting Layer boundary
+
+Phase 4 shall integrate native Allure reporting and
+schema-driven Excel generation during PostExecution.
+
+Native Playwright JSON results remain authoritative
+for native execution outcomes.
+
+Excel generation shall consume applicable native
+results and captured business evidence.
+
+Do not introduce a replacement reporting engine for
+native Playwright or Allure reports.
+
+### Supersession
+
+Refines P2-OD-14, P2-OD-15, P2-OD-26, P2-OD-27,
+P2-OD-31 and their corresponding requirements.
+
+Refines AD-082, AD-083 and AD-084 where applicable.
+
+The requirement to generate native artifacts directly
+inside the final run-specific preservation directory
+is superseded by native generation followed by
+PostExecution preservation.
+
+Existing discovery, execution planning, artifact
+integrity and structured error requirements remain
+applicable.
+
+### Implementation boundaries
+
+Phase 2 establishes sequential execution preservation
+and the applicable native lifecycle integration.
+
+Full simultaneous independent-run isolation remains
+assigned to Phase 5.
+
+Permanent implementation and integrated acceptance
+remain outstanding.
+
+---
+
+## AD-095 - Directory-based business execution registry
+
+Approval date: 8 December 2026.
+
+Status: Approved; implementation and verification pending.
+
+Implementation checkpoint: C03.
+
+### Decision
+
+Introduce the following dedicated configuration file:
+
+    configLayer/execution/execution-registry.config.ts
+
+The execution registry shall associate each approved
+Business, Brand, Product and Channel combination with
+its applicable business test directory.
+
+Registry paths shall be relative to automationLayer.
+
+The registry shall contain directory paths only.
+
+Do not maintain individual spec filenames, TestCaseIds,
+test data filenames or business implementation logic
+within the execution registry.
+
+Retain hierarchy.config.ts as the authoritative source
+of valid business hierarchy combinations.
+
+Validate execution registry entries against the
+authoritative hierarchy configuration.
+
+Support all twenty approved hierarchy combinations:
+
+- Allianz / AZO / Motor: DJ, CTM, CNF, GoCo, MSM.
+- Allianz / AZO / Home: DJ, CTM, CNF, GoCo, MSM.
+- Allianz / BRI / Motor: DJ, CTM, CNF, GoCo, MSM.
+- Partnership / AUDI / Motor / DJ.
+- Partnership / CUPRA / Motor / DJ.
+- Partnership / SEAT / Motor / DJ.
+- Partnership / SKODA / Motor / DJ.
+- Partnership / VW / Motor / DJ.
+
+Use the existing hierarchy resolver to determine
+applicable combinations.
+
+Resolve the corresponding registry directory paths.
+
+Translate the resolved paths into native Playwright
+testDir and testMatch configuration.
+
+Native Playwright shall recursively discover applicable
+spec files and their registered individual tests.
+
+Adding a spec file within an applicable registered
+directory shall not require a registry modification.
+
+Retain the approved single native Playwright project.
+
+Do not introduce a custom file scanner, spec loader,
+test discovery engine or replacement runner.
+
+Preserve independent framework test discovery and
+execution without mandatory business parameters.
+
+Retain native terminal and VS Code compatibility.
+
+### Test identity
+
+Associate business hierarchy through the explicit
+execution registry mapping.
+
+Do not infer business hierarchy from test titles,
+TestCaseId naming conventions or arbitrary folder names.
+
+Do not require hardcoded business hierarchy values
+within individual business spec files.
+
+Retain explicit TestCaseId metadata and the approved
+composite logical business test identity.
+
+Reject ambiguous business identity associations.
+
+### Supersession
+
+Supplements P2-OD-13, P2-OD-17, P2-OD-18,
+P2-OD-19 and P2-OD-22.
+
+Extends AD-079, AD-080 and AD-088 to include
+execution registry configuration and integration.
+
+The approved hierarchy combinations and parameter
+resolution rules remain unchanged.
+
+### Implementation boundaries
+
+Actual business test directories and business
+implementation remain assigned to Phase 6.
+
+Do not create unnecessary empty directory structures
+solely to represent the complete registry.
+
+Registered but unimplemented business locations
+must not produce misleading successful executions.
+
+---
+
+## AD-096 - Spec-driven and Test Data-driven execution organization
+
+Approval date: 8 December 2026.
+
+Status: Approved; implementation and verification pending.
+
+Implementation checkpoint: C03.
+
+### Decision
+
+Organize each registered business test directory
+using the following standard subdirectories:
+
+    automationLayer/
+        <Business>/
+            <Brand>/
+                <Product>/
+                    <Channel>/
+                        specDriven/
+                        dataDriven/
+
+The execution registry shall reference the parent
+business test directory.
+
+Spec-driven tests shall contain explicit native
+Playwright test declarations.
+
+Test Data-driven tests shall register individual
+native Playwright tests using applicable data records.
+
+Discovery-dependent records shall be available
+before native test registration.
+
+Both execution approaches shall use the same
+framework execution context, discovery inventory,
+selection, planning and reporting lifecycle.
+
+Use native Playwright discovery configuration to
+include applicable execution approach directories.
+
+Retain explicit logical test identity and prevent
+unintended duplicate registrations or executions.
+
+Preserve individual and multiple test selection.
+
+Reject unknown, ambiguous and out-of-scope selections.
+
+Retain meaningful reasons for applicable ineligible
+and unexecuted tests.
+
+### Scope boundaries
+
+Phase 2 establishes execution organization,
+discovery integration and synthetic verification.
+
+Phase 3 implements actual Data Layer integration.
+
+Phase 4 implements Evidence Factory and Excel reporting.
+
+Phase 6 implements actual business specs and journeys.
+
+The PCW channel group resolves to its configured
+actual channel members.
+
+No separate PCW business test directory is introduced.
+
+No additional custom execution engine is introduced.
+
+---
+
+## AD-097 - Consolidated Phase 2 implementation and verification sequence
+
+Approval date: 8 December 2026.
+
+Status: Approved; implementation pending.
+
+Applicable checkpoints: C02, C03 and C04.
+
+### Decision
+
+Retain the completed and verified C01 baseline.
+
+Complete the approved architectural documentation
+corrections before resuming permanent implementation.
+
+Proceed through the remaining implementation
+checkpoints in the following sequence:
+
+1. Complete C02 corrective implementation.
+2. Complete C03 discovery, planning and reporting implementation.
+3. Complete C04 integrated acceptance test implementation.
+4. Perform consolidated engineering and technical quality review.
+5. Perform consolidated macOS runtime verification.
+6. Perform consolidated Windows runtime verification.
+7. Complete requirements traceability and Phase 2 acceptance.
+8. Complete repository delivery and version tagging.
+9. Archive relevant review evidence and clean projectReview.
+
+Retain applicable checkpoint-level static quality gates.
+
+Do not require repeated runtime verification after
+each individual source file or implementation activity.
+
+Do not repeat completed native Playwright compatibility
+verification without a justified implementation need.
+
+Do not perform additional standalone technical POCs
+unless a genuine technical blocker requires investigation.
+
+Reuse existing verified native compatibility evidence
+within its original verified scope.
+
+Do not interpret diagnostic verification as permanent
+implementation acceptance.
+
+Preserve the approved framework engineering standards
+EP-01 through EP-15.
+
+Prefer simple native-first implementation over
+unnecessary wrappers and abstractions.
+
+Retain the mandatory source-file length limit and
+all four approved technical quality gates.
+
+Retain the Phase 2 feature branch throughout
+the remaining implementation.
+
+### Supersession
+
+Refines AD-088 and the previous checkpoint-level
+runtime verification sequence.
+
+The C02, C03 and C04 responsibility boundaries remain
+applicable, subject to AD-093 through AD-096.
+
+C01 closure and previous verified compatibility
+results remain unchanged.
+
+Phase 3 through Phase 8 delivery boundaries remain
+unchanged.
+
+### Acceptance boundaries
+
+No permanent implementation or integrated verification
+success is claimed through this architectural approval.
+
+Explicit project owner Phase 2 acceptance remains
+mandatory before merging and publishing v0.2.0.
+
+---
+
+## Phase 2 architectural correction consolidation
+
+AD-093 through AD-097 establish the current approved
+direction for the remaining Phase 2 implementation.
+
+Where earlier architectural statements conflict with
+these decisions, the applicable newer decision governs.
+
+Historical decisions and completed verification records
+are retained for traceability.
+
+No additional dependencies, path aliases, replacement
+Playwright runner or business-specific execution engine
+are introduced.
+
+Permanent corrective implementation and consolidated
+cross-platform verification remain outstanding.
+
+---
+
+## AD-098 - Simplified documentation maintenance policy
+
+Approval date: 8 December 2026.
+
+Status: Approved; effective immediately.
+
+### Decision
+
+Maintain authoritative documentation according to
+its purpose and applicable delivery milestone.
+
+Update only documents directly affected by approved
+requirements, architectural or delivery decisions.
+
+Prioritize implementation and automated testing
+during active development.
+
+Perform consolidated documentation updates at
+phase closure.
+
+Avoid unnecessary duplication, repeated documentation
+updates and administrative overhead.
+
+### Applicability
+
+This policy applies to Phase 2 and all subsequent
+phases.
+
+Existing functional requirements, architectural
+decisions, engineering standards and acceptance
+criteria remain unchanged.
+
+Playwright Native First remains mandatory.
+
+This decision supersedes any earlier requirement
+for routine synchronization of all nine authoritative
+documents after individual implementation activities.

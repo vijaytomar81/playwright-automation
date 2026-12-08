@@ -644,3 +644,182 @@ lifecycle and native fixture integration.
 Phase 2 remains under development.
 
 Release v0.2.0 remains unreleased.
+
+<!-- PHASE2-ARCHITECTURAL-CORRECTION-RELEASE-NOTES -->
+
+## Phase 2 - Approved execution architecture corrections
+
+Date: 8 December 2026.
+
+Target version: v0.2.0.
+
+Status: Unreleased; implementation in progress.
+
+Architectural references: AD-093 through AD-097.
+
+### Completed baseline
+
+- Phase 1 remains accepted at v0.1.0.
+- Original Phase 2 native compatibility verification
+  remains completed.
+- Milestone 2.0.3 source organization remains closed,
+  subject to the approved architectural refinements.
+- C01 configuration and parameter resolution
+  implementation remains completed.
+- C01 macOS and Windows verification remains completed.
+- All 206 C01 component and foundation test
+  executions passed.
+
+### Approved architectural refinements
+
+#### AD-093 - Execution identity
+
+- Separate discovery-time configuration context
+  from execution-specific runtime identity.
+- Generate an independent identity for every execution.
+- Prevent stale execution context reuse.
+- Introduce business-readable execution directory naming:
+
+      <Brand>_<Product>_<Channel>_<LocalTimestamp>
+
+- Maintain collision protection and preserve
+  previous execution artifacts.
+
+#### AD-094 - Native lifecycle and artifact preservation
+
+- Retain native Playwright execution ownership.
+- Preserve native browser and worker management.
+- Retain native report generation.
+- Separate native artifact generation locations
+  from final run-specific preservation destinations.
+- Preserve applicable completed native artifacts
+  during PostExecution under reports/<runId>/.
+- Preserve original native execution outcomes.
+- Retain structured framework error reporting.
+- Avoid unnecessary custom lifecycle abstractions.
+
+#### AD-095 - Business execution registry
+
+- Introduce execution-registry.config.ts.
+- Associate all twenty approved hierarchy combinations
+  with applicable business test directories.
+- Maintain directory paths rather than individual
+  spec filenames or TestCaseIds.
+- Retain hierarchy configuration as the authoritative
+  source of valid business combinations.
+- Use native Playwright testDir and testMatch
+  capabilities for applicable discovery scope.
+- Associate business hierarchy through the explicit
+  registry mapping.
+
+#### AD-096 - Execution approach organization
+
+- Support specDriven and dataDriven directories.
+- Retain native Playwright test registration.
+- Support discovery-time Test Data-driven registration.
+- Retain explicit TestCaseId metadata.
+- Preserve composite logical business test identity.
+- Avoid hardcoded business hierarchy values within
+  individual business spec files.
+- Use a common execution lifecycle for both approaches.
+
+#### AD-097 - Revised delivery sequence
+
+- Complete remaining C02, C03 and C04 implementation
+  before consolidated runtime verification.
+- Retain applicable checkpoint-level static checks.
+- Perform consolidated macOS verification.
+- Perform consolidated Windows verification.
+- Reuse previously verified native compatibility
+  evidence within its original verified scope.
+- Avoid unnecessary repeated standalone POCs.
+- Retain explicit Phase 2 acceptance requirements.
+
+### Engineering review and diagnostic verification
+
+Initial C02 implementation and component tests
+have been created.
+
+Initial static quality verification passed before
+subsequent engineering corrections.
+
+Engineering review identified nine findings
+requiring correction or reassessment.
+
+Targeted native lifecycle diagnostics demonstrated
+the feasibility of:
+
+- Independent execution identity ownership.
+- Execution-specific worker context propagation.
+- Repeated VS Code Run operation isolation.
+- Native artifact preservation after reporter completion.
+- Preservation of previous execution artifacts.
+- Preservation of successful and unsuccessful
+  native execution outcomes.
+
+Diagnostic verification does not establish
+permanent framework implementation acceptance.
+
+All applicable engineering findings remain subject
+to final implementation review and verification.
+
+### Superseded architectural behavior
+
+The following earlier architectural approaches
+are superseded where applicable:
+
+- Timestamp-first execution directory naming.
+- Configuration-session identity as the identity
+  of independent executions.
+- Direct native artifact generation into the
+  final run-specific preservation directory.
+- Exclusive reliance on native global setup
+  for per-execution lifecycle ownership.
+- Separate runtime acceptance after every remaining
+  implementation checkpoint.
+
+Existing functional requirements, engineering
+standards and completed verification history
+remain applicable unless explicitly refined
+by AD-093 through AD-097.
+
+### Current implementation status
+
+| Checkpoint                        | Status                                |
+| --------------------------------- | ------------------------------------- |
+| C01                               | Completed and cross-platform verified |
+| C02                               | Corrective implementation in progress |
+| C03                               | Pending                               |
+| C04                               | Pending                               |
+| Consolidated macOS verification   | Pending                               |
+| Consolidated Windows verification | Pending                               |
+| Phase 2 acceptance                | Pending                               |
+| v0.2.0 delivery                   | Pending                               |
+
+### Unchanged scope boundaries
+
+- No additional dependencies.
+- No additional path aliases.
+- No replacement Playwright runner.
+- No custom test discovery engine.
+- No custom browser resource manager.
+- Data Layer integration remains in Phase 3.
+- Allure, Evidence Factory and Excel reporting
+  remain in Phase 4.
+- Simultaneous independent-run isolation remains
+  in Phase 5.
+- Actual business automation remains in Phase 6.
+- Jenkins integration remains in Phase 7.
+- Final integrated validation remains in Phase 8.
+
+### Release disposition
+
+The architectural corrections are approved.
+
+Permanent corrective implementation, consolidated
+engineering verification, cross-platform runtime
+verification and formal acceptance remain outstanding.
+
+The accepted released version remains v0.1.0.
+
+Version v0.2.0 has not been released.
