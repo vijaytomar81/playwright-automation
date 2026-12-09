@@ -1,18 +1,15 @@
 /**
  * Supported framework error categories.
  */
-export const FRAMEWORK_ERROR_CATEGORIES = Object.freeze([
-    "configuration",
-    "validation",
-    "initialization",
-    "discovery",
-    "planning",
-    "execution",
-    "finalization",
-    "reporting"
-] as const);
-
-export type FrameworkErrorCategory = (typeof FRAMEWORK_ERROR_CATEGORIES)[number];
+export type FrameworkErrorCategory =
+    | "configuration"
+    | "validation"
+    | "initialization"
+    | "discovery"
+    | "planning"
+    | "execution"
+    | "finalization"
+    | "reporting";
 
 /**
  * Structured, non-sensitive diagnostic information.

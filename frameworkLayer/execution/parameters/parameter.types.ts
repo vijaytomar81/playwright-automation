@@ -1,15 +1,14 @@
 import type {
     BrowserName,
     ExecutionMode,
+    TestApproach,
     HierarchyParameter
 } from "@config/execution/execution.types";
 
 /**
  * Supported parameter value sources.
  */
-export const PARAMETER_SOURCES = Object.freeze(["explicit", "environment", "default"] as const);
-
-export type ParameterSource = (typeof PARAMETER_SOURCES)[number];
+export type ParameterSource = "explicit" | "environment" | "default";
 
 /**
  * Raw hierarchy parameter inputs before normalization
@@ -27,6 +26,8 @@ export type RawExecutionParameters = RawHierarchyParameters & {
     readonly environment?: string;
     readonly browser?: string;
     readonly mode?: string;
+    readonly approach?: string;
+    readonly repeat?: string;
 };
 
 /**
@@ -40,10 +41,23 @@ export interface ExecutionParameterInputs {
 /**
  * Resolved parameter value and its originating source.
  */
-export interface ResolvedParameter<T> {
+export interface ResolvedParameter<T, TSource extends string = ParameterSource> {
     readonly value: T;
-    readonly source: ParameterSource;
+    readonly source: TSource;
 }
+
+/**
+ * Browser-specific parameter sources.
+ *
+ * Test-case browser selection is independent of other
+ * execution parameter sources.
+ */
+export type BrowserParameterSource = ParameterSource | "testCase";
+
+/**
+ * Resolved browser selection and its originating source.
+ */
+export type ResolvedBrowserParameter = ResolvedParameter<BrowserName, BrowserParameterSource>;
 
 /**
  * Resolved hierarchy parameter values.
@@ -94,4 +108,6 @@ export interface ResolvedExecutionParameters {
     readonly environment?: ResolvedParameter<string>;
     readonly browser: ResolvedParameter<BrowserName>;
     readonly mode: ResolvedParameter<ExecutionMode>;
+    readonly approach: ResolvedParameter<TestApproach>;
+    readonly repeat: ResolvedParameter<number>;
 }

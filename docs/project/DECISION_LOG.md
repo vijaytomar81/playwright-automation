@@ -1573,3 +1573,841 @@ Playwright Native First remains mandatory.
 This decision supersedes any earlier requirement
 for routine synchronization of all nine authoritative
 documents after individual implementation activities.
+
+## AD-099 - Configurable browser selection priority
+
+Status: Approved; implementation pending.
+
+### Decision
+
+Extend browser.config.ts to centrally define browser
+selection priority through the following supported sources:
+
+- testCase
+- execution
+- default
+
+The initial priority order, highest first, is:
+
+    testCase
+    execution
+    default
+
+The testCase source may originate from explicit spec
+metadata or test data. It remains optional.
+
+Within the execution source, explicit execution input
+takes precedence over the BROWSER environment variable.
+
+The default source originates from browser.config.ts.
+
+### Resolution and validation
+
+- Select the first available source according to the
+  configured priority.
+- Require every supported source exactly once.
+- Reject unknown or duplicate priority sources.
+- Continue to the next source when a value is absent.
+- Reject invalid supplied browser values during execution.
+- Preserve discovery when execution browser input is invalid.
+- Permit the configured default to have higher priority
+  when intentionally configured.
+- Resolve one browser per selected logical business test.
+- Preserve native Playwright browser lifecycle management.
+- Preserve actual runtime browser identification.
+
+Use one authoritative browser resolution mechanism for
+spec-driven and data-driven tests.
+
+### Superseded provisions
+
+Supersedes the fixed browser precedence defined in
+P2-OD-07, P2-REQ-056 and subsequent architectural
+provisions requiring unconditional test-case precedence.
+
+Extends AD-090 without changing dedicated browser
+configuration ownership.
+
+Previously approved native execution, browser isolation,
+discovery compatibility and runtime identification
+requirements remain applicable.
+
+### Implementation impact
+
+Targeted changes to C01 browser configuration and resolution,
+C02 native browser fixtures and C03 test metadata,
+discovery and planning.
+
+Affected component tests shall be updated and included
+in consolidated Phase 2 verification.
+
+No new dependency or configuration file is required.
+
+## AD-100 - Optional spec-driven TestCaseId and native identity fallback
+
+Status: Approved; implementation pending.
+
+### Decision
+
+TestCaseId is optional for spec-driven business tests.
+
+When TestCaseId is supplied, retain the logical identity:
+
+    Business
+    Brand
+    Product
+    Channel
+    TestCaseId
+
+When TestCaseId is absent, use native Playwright test
+identity for internal identification and correlation.
+
+Retain the native test title for human-readable discovery
+and reporting.
+
+Do not generate artificial business TestCaseIds.
+
+Data-driven tests retain their explicit TestCaseId
+requirement, with the identifier originating from test data.
+
+Business hierarchy ownership remains derived from the
+approved execution directory registry.
+
+### Identity requirements
+
+- Preserve native Playwright identity for every test.
+- Distinguish logical tests, resolved execution instances
+  and individual execution attempts.
+- Prevent unintended duplicate logical test registration.
+- Do not infer TestCaseId from test titles or folder names.
+- Preserve missing TestCaseId as absent in metadata
+  and applicable reporting artifacts.
+- Apply the same discovery and execution lifecycle to
+  spec-driven and data-driven tests.
+
+### Superseded provisions
+
+Partially supersedes P2-OD-19 and subsequent provisions
+requiring explicit TestCaseId metadata for every
+business test.
+
+The existing five-field logical business identity remains
+applicable whenever TestCaseId is supplied.
+
+### Implementation impact
+
+Update C03 metadata contracts, validation, logical identity,
+native metadata integration, discovery inventory, test
+selection, execution planning and applicable reporting.
+
+Update affected component tests and include them in
+consolidated Phase 2 verification.
+
+## AD101 - Repeat and retry execution policy
+
+**Status:** Approved
+
+### Decision
+
+Repeat and retry are independent execution concepts.
+
+Repeat determines the number of scheduled executions of a
+logical test case. Retry determines whether a failed execution
+is attempted again by native Playwright.
+
+### Repeat policy
+
+Repeat resolution follows the fixed precedence below:
+
+1. Test data value, applicable to data-driven test cases.
+2. Execution parameter value.
+3. Global default value of 1.
+
+The following rules apply:
+
+- Repeat must be a positive integer.
+- An omitted value falls back to the next precedence level.
+- Invalid supplied values must be rejected.
+- Test data repeat values override execution parameter values.
+- Repeat values from different sources must not be multiplied.
+- Spec-level repeat overrides are not supported.
+- Repetition must preserve the business TestCaseId, when supplied.
+- Repetition must preserve the resolved browser.
+- Native Playwright remains responsible for execution scheduling.
+
+### Retry policy
+
+- Retry is defined globally in the Playwright configuration.
+- The existing global default of 0 is retained.
+- No framework-specific retry execution parameter is introduced.
+- Test data and spec-level retry overrides are not supported.
+- Native Playwright manages retries, worker replacement and
+  retry outcomes.
+- The framework must not implement custom retry logic.
+
+### Implementation allocation
+
+- Phase 2: Repeat execution parameter, default configuration,
+  validation, resolution and native execution integration.
+- Phase 3: Data-driven Repeat field, per-case precedence and
+  native registration integration.
+- Phase 4: Reporting of repeated executions and native retry
+  outcomes.
+
+### Architectural constraints
+
+- Preserve native Playwright execution behaviour.
+- Do not introduce a custom repeat or retry execution engine.
+- Do not introduce unnecessary native execution instance contracts.
+- Consume native repeat and retry information where required.
+- Do not incorrectly classify legitimate repetitions as duplicate
+  business test identities.
+- Prevent multiplication of execution-level and data-driven
+  repeat values.
+
+### Rationale
+
+This decision preserves Native-first, KISS, YAGNI and separation
+of concerns while supporting business-specific execution frequency.
+
+## AD-102 - Test specification file length exemption
+
+Status: Approved
+
+Date: 2026-12-09
+
+### Context
+
+The original engineering policy imposed a maximum
+400-line limit on all code files.
+
+During C03 implementation, additional Repeat parameter
+verification increased the size of existing component
+test specifications.
+
+Splitting related verification scenarios solely to
+satisfy a fixed line limit introduces unnecessary
+file fragmentation.
+
+### Decision
+
+Retain the mandatory 400-line limit for implementation
+source files, including comments and blank lines.
+
+Test specification files (*.spec.ts) are exempt from
+the mandatory 400-line limit.
+
+Test specifications must continue to follow the
+approved engineering principles EP-01 through EP-15,
+including readability, maintainability, high cohesion
+and separation of concerns.
+
+Organize test specifications according to functional
+responsibility and verification scope rather than
+an arbitrary file length.
+
+### Superseded provisions
+
+This decision revises the original engineering
+source-file length policy and requirement FN013.
+
+The mandatory test specification length restriction
+associated with AD-092 is superseded.
+
+Previously implemented focused test organization
+under AD-092 remains valid.
+
+Historical implementation and verification records
+remain unchanged.
+
+### Implementation implications
+
+- Retain the 400-line limit for implementation source files.
+- Exclude *.spec.ts files from mandatory line-count checks.
+- Retain the existing generated lockfile exemption.
+- Preserve all four mandatory technical quality gates.
+- Do not reorganize existing tests solely because of
+  this policy revision.
+- Do not introduce unnecessary test files solely to
+  satisfy implementation source-file length restrictions.
+
+### Verification
+
+Apply the revised file-length policy to subsequent
+engineering reviews and consolidated verification.
+
+This decision applies across all framework phases.
+
+## AD-103 - Single test approach and native Playwright selection
+
+Status: Approved; implementation pending.
+
+Date: 2026-12-09
+
+### Approach selection
+
+Execution Mode and Test Approach are independent concepts.
+
+Introduce APPROACH as the execution parameter for selecting
+the applicable business test approach.
+
+Supported canonical values:
+
+- specDriven
+- dataDriven
+
+The centrally configured default shall be specDriven.
+
+Apply the existing parameter precedence:
+
+1. Explicit execution input.
+2. Environment variable.
+3. Configured default.
+
+Apply whitespace normalization and case-insensitive
+matching against the supported canonical values.
+
+Reject invalid, empty or multiple supplied approach values.
+
+Only one approach shall be selected per business execution.
+
+Apply the same approach resolution to Discovery mode.
+
+The execution registry shall continue to reference parent
+business directories.
+
+Native Playwright discovery configuration shall include
+only the selected approach directory within each applicable
+registered business directory.
+
+Both approaches shall retain the common execution lifecycle,
+context, planning and reporting architecture.
+
+### Native Playwright test selection
+
+Native Playwright shall remain authoritative for individual
+and multiple test selection.
+
+Preserve applicable native capabilities, including:
+
+- Test title and tag filtering through --grep.
+- Test exclusion through --grep-invert.
+- Native spec file and location selection.
+- Native test listing through --list.
+- Native VS Code individual test selection and debugging.
+
+Do not introduce a custom TEST_CASE_ID execution parameter.
+
+Do not implement a custom test selection engine or duplicate
+native Playwright filtering functionality.
+
+Native selection shall operate within the resolved business
+hierarchy and selected approach.
+
+Native regular expression matching may legitimately select
+multiple tests.
+
+Retain structured TestCaseId metadata in accordance with
+AD-100, independently of native selection.
+
+Business identity validation shall remain separate from
+native test selection.
+
+Execution with no applicable executable tests shall remain
+non-successful.
+
+Valid empty discovery shall remain supported.
+
+Execution planning shall consume native selected tests
+without implementing an alternative scheduler.
+
+### Superseded provisions
+
+Supersede provisions permitting simultaneous specDriven
+and dataDriven execution within the same run.
+
+Supersede framework-specific selection validation where
+it would duplicate native Playwright filtering or reject
+legitimate native multiple-test matches.
+
+Retain business hierarchy validation, approach validation,
+logical identity validation and eligibility handling.
+
+AD-101 Repeat and Retry policies remain applicable within
+the selected approach.
+
+### Implementation impact
+
+Update Phase 2 C03 configuration, parameter resolution,
+context propagation, directory resolution, native discovery,
+execution planning and applicable automated verification.
+
+No new dependency or custom execution engine is required.
+
+## AD-104 - Explicit data generation and generated JSON reuse
+
+Status: Approved; Phase 3 implementation pending.
+
+Date: 2026-12-09
+
+### Decision
+
+Separate test data generation from data-driven test execution.
+
+Introduce GENERATE_DATA as the data generation parameter.
+
+Supported values:
+
+- false: reuse existing generated JSON data.
+- true: generate fresh JSON data before native test discovery.
+
+The centrally configured default shall be false.
+
+GENERATE_DATA shall apply to the dataDriven approach.
+
+### Existing generated data
+
+When GENERATE_DATA is false:
+
+- Use existing generated JSON data.
+- Validate the required data structure and compatibility.
+- Reject missing or invalid required JSON data.
+- Reject incompatible hierarchy or environment data.
+- Do not silently regenerate data.
+
+### Fresh data generation
+
+When GENERATE_DATA is true:
+
+- Generate fresh JSON data for the applicable scope.
+- Validate generated data before native test registration.
+- Make discovery-dependent data available before discovery.
+- Prevent execution when required generation fails.
+- Do not silently fall back to previously generated data.
+
+Reject GENERATE_DATA=true when the selected approach
+is specDriven.
+
+Retain the approved partial data validation policy where
+applicable.
+
+### Native Playwright integration
+
+Generated JSON data shall supply applicable data-driven
+test records.
+
+Native Playwright shall remain responsible for test
+registration, discovery, filtering, scheduling, execution,
+Repeat, Retry and native outcomes.
+
+Do not introduce a custom data-driven execution engine.
+
+Data preparation must support native CLI and VS Code
+discovery requirements.
+
+### Implementation allocation
+
+Phase 2 shall establish approach selection and the
+applicable native discovery and execution architecture.
+
+Phase 3 shall implement:
+
+- GENERATE_DATA configuration and parameter resolution.
+- JSON data generation.
+- Existing generated JSON reuse.
+- Data compatibility and schema validation.
+- Discovery-time data availability.
+- Data-driven native test registration.
+- Applicable automated and cross-platform verification.
+
+Phase 4 shall consume applicable execution data and
+native outcomes for evidence reporting.
+
+Phase 5 shall address simultaneous execution and
+worker-specific resource isolation.
+
+Phase 6 shall implement actual business test journeys.
+
+No Phase 3 data generation implementation is required
+during Phase 2.
+
+## AD-105 — Business and Framework Execution Scope Isolation
+
+- Date: 2026-12-09
+- Status: Approved
+- Phase: Phase 2 — Execution Layer
+- Checkpoint: C03
+
+### Context
+
+Business execution and independent framework verification serve
+different purposes and require different discovery scopes and
+parameter validation policies.
+
+The absence of business hierarchy parameters must not implicitly
+convert a business execution into framework verification.
+
+### Approved Decision
+
+1. The default npm test command is reserved for business execution.
+2. Business execution uses the selected APPROACH, with specDriven
+   remaining the configured default.
+3. Only one business approach is applicable to an individual
+   business discovery or execution operation.
+4. Business discovery and execution must exclude all framework
+   verification and foundation test cases.
+5. The dedicated npm run test:framework command provides independent
+   framework verification, including foundation tests.
+6. The existing npm run test:foundation command remains available
+   for foundation-only verification.
+7. Framework and foundation verification must exclude all business
+   test cases.
+8. Business operations enforce the applicable mandatory hierarchy
+   and environment validation requirements.
+9. Independent framework and foundation verification do not require
+   business hierarchy or execution environment parameters.
+10. Disabling mandatory hierarchy flags must permit unrestricted
+    business hierarchy selection where applicable, without changing
+    the operation into framework verification.
+11. Isolation must be established through native Playwright
+    discovery configuration rather than registering unrelated
+    tests and subsequently skipping them.
+12. Native Playwright test selection, scheduling, retries, repeat,
+    parallel execution, reporting and VS Code compatibility
+    must remain supported.
+13. Business tests may consume reusable framework infrastructure
+    without including framework verification test cases.
+
+### Approved Command Responsibilities
+
+- npm test: business execution using the configured default approach.
+- APPROACH=specDriven npm test: spec-driven business execution.
+- APPROACH=dataDriven npm test: data-driven business execution.
+- npm run test:framework: independent framework verification,
+  including foundation tests.
+- npm run test:foundation: foundation-only verification.
+
+Business commands remain subject to applicable parameter validation.
+
+### Architectural Constraints
+
+- Native Playwright remains the discovery and execution authority.
+- No replacement test runner or custom test selection engine.
+- No duplication of authoritative configuration settings.
+- No inference of operation scope solely from the presence or
+  absence of business hierarchy parameters.
+- Existing execution registry and centralized parameter resolution
+  remain authoritative.
+
+### Implementation Status
+
+Approved; implementation and verification pending.
+
+The precise native configuration mechanism, including VS Code
+integration, will be established during C03 implementation.
+
+Consolidated cross-platform runtime verification remains scheduled
+after completion of the remaining Phase 2 implementation.
+
+### Approved Implementation Structure
+
+The following native configuration entry points and shared
+configuration component are approved:
+
+- playwright.config.ts:
+  Business discovery and execution entry point.
+
+- playwright.framework.config.ts:
+  Independent framework verification entry point.
+
+- frameworkLayer/execution/lifecycle/create-playwright-config.ts:
+  Shared native Playwright configuration construction.
+
+The existing configLayer/playwright.config.ts remains the
+authoritative owner of Playwright configuration settings.
+
+The shared configuration builder belongs to frameworkLayer
+because it consumes runtime initialization, parameter resolution
+and execution registry components.
+
+An internal OperationScope contract distinguishes business
+and framework operations.
+
+OperationScope is not a user-facing execution parameter or
+an additional environment variable.
+
+Foundation verification remains a native file-filtered subset
+of independent framework verification.
+
+The two additional source files extend the approved
+Milestone 2.0.3 source organization.
+
+No additional dependencies, path aliases, custom runner or
+duplicated authoritative configuration settings are introduced.
+
+### Approved Run Identity Refinement
+
+The Run Identity prefix derivation approved under AD-093
+is refined to support explicit operation scope and optional
+hierarchy parameters.
+
+The following rules apply:
+
+1. Independent framework verification uses the Framework prefix.
+2. Business execution uses resolved canonical hierarchy values.
+3. When Brand is available, the prefix starts with Brand.
+4. When Brand is omitted, the prefix starts with the resolved
+   Business value.
+5. When both Business and Brand are omitted, the prefix starts
+   with the generic Business label.
+6. Omitted Brand, Product and Channel values are represented
+   by ALL, which must appear only once in the hierarchy prefix.
+7. Explicitly selected Product and Channel values remain present
+   in their respective hierarchy order.
+8. The first occurrence of ALL is retained and subsequent
+   occurrences are omitted.
+
+Approved prefix examples:
+
+- AZO_Motor_DJ
+- AZO_Motor_PCW
+- AZO_Motor_ALL
+- AZO_ALL
+- AZO_ALL_DJ
+- Allianz_ALL_Motor_DJ
+- Allianz_ALL_Motor
+- Allianz_ALL_DJ
+- Allianz_ALL
+- Partnership_ALL
+- Business_ALL
+- Framework
+
+The existing local timestamp format YYYYMMDD_HHmmss_SSS,
+atomic directory reservation, collision suffix handling and
+artifact destination structure remain unchanged.
+
+Operation scope, rather than the presence or absence of
+hierarchy parameters, determines whether an operation is
+business execution or independent framework verification.
+
+This refinement supersedes the previous Run Identity prefix
+derivation under AD-093 without changing the remaining
+approved execution identity requirements.
+
+### Approved Phase 2 context validation separation
+
+- Status: Approved
+- Date: 2026-12-09
+- Context: Consolidated Phase 2 static verification identified
+  context-propagation.ts exceeding the approved AD102 source
+  length limit.
+- Decision: Separate context validation responsibilities into
+  frameworkLayer/execution/context/context-validation.ts.
+- Existing context-propagation.ts remains responsible for
+  serialization, deserialization, environment propagation,
+  retrieval and cleanup.
+- Existing consumer imports remain unchanged.
+- Internal context environment variable names remain private.
+- Configuration context cleanup is exposed through
+  clearConfigurationContext(), complementing clearRunContext().
+- Validation rules, functional requirements and native
+  Playwright execution behavior remain unchanged.
+- This decision extends the approved Phase 2 source inventory
+  by one implementation source file.
+- Verification: Pending consolidated static and runtime
+  verification.
+
+### AD107 — Native execution evidence and operational state separation
+
+- Status: Approved
+- Date: 2026-12-09
+- Preserve all applicable native execution reports, evidence
+  and attachments in the run-specific artifact directory.
+- Playwright's .last-run.json is native operational state
+  supporting the --last-failed functionality.
+- Preservation of .last-run.json in historical run directories
+  is not mandatory.
+- Exclude .last-run.json from mandatory archived artifact
+  integrity comparisons.
+- Retain native ownership of the operational state file.
+- The framework must not recreate, modify or manage this file.
+- Retain mandatory native artifact preservation within onEnd()
+  to support native execution status override when mandatory
+  finalization fails.
+- Historical failed-test rerun management is outside the
+  currently approved scope.
+- No production source changes or additional dependencies
+  are required.
+
+## AD108 - Native-first reporting simplification
+
+Status: Approved
+Date: 2026-12-09
+
+### Decision
+
+Remove the following redundant framework-generated artifacts:
+
+- discovery.json
+- discovery.html
+- execution-plan.json
+- execution-summary.json
+- execution-summary.html
+- framework-errors.log
+
+Retain framework-errors.json only when framework errors
+occur and persistence is possible.
+
+Native Playwright remains authoritative for test discovery,
+selection, scheduling, retries, execution outcomes and
+native execution reporting.
+
+Remove redundant reporting and planning implementations,
+contracts, utilities and associated tests.
+
+Retain only internal discovery and validation functionality
+required to satisfy approved business requirements.
+
+Preserve business identity, eligibility, non-execution
+reasons, original native outcomes and framework failure
+diagnostics.
+
+Phase 4 Excel reporting shall include applicable framework
+error details. Ordinary test failures shall be obtained
+from native Playwright results without duplication.
+
+Critical preparation failures must prevent business test
+execution. Required finalization failures must produce
+an unsuccessful overall command status.
+
+Successful discovery-only operations shall not generate
+custom reports or unnecessary run directories.
+
+This decision supersedes the custom reporting portions
+of P2-OD-28, P2-OD-29, P2-OD-30 and P2-OD-32.
+
+All other applicable approved requirements remain valid.
+
+The projectReview directory shall be empty at phase closure
+after relevant verification evidence has been archived
+externally and the backup verified.
+
+### AD109 - Hierarchy-derived execution directories
+
+**Status:** Approved
+**Date:** 2026-12-09
+**Phase:** Phase 2 - Execution Layer
+
+**Decision**
+
+Automation directory paths shall be derived directly from
+canonical business hierarchy combinations and the resolved
+execution approach.
+
+The hierarchy configuration remains the single authoritative
+source of supported business combinations.
+
+The standard directory convention is:
+
+automationLayer/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
+
+The separate explicit execution registry configuration is
+no longer required.
+
+**Rationale**
+
+- Eliminate duplicated hierarchy information.
+- Eliminate registry-to-hierarchy synchronization.
+- Reduce configuration and validation complexity.
+- Improve maintainability and extensibility.
+- Reinforce DRY, SSOT, KISS and YAGNI principles.
+- Preserve native Playwright discovery and execution.
+
+**Implementation constraints**
+
+- Use canonical resolved hierarchy values.
+- Preserve all supported business combinations.
+- Preserve optional hierarchy filtering and channel group expansion.
+- Preserve specDriven and dataDriven separation.
+- Preserve framework and business execution separation.
+- Preserve cross-platform directory compatibility.
+- Retain native Playwright recursive discovery and selection.
+- Do not introduce a custom directory scanner or test runner.
+- Do not introduce arbitrary directory mapping overrides.
+- Do not introduce additional dependencies.
+
+**Supersession**
+
+This decision supersedes the explicit directory registry
+configuration and mapping requirements introduced under AD097
+and subsequent decisions, only where they require separately
+maintained directory mappings.
+
+All unrelated approved requirements remain unchanged.
+
+**Implementation status:** Pending.
+**Verification status:** Pending.
+
+### AD110 - Native test suite validation
+
+**Status:** Approved
+**Date:** 2026-12-09
+**Phase:** Phase 2 - Execution Layer
+
+**Decision**
+
+Native Playwright test objects and suites shall remain the
+authoritative source of discovered and selected tests.
+
+The framework shall validate native test objects directly,
+without constructing or maintaining a separate test inventory.
+
+**Rationale**
+
+- Eliminate unnecessary intermediate representations.
+- Avoid duplication of native Playwright information.
+- Reduce implementation and maintenance complexity.
+- Reinforce native-first, SSOT, DRY, KISS and YAGNI principles.
+- Preserve essential framework-specific validation.
+
+**Implementation constraints**
+
+- Preserve native test identity, source and repeat information.
+- Preserve explicit business metadata and logical identity.
+- Preserve hierarchy ownership validation.
+- Preserve browser registration validation.
+- Preserve duplicate native and logical identity detection.
+- Distinguish native repetitions from duplicate declarations.
+- Use native expectedStatus for execution eligibility.
+- Reject unexpected source ownership during preparation.
+- Do not silently exclude unexpected native tests.
+- Publish run context only after successful preparation.
+- Preserve critical preparation failure protection.
+- Do not introduce a custom inventory, execution plan or runner.
+
+Temporary lookup maps and sets may be used exclusively for
+validation without becoming persistent inventory structures.
+
+**Discovery-only refinement**
+
+Native discovery and listing shall not require suite-wide
+framework validation.
+
+Applicable registration-time validation remains required.
+
+Full suite-level framework validation shall be performed
+before execution of the selected native tests.
+
+Successful discovery does not imply successful execution
+preparation or complete business identity validation.
+
+**Supersession**
+
+This decision supersedes earlier requirements and architectural
+decisions mandating a separate framework test inventory or
+mandatory suite-wide validation during discovery-only operations.
+
+All unrelated approved requirements remain unchanged.
+
+**Implementation status:** Pending.
+**Verification status:** Pending.

@@ -86,11 +86,23 @@ export type EnvironmentConfiguration = Readonly<Record<string, EnvironmentDefini
 export type BrowserDefinition = Readonly<Record<string, never>>;
 
 /**
+ * Supported browser selection sources.
+ */
+export const BROWSER_SELECTION_SOURCES = Object.freeze([
+    "testCase",
+    "execution",
+    "default"
+] as const);
+
+export type BrowserSelectionSource = (typeof BROWSER_SELECTION_SOURCES)[number];
+
+/**
  * Centralized browser configuration and selection policies.
  */
 export interface BrowserConfiguration {
     readonly browsers: Readonly<Partial<Record<BrowserName, BrowserDefinition>>>;
     readonly defaultBrowser: BrowserName;
+    readonly selectionPriority: readonly BrowserSelectionSource[];
 }
 
 /**
@@ -100,4 +112,22 @@ export interface ExecutionConfiguration {
     readonly mandatoryHierarchyParameters: MandatoryHierarchyParameters;
     readonly hierarchyDefaults: HierarchyDefaults;
     readonly defaultMode: ExecutionMode;
+    readonly defaultApproach: TestApproach;
 }
+
+/**
+ * Supported business test implementation approaches.
+ */
+export const TEST_APPROACHES = Object.freeze(["specDriven", "dataDriven"] as const);
+
+export type TestApproach = (typeof TEST_APPROACHES)[number];
+
+/**
+ * Supported internal operation scopes.
+ *
+ * Operation scope is determined by the native Playwright
+ * configuration entry point, not by execution parameters.
+ */
+export const OPERATION_SCOPES = Object.freeze(["business", "framework"] as const);
+
+export type OperationScope = (typeof OPERATION_SCOPES)[number];

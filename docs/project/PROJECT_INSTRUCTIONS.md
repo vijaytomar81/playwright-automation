@@ -7,7 +7,10 @@
 - Use npm ci for reproducible dependency installation.
 - Do not introduce, upgrade, downgrade or replace dependencies without approval.
 - Maintain strict TypeScript compilation.
-- Limit every code file to 400 lines, including comments and blank lines.
+- Limit implementation source files to 400 lines, including comments and blank lines.
+- Test specification files (*.spec.ts) are exempt from the mandatory 400-line limit.
+- Maintain readable, cohesive and maintainable test specifications regardless of file length.
+- Do not split or compress test specifications solely to satisfy the implementation source-file limit.
 - Generated dependency lockfiles are exempt from the line limit.
 - Use ESLint, Prettier and Dependency Cruiser.
 - Keep generic framework logic independent of business-specific implementations.
@@ -255,7 +258,7 @@ repository-access and information-handling requirements.
 - Do not implement a replacement test runner or scheduler.
 - Avoid unnecessary wrappers, abstractions and design patterns.
 - Keep source readable, modular and independently testable.
-- Retain the maximum 400-line source-file rule.
+- Retain the maximum 400-line implementation source-file rule, excluding *.spec.ts files.
 - Preserve all four existing quality gates.
 - Do not add or change dependencies without approval.
 - Use cross-platform Node.js path and filesystem APIs.
@@ -420,7 +423,7 @@ The review must consider:
 - Configuration and context immutability.
 - Native functionality reuse.
 - Independent testability and maintainability.
-- Compliance with the approved 400-line source-file limit.
+- Compliance with the approved 400-line implementation source-file limit, excluding *.spec.ts files.
 
 Automated quality gates support engineering compliance but
 do not replace architectural and source-code review.
@@ -492,7 +495,8 @@ speculative abstractions and duplicated configuration.
 Retain centralized type ownership and approved
 component dependency boundaries.
 
-Retain the mandatory 400-line source-file limit.
+Retain the mandatory 400-line implementation source-file limit.
+Test specification files (*.spec.ts) are exempt.
 
 Do not introduce additional dependencies or path
 aliases without explicit approval.

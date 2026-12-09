@@ -485,7 +485,7 @@ Verification scope:
 - Framework error handling and controlled finalization.
 - Existing foundation regression coverage.
 - Fresh clone and approved directory integrity.
-- Source file length compliance.
+- Implementation source-file length compliance under AD-102, excluding *.spec.ts files.
 - Architectural dependency boundary compliance.
 - All four approved quality gates.
 - Authoritative documentation updates.
@@ -1067,7 +1067,7 @@ Verify:
 - Configuration and runtime type ownership.
 - Component dependency boundaries.
 - Native-first implementation.
-- Mandatory 400-line source-file limit.
+- Mandatory 400-line implementation source-file limit, excluding *.spec.ts files.
 - Absence of unnecessary abstractions.
 - Absence of unapproved dependencies and aliases.
 - Repository hygiene and credential protection.
@@ -1203,3 +1203,221 @@ Phase 2 remains in progress.
 
 Permanent corrective implementation, consolidated
 verification and formal acceptance remain outstanding.
+
+## Delivery scope refinement - AD-103 and AD-104
+
+Status: Approved.
+
+Date: 2026-12-09
+
+### Phase 2 - Execution Layer
+
+Extend the existing C03 implementation scope to include:
+
+- Centralized default test approach configuration.
+- APPROACH parameter resolution and validation.
+- Immutable requested and resolved approach context.
+- Single-approach business directory resolution.
+- Native Playwright discovery scope integration.
+- Consistent approach resolution across Discovery
+  and Execution modes.
+- Native individual and multiple test selection.
+- Execution planning based on native selected tests.
+- Applicable component and integration tests.
+
+Retain native Playwright filtering, scheduling, Repeat,
+Retry, browser management and execution outcomes.
+
+Do not implement a custom test selection engine or
+TEST_CASE_ID execution parameter.
+
+Revise previously planned custom selection components
+where their responsibilities duplicate native Playwright.
+
+Retain structured business identity and eligibility
+validation.
+
+### Phase 2 verification additions
+
+Include the following in consolidated verification:
+
+- Default specDriven approach.
+- Explicit specDriven approach.
+- Explicit dataDriven approach.
+- Approach parameter precedence.
+- Approach normalization and canonical values.
+- Invalid, empty and multiple approach rejection.
+- Single-approach native discovery.
+- Hierarchy and approach scope isolation.
+- Native individual and multiple test selection.
+- Native test exclusion and file selection.
+- Discovery-only behavior.
+- Valid empty discovery.
+- Zero executable test handling.
+- Native VS Code discovery and execution compatibility.
+- macOS and Windows compatibility.
+
+Use synthetic data-driven verification where required.
+
+Do not implement production data generation during
+Phase 2.
+
+### Phase 3 - Data Layer
+
+Extend the Phase 3 implementation scope to include:
+
+- GENERATE_DATA parameter configuration and resolution.
+- Default existing generated JSON reuse.
+- Explicit fresh JSON generation.
+- Generated JSON structure and schema validation.
+- Hierarchy and environment compatibility validation.
+- Missing and invalid data handling.
+- Discovery-time data preparation.
+- Native data-driven test registration.
+- Approved partial data validation behavior.
+- Applicable immutable data snapshots.
+
+Prevent execution when required data generation fails.
+
+Do not silently regenerate data or fall back to
+previously generated data following generation failure.
+
+### Phase 3 verification additions
+
+Verify:
+
+- Existing valid JSON reuse by default.
+- Explicit fresh JSON generation.
+- Missing and invalid JSON rejection.
+- Incompatible hierarchy or environment rejection.
+- Data generation failure handling.
+- Incompatible approach and generation parameter rejection.
+- Data availability before native test discovery.
+- Native data-driven individual and multiple test selection.
+- Native Repeat and Retry compatibility.
+- Native CLI and VS Code compatibility.
+- macOS and Windows compatibility.
+
+### Delivery sequence
+
+Retain the existing approved phase sequence.
+
+Phase 2 shall complete the Execution Layer before
+Phase 3 Data Layer implementation begins.
+
+Phase 4 reporting, Phase 5 resource isolation,
+Phase 6 business implementation, Phase 7 Jenkins
+integration and Phase 8 final validation remain unchanged.
+
+AD-103 and AD-104 refine implementation responsibilities
+without introducing additional delivery phases.
+
+Retain the existing checkpoint structure, quality gates
+and formal acceptance requirements.
+
+## Phase 2 — Execution Scope Isolation Delivery (AD-105)
+
+### C03 — Implementation
+
+The following activities are incorporated into the existing
+C03 implementation scope:
+
+1. Establish isolated native Playwright configuration entry
+   points for business and independent verification operations.
+2. Reuse authoritative configuration settings without duplication.
+3. Restrict business discovery to registry-resolved directories
+   for the selected APPROACH.
+4. Exclude framework and foundation tests from business operations.
+5. Restrict independent framework verification to frameworkTests.
+6. Restrict foundation verification to frameworkTests/foundation.
+7. Integrate operation-specific parameter validation.
+8. Reserve npm test for business execution.
+9. Introduce npm run test:framework for independent verification.
+10. Preserve npm run test:foundation for foundation verification.
+11. Preserve native Playwright discovery, execution and debugging
+    through VS Code.
+12. Implement automated execution scope isolation tests.
+
+### C03 Acceptance Criteria
+
+- Native discovery boundaries are mutually exclusive between
+  business operations and independent verification.
+- Business operations discover only the selected approach.
+- Mandatory business parameters are validated without implicit
+  fallback to independent framework verification.
+- Framework verification includes foundation tests.
+- Foundation verification excludes other framework tests.
+- Authoritative configuration settings are not duplicated.
+- No replacement runner or custom selection engine is introduced.
+- All applicable static quality gates pass.
+
+### C04 — Consolidated Verification
+
+Verify execution scope isolation as part of the existing
+consolidated Phase 2 verification activities.
+
+Verification must cover:
+
+- Business specDriven discovery and execution isolation.
+- Business dataDriven discovery and execution isolation.
+- Independent framework verification isolation.
+- Foundation-only verification isolation.
+- Missing mandatory business parameter validation.
+- Configurable mandatory hierarchy requirements.
+- Native Playwright filtering and file selection.
+- Native repeat, retry and parallel execution compatibility.
+- VS Code discovery, execution and debugging compatibility.
+- Equivalent behavior on macOS and Windows.
+
+Actual business test implementations remain within the approved
+Phase 6 scope. Phase 2 isolation verification may use controlled
+verification scenarios without introducing permanent business logic.
+
+### Delivery Constraints
+
+- Existing C03 and C04 checkpoint boundaries remain unchanged.
+- Complete remaining implementation before consolidated
+  runtime verification.
+- Perform macOS verification before Windows verification.
+- Do not introduce additional dependencies or a custom runner.
+- Update authoritative documentation in accordance with AD-098.
+
+### Status
+
+AD-105 approved.
+
+Implementation and consolidated verification pending.
+
+## AD108 - Phase 2 reporting simplification
+
+Complete the approved reporting simplification before
+remaining Phase 2 acceptance and Windows verification.
+
+### Revised delivery sequence
+
+1. Complete reporting dependency and requirement review.
+2. Update affected authoritative documentation.
+3. Simplify production implementation.
+4. Update affected automated tests.
+5. Perform consolidated macOS static and runtime verification.
+6. Complete remaining macOS acceptance scenarios.
+7. Perform Windows verification.
+8. Complete Phase 2 documentation and closure.
+9. Archive relevant verification evidence externally,
+   verify the backup and empty projectReview.
+
+Remove redundant report generation and planning components
+from the applicable C03 and C04 deliverables.
+
+Retain native discovery, business validation, execution
+context, native execution integration, artifact preservation
+and structured framework error handling.
+
+Previously completed verification remains historical
+evidence for the implementation tested at that time.
+
+The simplified implementation requires consolidated
+verification before Phase 2 closure.
+
+Phase 4 shall include framework error details in the final
+Excel reporting implementation.

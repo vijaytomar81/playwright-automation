@@ -16,5 +16,8 @@ export const browserConfig: BrowserConfiguration = Object.freeze({
         webkit: Object.freeze({})
     }),
 
-    defaultBrowser: "chromium"
+    defaultBrowser: "chromium",
+
+    // Browser selection priority, highest to lowest.
+    selectionPriority: Object.freeze(["testCase", "execution", "default"] as const)
 });

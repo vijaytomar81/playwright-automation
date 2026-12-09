@@ -34,7 +34,9 @@ export interface HierarchyResolutionOptions {
 /**
  * Expand the configured hierarchy into supported combinations.
  */
-function buildCombinations(configuration: HierarchyConfiguration): readonly HierarchyCombination[] {
+export function buildHierarchyCombinations(
+    configuration: HierarchyConfiguration
+): readonly HierarchyCombination[] {
     const combinations: HierarchyCombination[] = [];
 
     for (const [business, brands] of Object.entries(configuration.businesses)) {
@@ -231,7 +233,7 @@ function filterCombinations(
  * Channel groups expand into actual configured channels.
  */
 export function resolveHierarchy(options: HierarchyResolutionOptions): ResolvedHierarchyScope {
-    const combinations = buildCombinations(options.configuration);
+    const combinations = buildHierarchyCombinations(options.configuration);
 
     const parameters: Partial<Record<HierarchyParameter, ResolvedParameter<string>>> = {};
 

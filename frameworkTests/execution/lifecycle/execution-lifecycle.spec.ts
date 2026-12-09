@@ -1,0 +1,372 @@
+import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { test, expect } from "@playwright/test";
+
+import { createRunContext } from "@framework/execution/context/run-context";
+
+import { preExecution } from "@framework/execution/lifecycle/pre-execution";
+
+import { postExecution } from "@framework/execution/lifecycle/post-execution";
+
+import type { RawExecutionParameters } from "@framework/execution/parameters/parameter.types";
+
+const requirements = Object.freeze({
+    hierarchyRequired: false,
+    environmentRequired: false
+});
+
+function createContext(projectRoot: string, explicit: RawExecutionParameters = {}) {
+    return createRunContext({
+        operationScope: "framework",
+        projectRoot,
+        inputs: {
+            explicit,
+            environment: {}
+        },
+        requirements,
+        allowDiscoveryBrowserFallback: true
+    });
+}
+
+async function withTemporaryProject(
+    execute: (projectRoot: string) => Promise<void>
+): Promise<void> {
+    const projectRoot = await mkdtemp(path.join(os.tmpdir(), "framework-lifecycle-"));
+
+    try {
+        await execute(projectRoot);
+    } finally {
+        await rm(projectRoot, {
+            recursive: true,
+            force: true
+        });
+    }
+}
+
+test.describe("PreExecution lifecycle", () => {
+    test("Creates a run-specific artifact directory", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot);
+
+            preExecution({
+                projectRoot,
+                context,
+                requirements
+            });
+
+            const directory = await stat(context.artifacts.runDirectory);
+
+            expect(directory.isDirectory()).toBe(true);
+        });
+    });
+
+    test("Preserves existing reports and unrelated files", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot);
+
+            await mkdir(context.artifacts.reportsRoot);
+
+            const previousRun = path.join(context.artifacts.reportsRoot, "previous-run");
+
+            await mkdir(previousRun);
+
+            const previousReport = path.join(previousRun, "results.json");
+
+            const unrelatedFile = path.join(projectRoot, "preserve.txt");
+
+            await writeFile(previousReport, "previous-results");
+
+            await writeFile(unrelatedFile, "preserve");
+
+            preExecution({
+                projectRoot,
+                context,
+                requirements
+            });
+
+            expect(await readFile(previousReport, "utf8")).toBe("previous-results");
+
+            expect(await readFile(unrelatedFile, "utf8")).toBe("preserve");
+        });
+    });
+
+    test("Reserves unique directories without overwriting existing runs", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot);
+
+            const options = {
+                projectRoot,
+                context,
+                requirements
+            };
+
+            const first = preExecution(options);
+
+            const existingFile = path.join(first.artifacts.runDirectory, "preserve.txt");
+
+            await writeFile(existingFile, "existing-artifact");
+
+            const second = preExecution(options);
+            const third = preExecution(options);
+
+            expect(first.identity.runId).toBe(context.identity.runId);
+
+            expect(second.identity.runId).toBe(first.identity.runId + "_001");
+
+            expect(third.identity.runId).toBe(first.identity.runId + "_002");
+
+            expect(second.artifacts.runDirectory).toBe(
+                path.join(second.artifacts.reportsRoot, second.identity.runId)
+            );
+
+            expect((await stat(second.artifacts.runDirectory)).isDirectory()).toBe(true);
+            expect((await stat(third.artifacts.runDirectory)).isDirectory()).toBe(true);
+
+            expect(await readFile(existingFile, "utf8")).toBe("existing-artifact");
+        });
+    });
+
+    test("Validates browser input before creating artifacts", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot, {
+                browser: "unsupported-browser"
+            });
+
+            expect(() =>
+                preExecution({
+                    projectRoot,
+                    context,
+                    requirements
+                })
+            ).toThrow(expect.objectContaining({ code: "INVALID_BROWSER" }));
+
+            await expect(stat(context.artifacts.reportsRoot)).rejects.toMatchObject({
+                code: "ENOENT"
+            });
+        });
+    });
+
+    test("Rejects mismatched propagated artifact destinations", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot);
+
+            const modifiedContext = {
+                ...context,
+                artifacts: {
+                    ...context.artifacts,
+                    nativeJson: path.join(projectRoot, "unexpected.json")
+                }
+            };
+
+            expect(() =>
+                preExecution({
+                    projectRoot,
+                    context: modifiedContext,
+                    requirements
+                })
+            ).toThrow(expect.objectContaining({ code: "INVALID_RUN_ARTIFACT_DESTINATION" }));
+
+            await expect(stat(context.artifacts.reportsRoot)).rejects.toMatchObject({
+                code: "ENOENT"
+            });
+        });
+    });
+
+    test("Prepares separate directories for independent runs", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const first = preExecution({
+                projectRoot,
+                context: createContext(projectRoot),
+                requirements
+            });
+
+            const second = preExecution({
+                projectRoot,
+                context: createContext(projectRoot),
+                requirements
+            });
+
+            expect(first.artifacts.runDirectory).not.toBe(second.artifacts.runDirectory);
+
+            expect((await stat(first.artifacts.runDirectory)).isDirectory()).toBe(true);
+
+            expect((await stat(second.artifacts.runDirectory)).isDirectory()).toBe(true);
+        });
+    });
+
+    test("Does not modify the authoritative run context", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = createContext(projectRoot);
+
+            const original = JSON.stringify(context);
+
+            preExecution({
+                projectRoot,
+                context,
+                requirements
+            });
+
+            expect(JSON.stringify(context)).toBe(original);
+        });
+    });
+});
+
+test.describe("PostExecution lifecycle", () => {
+    const projectRoot = path.resolve("verification-project");
+
+    test("Executes finalization operations in order", async () => {
+        const context = createContext(projectRoot);
+
+        const completed: string[] = [];
+
+        const result = await postExecution({
+            context,
+            operations: [
+                {
+                    name: "first",
+                    execute: () => {
+                        completed.push("first");
+                    }
+                },
+                {
+                    name: "second",
+                    execute: () => {
+                        completed.push("second");
+                    }
+                }
+            ]
+        });
+
+        expect(completed).toEqual(["first", "second"]);
+
+        expect(result).toEqual({
+            successful: true,
+            completedOperations: ["first", "second"],
+            failedOperations: []
+        });
+    });
+
+    test("Awaits asynchronous finalization operations", async () => {
+        await withTemporaryProject(async (temporaryRoot) => {
+            const context = createContext(temporaryRoot);
+
+            const destination = path.join(temporaryRoot, "finalization.txt");
+
+            const result = await postExecution({
+                context,
+                operations: [
+                    {
+                        name: "write-finalization",
+                        execute: async () => {
+                            await writeFile(destination, "completed");
+                        }
+                    }
+                ]
+            });
+
+            expect(result.successful).toBe(true);
+
+            expect(await readFile(destination, "utf8")).toBe("completed");
+        });
+    });
+
+    test("Continues after a finalization operation fails", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = preExecution({
+                projectRoot,
+                context: createContext(projectRoot),
+                requirements
+            });
+
+            const completed: string[] = [];
+
+            const result = await postExecution({
+                context,
+                operations: [
+                    {
+                        name: "intentional-failure",
+                        execute: () => {
+                            throw new Error("Synthetic finalization failure");
+                        }
+                    },
+                    {
+                        name: "remaining-operation",
+                        execute: () => {
+                            completed.push("remaining-operation");
+                        }
+                    }
+                ]
+            });
+
+            expect(result.successful).toBe(false);
+
+            expect(result.failedOperations).toEqual(["intentional-failure"]);
+
+            expect(result.completedOperations).toEqual(["remaining-operation"]);
+
+            expect(completed).toEqual(["remaining-operation"]);
+        });
+    });
+
+    test("Records multiple finalization failures", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const context = preExecution({
+                projectRoot,
+                context: createContext(projectRoot),
+                requirements
+            });
+
+            const result = await postExecution({
+                context,
+                operations: [
+                    {
+                        name: "first-failure",
+                        execute: () => {
+                            throw new Error("Synthetic failure one");
+                        }
+                    },
+                    {
+                        name: "second-failure",
+                        execute: () => {
+                            throw new Error("Synthetic failure two");
+                        }
+                    }
+                ]
+            });
+
+            expect(result.successful).toBe(false);
+
+            expect(result.failedOperations).toEqual(["first-failure", "second-failure"]);
+
+            expect(result.completedOperations).toEqual([]);
+        });
+    });
+
+    test("Supports finalization without applicable operations", async () => {
+        const result = await postExecution({
+            context: createContext(projectRoot),
+            operations: []
+        });
+
+        expect(result).toEqual({
+            successful: true,
+            completedOperations: [],
+            failedOperations: []
+        });
+    });
+
+    test("Returns immutable finalization results", async () => {
+        const result = await postExecution({
+            context: createContext(projectRoot),
+            operations: []
+        });
+
+        expect(Object.isFrozen(result)).toBe(true);
+
+        expect(Object.isFrozen(result.completedOperations)).toBe(true);
+
+        expect(Object.isFrozen(result.failedOperations)).toBe(true);
+    });
+});

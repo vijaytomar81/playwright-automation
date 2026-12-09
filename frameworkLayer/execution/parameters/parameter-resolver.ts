@@ -2,20 +2,22 @@ import { browserConfig } from "@config/execution/browser.config";
 import { environmentConfig } from "@config/execution/environment.config";
 import { executionConfig } from "@config/execution/execution.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import { playwrightSettings } from "@config/playwright.config";
 
-import { EXECUTION_MODES } from "@config/execution/execution.types";
+import { EXECUTION_MODES, TEST_APPROACHES } from "@config/execution/execution.types";
 
 import type {
     BrowserConfiguration,
     EnvironmentConfiguration,
     ExecutionConfiguration,
     ExecutionMode,
-    HierarchyConfiguration
+    HierarchyConfiguration,
+    TestApproach
 } from "@config/execution/execution.types";
 
 import { FrameworkError } from "../errors/framework-error";
 
-import { resolveBrowser } from "./browser-resolver";
+import { resolveBrowser, resolveDiscoveryBrowser } from "./browser-resolver";
 import { resolveEnvironment } from "./environment-resolver";
 import { resolveHierarchy } from "./hierarchy-resolver";
 
@@ -36,6 +38,7 @@ export interface ParameterResolverConfiguration {
     readonly environment: EnvironmentConfiguration;
     readonly browser: BrowserConfiguration;
     readonly execution: ExecutionConfiguration;
+    readonly defaultRepeat: number;
 }
 
 /**
@@ -45,6 +48,12 @@ export interface ParameterResolutionOptions {
     readonly inputs: ExecutionParameterInputs;
     readonly requirements: ParameterResolutionRequirements;
     readonly configuration?: ParameterResolverConfiguration;
+
+    /**
+     * Allow provisional browser resolution during native discovery.
+     * Strict execution validation remains the default.
+     */
+    readonly allowDiscoveryBrowserFallback?: boolean;
 }
 
 /**
@@ -57,7 +66,8 @@ const defaultConfiguration: ParameterResolverConfiguration = Object.freeze({
     hierarchy: hierarchyConfig,
     environment: environmentConfig,
     browser: browserConfig,
-    execution: executionConfig
+    execution: executionConfig,
+    defaultRepeat: playwrightSettings.execution.repeatEach
 });
 
 /**
@@ -109,6 +119,41 @@ function resolveMode(
  * Individual resolver components own their respective
  * normalization and validation responsibilities.
  */
+function resolveApproach(
+    explicit: string | undefined,
+    environment: string | undefined,
+    defaultApproach: TestApproach
+): ResolvedParameter<TestApproach> {
+    if (!TEST_APPROACHES.includes(defaultApproach)) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_DEFAULT_APPROACH",
+            message: "The configured default test approach is invalid."
+        });
+    }
+
+    const input = resolveParameterInput(explicit, environment, defaultApproach);
+
+    const approach = input ? findCanonicalValue(input.value, TEST_APPROACHES) : undefined;
+
+    if (!input || !approach) {
+        throw new FrameworkError({
+            category: "validation",
+            code: "INVALID_APPROACH",
+            message: "The supplied test approach is invalid.",
+            details: {
+                source: input?.source ?? "default",
+                supportedApproaches: TEST_APPROACHES.join(", ")
+            }
+        });
+    }
+
+    return Object.freeze({
+        value: approach,
+        source: input.source
+    });
+}
+
 export function resolveParameters(
     options: ParameterResolutionOptions
 ): ResolvedExecutionParameters {
@@ -135,16 +180,136 @@ export function resolveParameters(
         environmentRequired: requirements.environmentRequired
     });
 
-    const browser = resolveBrowser({
+    const browserResolver = options.allowDiscoveryBrowserFallback
+        ? resolveDiscoveryBrowser
+        : resolveBrowser;
+
+    const browser = browserResolver({
         explicit: explicit.browser,
         environment: environment.browser,
         configuration: configuration.browser
     });
 
+    const approach = resolveApproach(
+        explicit.approach,
+        environment.approach,
+        configuration.execution.defaultApproach
+    );
+
+    const repeat = resolveRepeat(explicit.repeat, environment.repeat, configuration.defaultRepeat);
+
     return Object.freeze({
         hierarchy,
         environment: resolvedEnvironment,
         browser,
-        mode
+        mode,
+        approach,
+        repeat
     });
+}
+
+/**
+ * Validation policy for independent framework operations.
+ *
+ * Business-specific operations supply their own requirements.
+ */
+export const frameworkRequirements: ParameterResolutionRequirements = Object.freeze({
+    hierarchyRequired: false,
+    environmentRequired: false
+});
+
+/**
+ * Validation policy for environment-dependent business
+ * discovery and execution operations.
+ *
+ * Mandatory hierarchy parameters remain controlled by
+ * the authoritative execution configuration.
+ */
+export const businessRequirements: ParameterResolutionRequirements = Object.freeze({
+    hierarchyRequired: true,
+    environmentRequired: true
+});
+
+/**
+ * Validation policy for environment-independent
+ * native business discovery.
+ *
+ * Omitted hierarchy and environment parameters
+ * must not prevent native Playwright discovery.
+ * Supplied values and relationships remain validated.
+ *
+ * Mandatory requirements are enforced during execution.
+ */
+export const businessDiscoveryRequirements: ParameterResolutionRequirements = Object.freeze({
+    hierarchyRequired: false,
+    environmentRequired: false
+});
+
+/**
+ * Strictly validate the original requested execution inputs.
+ *
+ * Provisional discovery browser fallback is not permitted.
+ */
+export function validateExecutionParameters(
+    inputs: ExecutionParameterInputs,
+    requirements: ParameterResolutionRequirements
+): ResolvedExecutionParameters {
+    return resolveParameters({
+        inputs,
+        requirements,
+        allowDiscoveryBrowserFallback: false
+    });
+}
+
+/**
+ * Resolve the execution-level repeat frequency.
+ *
+ * Explicit input takes precedence over environment input,
+ * followed by the configured default.
+ */
+function resolveRepeat(
+    explicit: string | undefined,
+    environment: string | undefined,
+    defaultRepeat: number
+): ResolvedParameter<number> {
+    const input = resolveParameterInput(explicit, environment, String(defaultRepeat));
+
+    const value = input?.value.trim() ?? "";
+    const repeat = Number(value);
+
+    if (!/^[0-9]+$/.test(value) || !Number.isSafeInteger(repeat) || repeat < 1) {
+        throw new FrameworkError({
+            category: "validation",
+            code: "INVALID_REPEAT",
+            message: "Repeat must be a positive integer.",
+            details: {
+                source: input?.source ?? "default"
+            }
+        });
+    }
+
+    return Object.freeze({
+        value: repeat,
+        source: input?.source ?? "default"
+    });
+}
+
+/**
+ * Select the validation requirements for the current
+ * operation without duplicating parameter rules.
+ */
+export function resolveOperationRequirements(
+    businessOperation: boolean,
+    mode: ExecutionMode,
+    environmentDependentDiscovery = false
+): ParameterResolutionRequirements {
+    if (!businessOperation) {
+        return frameworkRequirements;
+    }
+
+    if (mode === "execution" || environmentDependentDiscovery) {
+        return businessRequirements;
+    }
+
+    return businessDiscoveryRequirements;
 }

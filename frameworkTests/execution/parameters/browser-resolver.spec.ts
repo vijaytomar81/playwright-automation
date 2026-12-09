@@ -161,6 +161,7 @@ test.describe("Browser parameter resolution", () => {
         expect(
             resolve({
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {
                         firefox: {},
                         webkit: {}
@@ -179,6 +180,7 @@ test.describe("Browser parameter resolution", () => {
             resolve({
                 explicit: "chromium",
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {
                         firefox: {},
                         webkit: {}
@@ -193,6 +195,7 @@ test.describe("Browser parameter resolution", () => {
         expect(() =>
             resolve({
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {
                         firefox: {}
                     },
@@ -207,6 +210,7 @@ test.describe("Browser parameter resolution", () => {
             resolve({
                 explicit: "firefox",
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {
                         firefox: {}
                     },
@@ -220,6 +224,7 @@ test.describe("Browser parameter resolution", () => {
         expect(() =>
             resolve({
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {},
                     defaultBrowser: "chromium"
                 }
@@ -251,6 +256,7 @@ test.describe("Browser parameter resolution", () => {
         expect(() =>
             resolve({
                 configuration: {
+                    selectionPriority: browserConfig.selectionPriority,
                     browsers: {
                         firefox: {}
                     },

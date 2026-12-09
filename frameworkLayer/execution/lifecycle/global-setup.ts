@@ -1,0 +1,31 @@
+import { requireConfigurationContext } from "../context/context-propagation";
+
+import {
+    resolveOperationRequirements,
+    validateExecutionParameters
+} from "../parameters/parameter-resolver";
+
+import { validateExecutionMode } from "./initialize-execution";
+
+/**
+ * Validate configuration at the native Playwright
+ * global setup boundary.
+ *
+ * Native discovery permits omitted hierarchy parameters.
+ * Native execution enforces mandatory requirements.
+ *
+ * Independent execution preparation and finalization
+ * remain coordinated by the framework execution reporter.
+ */
+export default function globalSetup(): void {
+    const configuration = requireConfigurationContext();
+
+    validateExecutionMode(configuration);
+
+    const requirements = resolveOperationRequirements(
+        configuration.operationScope === "business",
+        configuration.resolvedParameters.mode.value
+    );
+
+    validateExecutionParameters(configuration.requestedParameters, requirements);
+}

@@ -1,16 +1,28 @@
-import { test, expect } from "@playwright/test";
+import { browserConfig } from "@config/execution/browser.config";
 import { playwrightSettings } from "@config/playwright.config";
 
-test.describe("Playwright Foundation", () => {
-    test("Framework configuration and path alias", () => {
-        expect(playwrightSettings.execution.workers).toBe(1);
-        expect(playwrightSettings.execution.retries).toBe(0);
-        expect(playwrightSettings.reporting.json).toBe("results.json");
-        expect(playwrightSettings.reporting.junit).toBe("results.xml");
-    });
+import type { BrowserName } from "@config/execution/execution.types";
 
-    test("Browser launch and page interaction", async ({ page }) => {
-        await page.setContent(`
+import {
+    expect,
+    createBrowserTestRegistration
+} from "@framework/execution/fixtures/browser.fixture";
+
+const supportedBrowsers = Object.keys(browserConfig.browsers) as BrowserName[];
+
+for (const browserName of supportedBrowsers) {
+    const { test, annotation } = createBrowserTestRegistration(browserName);
+
+    test.describe(`Playwright Foundation [${browserName}]`, { annotation }, () => {
+        test("Framework configuration and path alias", () => {
+            expect(playwrightSettings.execution.workers).toBe(1);
+            expect(playwrightSettings.execution.retries).toBe(0);
+            expect(playwrightSettings.reporting.json).toBe("results.json");
+            expect(playwrightSettings.reporting.junit).toBe("results.xml");
+        });
+
+        test("Browser launch and page interaction", async ({ page }) => {
+            await page.setContent(`
             <html>
                 <head>
                     <title>Framework Verification</title>
@@ -30,34 +42,35 @@ test.describe("Playwright Foundation", () => {
             </html>
         `);
 
-        await expect(page).toHaveTitle("Framework Verification");
+            await expect(page).toHaveTitle("Framework Verification");
 
-        await expect(
-            page.getByRole("heading", {
-                name: "Playwright Foundation"
-            })
-        ).toBeVisible();
+            await expect(
+                page.getByRole("heading", {
+                    name: "Playwright Foundation"
+                })
+            ).toBeVisible();
 
-        await page
-            .getByRole("textbox", {
-                name: "Name"
-            })
-            .fill("Framework");
+            await page
+                .getByRole("textbox", {
+                    name: "Name"
+                })
+                .fill("Framework");
 
-        await page
-            .getByRole("button", {
-                name: "Submit"
-            })
-            .click();
+            await page
+                .getByRole("button", {
+                    name: "Submit"
+                })
+                .click();
 
-        await expect(page.getByRole("status")).toHaveText("Framework");
+            await expect(page.getByRole("status")).toHaveText("Framework");
+        });
+
+        test("Browser context and viewport", async ({ page }) => {
+            expect(page.viewportSize()).toEqual(playwrightSettings.browser.viewport);
+
+            await page.setContent("<h1>Browser Context</h1>");
+
+            await expect(page.getByRole("heading")).toHaveText("Browser Context");
+        });
     });
-
-    test("Browser context and viewport", async ({ page }) => {
-        expect(page.viewportSize()).toEqual(playwrightSettings.browser.viewport);
-
-        await page.setContent("<h1>Browser Context</h1>");
-
-        await expect(page.getByRole("heading")).toHaveText("Browser Context");
-    });
-});
+}

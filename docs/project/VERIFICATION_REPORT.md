@@ -2465,3 +2465,77 @@ remain outstanding.
 
 No permanent C02, C03 or C04 runtime acceptance
 is claimed by this report.
+
+## Phase 2 - Consolidated macOS acceptance (2026-12-09)
+
+**Current status:** Mac acceptance passed; Windows acceptance and formal phase closure pending.
+
+This section supersedes earlier pending Mac acceptance statements and obsolete inventory, execution-plan and custom reporting expectations. Historical verification records above are retained. AD108, AD109 and AD110 govern the current implementation.
+
+### Final implementation baseline
+
+- Branch: `feature/phase-02-execution`.
+- Base commit: `ffdbf74`; verified working-tree changes not yet committed.
+- Approved runtime: Node.js 24.22.1, npm 11.19.1, Playwright 1.62.1.
+- Native Playwright discovery, selection, fixtures, scheduling, retries and reporting retained.
+- AD108: native reports and conditional framework-errors.json; no custom discovery, plan or summary reports.
+- AD109: hierarchy-derived directories rather than separately maintained registry configuration.
+- AD110: direct native suite validation rather than a custom inventory; suite-wide validation required before execution, not native listing.
+- Lifecycle cleanup retains strict PreExecution validation, adds worker context consistency, removes redundant checks and simplifies preparation-failure finalization.
+
+### Final static and runtime verification
+
+| Check | Result |
+| --- | --- |
+| TypeScript compilation | PASS |
+| ESLint (zero warnings/errors) | PASS |
+| Prettier | PASS |
+| Dependency Cruiser (61 modules, 241 dependencies) | PASS |
+| Production source 400-line limit | PASS |
+| Git diff integrity | PASS |
+| Framework runtime regression | 465/465 PASS |
+| Foundation regression (included in 465) | 9/9 PASS |
+| Chromium, Firefox, WebKit | PASS |
+| Failed, flaky, skipped | 0 / 0 / 0 |
+| Runtime duration | 15.697 seconds |
+| Quality, diff and runtime exit codes | 0 / 0 / 0 |
+
+Commands: `npm run quality:check`, `git diff --check`, `npm run test:framework`.
+The earlier two ESLint errors from type-only runtime constants were corrected with equivalent union types; consolidated verification passed thereafter. Expected negative-test diagnostics do not represent failed regression tests.
+
+### Final native artifact acceptance
+
+Run: `Framework_20261209_182843_608` (start 2026-12-09T17:28:43.480Z).
+
+| Artifact/check | Result |
+| --- | --- |
+| results.json | Byte-identical to native source |
+| results.xml | Byte-identical to native source |
+| playwright-report/ | Identical directory contents |
+| test-results/ | Identical, excluding native .last-run.json under AD107 |
+| framework-errors.json | Absent as expected |
+| Native statistics | 465 expected; 0 unexpected, flaky or skipped |
+| Final Mac artifact acceptance | PASS |
+
+### Earlier targeted Mac acceptance (AD108 baseline)
+
+These checks preceded AD109/AD110 and the final lifecycle cleanup; they are not represented as fresh end-to-end checks on the final baseline.
+
+- Native listing: 461 framework tests, empty specDriven and dataDriven business scopes accepted with --pass-with-no-tests; no new run directories or changes to native JSON/JUnit.
+- Preparation failure: malformed business metadata rejected; approved fixture prevented test body execution; exit 1; structured INVALID_TEST_METADATA persisted; previous run artifacts unchanged.
+- Native retries: permanent failure and flaky retry exercised replacement workers and preserved attempt identity and native artifacts; subsequent successful run had independent run identity. Ordinary test failures did not produce framework error artifacts.
+- VS Code Run and Debug: independent successful one-test runs and native artifacts. Initial Homebrew Node 23.5.0 mismatch corrected by unlinking Homebrew Node (not uninstalling) and using NVM Node 24.22.1; corrected debug server path observed.
+
+### Evidence and remaining acceptance
+
+Reviewed evidence: PHASE_02_FINAL_STATIC_VERIFICATION.txt, PHASE_02_FINAL_MAC_VERIFICATION.txt, PHASE_02_FINAL_MAC_ARTIFACT_ACCEPTANCE.txt and earlier PHASE_02_AD108_* acceptance extracts. The project owner approved retaining this formal record instead of archiving temporary logs and generated reports. Raw evidence may be removed during cleanup; this record is not a substitute for raw evidence where an audit requires it.
+
+- Final Windows quality gates, runtime and native artifact acceptance remain pending on the committed implementation.
+- Full suite validation in discovery-only mode is intentionally not required under AD110.
+- Preparation-failure body protection depends on approved execution fixtures; independent plain native tests are not universally blocked by reporter preparation failure.
+- Actual business specs and data-driven data generation are not yet delivered. Phase 3 owns data, Phase 4 Allure/Excel, Phase 5 simultaneous independent-run isolation, Phase 6 business implementation.
+- Interactive portability of copied HTML traces was not independently rechecked on the final baseline.
+- Sandbox dependency/runtime differences prevent formal sandbox acceptance; Mac verification is authoritative for this checkpoint.
+- Final requirements traceability, CHANGE_TRACKER, delivery documentation, release notes, owner acceptance, merge and v0.2.0 release remain pending.
+
+**Conclusion:** Permanent Phase 2 implementation has passed consolidated Mac regression and artifact acceptance. Phase 2 remains open pending Windows acceptance and formal closure.
