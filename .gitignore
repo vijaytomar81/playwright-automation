@@ -63,3 +63,7 @@ Desktop.ini
 
 # Local project review and diagnostic files
 /projectReview/
+
+# Local Windows verification logs and reports
+/Windows_Check/verification/*
+!/Windows_Check/verification/.gitkeep
