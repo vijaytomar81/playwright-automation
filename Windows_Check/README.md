@@ -24,3 +24,6 @@ Each run gets its own timestamped folder under `Windows_Check/verification/`.
 It contains a transcript, one log per command, npm's debug logs, and a summary
 with each command's exit code. Generated Playwright report and test-artifact
 directories continue to follow the repository's configured reporting paths.
+After the run, the script creates `windows-check-<timestamp>.zip` in
+`Windows_Check/verification/`, containing the timestamped log folder. Both logs
+and ZIP archives are Git-ignored.

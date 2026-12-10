@@ -67,3 +67,4 @@ Desktop.ini
 # Local Windows verification logs and reports
 /Windows_Check/verification/*
 !/Windows_Check/verification/.gitkeep
+/windows-check-*.zip

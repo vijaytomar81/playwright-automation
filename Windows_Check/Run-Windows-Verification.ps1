@@ -12,6 +12,7 @@ $verificationRoot = Join-Path $PSScriptRoot "verification"
 $runName = Get-Date -Format "yyyyMMdd_HHmmss_fff"
 $runDirectory = Join-Path $verificationRoot $runName
 $npmLogDirectory = Join-Path $runDirectory "npm-logs"
+$archivePath = Join-Path $verificationRoot "windows-check-$runName.zip"
 
 New-Item -ItemType Directory -Path $npmLogDirectory -Force | Out-Null
 
@@ -67,6 +68,21 @@ function Invoke-LoggedCommand {
 
     Add-Result -Name $Name -ExitCode $exitCode -LogPath $logPath
     return ($exitCode -eq 0)
+}
+
+function Write-VerificationSummary {
+    param([string]$ArchivePath)
+
+    $summaryPath = Join-Path $runDirectory "summary.txt"
+    $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
+    @(
+        "Windows Phase 2 verification: $overall"
+        "Started: $runName"
+        "Repository: $repositoryRoot"
+        "Archive: $ArchivePath"
+        ""
+        $script:results.ToArray()
+    ) | Set-Content -Path $summaryPath -Encoding UTF8
 }
 
 Push-Location $repositoryRoot
@@ -184,15 +200,7 @@ finally {
         $env:npm_config_logs_dir = $previousNpmLogsDir
     }
 
-    $summaryPath = Join-Path $runDirectory "summary.txt"
-    $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
-    @(
-        "Windows Phase 2 verification: $overall"
-        "Started: $runName"
-        "Repository: $repositoryRoot"
-        ""
-        $script:results.ToArray()
-    ) | Set-Content -Path $summaryPath -Encoding UTF8
+    Write-VerificationSummary -ArchivePath $archivePath
 
     if ($script:transcriptStarted) {
         Stop-Transcript | Out-Null
@@ -201,6 +209,18 @@ finally {
 }
 
 Write-Host "Verification logs: $runDirectory"
+try {
+    Compress-Archive -Path $runDirectory -DestinationPath $archivePath `
+        -CompressionLevel Optimal -Force -ErrorAction Stop
+    Write-Host "Verification ZIP: $archivePath"
+}
+catch {
+    $archiveErrorLog = Join-Path $runDirectory "archive-error.log"
+    $_ | Out-String | Set-Content -Path $archiveErrorLog -Encoding UTF8
+    Add-Result -Name "verification_archive" -ExitCode 1 -LogPath $archiveErrorLog
+    Write-VerificationSummary -ArchivePath $archivePath
+}
+
 if ($script:failures.Count -gt 0) {
     exit 1
 }
