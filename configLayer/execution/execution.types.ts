@@ -1,0 +1,127 @@
+import type { PlaywrightWorkerOptions } from "@playwright/test";
+
+/**
+ * Shared configuration values and contracts.
+ *
+ * Configuration contracts remain independent of runtime
+ * resolution, execution context and consumer implementations.
+ */
+
+/** A configured hierarchy level is also its parameter name. */
+export interface HierarchyLevel {
+    readonly name: string;
+    readonly required: boolean;
+    readonly runIdentity?: "include" | "fallback" | "exclude";
+    readonly runIdentityPlaceholder?: string;
+}
+
+export interface HierarchyTree {
+    readonly [value: string]: HierarchyTree | readonly string[];
+}
+export type HierarchyGroups = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+export type HierarchyParameter = string;
+
+/**
+ * Authoritative framework execution modes.
+ */
+export const EXECUTION_MODES = Object.freeze(["discovery", "execution"] as const);
+
+export type ExecutionMode = (typeof EXECUTION_MODES)[number];
+
+/**
+ * Reuse the native Playwright browser contract.
+ */
+export type BrowserName = PlaywrightWorkerOptions["browserName"];
+
+export interface HierarchyConfiguration {
+    readonly levels: readonly HierarchyLevel[];
+    readonly tree: HierarchyTree | readonly string[];
+    readonly groups: HierarchyGroups;
+}
+
+export interface DiscoveryConfiguration {
+    readonly automationRoots: readonly string[];
+    readonly frameworkRoots: readonly string[];
+    readonly approachDirectories: Readonly<Record<TestApproach, string>>;
+    readonly matchingPatterns: readonly string[];
+}
+
+export interface ReportingConfiguration {
+    readonly reportRoot: string;
+    readonly unspecifiedValue: string;
+    readonly destinations: Readonly<Record<string, string>>;
+}
+
+/**
+ * Optional hierarchy defaults. Defaults do not satisfy
+ * mandatory levels when hierarchy validation is enabled.
+ */
+export type HierarchyDefaults = Readonly<Partial<Record<string, string>>>;
+
+/**
+ * Environment-specific configuration.
+ */
+export interface EnvironmentDefinition {
+    readonly application?: Readonly<Record<string, string>>;
+    readonly authentication?: Readonly<Record<string, string>>;
+    readonly api?: Readonly<Record<string, string>>;
+}
+
+/**
+ * Centrally extensible environment definitions.
+ */
+export type EnvironmentConfiguration = Readonly<Record<string, EnvironmentDefinition>>;
+
+/**
+ * Browser-specific configuration.
+ *
+ * Additional native browser settings are introduced
+ * only when required by approved functionality.
+ */
+export type BrowserDefinition = Readonly<Record<string, never>>;
+
+/**
+ * Supported browser selection sources.
+ */
+export const BROWSER_SELECTION_SOURCES = Object.freeze([
+    "testCase",
+    "execution",
+    "default"
+] as const);
+
+export type BrowserSelectionSource = (typeof BROWSER_SELECTION_SOURCES)[number];
+
+/**
+ * Centralized browser configuration and selection policies.
+ */
+export interface BrowserConfiguration {
+    readonly browsers: Readonly<Partial<Record<BrowserName, BrowserDefinition>>>;
+    readonly defaultBrowser: BrowserName;
+    readonly selectionPriority: readonly BrowserSelectionSource[];
+}
+
+/**
+ * Centralized execution configuration and policies.
+ */
+export interface ExecutionConfiguration {
+    readonly hierarchyDefaults: HierarchyDefaults;
+    readonly defaultMode: ExecutionMode;
+    readonly defaultApproach: TestApproach;
+}
+
+/**
+ * Supported consumer test implementation approaches.
+ */
+export const TEST_APPROACHES = Object.freeze(["specDriven", "dataDriven"] as const);
+
+export type TestApproach = (typeof TEST_APPROACHES)[number];
+
+/**
+ * Supported internal operation scopes.
+ *
+ * Operation scope is determined by the native Playwright
+ * configuration entry point, not by execution parameters.
+ */
+export const OPERATION_SCOPES = Object.freeze(["automation", "framework"] as const);
+
+export type OperationScope = (typeof OPERATION_SCOPES)[number];

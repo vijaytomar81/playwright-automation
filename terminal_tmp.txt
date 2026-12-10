@@ -1,0 +1,18 @@
+set -o pipefail
+
+awk '
+    { sub(/\r$/, "") }
+    /^WINDOWS VERIFICATION COMMAND$/ {
+        extracting = 1
+        next
+    }
+    /^EXPECTED VERIFICATION RESULTS$/ {
+        exit
+    }
+    extracting && !/^=+$/ {
+        print
+    }
+' terminal_output.txt > ../C01_WINDOWS_VERIFICATION.sh &&
+bash -n ../C01_WINDOWS_VERIFICATION.sh &&
+bash ../C01_WINDOWS_VERIFICATION.sh 2>&1 |
+    tee ../C01_WINDOWS_VERIFICATION_OUTPUT.txt

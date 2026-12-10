@@ -1,0 +1,283 @@
+============================================================
+PHASE 2 - MILESTONE 2.1 - C01
+PERMANENT IMPLEMENTATION - WINDOWS VERIFICATION
+============================================================
+
+Purpose:
+Verify the permanent C01 configuration and parameter
+resolution implementation on Windows.
+
+Prerequisites:
+- C01 checkpoint commit pushed from Mac.
+- Windows repository available.
+- Approved Node.js, npm and browser installations available.
+- No uncommitted Windows repository changes.
+
+Execution instructions:
+- Open standalone Git Bash on Windows.
+- Navigate to the playwright-automation repository.
+- Execute the complete command block below.
+- Capture the complete terminal output.
+- Do not modify framework source files to resolve failures.
+- Report any verification failure before proceeding.
+
+============================================================
+WINDOWS VERIFICATION COMMAND
+============================================================
+
+(
+    set -e
+    set -o pipefail
+
+    printf '\n=== 1. Repository synchronization ===\n'
+
+    git status --short --branch
+
+    test -z "$(git status --porcelain)"
+
+    git switch feature/phase-02-execution
+    git pull --ff-only < /dev/null
+
+    test "$(git rev-parse HEAD)" = \
+        "$(git rev-parse origin/feature/phase-02-execution)"
+
+    git log -1 --oneline
+    git status --short --branch
+
+    printf '\n=== 2. Runtime version verification ===\n'
+
+    node --version
+    npm --version
+
+    test "$(node --version)" = "v24.22.1"
+    test "$(npm --version)" = "11.19.1"
+
+    npx --no-install playwright --version
+    npx --no-install tsc --version
+
+    node <<'NODE'
+const assert = require("node:assert/strict");
+
+const versions = {
+    "@playwright/test": "1.62.1",
+    "typescript": "5.9.3",
+};
+
+for (const [name, expected] of Object.entries(versions)) {
+    const actual = require(`${name}/package.json`).version;
+    assert.equal(actual, expected);
+    console.log(`PASS: ${name} ${actual}`);
+}
+NODE
+
+    printf '\n=== 3. Source and test inventory ===\n'
+
+    SOURCE_COUNT=$(
+        find configLayer/execution frameworkLayer/execution \
+            -type f -name '*.ts' |
+            wc -l | tr -d '[:space:]'
+    )
+
+    TEST_COUNT=$(
+        find frameworkTests/execution \
+            -type f -name '*.spec.ts' |
+            wc -l | tr -d '[:space:]'
+    )
+
+    printf 'Implementation files: %s\n' "$SOURCE_COUNT"
+    printf 'Component test files: %s\n' "$TEST_COUNT"
+
+    test "$SOURCE_COUNT" -eq 12
+    test "$TEST_COUNT" -eq 6
+
+    printf '\n=== 4. Mandatory file-length verification ===\n'
+
+    find configLayer/execution \
+        frameworkLayer/execution \
+        frameworkTests/execution \
+        -type f -name '*.ts' \
+        -exec wc -l {} \; |
+        awk '
+            {
+                print
+                count++
+                if ($1 > 400) {
+                    failed = 1
+                }
+            }
+            END {
+                if (failed || count != 18) {
+                    print "FAIL: Source inventory or line limit"
+                    exit 1
+                }
+                print "PASS: All 18 files comply with the 400-line limit"
+            }
+        '
+
+    printf '\n=== 5. Directory placeholder verification ===\n'
+
+    test ! -e frameworkLayer/.gitkeep
+
+    printf 'PASS: Obsolete frameworkLayer/.gitkeep removed\n'
+
+    printf '\n=== 6. Source line-ending verification ===\n'
+
+    git ls-files --eol -- \
+        configLayer/execution \
+        frameworkLayer/execution \
+        frameworkTests/execution
+
+    node <<'NODE'
+const fs = require("node:fs");
+const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
+
+const files = execFileSync(
+    "git",
+    [
+        "ls-files",
+        "-z",
+        "--",
+        "configLayer/execution",
+        "frameworkLayer/execution",
+        "frameworkTests/execution",
+    ],
+    { encoding: "utf8" }
+)
+    .split("\0")
+    .filter((file) => file.endsWith(".ts"));
+
+assert.equal(files.length, 18);
+
+for (const file of files) {
+    const content = fs.readFileSync(file, "utf8");
+
+    assert.ok(
+        !content.includes("\r"),
+        `Non-LF line ending: ${file}`
+    );
+
+    assert.ok(
+        content.endsWith("\n"),
+        `Missing final newline: ${file}`
+    );
+
+    console.log(`PASS: LF - ${file}`);
+}
+
+console.log("PASS: All 18 C01 TypeScript files use LF");
+NODE
+
+    printf '\n=== 7. Mandatory quality gates ===\n'
+
+    npm run quality:check
+
+    printf '\n=== 8. Component test discovery ===\n'
+
+    DISCOVERY_OUTPUT=$(
+        npx --no-install playwright test \
+            frameworkTests/execution/parameters \
+            --project=chromium \
+            --list \
+            --reporter=list
+    )
+
+    printf '%s\n' "$DISCOVERY_OUTPUT"
+
+    printf '%s\n' "$DISCOVERY_OUTPUT" |
+        grep -F 'Total: 94 tests in 6 files'
+
+    printf '\n=== 9. Component test execution ===\n'
+
+    npx --no-install playwright test \
+        frameworkTests/execution/parameters \
+        --project=chromium \
+        --reporter=list
+
+    printf '\n=== 10. Three-browser foundation regression ===\n'
+
+    npm run test:foundation
+
+    printf '\n=== 11. Final repository integrity ===\n'
+
+    git diff --check
+    git diff --cached --check
+
+    git status --short --branch
+
+    test -z "$(git status --porcelain)"
+
+    printf '\n=== WINDOWS VERIFICATION COMMAND COMPLETED ===\n'
+    printf 'Implementation inventory: 12 files\n'
+    printf 'Component verification inventory: 6 files\n'
+    printf 'File-length compliance: 18/18\n'
+    printf 'Source LF compliance: 18/18\n'
+    printf 'Mandatory quality gates: 4/4 passed\n'
+    printf 'Component discovery: 94 tests in 6 files\n'
+    printf 'Component and foundation test commands: successful\n'
+    printf 'Repository working tree: clean\n'
+    printf 'Review actual test totals before final acceptance.\n'
+)
+
+============================================================
+EXPECTED VERIFICATION RESULTS
+============================================================
+
+Repository branch: feature/phase-02-execution
+Repository synchronization: PASS
+
+Node.js: 24.22.1
+npm: 11.19.1
+Playwright: 1.62.1
+TypeScript: 5.9.3
+
+Implementation files: 12
+Component test files: 6
+Total new TypeScript files: 18
+
+Mandatory file-length compliance: 18/18
+LF line-ending compliance: 18/18
+
+TypeScript type checking: PASS
+ESLint: PASS
+Prettier: PASS
+Dependency Cruiser: PASS
+
+Component tests discovered: 94
+Component tests passed: 94
+
+Chromium foundation regression: 3/3
+Firefox foundation regression: 3/3
+WebKit foundation regression: 3/3
+
+Total successful test executions: 103/103
+Failed tests: 0
+Skipped tests: 0
+
+Repository working tree: clean
+
+============================================================
+VERIFICATION BOUNDARIES
+============================================================
+
+- This verifies the permanent C01 implementation on Windows.
+- Component tests are browser-independent.
+- Foundation regression verifies all three native browsers.
+- No dependency installation or dependency changes are required
+  when the approved baseline is already installed.
+- No framework source changes shall be committed from Windows.
+- This verification does not constitute complete Phase 2 acceptance.
+- Integrated Phase 2 verification remains within C04.
+- Jenkins execution verification remains within Phase 7.
+
+============================================================
+WINDOWS VERIFICATION OUTPUT
+============================================================
+
+Replace this instruction document with the complete Windows
+terminal output after verification, using the established
+terminal_output.txt communication process.
+
+Include the actual test totals and any errors or warnings.
+
+============================================================

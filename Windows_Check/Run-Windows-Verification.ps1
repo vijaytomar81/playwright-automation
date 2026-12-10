@@ -1,0 +1,227 @@
+[CmdletBinding()]
+param(
+    [switch]$SkipInstall,
+    [switch]$InstallBrowsers
+)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$repositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$verificationRoot = Join-Path $PSScriptRoot "verification"
+$runName = Get-Date -Format "yyyyMMdd_HHmmss_fff"
+$runDirectory = Join-Path $verificationRoot $runName
+$npmLogDirectory = Join-Path $runDirectory "npm-logs"
+$archivePath = Join-Path $verificationRoot "windows-check-$runName.zip"
+
+New-Item -ItemType Directory -Path $npmLogDirectory -Force | Out-Null
+
+$script:results = New-Object "System.Collections.Generic.List[string]"
+$script:failures = New-Object "System.Collections.Generic.List[string]"
+$script:transcriptPath = Join-Path $runDirectory "verification-transcript.log"
+$script:transcriptStarted = $false
+
+function Add-Result {
+    param(
+        [string]$Name,
+        [int]$ExitCode,
+        [string]$LogPath
+    )
+
+    $status = if ($ExitCode -eq 0) { "PASS" } else { "FAIL" }
+    $entry = "$status | $Name | exit=$ExitCode | log=$LogPath"
+    $script:results.Add($entry)
+    if ($ExitCode -ne 0) {
+        $script:failures.Add($Name)
+    }
+    Write-Host $entry
+}
+
+function Invoke-LoggedCommand {
+    param(
+        [string]$Name,
+        [string]$FilePath,
+        [string[]]$Arguments
+    )
+
+    $logPath = Join-Path $runDirectory "$Name.log"
+    Write-Host "Running $Name ..."
+    $previousErrorActionPreference = $ErrorActionPreference
+
+    try {
+        # Windows PowerShell 5.1 surfaces native stderr as ErrorRecords.
+        # Keep those records in the log and use the process exit code instead.
+        $ErrorActionPreference = "Continue"
+        & $FilePath @Arguments *> $logPath
+        $exitCode = $LASTEXITCODE
+        if ($null -eq $exitCode) {
+            $exitCode = 0
+        }
+    }
+    catch {
+        $_ | Out-String | Set-Content -Path $logPath -Encoding UTF8
+        $exitCode = 1
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+
+    Add-Result -Name $Name -ExitCode $exitCode -LogPath $logPath
+    return ($exitCode -eq 0)
+}
+
+function Write-VerificationSummary {
+    param([string]$ArchivePath)
+
+    $summaryPath = Join-Path $runDirectory "summary.txt"
+    $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
+    @(
+        "Windows Phase 2 verification: $overall"
+        "Started: $runName"
+        "Repository: $repositoryRoot"
+        "Archive: $ArchivePath"
+        ""
+        $script:results.ToArray()
+    ) | Set-Content -Path $summaryPath -Encoding UTF8
+}
+
+Push-Location $repositoryRoot
+$previousBrowser = $env:BROWSER
+$previousNpmLogsDir = $env:npm_config_logs_dir
+
+try {
+    Start-Transcript -Path $script:transcriptPath -Force | Out-Null
+    $script:transcriptStarted = $true
+
+    if ($env:OS -ne "Windows_NT") {
+        throw "Run this verification script from Windows PowerShell or PowerShell 7."
+    }
+
+    $manifest = Get-Content -Path "package.json" -Raw | ConvertFrom-Json
+    $expectedNode = "v$($manifest.engines.node)"
+    $expectedNpm = ($manifest.packageManager -split "@")[-1]
+    $environmentLog = Join-Path $runDirectory "00_environment.log"
+
+    try {
+        $nodeOutput = & node.exe --version 2>&1
+        $nodeExitCode = $LASTEXITCODE
+        $npmOutput = & npm.cmd --version 2>&1
+        $npmExitCode = $LASTEXITCODE
+    }
+    catch {
+        $_ | Out-String | Set-Content -Path $environmentLog -Encoding UTF8
+        throw
+    }
+
+    $nodeVersion = (@($nodeOutput) -join " ").Trim()
+    $npmVersion = (@($npmOutput) -join " ").Trim()
+    @(
+        "OS: $env:OS"
+        "PowerShell: $($PSVersionTable.PSVersion)"
+        "Node.js: $nodeVersion (expected $expectedNode)"
+        "npm: $npmVersion (expected $expectedNpm)"
+    ) | Set-Content -Path $environmentLog -Encoding UTF8
+
+    $environmentExitCode = 0
+    if ($nodeExitCode -ne 0 -or $nodeVersion -ne $expectedNode) {
+        $environmentExitCode = 1
+    }
+    if ($npmExitCode -ne 0 -or $npmVersion -ne $expectedNpm) {
+        $environmentExitCode = 1
+    }
+    Add-Result -Name "00_environment" -ExitCode $environmentExitCode -LogPath $environmentLog
+
+    if ($environmentExitCode -ne 0) {
+        throw "Node.js or npm does not match the repository's pinned runtime. See the environment log."
+    }
+
+    $env:npm_config_logs_dir = $npmLogDirectory
+    $prerequisitesPassed = $true
+
+    if ($SkipInstall) {
+        if (-not (Test-Path (Join-Path $repositoryRoot "node_modules"))) {
+            Add-Result -Name "01_dependencies_present" -ExitCode 1 -LogPath $environmentLog
+            $prerequisitesPassed = $false
+        }
+        else {
+            Add-Result -Name "01_dependencies_present" -ExitCode 0 -LogPath $environmentLog
+        }
+    }
+    else {
+        $prerequisitesPassed = Invoke-LoggedCommand `
+            -Name "01_npm_ci" `
+            -FilePath "npm.cmd" `
+            -Arguments @("ci")
+    }
+
+    if ($prerequisitesPassed -and $InstallBrowsers) {
+        $prerequisitesPassed = Invoke-LoggedCommand `
+            -Name "02_playwright_browser_install" `
+            -FilePath "npx.cmd" `
+            -Arguments @("playwright", "install", "chromium", "firefox", "webkit")
+    }
+
+    if (-not $prerequisitesPassed) {
+        throw "A prerequisite failed; remaining checks were skipped. See the recorded logs."
+    }
+
+    Invoke-LoggedCommand -Name "03_quality_check" -FilePath "npm.cmd" `
+        -Arguments @("run", "quality:check") | Out-Null
+
+    $env:BROWSER = "chromium"
+    Invoke-LoggedCommand -Name "04_framework_discovery" -FilePath "npm.cmd" `
+        -Arguments @("run", "test:framework:list") | Out-Null
+
+    foreach ($browser in @("chromium", "firefox", "webkit")) {
+        $env:BROWSER = $browser
+        Invoke-LoggedCommand -Name "framework_$browser" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework") | Out-Null
+    }
+}
+catch {
+    $errorLog = Join-Path $runDirectory "verification-error.log"
+    $_ | Out-String | Set-Content -Path $errorLog -Encoding UTF8
+    $script:failures.Add("verification setup or prerequisite")
+    Write-Host "Verification stopped: $($_.Exception.Message)"
+    Write-Host "Details: $errorLog"
+}
+finally {
+    if ($null -eq $previousBrowser) {
+        Remove-Item Env:BROWSER -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:BROWSER = $previousBrowser
+    }
+
+    if ($null -eq $previousNpmLogsDir) {
+        Remove-Item Env:npm_config_logs_dir -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:npm_config_logs_dir = $previousNpmLogsDir
+    }
+
+    Write-VerificationSummary -ArchivePath $archivePath
+
+    if ($script:transcriptStarted) {
+        Stop-Transcript | Out-Null
+    }
+    Pop-Location
+}
+
+Write-Host "Verification logs: $runDirectory"
+try {
+    Compress-Archive -Path $runDirectory -DestinationPath $archivePath `
+        -CompressionLevel Optimal -Force -ErrorAction Stop
+    Write-Host "Verification ZIP: $archivePath"
+}
+catch {
+    $archiveErrorLog = Join-Path $runDirectory "archive-error.log"
+    $_ | Out-String | Set-Content -Path $archiveErrorLog -Encoding UTF8
+    Add-Result -Name "verification_archive" -ExitCode 1 -LogPath $archiveErrorLog
+    Write-VerificationSummary -ArchivePath $archivePath
+}
+
+if ($script:failures.Count -gt 0) {
+    exit 1
+}
+exit 0

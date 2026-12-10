@@ -14,15 +14,17 @@
     "test": "playwright test",
     "test:list": "playwright test --list --reporter=list",
     "test:headed": "playwright test --headed",
-    "test:foundation": "playwright test frameworkTests/foundation/playwright.spec.ts",
+    "test:foundation": "playwright test --config=playwright.framework.config.ts frameworkTests/foundation/",
     "report:show": "playwright show-report",
     "browser:install": "playwright install",
     "lint": "eslint \"**/*.ts\" --max-warnings=0",
     "lint:fix": "eslint \"**/*.ts\" --fix",
     "format": "prettier --write \"**/*.{ts,mjs,cjs}\"",
     "format:check": "prettier --check \"**/*.{ts,mjs,cjs}\"",
-    "deps:check": "depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests",
-    "quality:check": "npm run typecheck && npm run lint && npm run format:check && npm run deps:check"
+    "deps:check": "depcruise --config .dependency-cruiser.cjs --output-type err playwright.config.ts playwright.framework.config.ts configLayer frameworkLayer dataLayer automationLayer reportingLayer apiIntegration frameworkTests",
+    "quality:check": "npm run typecheck && npm run lint && npm run format:check && npm run deps:check",
+    "test:framework": "playwright test --config=playwright.framework.config.ts",
+    "test:framework:list": "playwright test --config=playwright.framework.config.ts --list --reporter=list"
   },
   "dependencies": {
     "dotenv": "17.2.3",
