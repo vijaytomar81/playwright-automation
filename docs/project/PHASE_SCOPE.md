@@ -88,3 +88,6 @@ security and regression checks, and prepare the v1.0.0 delivery and acceptance.
 For detailed requirements and decisions, see the
 [Delivery Plan](DELIVERY_PLAN.md), [Requirements](REQUIREMENTS.md),
 [Architecture](ARCHITECTURE.md), and [Decision Log](DECISION_LOG.md).
+
+For the planned work sequence and completion gates, see the
+[Phase-wise Delivery Plan](PHASE_DELIVERY_PLAN.md).

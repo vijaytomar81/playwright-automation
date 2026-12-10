@@ -13,7 +13,9 @@
 
 For an easier phase-by-phase summary, see the
 [Phase Scope Overview](PHASE_SCOPE.md). This delivery plan retains the detailed
-milestones, dependencies, and acceptance criteria.
+milestones, dependencies, and acceptance criteria. The separate
+[Phase-wise Delivery Plan](PHASE_DELIVERY_PLAN.md) summarizes the planned work
+sequence and completion gates for each phase.
 
 ## Phase 1 delivery batches
 

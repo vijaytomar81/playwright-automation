@@ -459,6 +459,7 @@ quality gates and future-phase delivery boundaries remain unchanged.
 - [Architecture](docs/project/ARCHITECTURE.md)
 - [Decision log](docs/project/DECISION_LOG.md)
 - [Phase scope overview](docs/project/PHASE_SCOPE.md)
+- [Phase-wise delivery plan](docs/project/PHASE_DELIVERY_PLAN.md)
 - [Delivery plan](docs/project/DELIVERY_PLAN.md)
 - [Change tracker](docs/project/CHANGE_TRACKER.md)
 - [Verification report](docs/project/VERIFICATION_REPORT.md)
