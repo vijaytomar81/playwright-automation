@@ -1518,3 +1518,41 @@ that all execution preparation requirements have been satisfied.
 Existing unrelated requirements remain unchanged.
 
 Implementation and verification remain pending.
+
+## AD111 - Generic configuration requirements
+
+- Support zero or more hierarchy levels with configurable names, order,
+  required flags, nested canonical relationships and applicable value groups.
+- Derive parameter names, scope, metadata, identity and discovery paths from
+  the configuration rather than fixed domain-specific fields.
+- Preserve approved parameter precedence, validation, optional filtering,
+  browser resolution and native execution semantics.
+- Configure automation and framework discovery roots, approach directories
+  and native test matching centrally.
+- Configure report root, run identity level selection and applicable artifact
+  destinations centrally; validate conflicting or invalid references.
+- Preserve existing consumer configuration behavior by default.
+- Support changing hierarchy depth, names, order and required flags without
+  changing framework source; corresponding consumer assets may be relocated.
+- Test data discovery and schema discovery shall be configuration-driven in
+  their approved future implementation phases, not implemented speculatively
+  in Phase 2.
+- Verify neutral consumer configurations, including reordered, removed,
+  additional, renamed, single-level and zero-level hierarchies, and changed
+  discovery and reporting paths, using unchanged framework source.
+
+### Optional VS Code companion integration
+
+Provide a separate optional graphical configuration view alongside the
+native Playwright view. Derive hierarchy selectors and dependent choices,
+browser, environment and approach options from existing configuration.
+Hide hierarchy controls when no hierarchy is configured. Retain native
+Playwright discovery, Run and Debug, approved browser precedence and one
+resolved browser per logical test. Do not multiply tests through projects.
+
+The generic framework shall work unchanged with or without the companion.
+CLI and Jenkins shall not depend on it. Local selections shall not cause
+unintended tracked Git changes. Integration feasibility must be verified
+before companion implementation; a core change requires separate approval.
+
+AD111 implementation and companion integration verification are pending.

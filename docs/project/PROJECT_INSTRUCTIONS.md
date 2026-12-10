@@ -715,3 +715,31 @@ using supported native capabilities.
 
 Retain all approved engineering principles
 EP-01 through EP-15.
+
+## AD111 - Generic framework independence
+
+The reusable framework shall be organization- and domain-independent.
+Consumer organizations shall configure supported hierarchy levels,
+values, discovery locations and reporting destinations without modifying
+reusable framework source. Allianz is a consumer, not a framework dependency.
+
+Configuration shall be authoritative. Support zero or more ordered hierarchy
+levels, including adding, removing, renaming and reordering levels.
+Consumers remain responsible for moving their corresponding automation assets.
+Installed software and pinned package versions remain prerequisites.
+Apply this principle to future data, schema and reporting implementations
+within their approved phase boundaries.
+
+The optional VS Code companion extension shall adapt to the verified generic
+framework, not require changes to it. No IDE-specific core code, dependencies,
+configuration files or execution contract changes are permitted. Escalate any
+integration blocker requiring a core change for owner approval.
+
+### Evidence cleanup clarification
+
+The owner-approved final verification record supersedes earlier mandatory
+archive instructions. Retain temporary evidence until applicable formal
+verification is recorded, then clean projectReview and generated reporting
+artifacts before implementation commits and pushes. No external archive is
+required. Do not remove existing historical archives. At implementation
+completion projectReview shall be empty. Preserve tracked source and records.

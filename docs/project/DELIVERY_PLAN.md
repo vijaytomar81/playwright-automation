@@ -1421,3 +1421,30 @@ verification before Phase 2 closure.
 
 Phase 4 shall include framework error details in the final
 Excel reporting implementation.
+
+## AD111 - Generic framework and independent VS Code integration
+
+Complete generic framework changes before remaining Phase 2 Windows acceptance.
+Continue on feature/phase-02-execution. Prior Mac acceptance remains historical
+verification of the previous baseline, not acceptance of AD111.
+
+1. Update and commit affected authoritative documentation.
+2. Synchronize the committed repository baseline for implementation.
+3. Implement generic hierarchy, parameter, context and metadata processing.
+4. Implement configurable native discovery and reporting paths and identity.
+5. Add neutral configuration and invalid-configuration regression tests.
+6. Perform consolidated Mac framework acceptance and record results.
+7. Clean temporary review and generated reporting artifacts, then commit and
+   push the verified generic framework baseline.
+8. Verify VS Code integration through existing framework interfaces.
+9. Implement the independent optional companion only after successful
+   compatibility verification; verify native Run and Debug and confirm no
+   generic framework source changes. Escalate integration blockers for approval.
+10. Complete applicable Windows acceptance and Phase 2 formal closure,
+    documentation, cleanup, merge and v0.2.0 release.
+
+Do not repeat completed activities without justification. Preserve Phase 3
+through Phase 8 boundaries. No new framework dependencies or replacement runner.
+The companion is not a framework prerequisite. Record formal verification
+before cleanup; no external archive is required under the approved cleanup
+policy. Keep projectReview empty at implementation completion.

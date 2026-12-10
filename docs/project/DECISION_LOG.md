@@ -2411,3 +2411,43 @@ All unrelated approved requirements remain unchanged.
 
 **Implementation status:** Pending.
 **Verification status:** Pending.
+
+### AD111 - Generic configuration-driven framework and independent IDE integration
+
+**Status:** Approved direction; implementation pending.
+**Date:** 2026-12-10
+**Phase:** Phase 2 - Execution Layer
+
+**Decision**
+
+Make the reusable framework domain-independent and hierarchy-agnostic.
+Consumer configuration shall define zero or more ordered hierarchy levels,
+nested relationships, required flags and groups. Discovery roots, approach
+paths, test matching, report identity and artifact destinations shall be
+centrally configurable. No separately maintained combination registry.
+Allianz remains the initial consumer configuration. Preserve existing native
+execution contracts and approved software prerequisites. Future data and
+schema discovery shall follow the same principle within their approved phases.
+
+**IDE integration**
+
+Approve the direction of an optional generic VS Code companion extension
+with dynamic hierarchy, browser, environment and approach selectors alongside
+the official Playwright view. First verify the existing playwright.env
+integration. The companion must adapt to the independently verified generic
+framework without requiring changes to core source, dependencies, configuration
+contracts or execution semantics. Retain native Run and Debug and avoid test
+multiplication. Exact integration and persistence design remain pending
+verification. Escalate any required core change or scope change for approval.
+
+**Supersession and acceptance**
+
+Supersede fixed hierarchy assumptions in earlier decisions, not unrelated
+native execution requirements. Verify multiple neutral configurations with
+unchanged reusable source, including no hierarchy. Previous AD109 and AD110
+implementation and Mac acceptance are recorded in VERIFICATION_REPORT.md;
+Windows acceptance remains pending. Earlier mandatory evidence archiving is
+superseded by the owner's approved formal-record-and-cleanup policy.
+
+**Implementation status:** Pending.
+**Verification status:** Pending.

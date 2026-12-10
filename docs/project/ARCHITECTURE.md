@@ -3071,3 +3071,52 @@ framework validation.
 
 This section supersedes earlier conflicting inventory architecture.
 Implementation and verification remain pending.
+
+## AD111 - Configuration-driven, hierarchy-agnostic architecture
+
+The configuration layer owns the ordered hierarchy level definitions and
+nested canonical hierarchy tree. Derive combinations internally; do not
+maintain a separate combination registry. Groups reference configured levels
+and canonical values. A zero-level configuration requires no hierarchy path.
+
+The parameter resolver derives hierarchy inputs from configured levels.
+Runtime context, metadata, logical identity and discovery consume the same
+ordered canonical scope. Validate malformed trees, duplicate or conflicting
+names, invalid groups and unsafe path segments. Retain native identity fallback
+and native Playwright ownership of discovery, scheduling and execution.
+
+The canonical directory convention becomes the configured automation root,
+followed by canonical values in configured level order, then the configured
+approach directory. Native matching uses configured discovery patterns.
+Independent framework discovery remains isolated.
+
+Add discovery.config.ts and reporting.config.ts under configLayer/execution.
+Discovery configuration owns roots, approach directories and test matching.
+Reporting configuration owns report root, ordered run identity levels and
+fallback levels, unspecified-value label and artifact destinations. Preserve
+current default consumer run naming and native artifact contracts. Validate
+invalid level references and unsafe or conflicting destinations. Future Allure
+and evidence reporting remain Phase 4 responsibilities. Test data and schema
+configuration remain within their respective approved future phases.
+
+### Independent VS Code integration boundary
+
+The proposed companion is an optional independently maintained VS Code
+extension, distributed as a VSIX if feasible. Its view sits alongside the
+native Playwright view. It reads existing authoritative configuration and
+supplies selected parameters through the existing playwright.env interface,
+subject to compatibility verification. No duplicated configuration or domain
+rules, custom runner, official extension modification or core dependency is
+permitted. Preserve the single native execution project and existing browser
+precedence. Verify selection persistence, refresh, actual runtime browser,
+Run, Debug, repeated changes and native reporting before implementation.
+
+The verified AD111 framework baseline must remain unchanged during companion
+implementation. Any integration requirement for a core change is a blocker
+requiring owner approval. Exact companion packaging and persistence mechanisms
+remain to be established.
+
+This section supersedes fixed hierarchy names, depth and directory conventions
+in earlier architecture, including AD109, only where they conflict. AD109
+and AD110 were implemented and passed Mac acceptance on the previous baseline;
+see VERIFICATION_REPORT.md. AD111 remains pending.
