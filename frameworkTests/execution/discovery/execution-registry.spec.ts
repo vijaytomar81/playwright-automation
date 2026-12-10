@@ -145,6 +145,7 @@ test.describe("Hierarchy-derived directory validation", () => {
     ]) {
         test(`Rejects invalid hierarchy segment: ${JSON.stringify(segment)}`, () => {
             const scope: ResolvedHierarchyScope = {
+                levels: ["business", "brand", "product", "channel"],
                 parameters: {},
                 combinations: [{ ...combination, channel: segment }]
             };
@@ -159,6 +160,7 @@ test.describe("Hierarchy-derived directory validation", () => {
 
     test("Rejects duplicate hierarchy directories", () => {
         const scope: ResolvedHierarchyScope = {
+            levels: ["business", "brand", "product", "channel"],
             parameters: {},
             combinations: [combination, combination]
         };
@@ -172,6 +174,7 @@ test.describe("Hierarchy-derived directory validation", () => {
 
     test("Rejects case-insensitive hierarchy directory collisions", () => {
         const scope: ResolvedHierarchyScope = {
+            levels: ["business", "brand", "product", "channel"],
             parameters: {},
             combinations: [combination, { ...combination, channel: "dj" }]
         };

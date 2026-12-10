@@ -23,7 +23,7 @@ import { FrameworkError } from "@framework/execution/errors/framework-error";
 
 function createVerificationContext() {
     return createRunContext({
-        operationScope: "business",
+        operationScope: "automation",
         projectRoot: path.resolve("verification-project"),
         inputs: {
             explicit: {
@@ -61,7 +61,7 @@ test.describe("Run context serialization", () => {
 
         const restored = deserializeRunContext(serializeRunContext(context));
         expect(restored).toEqual(context);
-        expect(restored.operationScope).toBe("business");
+        expect(restored.operationScope).toBe("automation");
         expect(restored).not.toBe(context);
     });
 

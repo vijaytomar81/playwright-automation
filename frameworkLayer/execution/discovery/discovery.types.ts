@@ -1,16 +1,14 @@
 import type { BrowserName, TestApproach } from "@config/execution/execution.types";
 
-import type { HierarchyCombination } from "../parameters/parameter.types";
-
 /**
- * Optional metadata supplied by a business test implementation.
+ * Optional metadata supplied by a consumer test implementation.
  *
  * TestCaseId is optional for spec-driven tests and mandatory
  * for data-driven tests.
  *
  * Hierarchy ownership is resolved through the execution registry.
  */
-export interface BusinessTestMetadata {
+export interface TestMetadata {
     readonly testCaseId?: string;
     readonly browser?: BrowserName;
 }
@@ -18,13 +16,14 @@ export interface BusinessTestMetadata {
 /**
  * Business test identity with native Playwright correlation.
  *
- * When TestCaseId is available, the business hierarchy and
- * TestCaseId define the logical business identity.
+ * When TestCaseId is available, configured hierarchy levels and
+ * TestCaseId define the logical test identity.
  *
  * Otherwise, native Playwright identity provides internal
  * identification without generating an artificial TestCaseId.
  */
-export interface LogicalTestIdentity extends HierarchyCombination {
+export interface LogicalTestIdentity {
+    readonly [level: string]: string | undefined;
     readonly testCaseId?: string;
     readonly nativeTestId: string;
 }

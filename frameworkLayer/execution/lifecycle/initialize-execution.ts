@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 
 import { FrameworkError } from "../errors/framework-error";
+import { hierarchyConfig } from "@config/execution/hierarchy.config";
 
 import type { OperationScope } from "@config/execution/execution.types";
 
@@ -52,13 +53,14 @@ export interface ExecutionInitializationOptions {
  * of the parameter resolution layer.
  */
 export function collectEnvironmentParameters(
-    environment: NodeJS.ProcessEnv
+    environment: NodeJS.ProcessEnv,
+    hierarchy = hierarchyConfig
 ): RawExecutionParameters {
+    const hierarchyValues = Object.fromEntries(
+        hierarchy.levels.map(({ name }) => [name, environment[name.toUpperCase()]])
+    );
     return Object.freeze({
-        business: environment.BUSINESS,
-        brand: environment.BRAND,
-        product: environment.PRODUCT,
-        channel: environment.CHANNEL,
+        ...hierarchyValues,
         environment: environment.ENVIRONMENT,
         browser: environment.BROWSER,
         mode: environment.EXECUTION_MODE,

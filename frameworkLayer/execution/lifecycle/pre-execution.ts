@@ -43,9 +43,15 @@ function prepareReportsRoot(projectRoot: string, reportsRoot: string): void {
 
     const physicalReportsRoot = realpathSync(reportsRoot);
 
-    const expectedReportsRoot = path.join(physicalProjectRoot, path.basename(reportsRoot));
+    const relativeReportsRoot = path.relative(path.resolve(projectRoot), path.resolve(reportsRoot));
+    const expectedReportsRoot = path.resolve(physicalProjectRoot, relativeReportsRoot);
 
-    if (physicalReportsRoot !== expectedReportsRoot) {
+    if (
+        relativeReportsRoot === ".." ||
+        relativeReportsRoot.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(relativeReportsRoot) ||
+        physicalReportsRoot !== expectedReportsRoot
+    ) {
         throw new FrameworkError({
             category: "initialization",
             code: "UNSAFE_REPORTS_ROOT_LOCATION",

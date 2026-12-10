@@ -191,12 +191,10 @@ test.describe("Consolidated parameter resolution", () => {
         expect(result.mode.value).toBe("execution");
     });
 
-    test("rejects missing mandatory hierarchy parameters", () => {
-        expect(() =>
-            resolve({
-                environment: "UAT"
-            })
-        ).toThrow(/Mandatory hierarchy parameter 'business'/);
+    test("allows all configured hierarchy combinations when hierarchy inputs are omitted", () => {
+        const result = resolve({ environment: "UAT" });
+        expect(result.hierarchy.parameters).toEqual({});
+        expect(result.hierarchy.combinations).toHaveLength(20);
     });
 
     test("rejects missing mandatory environment", () => {
@@ -347,8 +345,6 @@ test.describe("Consolidated parameter resolution", () => {
 
     test("preserves authoritative execution configuration", () => {
         expect(Object.isFrozen(executionConfig)).toBe(true);
-
-        expect(Object.isFrozen(executionConfig.mandatoryHierarchyParameters)).toBe(true);
 
         expect(Object.isFrozen(executionConfig.hierarchyDefaults)).toBe(true);
     });

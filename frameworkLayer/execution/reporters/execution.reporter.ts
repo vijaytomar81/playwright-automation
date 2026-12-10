@@ -1,6 +1,7 @@
 import path from "node:path";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { discoveryConfig } from "@config/execution/discovery.config";
 
 import type { FullConfig, FullResult, Reporter, Suite } from "@playwright/test/reporter";
 
@@ -53,7 +54,7 @@ export default class ExecutionReporter implements Reporter {
             const configuration = requireConfigurationContext();
             const parameters = configuration.resolvedParameters;
             const discoveryOnly = parameters.mode.value === "discovery";
-            const businessOperation = configuration.operationScope === "business";
+            const automationOperation = configuration.operationScope === "automation";
 
             if (discoveryOnly) {
                 return;
@@ -73,7 +74,7 @@ export default class ExecutionReporter implements Reporter {
             this.validateNativeOutputDirectory(config, projectRoot);
 
             const requirements = resolveOperationRequirements(
-                businessOperation,
+                automationOperation,
                 parameters.mode.value
             );
 
@@ -91,8 +92,13 @@ export default class ExecutionReporter implements Reporter {
 
             const nativeTests = suite.allTests();
 
-            const directories = businessOperation
-                ? resolveDiscoveryDirectories(parameters.hierarchy, parameters.approach.value)
+            const directories = automationOperation
+                ? resolveDiscoveryDirectories(
+                      parameters.hierarchy,
+                      parameters.approach.value,
+                      "",
+                      discoveryConfig.approachDirectories[parameters.approach.value]
+                  )
                 : [];
 
             validateNativeTests({
@@ -140,7 +146,7 @@ export default class ExecutionReporter implements Reporter {
     private validateNativeOutputDirectory(config: FullConfig, projectRoot: string): void {
         const expectedOutputDirectory = path.resolve(
             projectRoot,
-            playwrightSettings.reporting.artifacts
+            reportingConfig.destinations.artifacts
         );
 
         for (const project of config.projects) {

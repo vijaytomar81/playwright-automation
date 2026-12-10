@@ -3,6 +3,7 @@ import path from "node:path";
 import type { TestCase } from "@playwright/test/reporter";
 
 import type { OperationScope } from "@config/execution/execution.types";
+import { discoveryConfig } from "@config/execution/discovery.config";
 
 import { FrameworkError } from "../errors/framework-error";
 
@@ -51,11 +52,11 @@ export function normalizeTestSourceFile(projectRoot: string, sourceFile: string)
  * Identify the operation scope owning a native test source.
  */
 export function classifyTestSource(relativeFile: string): OperationScope {
-    if (relativeFile.startsWith("automationLayer/")) {
-        return "business";
+    if (discoveryConfig.automationRoots.some((root) => relativeFile.startsWith(`${root}/`))) {
+        return "automation";
     }
 
-    if (relativeFile.startsWith("frameworkTests/")) {
+    if (discoveryConfig.frameworkRoots.some((root) => relativeFile.startsWith(`${root}/`))) {
         return "framework";
     }
 
@@ -68,7 +69,7 @@ export function classifyTestSource(relativeFile: string): OperationScope {
 }
 
 /**
- * Validate business metadata and native browser registration.
+ * Validate configured hierarchy metadata and native browser registration.
  */
 function validateBusinessTest(
     test: TestCase,
@@ -76,10 +77,13 @@ function validateBusinessTest(
     directories: readonly DiscoveryDirectory[],
     inputs: ExecutionParameterInputs
 ): string {
-    const directory = findDiscoveryDirectory(
-        relativeFile.slice("automationLayer/".length),
-        directories
+    const root = discoveryConfig.automationRoots.find((candidate) =>
+        relativeFile.startsWith(`${candidate}/`)
     );
+    const directory =
+        root === undefined
+            ? undefined
+            : findDiscoveryDirectory(relativeFile.slice(root.length + 1), directories);
 
     if (directory === undefined) {
         throw new FrameworkError({
@@ -103,7 +107,7 @@ function validateBusinessTest(
         throw new FrameworkError({
             category: "discovery",
             code: "REGISTERED_BROWSER_MISMATCH",
-            message: "Native browser registration does not match the resolved business browser.",
+            message: "Native browser registration does not match the resolved test browser.",
             details: {
                 nativeTestId: test.id,
                 sourceFile: relativeFile,

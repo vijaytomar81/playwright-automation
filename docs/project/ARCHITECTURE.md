@@ -155,16 +155,16 @@ security remediation.
 Playwright remains responsible for automatic failure
 screenshot capture.
 
-The root playwright.config.ts defines screenshot mode
-as only-on-failure with fullPage enabled.
+`configLayer/playwright.config.ts` defines screenshot
+mode as only-on-failure with fullPage enabled, video
+and trace retention on failure, alongside the other
+Playwright execution policies.
 
 No custom screenshot fixture, utility or reporter is
 introduced for this capability.
 
 Screenshots are retained as native Playwright test
 attachments and referenced in the native JSON report.
-
-Video remains disabled by default.
 
 Trace mode remains retain-on-failure.
 
@@ -3077,7 +3077,9 @@ Implementation and verification remain pending.
 The configuration layer owns the ordered hierarchy level definitions and
 nested canonical hierarchy tree. Derive combinations internally; do not
 maintain a separate combination registry. Groups reference configured levels
-and canonical values. A zero-level configuration requires no hierarchy path.
+and canonical values. A single-level hierarchy stores its canonical values in
+the tree root array; a zero-level configuration uses an empty tree and requires
+no hierarchy path.
 
 The parameter resolver derives hierarchy inputs from configured levels.
 Runtime context, metadata, logical identity and discovery consume the same
@@ -3092,10 +3094,11 @@ Independent framework discovery remains isolated.
 
 Add discovery.config.ts and reporting.config.ts under configLayer/execution.
 Discovery configuration owns roots, approach directories and test matching.
-Reporting configuration owns report root, ordered run identity levels and
-fallback levels, unspecified-value label and artifact destinations. Preserve
-current default consumer run naming and native artifact contracts. Validate
-invalid level references and unsafe or conflicting destinations. Future Allure
+Hierarchy level definitions own ordered run identity inclusion, fallback
+roles and omitted-value labels, so renaming or changing levels does not require
+edits in another configuration file. Reporting configuration owns the report
+root, generic unspecified identity label and artifact destinations. Validate
+invalid roles, unsafe placeholders and conflicting destinations. Future Allure
 and evidence reporting remain Phase 4 responsibilities. Test data and schema
 configuration remain within their respective approved future phases.
 
@@ -3119,4 +3122,6 @@ remain to be established.
 This section supersedes fixed hierarchy names, depth and directory conventions
 in earlier architecture, including AD109, only where they conflict. AD109
 and AD110 were implemented and passed Mac acceptance on the previous baseline;
-see VERIFICATION_REPORT.md. AD111 remains pending.
+see VERIFICATION_REPORT.md. AD111 framework implementation and Mac verification
+are complete on the current working tree. Windows acceptance and optional IDE
+integration verification remain pending.

@@ -69,13 +69,10 @@ export type ResolvedHierarchyParameters = Readonly<
 >;
 
 /**
- * Canonical supported business hierarchy combination.
+ * Canonical supported hierarchy combination.
  */
 export interface HierarchyCombination {
-    readonly business: string;
-    readonly brand: string;
-    readonly product: string;
-    readonly channel: string;
+    readonly [level: string]: string;
 }
 
 /**
@@ -85,6 +82,7 @@ export interface HierarchyCombination {
  * remain distinct.
  */
 export interface ResolvedHierarchyScope {
+    readonly levels: readonly string[];
     readonly parameters: ResolvedHierarchyParameters;
     readonly combinations: readonly HierarchyCombination[];
 }

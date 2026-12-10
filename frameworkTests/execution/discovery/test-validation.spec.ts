@@ -79,7 +79,7 @@ function frameworkTest(overrides: Partial<NativeTestFields> = {}): TestCase {
 
 function validate(
     tests: readonly TestCase[],
-    operationScope: OperationScope = "business",
+    operationScope: OperationScope = "automation",
     directories: readonly DiscoveryDirectory[] = [directory]
 ): void {
     validateNativeTests({
@@ -130,7 +130,7 @@ test.describe("Native test source classification", () => {
     });
 
     test("Classifies business source files", () => {
-        expect(classifyTestSource(businessFile)).toBe("business");
+        expect(classifyTestSource(businessFile)).toBe("automation");
     });
 
     test("Classifies framework source files", () => {
@@ -295,7 +295,7 @@ test.describe("Direct native test validation", () => {
                 nativeTest({
                     annotations: [
                         {
-                            type: "framework:business-metadata",
+                            type: "framework:test-metadata",
                             description: "{"
                         },
                         createResolvedBrowserAnnotation("chromium")
@@ -333,7 +333,7 @@ test.describe("Direct native test validation", () => {
                         annotations: [createResolvedBrowserAnnotation("chromium")]
                     })
                 ],
-                "business",
+                "automation",
                 [dataDirectory]
             )
         ).toThrow(

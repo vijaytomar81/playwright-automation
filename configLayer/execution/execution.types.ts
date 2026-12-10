@@ -4,20 +4,22 @@ import type { PlaywrightWorkerOptions } from "@playwright/test";
  * Shared configuration values and contracts.
  *
  * Configuration contracts remain independent of runtime
- * resolution, execution context and business implementations.
+ * resolution, execution context and consumer implementations.
  */
 
-/**
- * Authoritative hierarchy parameter names.
- */
-export const HIERARCHY_PARAMETERS = Object.freeze([
-    "business",
-    "brand",
-    "product",
-    "channel"
-] as const);
+/** A configured hierarchy level is also its parameter name. */
+export interface HierarchyLevel {
+    readonly name: string;
+    readonly required: boolean;
+    readonly runIdentity?: "include" | "fallback" | "exclude";
+    readonly runIdentityPlaceholder?: string;
+}
 
-export type HierarchyParameter = (typeof HIERARCHY_PARAMETERS)[number];
+export interface HierarchyTree {
+    readonly [value: string]: HierarchyTree | readonly string[];
+}
+export type HierarchyGroups = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+export type HierarchyParameter = string;
 
 /**
  * Authoritative framework execution modes.
@@ -31,37 +33,30 @@ export type ExecutionMode = (typeof EXECUTION_MODES)[number];
  */
 export type BrowserName = PlaywrightWorkerOptions["browserName"];
 
-/**
- * Configuration-driven business hierarchy.
- */
-export type BusinessHierarchy = Readonly<
-    Record<string, Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>>
->;
-
-/**
- * Named groups containing actual channel values.
- */
-export type ChannelGroups = Readonly<Record<string, readonly string[]>>;
-
-/**
- * Centralized hierarchy configuration.
- */
 export interface HierarchyConfiguration {
-    readonly businesses: BusinessHierarchy;
-    readonly channelGroups: ChannelGroups;
+    readonly levels: readonly HierarchyLevel[];
+    readonly tree: HierarchyTree | readonly string[];
+    readonly groups: HierarchyGroups;
+}
+
+export interface DiscoveryConfiguration {
+    readonly automationRoots: readonly string[];
+    readonly frameworkRoots: readonly string[];
+    readonly approachDirectories: Readonly<Record<TestApproach, string>>;
+    readonly matchingPatterns: readonly string[];
+}
+
+export interface ReportingConfiguration {
+    readonly reportRoot: string;
+    readonly unspecifiedValue: string;
+    readonly destinations: Readonly<Record<string, string>>;
 }
 
 /**
- * Independently configurable mandatory hierarchy parameters.
+ * Optional hierarchy defaults. Defaults do not satisfy
+ * mandatory levels when hierarchy validation is enabled.
  */
-export type MandatoryHierarchyParameters = Readonly<Record<HierarchyParameter, boolean>>;
-
-/**
- * Optional hierarchy defaults.
- *
- * Defaults cannot satisfy mandatory parameter requirements.
- */
-export type HierarchyDefaults = Readonly<Partial<Record<HierarchyParameter, string>>>;
+export type HierarchyDefaults = Readonly<Partial<Record<string, string>>>;
 
 /**
  * Environment-specific configuration.
@@ -109,14 +104,13 @@ export interface BrowserConfiguration {
  * Centralized execution configuration and policies.
  */
 export interface ExecutionConfiguration {
-    readonly mandatoryHierarchyParameters: MandatoryHierarchyParameters;
     readonly hierarchyDefaults: HierarchyDefaults;
     readonly defaultMode: ExecutionMode;
     readonly defaultApproach: TestApproach;
 }
 
 /**
- * Supported business test implementation approaches.
+ * Supported consumer test implementation approaches.
  */
 export const TEST_APPROACHES = Object.freeze(["specDriven", "dataDriven"] as const);
 
@@ -128,6 +122,6 @@ export type TestApproach = (typeof TEST_APPROACHES)[number];
  * Operation scope is determined by the native Playwright
  * configuration entry point, not by execution parameters.
  */
-export const OPERATION_SCOPES = Object.freeze(["business", "framework"] as const);
+export const OPERATION_SCOPES = Object.freeze(["automation", "framework"] as const);
 
 export type OperationScope = (typeof OPERATION_SCOPES)[number];

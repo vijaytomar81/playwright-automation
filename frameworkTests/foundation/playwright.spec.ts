@@ -1,5 +1,6 @@
 import { browserConfig } from "@config/execution/browser.config";
 import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import type { BrowserName } from "@config/execution/execution.types";
 
@@ -17,8 +18,8 @@ for (const browserName of supportedBrowsers) {
         test("Framework configuration and path alias", () => {
             expect(playwrightSettings.execution.workers).toBe(1);
             expect(playwrightSettings.execution.retries).toBe(0);
-            expect(playwrightSettings.reporting.json).toBe("results.json");
-            expect(playwrightSettings.reporting.junit).toBe("results.xml");
+            expect(reportingConfig.destinations.json).toBe("results.json");
+            expect(reportingConfig.destinations.junit).toBe("results.xml");
         });
 
         test("Browser launch and page interaction", async ({ page }) => {

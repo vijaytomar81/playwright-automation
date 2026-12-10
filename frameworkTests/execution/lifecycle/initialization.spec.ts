@@ -1,5 +1,5 @@
 import {
-    businessDiscoveryRequirements,
+    automationDiscoveryRequirements,
     resolveOperationRequirements,
     validateExecutionParameters
 } from "@framework/execution/parameters/parameter-resolver";
@@ -31,7 +31,7 @@ const frameworkRequirements: ParameterResolutionRequirements = Object.freeze({
     environmentRequired: false
 });
 
-const businessRequirements: ParameterResolutionRequirements = Object.freeze({
+const automationRequirements: ParameterResolutionRequirements = Object.freeze({
     hierarchyRequired: true,
     environmentRequired: true
 });
@@ -177,7 +177,7 @@ test.describe("Configuration initialization", () => {
 
     test("Initializes a business execution scope", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment: {
                 BUSINESS: "Allianz",
                 BRAND: "AZO",
@@ -185,7 +185,7 @@ test.describe("Configuration initialization", () => {
                 CHANNEL: "PCW",
                 ENVIRONMENT: "TEST"
             },
-            requirements: businessRequirements
+            requirements: automationRequirements
         });
         expect(context.resolvedParameters.hierarchy.combinations).toHaveLength(4);
         expect(
@@ -242,20 +242,17 @@ test.describe("Configuration initialization", () => {
         expect(readConfigurationContext(environment)).toBeUndefined();
     });
 
-    test("Rejects missing mandatory business parameters", () => {
-        const environment: NodeJS.ProcessEnv = {};
+    test("Allows execution initialization without hierarchy selection", () => {
+        const environment: NodeJS.ProcessEnv = { ENVIRONMENT: "TEST" };
         expect(() =>
             initializeConfiguration({
-                operationScope: "business",
+                operationScope: "automation",
                 environment,
-                requirements: businessRequirements
+                requirements: automationRequirements
             })
-        ).toThrow(
-            expect.objectContaining({
-                code: "MISSING_HIERARCHY_PARAMETER"
-            })
-        );
-        expect(readConfigurationContext(environment)).toBeUndefined();
+        ).not.toThrow();
+        expect(readConfigurationContext(environment)?.resolvedParameters.hierarchy.combinations)
+            .toHaveLength(20);
     });
 
     test("Does not modify the actual process environment", () => {
@@ -331,19 +328,14 @@ test.describe("Strict execution parameter validation", () => {
         );
     });
 
-    test("Enforces operation-specific business requirements", () => {
+    test("Allows omitted hierarchy inputs during execution validation", () => {
         const context = initializeConfiguration({
             operationScope: "framework",
-            environment: {},
+            environment: { ENVIRONMENT: "TEST" },
             requirements: frameworkRequirements
         });
-        expect(() =>
-            validateExecutionParameters(context.requestedParameters, businessRequirements)
-        ).toThrow(
-            expect.objectContaining({
-                code: "MISSING_HIERARCHY_PARAMETER"
-            })
-        );
+        expect(() => validateExecutionParameters(context.requestedParameters, automationRequirements))
+            .not.toThrow();
     });
 
     test("Preserves the original context during validation", () => {
@@ -536,9 +528,9 @@ test.describe("Native business discovery validation", () => {
         const environment: NodeJS.ProcessEnv = {};
 
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment,
-            requirements: businessDiscoveryRequirements
+            requirements: automationDiscoveryRequirements
         });
 
         expect(context.resolvedParameters.hierarchy.parameters).toEqual({});
@@ -550,11 +542,11 @@ test.describe("Native business discovery validation", () => {
 
     test("Supports partial business hierarchy during discovery", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment: {
                 BRAND: "AZO"
             },
-            requirements: businessDiscoveryRequirements
+            requirements: automationDiscoveryRequirements
         });
 
         expect(context.resolvedParameters.hierarchy.combinations).toHaveLength(10);
@@ -565,11 +557,11 @@ test.describe("Native business discovery validation", () => {
     test("Rejects invalid supplied hierarchy during discovery", () => {
         expect(() =>
             initializeConfiguration({
-                operationScope: "business",
+                operationScope: "automation",
                 environment: {
                     BUSINESS: "unsupported-business"
                 },
-                requirements: businessDiscoveryRequirements
+                requirements: automationDiscoveryRequirements
             })
         ).toThrow(
             expect.objectContaining({
@@ -581,12 +573,12 @@ test.describe("Native business discovery validation", () => {
     test("Rejects incompatible hierarchy during discovery", () => {
         expect(() =>
             initializeConfiguration({
-                operationScope: "business",
+                operationScope: "automation",
                 environment: {
                     BUSINESS: "Allianz",
                     BRAND: "AUDI"
                 },
-                requirements: businessDiscoveryRequirements
+                requirements: automationDiscoveryRequirements
             })
         ).toThrow(
             expect.objectContaining({
@@ -598,11 +590,11 @@ test.describe("Native business discovery validation", () => {
     test("Rejects invalid supplied environment during discovery", () => {
         expect(() =>
             initializeConfiguration({
-                operationScope: "business",
+                operationScope: "automation",
                 environment: {
                     ENVIRONMENT: "unsupported-environment"
                 },
-                requirements: businessDiscoveryRequirements
+                requirements: automationDiscoveryRequirements
             })
         ).toThrow(
             expect.objectContaining({
@@ -611,57 +603,43 @@ test.describe("Native business discovery validation", () => {
         );
     });
 
-    test("Enforces mandatory business parameters before execution", () => {
+    test("Allows all hierarchy levels to be omitted before execution", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
-            environment: {},
-            requirements: businessDiscoveryRequirements
+            operationScope: "automation",
+            environment: { ENVIRONMENT: "TEST" },
+            requirements: automationDiscoveryRequirements
         });
 
-        expect(() =>
-            validateExecutionParameters(
-                context.requestedParameters,
-                resolveOperationRequirements(true, "execution")
-            )
-        ).toThrow(
-            expect.objectContaining({
-                code: "MISSING_HIERARCHY_PARAMETER"
-            })
-        );
+        expect(() => validateExecutionParameters(
+            context.requestedParameters,
+            resolveOperationRequirements(true, "execution")
+        )).not.toThrow();
     });
 
-    test("Enforces mandatory brand before execution", () => {
+    test("Allows brand omission before execution", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment: {
-                BUSINESS: "Allianz"
+                BUSINESS: "Allianz",
+                ENVIRONMENT: "TEST"
             },
-            requirements: businessDiscoveryRequirements
+            requirements: automationDiscoveryRequirements
         });
 
-        expect(() =>
-            validateExecutionParameters(
-                context.requestedParameters,
-                resolveOperationRequirements(true, "execution")
-            )
-        ).toThrow(
-            expect.objectContaining({
-                code: "MISSING_HIERARCHY_PARAMETER",
-                details: {
-                    parameter: "brand"
-                }
-            })
-        );
+        expect(() => validateExecutionParameters(
+            context.requestedParameters,
+            resolveOperationRequirements(true, "execution")
+        )).not.toThrow();
     });
 
     test("Enforces mandatory environment before execution", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment: {
                 BUSINESS: "Allianz",
                 BRAND: "AZO"
             },
-            requirements: businessDiscoveryRequirements
+            requirements: automationDiscoveryRequirements
         });
 
         expect(() =>
@@ -678,13 +656,13 @@ test.describe("Native business discovery validation", () => {
 
     test("Accepts valid business parameters before execution", () => {
         const context = initializeConfiguration({
-            operationScope: "business",
+            operationScope: "automation",
             environment: {
                 BUSINESS: "Allianz",
                 BRAND: "AZO",
                 ENVIRONMENT: "TEST"
             },
-            requirements: businessDiscoveryRequirements
+            requirements: automationDiscoveryRequirements
         });
 
         const resolved = validateExecutionParameters(
@@ -696,6 +674,8 @@ test.describe("Native business discovery validation", () => {
     });
 
     test("Preserves strict environment-dependent discovery requirements", () => {
-        expect(resolveOperationRequirements(true, "discovery", true)).toEqual(businessRequirements);
+        expect(resolveOperationRequirements(true, "discovery", true)).toEqual(
+            automationRequirements
+        );
     });
 });

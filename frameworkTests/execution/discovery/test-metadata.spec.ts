@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 import {
-    BUSINESS_METADATA_ANNOTATION,
+    TEST_METADATA_ANNOTATION,
     RESOLVED_BROWSER_ANNOTATION,
     validateTestMetadata,
     resolveTestMetadata,
@@ -104,7 +104,7 @@ test.describe("Native business metadata annotations", () => {
     });
 
     test("Rejects missing annotation descriptions", () => {
-        expect(() => readTestMetadata([{ type: BUSINESS_METADATA_ANNOTATION }])).toThrow(
+        expect(() => readTestMetadata([{ type: TEST_METADATA_ANNOTATION }])).toThrow(
             expect.objectContaining({
                 code: "INVALID_TEST_METADATA"
             })
@@ -124,7 +124,7 @@ test.describe("Native business metadata annotations", () => {
             expect(() =>
                 readTestMetadata([
                     {
-                        type: BUSINESS_METADATA_ANNOTATION,
+                        type: TEST_METADATA_ANNOTATION,
                         description
                     }
                 ])
@@ -176,7 +176,16 @@ test.describe("Resolved business metadata and identity", () => {
         );
 
         expect(createLogicalTestKey(resolved.identity)).toBe(
-            JSON.stringify(["business", "Allianz", "AZO", "Motor", "DJ", "TC001"])
+            JSON.stringify([
+                "hierarchy",
+                [
+                    ["business", "Allianz"],
+                    ["brand", "AZO"],
+                    ["product", "Motor"],
+                    ["channel", "DJ"]
+                ],
+                "TC001"
+            ])
         );
     });
 

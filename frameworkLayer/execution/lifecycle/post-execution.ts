@@ -1,7 +1,7 @@
 import { cp, lstat } from "node:fs/promises";
 import path from "node:path";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import { FrameworkError } from "../errors/framework-error";
 
@@ -117,7 +117,7 @@ export async function preserveNativeArtifacts(
     projectRoot: string,
     context: RunContext
 ): Promise<void> {
-    const { reporting } = playwrightSettings;
+    const reporting = reportingConfig.destinations;
 
     const artifacts = [
         {

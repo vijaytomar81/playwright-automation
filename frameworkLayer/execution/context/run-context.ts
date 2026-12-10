@@ -1,8 +1,16 @@
 import type { OperationScope } from "@config/execution/execution.types";
 
 import { resolveArtifactPaths } from "../artifacts/artifact-paths";
+import { FrameworkError } from "../errors/framework-error";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import type {
+    HierarchyConfiguration,
+    ReportingConfiguration
+} from "@config/execution/execution.types";
 
 import { resolveParameters } from "../parameters/parameter-resolver";
+import type { ParameterResolverConfiguration } from "../parameters/parameter-resolver";
 
 import type {
     ExecutionParameterInputs,
@@ -18,6 +26,7 @@ export interface ConfigurationContextOptions {
     readonly operationScope: OperationScope;
     readonly inputs: ExecutionParameterInputs;
     readonly requirements: ParameterResolutionRequirements;
+    readonly parameterConfiguration?: ParameterResolverConfiguration;
 
     /**
      * Permit provisional browser resolution during
@@ -52,37 +61,64 @@ function formatLocalTimestamp(date: Date): string {
 }
 
 /**
- * Generate a business-readable candidate run identity.
+ * Generate a consumer-readable candidate run identity.
  *
  * Atomic directory reservation owns collision handling.
  * The authoritative start time remains an ISO timestamp.
  */
 export function createRunIdentity(
     configuration: ConfigurationContext,
-    startedAt: Date = new Date()
+    startedAt: Date = new Date(),
+    hierarchy: HierarchyConfiguration = hierarchyConfig,
+    reporting: ReportingConfiguration = reportingConfig
 ): RunIdentity {
     const { parameters } = configuration.resolvedParameters.hierarchy;
-
-    const business = parameters.business?.value;
-    const brand = parameters.brand?.value;
-    const product = parameters.product?.value ?? "ALL";
-    const channel = parameters.channel?.value ?? "ALL";
-
-    const hierarchySegments = [
-        brand ?? business ?? "Business",
-        ...(brand === undefined ? ["ALL"] : []),
-        product,
-        channel
-    ];
-
-    const uniqueHierarchySegments = hierarchySegments.filter(
-        (segment, index, segments) => segment !== "ALL" || segments.indexOf("ALL") === index
+    if (
+        hierarchy.levels.some(
+            ({ runIdentity }) =>
+                runIdentity !== undefined &&
+                !["include", "fallback", "exclude"].includes(runIdentity)
+        ) ||
+        hierarchy.levels.some(
+            ({ runIdentityPlaceholder }) =>
+                runIdentityPlaceholder !== undefined &&
+                !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(runIdentityPlaceholder)
+        ) ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(reporting.unspecifiedValue)
+    ) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_REPORTING_CONFIGURATION",
+            message: "Run identity selection or its unspecified-value label is invalid."
+        });
+    }
+    const identityLevels = hierarchy.levels.filter(
+        ({ runIdentity }) => runIdentity !== "fallback" && runIdentity !== "exclude"
     );
-
+    const fallbackLevels = hierarchy.levels.filter(({ runIdentity }) => runIdentity === "fallback");
     const scope =
         configuration.operationScope === "framework"
             ? "Framework"
-            : uniqueHierarchySegments.join("_");
+            : identityLevels
+                  .map(({ name }, index) => {
+                      const selected = parameters[name]?.value;
+                      const fallback =
+                          index === 0
+                              ? fallbackLevels
+                                    .map(
+                                        ({ name: fallbackName }) => parameters[fallbackName]?.value
+                                    )
+                                    .find(Boolean)
+                              : undefined;
+                      const level = identityLevels[index];
+                      return (
+                          selected ??
+                          fallback ??
+                          level.runIdentityPlaceholder ??
+                          reporting.unspecifiedValue
+                      );
+                  })
+                  .join("_") || reporting.unspecifiedValue;
 
     return Object.freeze({
         runId: [scope, formatLocalTimestamp(startedAt)].join("_"),
@@ -120,6 +156,9 @@ export function createConfigurationContext(
     const resolvedParameters = resolveParameters({
         inputs: requestedParameters,
         requirements: options.requirements,
+        ...(options.parameterConfiguration === undefined
+            ? {}
+            : { configuration: options.parameterConfiguration }),
         allowDiscoveryBrowserFallback: options.allowDiscoveryBrowserFallback
     });
 

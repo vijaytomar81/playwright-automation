@@ -70,8 +70,11 @@ Default execution settings:
 - Fully parallel execution enabled.
 - Viewport of 1280 by 720.
 - Full-page screenshots on failure.
+- Videos retained on failure.
 - Traces retained on failure.
-- Video recording disabled.
+
+Execution and artifact policies are configured in
+`configLayer/playwright.config.ts`.
 
 Command-line overrides are supported.
 
@@ -171,7 +174,7 @@ screenshot: {
     mode: "only-on-failure",
     fullPage: true
 },
-video: "off",
+video: "retain-on-failure",
 trace: "retain-on-failure",
 ```
 
@@ -1058,3 +1061,26 @@ Phase 2 targets v0.2.0 and remains in progress.
 
 No permanent Phase 2 acceptance or release
 completion is claimed.
+
+## AD111 generic framework implementation status
+
+Updated 2026-12-10. The AD111 framework changes are implemented and verified
+on macOS in the uncommitted `feature/phase-02-execution` working tree. The
+hierarchy, automation discovery roots and approach paths, report destinations,
+and run identity policy are consumer-configured. The framework source contains
+no fixed hierarchy level names and retains native Playwright discovery and
+execution ownership. Each hierarchy level carries its run identity role
+(`include`, `fallback` or `exclude`) and its placeholder for an omitted value.
+The default placeholders are `AllBusinesses`, `AllBrands`, `AllProducts` and
+`AllChannels`. All hierarchy levels are optional; omitting them selects all
+matching configured combinations. `reporting.config.ts` contains no
+hierarchy-level names, so renaming or reshaping levels requires no duplicate
+reporting edits.
+
+Mac static quality gates passed 4/4. The full framework suite passed 466/466
+executions on Chromium, Firefox and WebKit. Native framework listing found 466
+tests; the configured automation roots currently contain no consumer specs.
+The subsequent optional-hierarchy and level-specific Run ID update has not
+been included in those verification results.
+Windows acceptance and separate optional VS Code companion compatibility
+verification remain pending. Phase 2 remains open; v0.2.0 is unreleased.

@@ -59,7 +59,7 @@ export const test = base.extend<object, ExecutionWorkerFixtures>({
             }
 
             const requirements = resolveOperationRequirements(
-                context.operationScope === "business",
+                context.operationScope === "automation",
                 context.resolvedParameters.mode.value
             );
 

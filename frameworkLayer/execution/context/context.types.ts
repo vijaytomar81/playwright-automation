@@ -67,7 +67,7 @@ export interface WorkerContext {
  * Native Playwright test execution-attempt identity.
  *
  * Native test identity remains separate from
- * business test identity.
+ * consumer test identity.
  */
 export interface TestAttemptIdentity {
     readonly testId: string;

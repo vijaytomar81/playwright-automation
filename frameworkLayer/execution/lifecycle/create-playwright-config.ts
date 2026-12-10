@@ -3,6 +3,9 @@ import path from "node:path";
 import { defineConfig } from "@playwright/test";
 
 import { playwrightSettings } from "@config/playwright.config";
+import { discoveryConfig } from "@config/execution/discovery.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { FrameworkError } from "../errors/framework-error";
 
 import type { OperationScope } from "@config/execution/execution.types";
 
@@ -11,7 +14,7 @@ import { validateNativeReporterDestinations } from "../artifacts/artifact-paths"
 import { resolveDiscoveryDirectories } from "../discovery/execution-registry";
 
 import {
-    businessDiscoveryRequirements,
+    automationDiscoveryRequirements,
     frameworkRequirements
 } from "../parameters/parameter-resolver";
 
@@ -25,25 +28,38 @@ import { initializeConfiguration } from "./initialize-execution";
  * Native Playwright retains discovery and execution ownership.
  */
 export function createPlaywrightConfig(projectRoot: string, operationScope: OperationScope) {
-    const { execution, browser, reporting } = playwrightSettings;
+    const { execution, browser } = playwrightSettings;
 
     validateNativeReporterDestinations(projectRoot);
 
     const configuration = initializeConfiguration({
         operationScope,
         requirements:
-            operationScope === "business" ? businessDiscoveryRequirements : frameworkRequirements
+            operationScope === "automation"
+                ? automationDiscoveryRequirements
+                : frameworkRequirements
     });
 
     const { resolvedParameters } = configuration;
 
+    validatePathConfiguration();
     const testMatch =
         operationScope === "framework"
-            ? ["**/frameworkTests/**/*.spec.ts"]
-            : resolveDiscoveryDirectories(
-                  resolvedParameters.hierarchy,
-                  resolvedParameters.approach.value
-              ).map(({ directory }) => `**/automationLayer/${directory}/**/*.spec.ts`);
+            ? discoveryConfig.frameworkRoots.flatMap((root) =>
+                  discoveryConfig.matchingPatterns.map((pattern) => `**/${root}/${pattern}`)
+              )
+            : discoveryConfig.automationRoots.flatMap((root) =>
+                  resolveDiscoveryDirectories(
+                      resolvedParameters.hierarchy,
+                      resolvedParameters.approach.value,
+                      root,
+                      discoveryConfig.approachDirectories[resolvedParameters.approach.value]
+                  ).flatMap(({ directory }) =>
+                      discoveryConfig.matchingPatterns.map(
+                          (pattern) => `**/${directory}/${pattern}`
+                      )
+                  )
+              );
 
     const executionReporter = path.join(
         projectRoot,
@@ -85,7 +101,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
 
         globalSetup: path.join(projectRoot, "frameworkLayer/execution/lifecycle/global-setup.ts"),
 
-        outputDir: path.join(projectRoot, reporting.artifacts),
+        outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts),
 
         reporter:
             resolvedParameters.mode.value === "discovery"
@@ -95,20 +111,23 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                       [
                           "html",
                           {
-                              outputFolder: path.join(projectRoot, reporting.html),
+                              outputFolder: path.join(
+                                  projectRoot,
+                                  reportingConfig.destinations.html
+                              ),
                               open: "never"
                           }
                       ],
                       [
                           "json",
                           {
-                              outputFile: path.join(projectRoot, reporting.json)
+                              outputFile: path.join(projectRoot, reportingConfig.destinations.json)
                           }
                       ],
                       [
                           "junit",
                           {
-                              outputFile: path.join(projectRoot, reporting.junit)
+                              outputFile: path.join(projectRoot, reportingConfig.destinations.junit)
                           }
                       ],
                       [executionReporter]
@@ -117,12 +136,9 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
         use: {
             headless: browser.headless,
             viewport: browser.viewport,
-            screenshot: {
-                mode: "only-on-failure",
-                fullPage: true
-            },
-            video: "off",
-            trace: "retain-on-failure"
+            screenshot: execution.artifacts.screenshot,
+            video: execution.artifacts.video,
+            trace: execution.artifacts.trace
         },
 
         projects: [
@@ -134,4 +150,40 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
             }
         ]
     });
+}
+
+function validatePathConfiguration(): void {
+    const roots = [
+        ...discoveryConfig.automationRoots,
+        ...discoveryConfig.frameworkRoots,
+        ...Object.values(discoveryConfig.approachDirectories)
+    ];
+    if (
+        roots.some(
+            (value) =>
+                path.isAbsolute(value) ||
+                value
+                    .split(/[\\/]/)
+                    .some((part) => !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(part) || part === "..")
+        )
+    ) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_DISCOVERY_CONFIGURATION",
+            message: "Discovery paths must contain safe relative path segments."
+        });
+    }
+    if (
+        discoveryConfig.matchingPatterns.length === 0 ||
+        new Set(
+            Object.values(discoveryConfig.approachDirectories).map((value) => value.toLowerCase())
+        ).size !== Object.keys(discoveryConfig.approachDirectories).length
+    ) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_DISCOVERY_CONFIGURATION",
+            message:
+                "Discovery patterns and approach directories must be configured without conflicts."
+        });
+    }
 }

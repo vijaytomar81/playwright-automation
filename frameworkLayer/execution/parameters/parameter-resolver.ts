@@ -168,7 +168,6 @@ export function resolveParameters(
         explicit,
         environment,
         defaults: configuration.execution.hierarchyDefaults,
-        mandatory: configuration.execution.mandatoryHierarchyParameters,
         configuration: configuration.hierarchy,
         hierarchyRequired: requirements.hierarchyRequired
     });
@@ -219,20 +218,20 @@ export const frameworkRequirements: ParameterResolutionRequirements = Object.fre
 });
 
 /**
- * Validation policy for environment-dependent business
+ * Validation policy for environment-dependent consumer
  * discovery and execution operations.
  *
  * Mandatory hierarchy parameters remain controlled by
  * the authoritative execution configuration.
  */
-export const businessRequirements: ParameterResolutionRequirements = Object.freeze({
+export const automationRequirements: ParameterResolutionRequirements = Object.freeze({
     hierarchyRequired: true,
     environmentRequired: true
 });
 
 /**
  * Validation policy for environment-independent
- * native business discovery.
+ * native consumer discovery.
  *
  * Omitted hierarchy and environment parameters
  * must not prevent native Playwright discovery.
@@ -240,7 +239,7 @@ export const businessRequirements: ParameterResolutionRequirements = Object.free
  *
  * Mandatory requirements are enforced during execution.
  */
-export const businessDiscoveryRequirements: ParameterResolutionRequirements = Object.freeze({
+export const automationDiscoveryRequirements: ParameterResolutionRequirements = Object.freeze({
     hierarchyRequired: false,
     environmentRequired: false
 });
@@ -299,17 +298,17 @@ function resolveRepeat(
  * operation without duplicating parameter rules.
  */
 export function resolveOperationRequirements(
-    businessOperation: boolean,
+    automationOperation: boolean,
     mode: ExecutionMode,
     environmentDependentDiscovery = false
 ): ParameterResolutionRequirements {
-    if (!businessOperation) {
+    if (!automationOperation) {
         return frameworkRequirements;
     }
 
     if (mode === "execution" || environmentDependentDiscovery) {
-        return businessRequirements;
+        return automationRequirements;
     }
 
-    return businessDiscoveryRequirements;
+    return automationDiscoveryRequirements;
 }

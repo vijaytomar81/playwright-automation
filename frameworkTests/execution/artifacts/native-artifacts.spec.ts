@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
 
 import { test, expect } from "@playwright/test";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import { createRunContext } from "@framework/execution/context/run-context";
 
@@ -36,7 +36,7 @@ function prepareRun(projectRoot: string) {
 }
 
 async function createNativeArtifacts(projectRoot: string, marker: string): Promise<void> {
-    const { reporting } = playwrightSettings;
+    const reporting = reportingConfig.destinations;
 
     const htmlDirectory = path.join(projectRoot, reporting.html);
 
@@ -105,11 +105,11 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await readFile(context.artifacts.nativeJson)).toEqual(
-            await readFile(path.join(projectRoot, playwrightSettings.reporting.json))
+            await readFile(path.join(projectRoot, reportingConfig.destinations.json))
         );
 
         expect(await readFile(context.artifacts.nativeJunit)).toEqual(
-            await readFile(path.join(projectRoot, playwrightSettings.reporting.junit))
+            await readFile(path.join(projectRoot, reportingConfig.destinations.junit))
         );
     });
 
@@ -123,7 +123,7 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.playwrightReport)).toEqual(
-            await snapshotDirectory(path.join(projectRoot, playwrightSettings.reporting.html))
+            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.html))
         );
     });
 
@@ -137,7 +137,7 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.testResults)).toEqual(
-            await snapshotDirectory(path.join(projectRoot, playwrightSettings.reporting.artifacts))
+            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.artifacts))
         );
     });
 

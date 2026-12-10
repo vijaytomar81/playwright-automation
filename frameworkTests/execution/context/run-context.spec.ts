@@ -24,7 +24,7 @@ const frameworkRequirements: ParameterResolutionRequirements = Object.freeze({
     environmentRequired: false
 });
 
-const businessRequirements: ParameterResolutionRequirements = Object.freeze({
+const automationRequirements: ParameterResolutionRequirements = Object.freeze({
     hierarchyRequired: true,
     environmentRequired: true
 });
@@ -61,15 +61,15 @@ test.describe("Execution run identity", () => {
                 },
                 environment: {}
             },
-            operationScope: "business",
-            requirements: businessRequirements
+            operationScope: "automation",
+            requirements: automationRequirements
         });
 
         const identity = createRunIdentity(businessConfiguration, startedAt);
-        expect(identity.runId).toBe("AZO_Motor_DJ_20261208_153045_123");
+        expect(identity.runId).toBe("Allianz_AZO_Motor_DJ_20261208_153045_123");
     });
 
-    test("Uses ALL for omitted optional hierarchy parameters", () => {
+    test("Uses level-specific labels for omitted hierarchy parameters", () => {
         const businessConfiguration = createConfigurationContext({
             inputs: {
                 explicit: {
@@ -79,11 +79,11 @@ test.describe("Execution run identity", () => {
                 },
                 environment: {}
             },
-            operationScope: "business",
-            requirements: businessRequirements
+            operationScope: "automation",
+            requirements: automationRequirements
         });
         expect(createRunIdentity(businessConfiguration, startedAt).runId).toBe(
-            "AZO_ALL_20261208_153045_123"
+            "Allianz_AZO_AllProducts_AllChannels_20261208_153045_123"
         );
     });
 
@@ -99,11 +99,11 @@ test.describe("Execution run identity", () => {
                 },
                 environment: {}
             },
-            operationScope: "business",
-            requirements: businessRequirements
+            operationScope: "automation",
+            requirements: automationRequirements
         });
         expect(createRunIdentity(businessConfiguration, startedAt).runId).toBe(
-            "AZO_Motor_PCW_20261208_153045_123"
+            "Allianz_AZO_Motor_PCW_20261208_153045_123"
         );
     });
 
@@ -149,8 +149,8 @@ test.describe("Execution run context", () => {
                 },
                 environment: {}
             },
-            operationScope: "business",
-            requirements: businessRequirements
+            operationScope: "automation",
+            requirements: automationRequirements
         });
         expect(context.resolvedParameters.hierarchy.combinations).toEqual([
             {
@@ -277,20 +277,18 @@ test.describe("Execution run context", () => {
         expect(first.resolvedParameters).toEqual(second.resolvedParameters);
     });
 
-    test("Rejects missing mandatory business parameters", () => {
-        const create = () =>
-            createRunContext({
-                projectRoot,
-                inputs: emptyInputs,
-                operationScope: "business",
-                requirements: businessRequirements
-            });
-        expect(create).toThrow(FrameworkError);
-        expect(create).toThrow(
-            expect.objectContaining({
-                code: "MISSING_HIERARCHY_PARAMETER"
-            })
-        );
+    test("Allows an all-hierarchy run when no hierarchy parameters are supplied", () => {
+        const context = createRunContext({
+            projectRoot,
+            inputs: {
+                explicit: { environment: "TEST" },
+                environment: {}
+            },
+            operationScope: "automation",
+            requirements: automationRequirements
+        });
+        expect(context.resolvedParameters.hierarchy.combinations).toHaveLength(20);
+        expect(context.identity.runId).toMatch(/^AllBusinesses_AllBrands_AllProducts_AllChannels_/);
     });
 
     test("Rejects invalid browser input by default", () => {

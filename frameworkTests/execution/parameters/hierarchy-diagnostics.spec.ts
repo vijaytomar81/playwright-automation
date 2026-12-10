@@ -1,109 +1,53 @@
 import { expect, test } from "@playwright/test";
-
-import { hierarchyConfig } from "@config/execution/hierarchy.config";
-import { executionConfig } from "@config/execution/execution.config";
-
 import { resolveHierarchy } from "@framework/execution/parameters/hierarchy-resolver";
+import type { HierarchyConfiguration } from "@config/execution/execution.types";
 
-import type { HierarchyResolutionOptions } from "@framework/execution/parameters/hierarchy-resolver";
+const configuration: HierarchyConfiguration = {
+    levels: [
+        { name: "organization", required: true },
+        { name: "market", required: false }
+    ],
+    tree: { Bank: ["North", "South"], Retail: ["North"] },
+    groups: {
+        market: { Domestic: ["North", "South"], SouthOnly: ["South"] }
+    }
+};
 
-import type { RawHierarchyParameters } from "@framework/execution/parameters/parameter.types";
-
-/**
- * Resolve hierarchy using the authoritative configuration.
- *
- * Individual tests can override resolution policies without
- * modifying shared configuration.
- */
-function resolve(
-    explicit: RawHierarchyParameters = {},
-    overrides: Partial<HierarchyResolutionOptions> = {}
-) {
-    return resolveHierarchy({
-        explicit,
+const resolve = (organization: string, market: string) =>
+    resolveHierarchy({
+        explicit: { organization, market },
         environment: {},
-        defaults: executionConfig.hierarchyDefaults,
-        mandatory: executionConfig.mandatoryHierarchyParameters,
-        configuration: hierarchyConfig,
-        hierarchyRequired: true,
-        ...overrides
+        defaults: {},
+        configuration,
+        hierarchyRequired: false
     });
-}
 
-test.describe("Channel group diagnostic coverage", () => {
-    const configuration = {
-        ...hierarchyConfig,
-        businesses: {
-            ...hierarchyConfig.businesses,
-            AdditionalBusiness: {
-                AdditionalBrand: {
-                    Motor: ["AdditionalChannel"]
-                }
-            }
-        },
-        channelGroups: {
-            ...hierarchyConfig.channelGroups,
-            AdditionalGroup: ["AdditionalChannel"],
-            UnavailableGroup: ["UnavailableChannel"]
-        }
-    };
-
-    test("includes applicable channel groups in valid alternatives", () => {
-        expect(() =>
-            resolve(
-                {
-                    business: "Allianz",
-                    brand: "AZO",
-                    product: "Motor",
-                    channel: "AdditionalChannel"
-                },
-                { configuration }
-            )
-        ).toThrow(
+test.describe("Hierarchy group diagnostics", () => {
+    test("includes applicable groups in valid alternatives", () => {
+        expect(() => resolve("Retail", "SouthOnly")).toThrow(
             expect.objectContaining({
                 code: "INVALID_HIERARCHY_RELATIONSHIP",
-                details: expect.objectContaining({
-                    validAlternatives: "DJ, CTM, CNF, GoCo, MSM, PCW"
-                })
+                details: expect.objectContaining({ validAlternatives: "North, Domestic" })
             })
         );
     });
 
-    test("excludes channel groups without applicable members", () => {
+    test("rejects groups with values outside their configured level", () => {
         expect(() =>
-            resolve(
-                {
-                    business: "Partnership",
-                    brand: "AUDI",
-                    product: "Motor",
-                    channel: "AdditionalGroup"
+            resolveHierarchy({
+                explicit: { organization: "Retail" },
+                environment: {},
+                defaults: {},
+                configuration: {
+                    ...configuration,
+                    groups: { market: { ...configuration.groups.market, Overseas: ["Elsewhere"] } }
                 },
-                { configuration }
-            )
-        ).toThrow(
-            expect.objectContaining({
-                code: "INVALID_HIERARCHY_RELATIONSHIP",
-                details: expect.objectContaining({
-                    validAlternatives: "DJ"
-                })
+                hierarchyRequired: false
             })
-        );
+        ).toThrow(expect.objectContaining({ code: "INVALID_HIERARCHY_CONFIGURATION" }));
     });
 
-    test("excludes globally unavailable channel groups", () => {
-        expect(() =>
-            resolve(
-                {
-                    business: "Allianz",
-                    brand: "AZO",
-                    channel: "UnavailableGroup"
-                },
-                { configuration }
-            )
-        ).toThrow(
-            expect.objectContaining({
-                code: "INVALID_HIERARCHY_PARAMETER"
-            })
-        );
+    test("expands valid groups for canonical combinations", () => {
+        expect(resolve("Bank", "Domestic").combinations).toHaveLength(2);
     });
 });

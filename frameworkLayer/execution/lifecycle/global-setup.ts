@@ -23,7 +23,7 @@ export default function globalSetup(): void {
     validateExecutionMode(configuration);
 
     const requirements = resolveOperationRequirements(
-        configuration.operationScope === "business",
+        configuration.operationScope === "automation",
         configuration.resolvedParameters.mode.value
     );
 

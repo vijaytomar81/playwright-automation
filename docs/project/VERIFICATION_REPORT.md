@@ -2485,20 +2485,20 @@ This section supersedes earlier pending Mac acceptance statements and obsolete i
 
 ### Final static and runtime verification
 
-| Check | Result |
-| --- | --- |
-| TypeScript compilation | PASS |
-| ESLint (zero warnings/errors) | PASS |
-| Prettier | PASS |
-| Dependency Cruiser (61 modules, 241 dependencies) | PASS |
-| Production source 400-line limit | PASS |
-| Git diff integrity | PASS |
-| Framework runtime regression | 465/465 PASS |
-| Foundation regression (included in 465) | 9/9 PASS |
-| Chromium, Firefox, WebKit | PASS |
-| Failed, flaky, skipped | 0 / 0 / 0 |
-| Runtime duration | 15.697 seconds |
-| Quality, diff and runtime exit codes | 0 / 0 / 0 |
+| Check                                             | Result         |
+| ------------------------------------------------- | -------------- |
+| TypeScript compilation                            | PASS           |
+| ESLint (zero warnings/errors)                     | PASS           |
+| Prettier                                          | PASS           |
+| Dependency Cruiser (61 modules, 241 dependencies) | PASS           |
+| Production source 400-line limit                  | PASS           |
+| Git diff integrity                                | PASS           |
+| Framework runtime regression                      | 465/465 PASS   |
+| Foundation regression (included in 465)           | 9/9 PASS       |
+| Chromium, Firefox, WebKit                         | PASS           |
+| Failed, flaky, skipped                            | 0 / 0 / 0      |
+| Runtime duration                                  | 15.697 seconds |
+| Quality, diff and runtime exit codes              | 0 / 0 / 0      |
 
 Commands: `npm run quality:check`, `git diff --check`, `npm run test:framework`.
 The earlier two ESLint errors from type-only runtime constants were corrected with equivalent union types; consolidated verification passed thereafter. Expected negative-test diagnostics do not represent failed regression tests.
@@ -2507,15 +2507,15 @@ The earlier two ESLint errors from type-only runtime constants were corrected wi
 
 Run: `Framework_20261209_182843_608` (start 2026-12-09T17:28:43.480Z).
 
-| Artifact/check | Result |
-| --- | --- |
-| results.json | Byte-identical to native source |
-| results.xml | Byte-identical to native source |
-| playwright-report/ | Identical directory contents |
-| test-results/ | Identical, excluding native .last-run.json under AD107 |
-| framework-errors.json | Absent as expected |
-| Native statistics | 465 expected; 0 unexpected, flaky or skipped |
-| Final Mac artifact acceptance | PASS |
+| Artifact/check                | Result                                                 |
+| ----------------------------- | ------------------------------------------------------ |
+| results.json                  | Byte-identical to native source                        |
+| results.xml                   | Byte-identical to native source                        |
+| playwright-report/            | Identical directory contents                           |
+| test-results/                 | Identical, excluding native .last-run.json under AD107 |
+| framework-errors.json         | Absent as expected                                     |
+| Native statistics             | 465 expected; 0 unexpected, flaky or skipped           |
+| Final Mac artifact acceptance | PASS                                                   |
 
 ### Earlier targeted Mac acceptance (AD108 baseline)
 
@@ -2539,3 +2539,66 @@ Reviewed evidence: PHASE_02_FINAL_STATIC_VERIFICATION.txt, PHASE_02_FINAL_MAC_VE
 - Final requirements traceability, CHANGE_TRACKER, delivery documentation, release notes, owner acceptance, merge and v0.2.0 release remain pending.
 
 **Conclusion:** Permanent Phase 2 implementation has passed consolidated Mac regression and artifact acceptance. Phase 2 remains open pending Windows acceptance and formal closure.
+
+## AD111 - Generic framework Mac verification (2026-12-10)
+
+**Repository baseline:** `cf8222e` on `feature/phase-02-execution`.
+**Working tree:** AD111 implementation remains uncommitted.
+**Runtime:** Node.js 24.22.1, npm 11.19.1, Playwright 1.62.1.
+
+### Implemented scope
+
+- Replaced fixed Business/Brand/Product/Channel hierarchy records with ordered
+  configured levels, per-level required flags, a nested canonical tree and
+  groups that are checked against the configured level values.
+- Derived combinations, parameter names, canonical scopes, metadata keys and
+  automation directory segments from the same configured hierarchy.
+- Added centralized consumer discovery roots, approach directory names and
+  native matching patterns.
+- Added centralized report root, unspecified-value label and artifact
+  destinations. Hierarchy level definitions select identity and fallback
+  roles, eliminating duplicate level-name references in reporting config.
+- Generalized context validation and environment parameter collection; changed
+  the internal operation scope label from `business` to `automation`.
+- Kept Playwright responsible for test discovery, filtering, retries, browser
+  execution and native reporters. No test-data or schema discovery work,
+  Allure integration or companion extension was added.
+
+### Consolidated verification
+
+| Check                                           | Result                                                                       |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| TypeScript type checking                        | PASS                                                                         |
+| ESLint, zero warnings                           | PASS                                                                         |
+| Prettier verification                           | PASS                                                                         |
+| Dependency Cruiser                              | PASS, 64 modules and 262 dependencies                                        |
+| Implementation source limit                     | PASS, no implementation file over 400 lines                                  |
+| `git diff --check`                              | PASS                                                                         |
+| Focused configuration and lifecycle regressions | PASS, 97/97 executions                                                       |
+| Full framework suite                            | PASS, 466/466 executions                                                     |
+| Browser coverage                                | Chromium, Firefox and WebKit passed                                          |
+| Native framework discovery                      | 466 tests in 23 files                                                        |
+| Native consumer discovery                       | 0 tests; no consumer specs currently exist under configured automation roots |
+
+The framework suite includes native reporter/artifact lifecycle checks and
+neutral configuration compatibility scenarios for reordered, reduced,
+extended, renamed, banking-style, retail-style, single-level and zero-level
+hierarchies, mandatory/optional levels, changed discovery/report paths and
+invalid configurations. The source remains configuration-driven across these
+scenarios.
+
+After the consolidated verification above, Playwright artifact policies were
+moved into `configLayer/playwright.config.ts` and video retention changed to
+`retain-on-failure`. This follow-up configuration change has not been included
+in the verification results above.
+
+### Disposition and remaining work
+
+- Mac implementation and verification are complete for AD111 on this working
+  tree. Windows acceptance remains pending.
+- Optional VS Code companion compatibility verification and any companion
+  implementation remain separate pending activities.
+- Test data and schema discovery, Allure/Excel reporting and later-phase work
+  remain within their approved future phases.
+- No dependencies or lockfile entries changed. No commit, push or release was
+  made.

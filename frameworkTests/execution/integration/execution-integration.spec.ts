@@ -74,16 +74,16 @@ function runNativeExecution(options: NativeExecutionOptions) {
 test.describe("Native business execution validation", () => {
     const scenarios = [
         {
-            name: "missing mandatory business",
+            name: "missing hierarchy and environment",
             parameters: {},
-            code: "MISSING_HIERARCHY_PARAMETER"
+            code: "MISSING_ENVIRONMENT"
         },
         {
-            name: "missing mandatory brand",
+            name: "missing environment with partial hierarchy",
             parameters: {
                 BUSINESS: "Allianz"
             },
-            code: "MISSING_HIERARCHY_PARAMETER"
+            code: "MISSING_ENVIRONMENT"
         },
         {
             name: "missing mandatory environment",

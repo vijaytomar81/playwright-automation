@@ -6,7 +6,7 @@ import { test, expect } from "@playwright/test";
 
 import type { FullConfig, FullResult, Suite, TestCase } from "@playwright/test/reporter";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import ExecutionReporter from "@framework/execution/reporters/execution.reporter";
 
@@ -45,7 +45,7 @@ function nativeConfig(projectRoot: string): FullConfig {
         projects: [
             {
                 name: "execution",
-                outputDir: path.join(projectRoot, playwrightSettings.reporting.artifacts)
+                outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts)
             }
         ]
     } as FullConfig;
@@ -100,7 +100,7 @@ async function reportDirectory(projectRoot: string): Promise<string> {
 }
 
 async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
-    const { reporting } = playwrightSettings;
+    const reporting = reportingConfig.destinations;
 
     await mkdir(path.join(projectRoot, reporting.html), {
         recursive: true
@@ -299,15 +299,15 @@ test.describe("Native execution reporter lifecycle", () => {
         const directory = await reportDirectory(projectRoot);
 
         expect(
-            await readFile(path.join(directory, playwrightSettings.reporting.json), "utf8")
+            await readFile(path.join(directory, reportingConfig.destinations.json), "utf8")
         ).toBe('{"native":true}');
 
         expect((await readdir(directory)).sort()).toEqual(
             [
-                playwrightSettings.reporting.html,
-                playwrightSettings.reporting.artifacts,
-                playwrightSettings.reporting.json,
-                playwrightSettings.reporting.junit
+                reportingConfig.destinations.html,
+                reportingConfig.destinations.artifacts,
+                reportingConfig.destinations.json,
+                reportingConfig.destinations.junit
             ].sort()
         );
 

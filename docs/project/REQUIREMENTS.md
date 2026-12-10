@@ -5,23 +5,23 @@ Detailed component requirements will be expanded during their delivery phases.
 
 ## Foundation
 
-| ID    | Requirement                                 |
-| ----- | ------------------------------------------- |
-| FN001 | Exact runtime and dependency versions       |
-| FN002 | Strict TypeScript compilation               |
-| FN003 | Six centralized TypeScript path aliases     |
-| FN004 | Native Playwright execution                 |
-| FN005 | Chromium, Firefox and WebKit support        |
-| FN006 | VS Code and terminal execution              |
-| FN007 | Native test discovery                       |
-| FN008 | Configurable workers and retries            |
-| FN009 | Native HTML, JSON and JUnit reports         |
-| FN010 | Configurable screenshots, videos and traces |
-| FN011 | ESLint and Prettier                         |
-| FN012 | Dependency Cruiser                          |
+| ID    | Requirement                                                              |
+| ----- | ------------------------------------------------------------------------ |
+| FN001 | Exact runtime and dependency versions                                    |
+| FN002 | Strict TypeScript compilation                                            |
+| FN003 | Six centralized TypeScript path aliases                                  |
+| FN004 | Native Playwright execution                                              |
+| FN005 | Chromium, Firefox and WebKit support                                     |
+| FN006 | VS Code and terminal execution                                           |
+| FN007 | Native test discovery                                                    |
+| FN008 | Configurable workers and retries                                         |
+| FN009 | Native HTML, JSON and JUnit reports                                      |
+| FN010 | Configurable screenshots, videos and traces                              |
+| FN011 | ESLint and Prettier                                                      |
+| FN012 | Dependency Cruiser                                                       |
 | FN013 | Maximum 400 lines per implementation source file; *.spec.ts files exempt |
-| FN014 | Reproducible dependency installation        |
-| FN015 | Secure repository exclusions                |
+| FN014 | Reproducible dependency installation                                     |
+| FN015 | Secure repository exclusions                                             |
 
 ## Execution framework
 
@@ -132,10 +132,12 @@ Acceptance criteria:
 - Use native Playwright screenshot configuration.
 - Capture screenshots automatically on test failure.
 - Enable full-page capture.
+- Retain native video and trace artifacts on failure.
 - Retain native JSON attachment references.
 - Support Chromium, Firefox and WebKit.
 - Introduce no additional dependencies.
-- Preserve the existing video and trace settings.
+- Configure screenshot, video and trace policies in
+  `configLayer/playwright.config.ts`.
 
 Headless verification: PASS on all three browsers.
 
@@ -1187,9 +1189,9 @@ cross-platform verification.
 - Repeat shall determine the number of scheduled executions
   of an applicable logical test case.
 - Repeat resolution shall follow this fixed precedence:
-  1. Test data value for data-driven test cases.
-  2. Execution parameter value.
-  3. Global default value.
+    1. Test data value for data-driven test cases.
+    2. Execution parameter value.
+    3. Global default value.
 - An omitted Repeat value shall fall back to the next
   precedence level.
 - Repeat values from different sources shall not be multiplied.
@@ -1430,13 +1432,13 @@ operational state file.
 The following refinements supersede conflicting earlier
 reporting requirements.
 
-| Requirement | Revised requirement |
-| --- | --- |
-| P2-REQ-070 | Use native Playwright discovery and listing without custom discovery reports. |
-| P2-REQ-071 | Use native Playwright selection and scheduling without a persisted custom execution plan. |
-| P2-REQ-073 | Centrally resolve only applicable approved artifact paths. |
-| P2-REQ-074 | Use native Playwright execution results as the authoritative source of test outcomes without custom execution summary reports. |
-| P2-REQ-076 | Provide structured framework errors, console diagnostics and conditional framework-errors.json persistence. |
+| Requirement | Revised requirement                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| P2-REQ-070  | Use native Playwright discovery and listing without custom discovery reports.                                                  |
+| P2-REQ-071  | Use native Playwright selection and scheduling without a persisted custom execution plan.                                      |
+| P2-REQ-073  | Centrally resolve only applicable approved artifact paths.                                                                     |
+| P2-REQ-074  | Use native Playwright execution results as the authoritative source of test outcomes without custom execution summary reports. |
+| P2-REQ-076  | Provide structured framework errors, console diagnostics and conditional framework-errors.json persistence.                    |
 
 P2-REQ-065, P2-REQ-067, P2-REQ-068, P2-REQ-072
 and P2-REQ-075 remain applicable.
@@ -1529,8 +1531,10 @@ Implementation and verification remain pending.
   browser resolution and native execution semantics.
 - Configure automation and framework discovery roots, approach directories
   and native test matching centrally.
-- Configure report root, run identity level selection and applicable artifact
-  destinations centrally; validate conflicting or invalid references.
+- Configure report root, unspecified identity label and artifact destinations
+  centrally. Select identity and fallback levels in the hierarchy definition
+  so level changes do not require duplicate references; validate invalid roles
+  and conflicting or unsafe destinations.
 - Preserve existing consumer configuration behavior by default.
 - Support changing hierarchy depth, names, order and required flags without
   changing framework source; corresponding consumer assets may be relocated.
@@ -1555,4 +1559,6 @@ CLI and Jenkins shall not depend on it. Local selections shall not cause
 unintended tracked Git changes. Integration feasibility must be verified
 before companion implementation; a core change requires separate approval.
 
-AD111 implementation and companion integration verification are pending.
+AD111 generic framework implementation and Mac verification are complete on
+the current working tree. Windows acceptance and optional companion
+integration verification remain pending.

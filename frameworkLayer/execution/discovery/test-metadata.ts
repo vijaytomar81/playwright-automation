@@ -10,22 +10,18 @@ import type { TestApproach } from "@config/execution/execution.types";
 
 import type { DiscoveryDirectory } from "./execution-registry";
 
-import type {
-    BusinessTestMetadata,
-    LogicalTestIdentity,
-    ResolvedTestMetadata
-} from "./discovery.types";
+import type { TestMetadata, LogicalTestIdentity, ResolvedTestMetadata } from "./discovery.types";
 
 /**
- * Validate and normalize explicitly supplied business metadata.
+ * Validate and normalize explicitly supplied test metadata.
  *
  * TestCaseId is optional for spec-driven tests.
  * Data-driven tests require an explicit TestCaseId.
  */
 export function validateTestMetadata(
-    metadata: BusinessTestMetadata,
+    metadata: TestMetadata,
     approach?: TestApproach
-): BusinessTestMetadata {
+): TestMetadata {
     const { testCaseId, browser } = metadata;
 
     if (
@@ -55,11 +51,11 @@ export function validateTestMetadata(
 }
 
 /**
- * Associate business metadata with registered hierarchy,
+ * Associate test metadata with configured hierarchy,
  * native Playwright identity and resolved browser selection.
  */
 export function resolveTestMetadata(
-    metadata: BusinessTestMetadata,
+    metadata: TestMetadata,
     directory: DiscoveryDirectory,
     nativeTestId: string,
     inputs: ExecutionParameterInputs
@@ -89,7 +85,7 @@ export function resolveTestMetadata(
 /**
  * Generate an unambiguous logical test identity key.
  *
- * Explicit business identity takes precedence when available.
+ * Explicit logical identity takes precedence when available.
  * Otherwise, use native Playwright identity.
  */
 export function createLogicalTestKey(identity: LogicalTestIdentity): string {
@@ -97,21 +93,17 @@ export function createLogicalTestKey(identity: LogicalTestIdentity): string {
         return JSON.stringify(["native", identity.nativeTestId]);
     }
 
-    return JSON.stringify([
-        "business",
-        identity.business,
-        identity.brand,
-        identity.product,
-        identity.channel,
-        identity.testCaseId
-    ]);
+    const hierarchy = Object.entries(identity)
+        .filter(([name]) => name !== "nativeTestId" && name !== "testCaseId")
+        .map(([name, value]) => [name, value]);
+    return JSON.stringify(["hierarchy", hierarchy, identity.testCaseId]);
 }
 
 /**
  * Native Playwright annotation identifying explicit
- * framework business test metadata.
+ * framework test metadata.
  */
-export const BUSINESS_METADATA_ANNOTATION = "framework:business-metadata";
+export const TEST_METADATA_ANNOTATION = "framework:test-metadata";
 
 /**
  * Create a native Playwright-compatible annotation.
@@ -120,18 +112,18 @@ export const BUSINESS_METADATA_ANNOTATION = "framework:business-metadata";
  * resolution using the execution registry.
  */
 export function createTestMetadataAnnotation(
-    metadata: BusinessTestMetadata
+    metadata: TestMetadata
 ): Readonly<{ type: string; description: string }> {
     const validated = validateTestMetadata(metadata);
 
     return Object.freeze({
-        type: BUSINESS_METADATA_ANNOTATION,
+        type: TEST_METADATA_ANNOTATION,
         description: JSON.stringify(validated)
     });
 }
 
 /**
- * Read explicitly supplied business metadata from native
+ * Read explicitly supplied test metadata from native
  * Playwright annotations.
  *
  * Missing metadata is permitted at this stage.
@@ -142,9 +134,9 @@ export function readTestMetadata(
         type: string;
         description?: string;
     }>[]
-): BusinessTestMetadata {
+): TestMetadata {
     const matches = annotations.filter(
-        (annotation) => annotation.type === BUSINESS_METADATA_ANNOTATION
+        (annotation) => annotation.type === TEST_METADATA_ANNOTATION
     );
 
     if (matches.length === 0) {
@@ -155,7 +147,7 @@ export function readTestMetadata(
         throw new FrameworkError({
             category: "validation",
             code: "DUPLICATE_TEST_METADATA",
-            message: "A test must not contain multiple business metadata annotations."
+            message: "A test must not contain multiple test metadata annotations."
         });
     }
 
@@ -204,7 +196,7 @@ export function readTestMetadata(
         });
     }
 
-    return validateTestMetadata(metadata as BusinessTestMetadata);
+    return validateTestMetadata(metadata as TestMetadata);
 }
 
 /**

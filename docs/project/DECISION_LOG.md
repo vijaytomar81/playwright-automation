@@ -2345,8 +2345,9 @@ maintained directory mappings.
 
 All unrelated approved requirements remain unchanged.
 
-**Implementation status:** Pending.
-**Verification status:** Pending.
+**Implementation status:** Implemented on the previous Phase 2 baseline.
+**Verification status:** Mac acceptance passed on the previous baseline;
+Windows phase acceptance remains pending.
 
 ### AD110 - Native test suite validation
 
@@ -2409,8 +2410,9 @@ mandatory suite-wide validation during discovery-only operations.
 
 All unrelated approved requirements remain unchanged.
 
-**Implementation status:** Pending.
-**Verification status:** Pending.
+**Implementation status:** Implemented on the previous Phase 2 baseline.
+**Verification status:** Mac acceptance passed on the previous baseline;
+Windows phase acceptance remains pending.
 
 ### AD111 - Generic configuration-driven framework and independent IDE integration
 
@@ -2449,5 +2451,7 @@ implementation and Mac acceptance are recorded in VERIFICATION_REPORT.md;
 Windows acceptance remains pending. Earlier mandatory evidence archiving is
 superseded by the owner's approved formal-record-and-cleanup policy.
 
-**Implementation status:** Pending.
-**Verification status:** Pending.
+**Implementation status:** Generic framework implementation is complete in the
+uncommitted working tree; Windows acceptance remains pending.
+**Verification status:** Mac static and runtime verification passed on
+2026-12-10. Optional companion compatibility verification remains pending.

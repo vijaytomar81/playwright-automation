@@ -1,26 +1,9 @@
 import path from "node:path";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import type { ReportingConfiguration } from "@config/execution/execution.types";
 
 import { FrameworkError } from "../errors/framework-error";
-
-/**
- * Authoritative root directory for run-specific artifacts.
- */
-const REPORTS_DIRECTORY = "reports";
-
-/**
- * Centralized framework artifact names.
- *
- * Native Playwright artifact names remain owned by
- * the Playwright configuration.
- */
-const FRAMEWORK_ARTIFACT_NAMES = Object.freeze({
-    frameworkErrorsJson: "framework-errors.json",
-    allureResults: "allure-results",
-    allureReport: "allure-report",
-    evidenceReports: "evidence-reports"
-});
 
 /**
  * Immutable absolute paths associated with one execution run.
@@ -50,6 +33,7 @@ export interface ArtifactPaths {
 export interface ArtifactPathOptions {
     readonly projectRoot: string;
     readonly runId: string;
+    readonly reporting?: ReportingConfiguration;
 }
 
 /**
@@ -115,6 +99,7 @@ function resolveChildPath(parent: string, name: string, parameter: string): stri
  */
 export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPaths {
     const { projectRoot, runId } = options;
+    const reporting = options.reporting ?? reportingConfig;
 
     if (!path.isAbsolute(projectRoot)) {
         throw new FrameworkError({
@@ -129,30 +114,40 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
 
     const normalizedRoot = path.resolve(projectRoot);
 
-    const reportsRoot = resolveChildPath(normalizedRoot, REPORTS_DIRECTORY, "reportsRoot");
+    const reportSegments = reporting.reportRoot.split(/[\\/]/);
+    if (path.isAbsolute(reporting.reportRoot) || reportSegments.length === 0) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_REPORT_ROOT",
+            message: "The configured report root must be a relative path."
+        });
+    }
+    const reportsRoot = reportSegments.reduce(
+        (parent, segment, index) => resolveChildPath(parent, segment, `reportRoot.${index}`),
+        normalizedRoot
+    );
 
     const runDirectory = resolveChildPath(reportsRoot, runId, "runId");
 
     const resolveArtifact = (name: string, parameter: string): string =>
         resolveChildPath(runDirectory, name, parameter);
 
-    const framework = FRAMEWORK_ARTIFACT_NAMES;
-    const native = playwrightSettings.reporting;
+    const destinations = reporting.destinations;
 
     const artifacts: ArtifactPaths = Object.freeze({
         reportsRoot,
         runDirectory,
 
-        frameworkErrorsJson: resolveArtifact(framework.frameworkErrorsJson, "frameworkErrorsJson"),
+        frameworkErrorsJson: resolveArtifact(destinations.frameworkErrors, "frameworkErrorsJson"),
 
-        nativeJson: resolveArtifact(native.json, "nativeJson"),
-        nativeJunit: resolveArtifact(native.junit, "nativeJunit"),
-        playwrightReport: resolveArtifact(native.html, "playwrightReport"),
-        testResults: resolveArtifact(native.artifacts, "testResults"),
+        nativeJson: resolveArtifact(destinations.json, "nativeJson"),
+        nativeJunit: resolveArtifact(destinations.junit, "nativeJunit"),
+        playwrightReport: resolveArtifact(destinations.html, "playwrightReport"),
+        testResults: resolveArtifact(destinations.artifacts, "testResults"),
 
-        allureResults: resolveArtifact(framework.allureResults, "allureResults"),
-        allureReport: resolveArtifact(framework.allureReport, "allureReport"),
-        evidenceReports: resolveArtifact(framework.evidenceReports, "evidenceReports")
+        allureResults: resolveArtifact(destinations.allureResults, "allureResults"),
+        allureReport: resolveArtifact(destinations.allureReport, "allureReport"),
+        evidenceReports: resolveArtifact(destinations.evidenceReports, "evidenceReports")
     });
 
     validateArtifactCollisions(artifacts);
@@ -231,26 +226,27 @@ export function validateArtifactDestinations(
  */
 export function validateNativeReporterDestinations(
     projectRoot: string,
-    environment: NodeJS.ProcessEnv = process.env
+    environment: NodeJS.ProcessEnv = process.env,
+    reporting: ReportingConfiguration = reportingConfig
 ): void {
-    const { reporting } = playwrightSettings;
+    const destinations = reporting.destinations;
 
     const overrides = [
         {
             name: "PLAYWRIGHT_HTML_OUTPUT_DIR",
-            destination: reporting.html
+            destination: destinations.html
         },
         {
             name: "PLAYWRIGHT_HTML_REPORT",
-            destination: reporting.html
+            destination: destinations.html
         },
         {
             name: "PLAYWRIGHT_JSON_OUTPUT_FILE",
-            destination: reporting.json
+            destination: destinations.json
         },
         {
             name: "PLAYWRIGHT_JUNIT_OUTPUT_FILE",
-            destination: reporting.junit
+            destination: destinations.junit
         }
     ] as const;
 

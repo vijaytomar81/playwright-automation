@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { test, expect } from "@playwright/test";
 
-import { playwrightSettings } from "@config/playwright.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import {
     resolveArtifactPaths,
@@ -41,7 +41,7 @@ test.describe("Execution artifact paths", () => {
             runId
         });
 
-        const { reporting } = playwrightSettings;
+        const reporting = reportingConfig.destinations;
 
         expect(artifacts.nativeJson).toBe(path.join(artifacts.runDirectory, reporting.json));
 
@@ -215,7 +215,7 @@ test.describe("Artifact destination validation", () => {
     });
 
     test("Accepts matching native reporter environment settings", () => {
-        const { reporting } = playwrightSettings;
+        const reporting = reportingConfig.destinations;
 
         expect(() =>
             validateNativeReporterDestinations(projectRoot, {

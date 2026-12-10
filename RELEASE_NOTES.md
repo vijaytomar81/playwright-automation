@@ -823,3 +823,44 @@ verification and formal acceptance remain outstanding.
 The accepted released version remains v0.1.0.
 
 Version v0.2.0 has not been released.
+
+<!-- PHASE2-AD111-GENERIC-FRAMEWORK -->
+
+## v0.2.0 - AD111 generic framework implementation
+
+Status: Unreleased. Implementation and consolidated macOS verification
+completed on 2026-12-10; changes remain uncommitted on
+`feature/phase-02-execution`.
+
+### Added and changed
+
+- Configurable ordered hierarchy levels, required flags, nested canonical
+  values and level-specific groups; hierarchy combinations are derived.
+- Generic parameter resolution, context validation, test metadata and logical
+  identity, hierarchy-based automation paths and configurable run naming.
+- Centralized automation/framework discovery roots, approach directories,
+  matching patterns, report roots and native artifact destinations.
+- Hierarchy configuration owns run identity inclusion, fallback roles and
+  per-level omitted-value labels; the default run identity includes Business
+  and uses `AllBusinesses`, `AllBrands`, `AllProducts` and `AllChannels` for
+  omitted levels. All hierarchy levels are optional by default.
+- Reporting configuration contains no duplicated hierarchy-level names.
+- Playwright retry, worker, timeout, screenshot, video and trace settings are
+  centralized in `configLayer/playwright.config.ts`; videos are retained on
+  failure, with full-page screenshots and traces also retained on failure.
+- Generic compatibility scenarios for varied hierarchy structures and
+  configured discovery/report paths.
+- Internal operation scope label is `automation` for consumer tests.
+
+### Verification and status
+
+- Static quality gates: 4/4 passed.
+- Framework suite: 466/466 passed across Chromium, Firefox and WebKit.
+- The later optional-hierarchy and level-specific Run ID update is not covered
+  by these verification results.
+- Dependency changes: none.
+- Windows acceptance, optional VS Code companion compatibility, formal Phase 2
+  acceptance, merge and v0.2.0 release: pending.
+
+Test data/schema discovery and Allure/Excel reporting remain assigned to their
+approved future phases. No VS Code companion implementation is included.

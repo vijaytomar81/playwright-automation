@@ -1,7 +1,9 @@
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 
-import { HIERARCHY_PARAMETERS, OPERATION_SCOPES } from "@config/execution/execution.types";
+import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { OPERATION_SCOPES } from "@config/execution/execution.types";
 
 import type { OperationScope } from "@config/execution/execution.types";
 
@@ -10,7 +12,7 @@ import { resolveArtifactPaths } from "../artifacts/artifact-paths";
 import { createRunIdentity } from "./run-context";
 
 import {
-    businessDiscoveryRequirements,
+    automationDiscoveryRequirements,
     frameworkRequirements,
     resolveParameters
 } from "../parameters/parameter-resolver";
@@ -26,7 +28,7 @@ import type { ConfigurationContext, RunContext } from "./context.types";
  * Supported raw execution parameter names.
  */
 const supportedParameterNames = new Set<string>([
-    ...HIERARCHY_PARAMETERS,
+    ...hierarchyConfig.levels.map(({ name }) => name),
     "environment",
     "browser",
     "mode",
@@ -137,8 +139,8 @@ function hasConsistentResolvedParameters(
         const expected = resolveParameters({
             inputs,
             requirements:
-                operationScope === "business"
-                    ? businessDiscoveryRequirements
+                operationScope === "automation"
+                    ? automationDiscoveryRequirements
                     : frameworkRequirements,
             allowDiscoveryBrowserFallback: true
         });
@@ -165,10 +167,11 @@ function hasConsistentArtifactPaths(artifacts: unknown, runId: string): boolean 
     }
 
     try {
-        const expected = resolveArtifactPaths({
-            projectRoot: path.dirname(artifacts.reportsRoot),
-            runId
-        });
+        const depth = reportingConfig.reportRoot.split(/[\\/]/).length;
+        const reportsRoot = artifacts.reportsRoot;
+        let projectRoot: string = reportsRoot;
+        for (let index = 0; index < depth; index += 1) projectRoot = path.dirname(projectRoot);
+        const expected = resolveArtifactPaths({ projectRoot, runId });
 
         return matchesSerializedValue(artifacts, expected);
     } catch {

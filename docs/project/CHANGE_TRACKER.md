@@ -1137,3 +1137,25 @@ VERIFICATION_REPORT.md.
 
 Phase 2 remains open until all applicable acceptance
 and closure activities are completed.
+
+## AD111 - Generic framework implementation status (2026-12-10)
+
+| Change | Status |
+|---|---|
+| Dynamic hierarchy configuration and resolution | Implemented and Mac verified |
+| Generic hierarchy parameters, contexts and metadata | Implemented and Mac verified |
+| Configurable native test discovery | Implemented and Mac verified |
+| Configurable report paths and run identity | Implemented and Mac verified |
+| Neutral compatibility and invalid-configuration tests | Implemented and passed |
+| Four static quality gates | Passed |
+| Full framework runtime suite | 466/466 passed |
+| Windows acceptance | Pending |
+| VS Code companion compatibility and implementation | Pending, separate activity |
+| Phase 2 formal acceptance and v0.2.0 delivery | Pending |
+
+The framework source contains no fixed hierarchy level names. Allianz values
+and the existing level names remain in consumer configuration. Implementation
+changes are on `feature/phase-02-execution` and remain uncommitted. The
+hierarchy configuration owns run identity inclusion/fallback roles; reporting
+configuration has no hierarchy-name references. See VERIFICATION_REPORT.md
+for consolidated evidence.

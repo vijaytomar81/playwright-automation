@@ -1448,3 +1448,21 @@ through Phase 8 boundaries. No new framework dependencies or replacement runner.
 The companion is not a framework prerequisite. Record formal verification
 before cleanup; no external archive is required under the approved cleanup
 policy. Keep projectReview empty at implementation completion.
+
+### AD111 implementation and Mac verification update (2026-12-10)
+
+AD111 generic framework implementation is complete on the current working
+tree. It adds configuration-owned hierarchy levels/tree/groups, dynamic
+resolution and path derivation, generic context and metadata, centralized
+native discovery settings, and centralized reporting paths and run identity.
+The internal operation scope is now `automation` or `framework`.
+
+Consolidated Mac verification passed all four quality gates and 466/466
+framework test executions across Chromium, Firefox and WebKit. Native framework
+listing found 466 tests across 23 files. Native consumer listing succeeded with
+zero consumer tests present in the configured automation roots.
+
+The implementation remains uncommitted. Windows acceptance, optional companion
+compatibility verification, Phase 2 acceptance, merge and v0.2.0 delivery
+remain pending. No companion extension or future-phase data, schema, Allure or
+Excel functionality is included in AD111.

@@ -1,53 +1,51 @@
 import type { HierarchyConfiguration } from "./execution.types";
 
-/**
- * Authoritative channel collections.
- *
- * PCW is a channel group selector, not an actual channel.
- */
 const directChannels = Object.freeze(["DJ"]);
+const partnerChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
+const allChannels = Object.freeze([...directChannels, ...partnerChannels]);
 
-const pcwChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
-
-const allChannels = Object.freeze([...directChannels, ...pcwChannels]);
-
-/**
- * Centralized supported business hierarchy and channel groups.
- *
- * Supported combinations define valid execution scope.
- * They do not imply that executable tests exist for every
- * configured combination.
- */
+/** Consumer-owned ordered levels and nested canonical hierarchy values. */
 export const hierarchyConfig: HierarchyConfiguration = Object.freeze({
-    businesses: Object.freeze({
+    levels: Object.freeze([
+        Object.freeze({
+            name: "business",
+            required: false,
+            runIdentity: "include",
+            runIdentityPlaceholder: "AllBusinesses"
+        }),
+        Object.freeze({
+            name: "brand",
+            required: false,
+            runIdentity: "include",
+            runIdentityPlaceholder: "AllBrands"
+        }),
+        Object.freeze({
+            name: "product",
+            required: false,
+            runIdentity: "include",
+            runIdentityPlaceholder: "AllProducts"
+        }),
+        Object.freeze({
+            name: "channel",
+            required: false,
+            runIdentity: "include",
+            runIdentityPlaceholder: "AllChannels"
+        })
+    ]),
+    tree: Object.freeze({
         Allianz: Object.freeze({
-            AZO: Object.freeze({
-                Motor: allChannels,
-                Home: allChannels
-            }),
-            BRI: Object.freeze({
-                Motor: allChannels
-            })
+            AZO: Object.freeze({ Motor: allChannels, Home: allChannels }),
+            BRI: Object.freeze({ Motor: allChannels })
         }),
         Partnership: Object.freeze({
-            AUDI: Object.freeze({
-                Motor: directChannels
-            }),
-            CUPRA: Object.freeze({
-                Motor: directChannels
-            }),
-            SEAT: Object.freeze({
-                Motor: directChannels
-            }),
-            SKODA: Object.freeze({
-                Motor: directChannels
-            }),
-            VW: Object.freeze({
-                Motor: directChannels
-            })
+            AUDI: Object.freeze({ Motor: directChannels }),
+            CUPRA: Object.freeze({ Motor: directChannels }),
+            SEAT: Object.freeze({ Motor: directChannels }),
+            SKODA: Object.freeze({ Motor: directChannels }),
+            VW: Object.freeze({ Motor: directChannels })
         })
     }),
-    channelGroups: Object.freeze({
-        PCW: pcwChannels
+    groups: Object.freeze({
+        channel: Object.freeze({ PCW: partnerChannels })
     })
 });
