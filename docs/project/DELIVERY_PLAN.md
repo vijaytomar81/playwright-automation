@@ -11,6 +11,10 @@
 | 7     | v0.7.0  | Jenkins integration                   |
 | 8     | v1.0.0  | Final validation and delivery         |
 
+For an easier phase-by-phase summary, see the
+[Phase Scope Overview](PHASE_SCOPE.md). This delivery plan retains the detailed
+milestones, dependencies, and acceptance criteria.
+
 ## Phase 1 delivery batches
 
 - Phase 1.1: Runtime, TypeScript and Playwright.
