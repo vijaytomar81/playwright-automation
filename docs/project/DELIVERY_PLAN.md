@@ -1262,41 +1262,60 @@ Use synthetic data-driven verification where required.
 Do not implement production data generation during
 Phase 2.
 
-### Phase 3 - Data Layer
+### Phase 3 - Data Layer scope baseline (v0.3.0)
 
-Extend the Phase 3 implementation scope to include:
+**Objective:** implement the reusable, schema-driven Data Layer that reads
+consumer source data, generates or reuses validated JSON, and makes data-driven
+records available before native Playwright test discovery.
 
-- GENERATE_DATA parameter configuration and resolution.
-- Default existing generated JSON reuse.
-- Explicit fresh JSON generation.
-- Generated JSON structure and schema validation.
-- Hierarchy and environment compatibility validation.
-- Missing and invalid data handling.
-- Discovery-time data preparation.
-- Native data-driven test registration.
-- Approved partial data validation behavior.
-- Applicable immutable data snapshots.
+**In scope**
 
-Prevent execution when required data generation fails.
+- Resolve `GENERATE_DATA` from execution input, environment and configured
+  default using the established parameter precedence. It applies only to the
+  `dataDriven` approach and defaults to `false`.
+- Use the approved ExcelJS dependency to read configured source workbooks and
+  transform applicable records according to the consumer schema.
+- With `GENERATE_DATA=false`, reuse existing generated JSON and validate its
+  structure, schema, hierarchy and environment compatibility.
+- With `GENERATE_DATA=true`, generate fresh JSON and validate it before native
+  test registration or discovery.
+- Provide typed, immutable data snapshots and preserve approved partial-data
+  validation rules.
+- Register applicable data-driven cases with native Playwright so native test
+  listing, filtering, individual/multiple selection, Repeat and Retry continue
+  to work.
+- Reject missing, malformed, incompatible or unsuccessfully generated
+  required data. Do not silently regenerate or fall back to older JSON after
+  a requested generation fails.
+- Verify supported behavior on macOS and Windows, including native CLI and
+  VS Code test discovery/execution compatibility.
 
-Do not silently regenerate data or fall back to
-previously generated data following generation failure.
+Reject `GENERATE_DATA=true` with the `specDriven` approach. A required data
+preparation failure must prevent execution.
 
-### Phase 3 verification additions
+**Out of scope**
 
-Verify:
+- Reporting and Evidence Factory work (Phase 4).
+- Concurrent-run and worker resource isolation (Phase 5).
+- Actual business test journeys (Phase 6).
+- Jenkins integration (Phase 7).
+- Final cross-platform/security validation (Phase 8).
+- A custom runner or replacement for native Playwright discovery/execution.
+- Unapproved dependency changes. Reassess ExcelJS compatibility and security
+  within Phase 3 before implementation relies on it.
 
-- Existing valid JSON reuse by default.
-- Explicit fresh JSON generation.
-- Missing and invalid JSON rejection.
-- Incompatible hierarchy or environment rejection.
-- Data generation failure handling.
-- Incompatible approach and generation parameter rejection.
-- Data availability before native test discovery.
-- Native data-driven individual and multiple test selection.
-- Native Repeat and Retry compatibility.
-- Native CLI and VS Code compatibility.
-- macOS and Windows compatibility.
+**Acceptance checks**
+
+- Existing valid JSON is reused by default; fresh JSON is produced only when
+  explicitly requested.
+- Missing/invalid JSON, schema errors, incompatible hierarchy/environment and
+  generation failures stop applicable discovery or execution with actionable
+  diagnostics.
+- Data is available before native data-driven test registration.
+- Native selection, Repeat/Retry, CLI and VS Code behavior pass on macOS and
+  Windows.
+- The approved quality gates and Phase 3 functional suite pass; evidence is
+  recorded before Phase 3 acceptance.
 
 ### Delivery sequence
 
@@ -1440,8 +1459,9 @@ verification of the previous baseline, not acceptance of AD111.
 9. Implement the independent optional companion only after successful
    compatibility verification; verify native Run and Debug and confirm no
    generic framework source changes. Escalate integration blockers for approval.
-10. Complete applicable Windows acceptance and Phase 2 formal closure,
-    documentation, cleanup, merge and v0.2.0 release.
+10. Complete Windows acceptance, formal Phase 2 closure, documentation, cleanup
+    and merge. Completed on 2026-12-10.
+11. Create the v0.2.0 tag/release when explicitly requested. Pending.
 
 Do not repeat completed activities without justification. Preserve Phase 3
 through Phase 8 boundaries. No new framework dependencies or replacement runner.
@@ -1467,7 +1487,9 @@ native framework listing found 466 tests across 23 files, and 466/466 tests
 passed separately on Chromium, Firefox and WebKit. The optional-hierarchy,
 Run ID placeholder and Playwright artifact configuration follow-ups were
 included. Implementation and Windows verification updates are committed and
-pushed on `feature/phase-02-execution`. Optional companion compatibility,
-formal Phase 2 acceptance, merge and v0.2.0 delivery remain pending. No
+pushed on `feature/phase-02-execution`. Phase 2 was formally accepted and
+merged into `main` on 2026-12-10. The next implementation branch is
+`feature/phase-03-data-layer`. Optional companion compatibility remains a
+separate pending activity, and the v0.2.0 tag/release has not been created. No
 companion extension or future-phase data, schema, Allure or Excel functionality
 is included in AD111.

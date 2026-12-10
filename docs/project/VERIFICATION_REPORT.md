@@ -2468,7 +2468,8 @@ is claimed by this report.
 
 ## Phase 2 - Consolidated macOS acceptance (2026-12-09)
 
-**Current status:** Mac acceptance passed; Windows acceptance and formal phase closure pending.
+**Status at this checkpoint (2026-12-09):** Mac acceptance passed; Windows
+acceptance and formal phase closure were pending.
 
 This section supersedes earlier pending Mac acceptance statements and obsolete inventory, execution-plan and custom reporting expectations. Historical verification records above are retained. AD108, AD109 and AD110 govern the current implementation.
 
@@ -2538,12 +2539,15 @@ Reviewed evidence: PHASE_02_FINAL_STATIC_VERIFICATION.txt, PHASE_02_FINAL_MAC_VE
 - Sandbox dependency/runtime differences prevent formal sandbox acceptance; Mac verification is authoritative for this checkpoint.
 - Final requirements traceability, CHANGE_TRACKER, delivery documentation, release notes, owner acceptance, merge and v0.2.0 release remain pending.
 
-**Conclusion:** Permanent Phase 2 implementation has passed consolidated Mac regression and artifact acceptance. Phase 2 remains open pending Windows acceptance and formal closure.
+**Conclusion at this checkpoint:** Permanent Phase 2 implementation had passed
+consolidated Mac regression and artifact acceptance. Windows acceptance and
+formal closure were still pending at that time.
 
 ## AD111 - Generic framework Mac verification (2026-12-10)
 
 **Repository baseline:** `cf8222e` on `feature/phase-02-execution`.
-**Working tree:** AD111 implementation remains uncommitted.
+**Working tree at this Mac verification checkpoint:** AD111 implementation was
+uncommitted; Windows acceptance was still pending.
 **Runtime:** Node.js 24.22.1, npm 11.19.1, Playwright 1.62.1.
 
 ### Implemented scope
@@ -2614,7 +2618,8 @@ successfully. No audit fix was run as part of this verification.
   branch. Windows passed all four quality gates and 466 tests on each browser.
 - Optional VS Code companion compatibility verification and any companion
   implementation remain separate pending activities.
-- Formal Phase 2 acceptance, merge and v0.2.0 release remain pending.
+- Phase 2 was formally accepted and merged into `main` on 2026-12-10.
+- The v0.2.0 tag/release and optional VS Code companion remain pending.
 - Test data and schema discovery, Allure/Excel reporting and later-phase work
   remain within their approved future phases.
 - No dependencies or lockfile entries changed for AD111. No release was made.

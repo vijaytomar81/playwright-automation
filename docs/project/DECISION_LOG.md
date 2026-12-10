@@ -2447,11 +2447,31 @@ verification. Escalate any required core change or scope change for approval.
 Supersede fixed hierarchy assumptions in earlier decisions, not unrelated
 native execution requirements. Verify multiple neutral configurations with
 unchanged reusable source, including no hierarchy. Previous AD109 and AD110
-implementation and Mac acceptance are recorded in VERIFICATION_REPORT.md;
-Windows acceptance remains pending. Earlier mandatory evidence archiving is
-superseded by the owner's approved formal-record-and-cleanup policy.
+implementation and Mac acceptance are recorded in VERIFICATION_REPORT.md.
+Windows acceptance passed on 2026-12-10. Earlier mandatory evidence archiving
+is superseded by the owner's approved formal-record-and-cleanup policy.
 
-**Implementation status:** Generic framework implementation is complete in the
-uncommitted working tree; Windows acceptance remains pending.
-**Verification status:** Mac static and runtime verification passed on
-2026-12-10. Optional companion compatibility verification remains pending.
+**Implementation status:** Generic framework implementation is committed and
+merged to `main`.
+**Verification status:** Mac and Windows static/runtime verification passed.
+Optional companion compatibility remains a separate pending activity.
+
+## Phase 2 formal acceptance and Phase 3 scope baseline
+
+**Date:** 2026-12-10
+
+**Status:** Phase 2 accepted by the owner; Phase 3 scope defined.
+
+Phase 2 is accepted following completion of macOS and Windows verification.
+The Windows run passed all four quality gates and 466/466 framework tests on
+each of Chromium, Firefox and WebKit. The Phase 2 branch is merged into `main`.
+The v0.2.0 tag/release was not part of this closure request and remains
+uncreated.
+
+Phase 3 starts from `feature/phase-03-data-layer`. Its approved scope is
+recorded in DELIVERY_PLAN.md and implements the approved AD-103/AD-104 Data
+Layer responsibilities: configured workbook processing, `GENERATE_DATA`,
+existing JSON reuse or explicit fresh generation, schema/hierarchy/environment
+validation, discovery-time data availability and native data-driven test
+registration. Phase 4 reporting, Phase 5 resource isolation, Phase 6 business
+journeys, Phase 7 Jenkins and Phase 8 final validation remain outside Phase 3.

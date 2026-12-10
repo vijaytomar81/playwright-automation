@@ -1151,12 +1151,17 @@ and closure activities are completed.
 | Full framework runtime suite | 466/466 passed |
 | Windows acceptance | Passed 2026-12-10 |
 | VS Code companion compatibility and implementation | Pending, separate activity |
-| Phase 2 formal acceptance and v0.2.0 delivery | Pending |
+| Phase 2 formal acceptance | Accepted 2026-12-10 |
+| Phase 2 merge to main | Completed 2026-12-10 |
+| Phase 3 scope | Defined; implementation branch created |
+| v0.2.0 tag/release | Pending |
 
 The framework source contains no fixed hierarchy level names. Allianz values
 and the existing level names remain in consumer configuration. Implementation
 changes are committed and pushed on `feature/phase-02-execution`. Windows
-verification passed on 2026-12-10; formal Phase 2 acceptance remains pending.
+verification passed on 2026-12-10. The owner accepted Phase 2 and the branch
+was merged into `main` on 2026-12-10. The Phase 3 scope is defined in
+DELIVERY_PLAN.md and Phase 3 starts from `feature/phase-03-data-layer`.
 The hierarchy configuration owns run identity inclusion/fallback roles and
 omitted-value labels; reporting configuration has no hierarchy-name
 references. See VERIFICATION_REPORT.md for consolidated evidence.

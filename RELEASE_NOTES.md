@@ -828,9 +828,8 @@ Version v0.2.0 has not been released.
 
 ## v0.2.0 - AD111 generic framework implementation
 
-Status: Unreleased. Implementation and consolidated macOS verification
-completed on 2026-12-10; changes remain uncommitted on
-`feature/phase-02-execution`.
+Status: Phase 2 accepted and merged into `main` on 2026-12-10. The v0.2.0
+version tag and release have not been created.
 
 ### Added and changed
 
@@ -861,8 +860,8 @@ completed on 2026-12-10; changes remain uncommitted on
 - The Windows run covered the optional-hierarchy, per-level Run ID placeholders,
   and centralized screenshot/video/trace settings.
 - Dependency changes: none.
-- Optional VS Code companion compatibility, formal Phase 2 acceptance, merge
-  and v0.2.0 release: pending.
+- Optional VS Code companion compatibility is a separate pending activity.
+- v0.2.0 tagging/release remains pending.
 
 Test data/schema discovery and Allure/Excel reporting remain assigned to their
 approved future phases. No VS Code companion implementation is included.

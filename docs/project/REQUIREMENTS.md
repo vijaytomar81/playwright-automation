@@ -1561,5 +1561,6 @@ before companion implementation; a core change requires separate approval.
 
 AD111 generic framework implementation and Mac/Windows verification are
 complete on `feature/phase-02-execution`. Windows quality gates and 466/466
-framework tests per browser passed on 2026-12-10. Optional companion
-integration verification and formal Phase 2 acceptance remain pending.
+framework tests per browser passed on 2026-12-10. The owner accepted Phase 2
+and it was merged into `main`; optional companion integration remains a
+separate pending activity. Phase 3 scope is defined in DELIVERY_PLAN.md.

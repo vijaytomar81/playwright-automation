@@ -191,11 +191,12 @@ utilities are required.
 
 ## Current project status
 
-- Latest accepted version: v0.1.0.
-- Current development phase: Phase 2 - Execution Architecture.
-- Target version: v0.2.0.
-- Feature branch: feature/phase-02-execution.
-- Phase 2 implementation: Not yet started.
+- Latest released version: v0.1.0.
+- Phase 2: Accepted and merged into `main` on 2026-12-10.
+- Phase 2 version tag/release: Pending; v0.2.0 has not been released.
+- Current development phase: Phase 3 - Data Layer.
+- Target version: v0.3.0.
+- Feature branch: `feature/phase-03-data-layer`.
 
 Phase 1 was formally accepted on 2026-12-06.
 
@@ -743,7 +744,7 @@ LF line endings on Windows.
 No platform-specific framework source corrections
 or dependency changes were required.
 
-### Current implementation boundary
+### Historical C01 implementation boundary (superseded)
 
 C01 provides the verified configuration and parameter
 resolution foundation for the execution architecture.
@@ -754,11 +755,9 @@ operational on both supported platforms.
 The new parameter resolution components are not yet
 fully integrated into the native execution lifecycle.
 
-The next checkpoint is C02 - Execution context,
-lifecycle and native fixture integration.
-
-Discovery orchestration, execution planning and
-integrated Phase 2 acceptance remain pending.
+This status described the C01 checkpoint before C02-C04 implementation and is
+retained for history. C02-C04 and AD111 are now complete; see the current
+project status below.
 
 ### Authoritative project references
 
@@ -1055,22 +1054,19 @@ are maintained in:
 - docs/project/VERIFICATION_REPORT.md
 - RELEASE_NOTES.md
 
-The accepted release remains v0.1.0.
-
-Phase 2 targets v0.2.0 and remains in progress.
-
-No permanent Phase 2 acceptance or release
-completion is claimed.
+The latest released version remains v0.1.0. Phase 2 was accepted and merged
+into `main` on 2026-12-10. The v0.2.0 tag/release remains pending.
 
 ## AD111 generic framework implementation status
 
 Updated 2026-12-10. The AD111 framework changes are implemented and verified
-on macOS in the uncommitted `feature/phase-02-execution` working tree. The
-hierarchy, automation discovery roots and approach paths, report destinations,
-and run identity policy are consumer-configured. The framework source contains
-no fixed hierarchy level names and retains native Playwright discovery and
-execution ownership. Each hierarchy level carries its run identity role
-(`include`, `fallback` or `exclude`) and its placeholder for an omitted value.
+on macOS and Windows, committed and merged from `feature/phase-02-execution`.
+The hierarchy, automation discovery roots and approach paths, report
+destinations, and run identity policy are consumer-configured. The framework
+source contains no fixed hierarchy level names and retains native Playwright
+discovery and execution ownership. Each hierarchy level carries its run
+identity role (`include`, `fallback` or `exclude`) and its placeholder for an
+omitted value.
 The default placeholders are `AllBusinesses`, `AllBrands`, `AllProducts` and
 `AllChannels`. All hierarchy levels are optional; omitting them selects all
 matching configured combinations. `reporting.config.ts` contains no
@@ -1082,5 +1078,5 @@ executions on Chromium, Firefox and WebKit. Windows verification on
 2026-12-10 also passed all four quality gates and 466/466 executions in each
 browser. Native framework listing found 466 tests; the configured automation
 roots currently contain no consumer specs. Optional VS Code companion
-compatibility remains separate and pending. Formal Phase 2 acceptance remains
-open; v0.2.0 is unreleased.
+compatibility remains separate and pending. Phase 2 is accepted and merged;
+v0.2.0 remains unreleased.
