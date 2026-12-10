@@ -45,8 +45,12 @@ function Invoke-LoggedCommand {
 
     $logPath = Join-Path $runDirectory "$Name.log"
     Write-Host "Running $Name ..."
+    $previousErrorActionPreference = $ErrorActionPreference
 
     try {
+        # Windows PowerShell 5.1 surfaces native stderr as ErrorRecords.
+        # Keep those records in the log and use the process exit code instead.
+        $ErrorActionPreference = "Continue"
         & $FilePath @Arguments *> $logPath
         $exitCode = $LASTEXITCODE
         if ($null -eq $exitCode) {
@@ -56,6 +60,9 @@ function Invoke-LoggedCommand {
     catch {
         $_ | Out-String | Set-Content -Path $logPath -Encoding UTF8
         $exitCode = 1
+    }
+    finally {
+        $ErrorActionPreference = $previousErrorActionPreference
     }
 
     Add-Result -Name $Name -ExitCode $exitCode -LogPath $logPath
