@@ -3122,6 +3122,7 @@ remain to be established.
 This section supersedes fixed hierarchy names, depth and directory conventions
 in earlier architecture, including AD109, only where they conflict. AD109
 and AD110 were implemented and passed Mac acceptance on the previous baseline;
-see VERIFICATION_REPORT.md. AD111 framework implementation and Mac verification
-are complete on the current working tree. Windows acceptance and optional IDE
-integration verification remain pending.
+see VERIFICATION_REPORT.md. AD111 framework implementation and Mac/Windows
+verification are complete on the current branch. Optional IDE integration
+verification remains pending as a separate activity. Formal Phase 2 acceptance
+and release are still pending.

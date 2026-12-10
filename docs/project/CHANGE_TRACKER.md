@@ -1149,13 +1149,14 @@ and closure activities are completed.
 | Neutral compatibility and invalid-configuration tests | Implemented and passed |
 | Four static quality gates | Passed |
 | Full framework runtime suite | 466/466 passed |
-| Windows acceptance | Pending |
+| Windows acceptance | Passed 2026-12-10 |
 | VS Code companion compatibility and implementation | Pending, separate activity |
 | Phase 2 formal acceptance and v0.2.0 delivery | Pending |
 
 The framework source contains no fixed hierarchy level names. Allianz values
 and the existing level names remain in consumer configuration. Implementation
-changes are on `feature/phase-02-execution` and remain uncommitted. The
-hierarchy configuration owns run identity inclusion/fallback roles; reporting
-configuration has no hierarchy-name references. See VERIFICATION_REPORT.md
-for consolidated evidence.
+changes are committed and pushed on `feature/phase-02-execution`. Windows
+verification passed on 2026-12-10; formal Phase 2 acceptance remains pending.
+The hierarchy configuration owns run identity inclusion/fallback roles and
+omitted-value labels; reporting configuration has no hierarchy-name
+references. See VERIFICATION_REPORT.md for consolidated evidence.

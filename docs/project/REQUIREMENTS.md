@@ -1559,6 +1559,7 @@ CLI and Jenkins shall not depend on it. Local selections shall not cause
 unintended tracked Git changes. Integration feasibility must be verified
 before companion implementation; a core change requires separate approval.
 
-AD111 generic framework implementation and Mac verification are complete on
-the current working tree. Windows acceptance and optional companion
-integration verification remain pending.
+AD111 generic framework implementation and Mac/Windows verification are
+complete on `feature/phase-02-execution`. Windows quality gates and 466/466
+framework tests per browser passed on 2026-12-10. Optional companion
+integration verification and formal Phase 2 acceptance remain pending.

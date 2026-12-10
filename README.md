@@ -1077,10 +1077,10 @@ matching configured combinations. `reporting.config.ts` contains no
 hierarchy-level names, so renaming or reshaping levels requires no duplicate
 reporting edits.
 
-Mac static quality gates passed 4/4. The full framework suite passed 466/466
-executions on Chromium, Firefox and WebKit. Native framework listing found 466
-tests; the configured automation roots currently contain no consumer specs.
-The subsequent optional-hierarchy and level-specific Run ID update has not
-been included in those verification results.
-Windows acceptance and separate optional VS Code companion compatibility
-verification remain pending. Phase 2 remains open; v0.2.0 is unreleased.
+Mac static quality gates passed 4/4. The framework suite passed 466/466
+executions on Chromium, Firefox and WebKit. Windows verification on
+2026-12-10 also passed all four quality gates and 466/466 executions in each
+browser. Native framework listing found 466 tests; the configured automation
+roots currently contain no consumer specs. Optional VS Code companion
+compatibility remains separate and pending. Formal Phase 2 acceptance remains
+open; v0.2.0 is unreleased.

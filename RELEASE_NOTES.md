@@ -856,11 +856,13 @@ completed on 2026-12-10; changes remain uncommitted on
 
 - Static quality gates: 4/4 passed.
 - Framework suite: 466/466 passed across Chromium, Firefox and WebKit.
-- The later optional-hierarchy and level-specific Run ID update is not covered
-  by these verification results.
+- Windows verification on 2026-12-10: all four quality gates passed; 466/466
+  framework tests passed separately on Chromium, Firefox and WebKit.
+- The Windows run covered the optional-hierarchy, per-level Run ID placeholders,
+  and centralized screenshot/video/trace settings.
 - Dependency changes: none.
-- Windows acceptance, optional VS Code companion compatibility, formal Phase 2
-  acceptance, merge and v0.2.0 release: pending.
+- Optional VS Code companion compatibility, formal Phase 2 acceptance, merge
+  and v0.2.0 release: pending.
 
 Test data/schema discovery and Allure/Excel reporting remain assigned to their
 approved future phases. No VS Code companion implementation is included.

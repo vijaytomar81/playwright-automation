@@ -2587,18 +2587,34 @@ hierarchies, mandatory/optional levels, changed discovery/report paths and
 invalid configurations. The source remains configuration-driven across these
 scenarios.
 
-After the consolidated verification above, Playwright artifact policies were
-moved into `configLayer/playwright.config.ts` and video retention changed to
-`retain-on-failure`. This follow-up configuration change has not been included
-in the verification results above.
+### AD111 Windows verification — 10 December 2026
+
+| Check | Windows result |
+|---|---|
+| Operating system | Windows_NT, PowerShell 5.1.26100.9818 |
+| Node.js / npm | 24.22.1 / 11.19.1, matched pinned versions |
+| `npm ci` | PASS |
+| TypeScript | PASS |
+| ESLint | PASS, zero warnings |
+| Prettier | PASS |
+| Dependency Cruiser | PASS, 64 modules and 262 dependencies |
+| Native framework discovery | 466 tests across 23 files |
+| Chromium framework suite | 466/466 passed |
+| Firefox framework suite | 466/466 passed |
+| WebKit framework suite | 466/466 passed |
+
+This run included the optional-hierarchy and per-level Run ID updates, as well
+as the centralized screenshot, video and trace settings. npm reported 8 audit
+advisories (6 moderate and 2 high) during installation; `npm ci` completed
+successfully. No audit fix was run as part of this verification.
 
 ### Disposition and remaining work
 
-- Mac implementation and verification are complete for AD111 on this working
-  tree. Windows acceptance remains pending.
+- Mac and Windows implementation verification are complete for AD111 on this
+  branch. Windows passed all four quality gates and 466 tests on each browser.
 - Optional VS Code companion compatibility verification and any companion
   implementation remain separate pending activities.
+- Formal Phase 2 acceptance, merge and v0.2.0 release remain pending.
 - Test data and schema discovery, Allure/Excel reporting and later-phase work
   remain within their approved future phases.
-- No dependencies or lockfile entries changed. No commit, push or release was
-  made.
+- No dependencies or lockfile entries changed for AD111. No release was made.
