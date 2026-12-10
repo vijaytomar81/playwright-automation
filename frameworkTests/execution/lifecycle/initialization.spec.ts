@@ -251,8 +251,9 @@ test.describe("Configuration initialization", () => {
                 requirements: automationRequirements
             })
         ).not.toThrow();
-        expect(readConfigurationContext(environment)?.resolvedParameters.hierarchy.combinations)
-            .toHaveLength(20);
+        expect(
+            readConfigurationContext(environment)?.resolvedParameters.hierarchy.combinations
+        ).toHaveLength(20);
     });
 
     test("Does not modify the actual process environment", () => {
@@ -334,8 +335,9 @@ test.describe("Strict execution parameter validation", () => {
             environment: { ENVIRONMENT: "TEST" },
             requirements: frameworkRequirements
         });
-        expect(() => validateExecutionParameters(context.requestedParameters, automationRequirements))
-            .not.toThrow();
+        expect(() =>
+            validateExecutionParameters(context.requestedParameters, automationRequirements)
+        ).not.toThrow();
     });
 
     test("Preserves the original context during validation", () => {
@@ -610,10 +612,12 @@ test.describe("Native business discovery validation", () => {
             requirements: automationDiscoveryRequirements
         });
 
-        expect(() => validateExecutionParameters(
-            context.requestedParameters,
-            resolveOperationRequirements(true, "execution")
-        )).not.toThrow();
+        expect(() =>
+            validateExecutionParameters(
+                context.requestedParameters,
+                resolveOperationRequirements(true, "execution")
+            )
+        ).not.toThrow();
     });
 
     test("Allows brand omission before execution", () => {
@@ -626,10 +630,12 @@ test.describe("Native business discovery validation", () => {
             requirements: automationDiscoveryRequirements
         });
 
-        expect(() => validateExecutionParameters(
-            context.requestedParameters,
-            resolveOperationRequirements(true, "execution")
-        )).not.toThrow();
+        expect(() =>
+            validateExecutionParameters(
+                context.requestedParameters,
+                resolveOperationRequirements(true, "execution")
+            )
+        ).not.toThrow();
     });
 
     test("Enforces mandatory environment before execution", () => {
