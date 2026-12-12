@@ -11,6 +11,7 @@ import type {
     EnvironmentConfiguration,
     ExecutionConfiguration,
     ExecutionMode,
+    GenerateDataPolicy,
     HierarchyConfiguration,
     TestApproach
 } from "@config/execution/execution.types";
@@ -195,6 +196,12 @@ export function resolveParameters(
         configuration.execution.defaultApproach
     );
 
+    const generateData = resolveGenerateData(
+        explicit.generateData,
+        environment.generateData,
+        configuration.execution.defaultGenerateData
+    );
+
     const repeat = resolveRepeat(explicit.repeat, environment.repeat, configuration.defaultRepeat);
 
     return Object.freeze({
@@ -203,7 +210,51 @@ export function resolveParameters(
         browser,
         mode,
         approach,
+        generateData,
         repeat
+    });
+}
+
+/** Resolve the data generation/reuse policy independently of test approach. */
+function resolveGenerateData(
+    explicit: string | undefined,
+    environment: string | undefined,
+    defaultValue: GenerateDataPolicy
+): ResolvedParameter<GenerateDataPolicy> {
+    const supportedPolicies: readonly GenerateDataPolicy[] = [
+        "generate",
+        "reuse",
+        "reuseOrGenerate"
+    ];
+
+    if (!supportedPolicies.includes(defaultValue)) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_DEFAULT_GENERATE_DATA_POLICY",
+            message: "The configured default data policy is invalid."
+        });
+    }
+
+    const input = resolveParameterInput(explicit, environment);
+
+    if (input === undefined) {
+        return Object.freeze({ value: defaultValue, source: "default" });
+    }
+
+    const value = input?.value.trim().toLowerCase();
+
+    if (value !== "true" && value !== "false") {
+        throw new FrameworkError({
+            category: "validation",
+            code: "INVALID_GENERATE_DATA",
+            message: "GENERATE_DATA must be true or false.",
+            details: { source: input?.source ?? "default" }
+        });
+    }
+
+    return Object.freeze({
+        value: value === "true" ? "generate" : "reuse",
+        source: input.source
     });
 }
 

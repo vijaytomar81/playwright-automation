@@ -72,7 +72,8 @@ const validDiscoveryOutcomes = [
         noTestsFound: true,
         populated: false,
         automationLayer: false,
-        selectedApproach: false
+        selectedApproach: false,
+        dataPreparationFailed: false
     },
     {
         status: 0,
@@ -80,7 +81,17 @@ const validDiscoveryOutcomes = [
         noTestsFound: false,
         populated: true,
         automationLayer: true,
-        selectedApproach: true
+        selectedApproach: true,
+        dataPreparationFailed: false
+    },
+    {
+        status: 1,
+        empty: false,
+        noTestsFound: false,
+        populated: false,
+        automationLayer: false,
+        selectedApproach: false,
+        dataPreparationFailed: true
     }
 ] as const;
 
@@ -135,7 +146,8 @@ test.describe("Native execution scope separation", () => {
                 noTestsFound: result.output.includes("Error: No tests found"),
                 populated: /Total:\s+[1-9]\d*\s+tests?\b/.test(result.output),
                 automationLayer: result.output.includes("automationLayer"),
-                selectedApproach: result.output.includes(approach)
+                selectedApproach: result.output.includes(approach),
+                dataPreparationFailed: result.output.includes("DATA_PREPARATION_FAILED")
             };
 
             expect(validDiscoveryOutcomes).toContainEqual(actualOutcome);

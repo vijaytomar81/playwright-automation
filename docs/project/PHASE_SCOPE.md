@@ -10,7 +10,7 @@ linked project documents.
 | --- | --- | --- | --- |
 | 1 | v0.1.0 | Framework foundation | Completed and released |
 | 2 | v0.2.0 | Execution architecture | Accepted and merged; release tag pending |
-| 3 | v0.3.0 | Data Layer | Scope defined; branch created |
+| 3 | v0.3.0 | Data Layer | Implementation in progress |
 | 4 | v0.4.0 | Reporting and Evidence Factory | Planned |
 | 5 | v0.5.0 | Parallel execution and resource isolation | Planned |
 | 6 | v0.6.0 | Business integration and test journeys | Planned |

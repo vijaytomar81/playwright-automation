@@ -76,7 +76,7 @@ function Write-VerificationSummary {
     $summaryPath = Join-Path $runDirectory "summary.txt"
     $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
     @(
-        "Windows Phase 2 verification: $overall"
+        "Windows Phase 1 and Phase 2 verification: $overall"
         "Started: $runName"
         "Repository: $repositoryRoot"
         "Archive: $ArchivePath"
@@ -171,6 +171,12 @@ try {
     $env:BROWSER = "chromium"
     Invoke-LoggedCommand -Name "04_framework_discovery" -FilePath "npm.cmd" `
         -Arguments @("run", "test:framework:list") | Out-Null
+
+    foreach ($browser in @("chromium", "firefox", "webkit")) {
+        $env:BROWSER = $browser
+        Invoke-LoggedCommand -Name "phase1_foundation_$browser" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:foundation") | Out-Null
+    }
 
     foreach ($browser in @("chromium", "firefox", "webkit")) {
         $env:BROWSER = $browser

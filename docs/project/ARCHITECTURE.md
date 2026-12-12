@@ -2660,8 +2660,22 @@ The Data Layer shall own:
 - Data transformation.
 - JSON generation.
 - Schema validation.
-- Hierarchy and environment compatibility validation.
+- Hierarchy compatibility validation.
 - Typed data access.
+
+### Product schema representation
+
+Product schemas shall be defined in TypeScript with `groups` for singular
+objects and `repeatedGroups` for collections. Field mapping property names
+define JSON keys; mapping values name canonical source paths built from the
+workbook's Business area and Field to complete columns. Repeated groups declare
+their section, count field, field mappings and any nested repeated groups.
+Normalize case, whitespace and equivalent hierarchy separators when matching
+schema paths to workbook labels. Emit scalar workbook values as strings.
+
+The workbook's case ID is its test-case column heading. The Field Guide is not
+a runtime field lookup source. JSON destination and required/partial-data rules
+remain subject to the Phase 3 delivery contract.
 
 The Execution Layer shall consume validated data
 required for native test registration.
@@ -2674,23 +2688,26 @@ registration, discovery, filtering and execution.
 GENERATE_DATA shall control whether existing generated
 JSON is reused or fresh JSON is generated.
 
-The centrally configured default shall be false.
-
-For the dataDriven approach:
+The centrally configured default policy shall reuse validated JSON when it
+exists and generate JSON only when it is missing. This policy is independent of
+the selected test approach.
 
     GENERATE_DATA=false
         Resolve existing generated JSON.
         Validate structure and compatibility.
-        Supply applicable records for native registration.
+        Fail if the JSON is missing or invalid.
 
     GENERATE_DATA=true
         Generate fresh JSON.
         Validate generated data.
-        Supply applicable records for native registration.
+        Fail the operation if generation fails.
 
-Reject GENERATE_DATA=true for the specDriven approach.
+When GENERATE_DATA is omitted, reuse and validate existing JSON; generate only
+if the applicable JSON is missing. An existing invalid JSON file must fail
+validation rather than be replaced silently.
 
-Do not silently regenerate missing or invalid data.
+The policy applies independently of APPROACH. A package command may invoke
+generation directly once the generator has been implemented.
 
 Do not silently fall back to existing data when
 required fresh generation fails.

@@ -9,7 +9,7 @@ export const hierarchyConfig: HierarchyConfiguration = Object.freeze({
     levels: Object.freeze([
         Object.freeze({
             name: "business",
-            required: false,
+            required: true,
             runIdentity: "include",
             runIdentityPlaceholder: "AllBusinesses"
         }),

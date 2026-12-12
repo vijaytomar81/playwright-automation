@@ -1,0 +1,298 @@
+import { access } from "node:fs/promises";
+import path from "node:path";
+
+import { discoveryConfig } from "@config/execution/discovery.config";
+import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import { productSchemas } from "@data/schemas/product-schemas";
+import { generateCombination } from "@data/generation/workbook-combination-generator";
+import type { DataValidationIssue } from "@data/validation/validation.types";
+import { createValidationIssue } from "@data/validation/validation-rules";
+import type { ValidationIssueDetails } from "@data/validation/validation-rules";
+import type { ValidationRuleId } from "@data/validation/validation-rules";
+import { resolveDataHierarchyScopes } from "@data/utils/hierarchy-channels";
+import {
+    resolveDataWorkbookRule,
+    resolveDataWorkbookTargets,
+    validateDataWorksheetNameCollisions
+} from "@data/utils/data-workbook-discovery";
+import type { DataWorkbookTarget } from "@data/types/data-discovery.types";
+import {
+    formatDataDiagnostics,
+    groupDiagnostics,
+    persistDataDiagnostics,
+    summarizeDiagnostics
+} from "@data/utils/data-diagnostics-output";
+import type {
+    DataDiagnosticsReport,
+    DataDiagnosticsStatus
+} from "@data/utils/data-diagnostics-output";
+
+const diagnostics: DataValidationIssue[] = [];
+const generatedFiles: Array<Readonly<Record<string, string>>> = [];
+const workbookDiscovery: Array<Readonly<Record<string, string | number>>> = [];
+
+interface GenerateArguments extends Readonly<Record<string, string | undefined>> {
+    readonly workbook?: string;
+    readonly output?: string;
+    readonly rootpair?: string;
+}
+
+interface RootPair {
+    readonly inputRoot: string;
+    readonly outputRoot: string;
+    readonly index: number;
+}
+
+interface ScopeWorkbook {
+    readonly scope: ReturnType<typeof resolveDataHierarchyScopes>[number];
+    readonly product: string;
+    readonly workbookPath: string;
+    readonly rootPair: RootPair;
+    readonly target: DataWorkbookTarget;
+}
+
+function parseArguments(): GenerateArguments {
+    const values: Record<string, string> = {};
+    const hierarchyParameters = new Set(
+        hierarchyConfig.levels.map(({ name }) => name.toLowerCase())
+    );
+    for (const argument of process.argv.slice(2)) {
+        const separator = argument.indexOf("=");
+        if (separator <= 0) {
+            throw new Error("Use key=value arguments; see the data:generate usage message.");
+        }
+        const key = argument.slice(0, separator).trim().toLowerCase();
+        const value = argument.slice(separator + 1).trim();
+        if (!hierarchyParameters.has(key) && !["workbook", "output", "rootpair"].includes(key)) {
+            throw new Error(`Unsupported data generation argument: ${key}`);
+        }
+        if (!value) throw new Error(`The '${key}' argument cannot be empty.`);
+        if (values[key] !== undefined)
+            throw new Error(`Duplicate data generation argument: ${key}`);
+        values[key] = value;
+    }
+    if (values.rootpair !== undefined && !/^\d+$/.test(values.rootpair)) {
+        throw new Error("The 'rootPair' argument must be a non-negative list position.");
+    }
+    return values as unknown as GenerateArguments;
+}
+
+function canonicalName(value: string, values: readonly string[], label: string): string {
+    const canonical = values.find((candidate) => candidate.toLowerCase() === value.toLowerCase());
+    if (!canonical) throw new Error(`Unknown ${label} value '${value}'.`);
+    return canonical;
+}
+
+function getRootPairs(): readonly RootPair[] {
+    const { dataInputRoots, dataOutputRoots } = discoveryConfig;
+    if (
+        dataInputRoots.length === 0 ||
+        dataOutputRoots.length === 0 ||
+        dataInputRoots.length !== dataOutputRoots.length ||
+        [...dataInputRoots, ...dataOutputRoots].some((root) => !root.trim())
+    ) {
+        throw new Error(
+            "Data input and output roots must be non-empty lists with matching lengths; roots are paired by list position."
+        );
+    }
+    return Object.freeze(
+        dataInputRoots.map((inputRoot, index) =>
+            Object.freeze({ inputRoot, outputRoot: dataOutputRoots[index], index })
+        )
+    );
+}
+
+async function main(): Promise<void> {
+    let args: GenerateArguments = {};
+    let selection: Record<string, string | undefined> = {};
+    let failureReason: string | undefined;
+    let expectedWorkbookCount = 0;
+    let foundWorkbookCount = 0;
+    let blockingErrors = false;
+    try {
+        args = parseArguments();
+        selection = Object.fromEntries(
+            hierarchyConfig.levels.map(({ name }) => [name, args[name.toLowerCase()]])
+        );
+        const scopes = resolveDataHierarchyScopes(selection);
+        const products = new Set(
+            scopes.map(({ product }) =>
+                canonicalName(product, Object.keys(productSchemas), "product")
+            )
+        );
+        if (args.workbook && products.size > 1) {
+            throw new Error(
+                "A workbook override can only be used when the hierarchy selection resolves to one product. Omit workbook= to use configured workbook names."
+            );
+        }
+        if (
+            args.workbook &&
+            !args.channel &&
+            scopes.some((scope) =>
+                scope.channels.some(
+                    (channel) => resolveDataWorkbookRule(scope, channel).workbookScope === "channel"
+                )
+            )
+        ) {
+            throw new Error(
+                "A workbook override for channel-scoped discovery requires channel=<Channel>."
+            );
+        }
+
+        const configuredRootPairs = getRootPairs();
+        const rootPairs =
+            args.rootpair === undefined
+                ? configuredRootPairs
+                : configuredRootPairs.filter(({ index }) => index === Number(args.rootpair));
+        if (rootPairs.length === 0) {
+            throw new Error(
+                `No configured input/output root pair exists at position ${args.rootpair}.`
+            );
+        }
+        if (args.output && rootPairs.length > 1) {
+            throw new Error(
+                "An output= override is supported only when one input/output root pair is configured."
+            );
+        }
+
+        const businessScopes = resolveDataHierarchyScopes({ business: scopes[0].business });
+        for (const rootPair of rootPairs) {
+            validateDataWorksheetNameCollisions(rootPair.inputRoot, businessScopes);
+        }
+
+        const discoveredWorkbookPaths = new Set<string>();
+        for (const rootPair of rootPairs) {
+            const expectedWorkbookPaths = new Set<string>();
+            const foundWorkbookPaths = new Set<string>();
+            const missingWorkbookPaths = new Set<string>();
+            for (const scope of scopes) {
+                const product = canonicalName(
+                    scope.product,
+                    Object.keys(productSchemas),
+                    "product"
+                );
+                let targets = resolveDataWorkbookTargets(rootPair.inputRoot, scope);
+                if (args.workbook && targets.some(({ rule }) => rule.workbookScope === "channel")) {
+                    targets = resolveDataWorkbookTargets(
+                        rootPair.inputRoot,
+                        scope,
+                        scope.selectedChannels
+                    );
+                }
+                const available: ScopeWorkbook[] = [];
+                for (const target of targets) {
+                    const workbookPath = args.workbook
+                        ? path.resolve(args.workbook)
+                        : target.workbookPath;
+                    expectedWorkbookPaths.add(path.resolve(workbookPath));
+                    if (await fileExists(workbookPath)) {
+                        discoveredWorkbookPaths.add(path.resolve(workbookPath));
+                        foundWorkbookPaths.add(path.resolve(workbookPath));
+                        available.push({ scope, product, workbookPath, rootPair, target });
+                    } else if (!missingWorkbookPaths.has(path.resolve(workbookPath))) {
+                        missingWorkbookPaths.add(path.resolve(workbookPath));
+                        addIssue("DATA_WORKBOOK_MISSING", {
+                            message:
+                                "No input workbook was found for this hierarchy combination; its outputs were left untouched.",
+                            workbookPath,
+                            business: scope.business,
+                            brand: scope.brand,
+                            product,
+                            channel: target.channels.length === 1 ? target.channels[0] : undefined
+                        });
+                    }
+                }
+
+                if (available.length > 0) {
+                    const combinationFailed = await generateCombination(
+                        available,
+                        args,
+                        diagnostics,
+                        generatedFiles
+                    );
+                    blockingErrors ||= combinationFailed;
+                }
+            }
+
+            expectedWorkbookCount += expectedWorkbookPaths.size;
+            foundWorkbookCount += foundWorkbookPaths.size;
+            workbookDiscovery.push({
+                inputRoot: rootPair.inputRoot,
+                outputRoot: args.output ?? rootPair.outputRoot,
+                expected: expectedWorkbookPaths.size,
+                found: foundWorkbookPaths.size
+            });
+        }
+
+        if (discoveredWorkbookPaths.size === 0) {
+            addIssue("DATA_NO_WORKBOOKS_DISCOVERED", {
+                message: "No input workbooks were discovered for the selected hierarchy."
+            });
+            blockingErrors = true;
+        }
+        if (blockingErrors) {
+            failureReason =
+                "One or more hierarchy combinations failed workbook or JSON validation; their outputs were left untouched.";
+        }
+    } catch (error) {
+        failureReason = errorMessage(error);
+        addIssue("DATA_GENERATION_PROCESS_FAILED", { message: failureReason });
+    }
+
+    const counts = summarizeDiagnostics(diagnostics);
+    const status: DataDiagnosticsStatus =
+        failureReason || counts.errorCount > 0
+            ? "failed"
+            : counts.warningCount > 0
+              ? "completed_with_warnings"
+              : "completed";
+    const report: Omit<DataDiagnosticsReport, "version" | "createdAt"> = {
+        operation: "generation",
+        status,
+        selection,
+        summary: {
+            workbooksExpected: expectedWorkbookCount,
+            workbooksFound: foundWorkbookCount,
+            jsonFilesGenerated: generatedFiles.length,
+            ...counts
+        },
+        generatedFiles,
+        workbookDiscovery,
+        diagnostics: groupDiagnostics(diagnostics),
+        ...(failureReason ? { failureReason } : {})
+    };
+    const reportPath = persistDataDiagnostics(process.cwd(), report);
+    process.stdout.write(
+        formatDataDiagnostics(
+            { version: 1, createdAt: new Date().toISOString(), ...report },
+            process.cwd(),
+            reportPath
+        )
+    );
+    if (status === "failed") process.exitCode = 1;
+}
+
+function addIssue(code: ValidationRuleId, details: ValidationIssueDetails): void {
+    const issue = createValidationIssue(code, details);
+    if (issue) diagnostics.push(issue);
+}
+
+async function fileExists(filePath: string): Promise<boolean> {
+    try {
+        await access(filePath);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function errorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : String(error);
+}
+
+main().catch((error: unknown) => {
+    process.stderr.write(
+        `Data generation could not write its diagnostics report: ${errorMessage(error)}\n`
+    );
+    process.exitCode = 1;
+});

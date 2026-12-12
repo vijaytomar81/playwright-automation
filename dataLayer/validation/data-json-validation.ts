@@ -1,0 +1,366 @@
+import type { DataContext, GeneratedTestCase } from "../types/generated-data.types";
+import type { FieldMapping, ProductSchema, RepeatedGroup } from "../types/dataLayer.types";
+import type { DataValidationIssue, DataValidationReport } from "./validation.types";
+import { createValidationReport } from "./validation.types";
+import { recordValidationIssue } from "./validation-rules";
+import type { ValidationRuleId } from "./validation-rules";
+import {
+    validateJsonExecutionMetadata,
+    validateRepeatedSectionCount
+} from "./case-value-validation";
+import {
+    isRecord,
+    matchesType,
+    normalizePath,
+    validateContext,
+    validateTestMetadata
+} from "./data-json-validation.helpers";
+
+export interface JsonValidationResult {
+    readonly report: DataValidationReport;
+    /** Valid cases only; the original JSON object is never mutated. */
+    readonly validTestCases: readonly GeneratedTestCase[];
+}
+
+/** Validate generated or reused JSON against the same product schema. */
+export function validateDataJson(
+    input: unknown,
+    schema: ProductSchema,
+    configuredChannels: readonly string[],
+    expectedContext: DataContext
+): JsonValidationResult {
+    const issues: DataValidationIssue[] = [];
+    if (!isRecord(input)) {
+        pushDocumentError(issues, "JSON_DOCUMENT_INVALID", "The JSON document must be an object.");
+        return result(issues, []);
+    }
+    if (input.schemaVersion !== 1) {
+        pushDocumentError(
+            issues,
+            "JSON_SCHEMA_VERSION_INVALID",
+            "The JSON schemaVersion is not supported."
+        );
+    }
+    validateContext(input.context, expectedContext, issues);
+    if (!Array.isArray(input.testCases)) {
+        pushDocumentError(
+            issues,
+            "JSON_TEST_CASES_INVALID",
+            "The JSON testCases value must be an array."
+        );
+        return result(issues, []);
+    }
+    if (!Number.isInteger(input.totalTestCase) || input.totalTestCase !== input.testCases.length) {
+        pushDocumentError(
+            issues,
+            "JSON_TOTAL_TEST_CASE_INVALID",
+            "The JSON totalTestCase value must equal the number of entries in testCases."
+        );
+    }
+
+    const validChannels = new Set(configuredChannels.map((channel) => channel.toLowerCase()));
+    const validCases: GeneratedTestCase[] = [];
+    const seenIds = new Set<string>();
+    for (const [index, rawCase] of input.testCases.entries()) {
+        const caseId =
+            isRecord(rawCase) && typeof rawCase.testCaseId === "string"
+                ? rawCase.testCaseId
+                : `case-at-index-${index}`;
+        const issueStart = issues.length;
+        if (!isRecord(rawCase)) {
+            pushCaseWarning(issues, "JSON_CASE_INVALID", "A test case must be an object.", caseId);
+            continue;
+        }
+        validateTestMetadata(rawCase.testMetaData, caseId, issues);
+        validateTestCase(rawCase, caseId, schema, validChannels, issues);
+        if (seenIds.has(caseId)) {
+            pushCaseWarning(
+                issues,
+                "JSON_CASE_ID_DUPLICATE",
+                "JSON testCaseId values must be unique.",
+                caseId
+            );
+        }
+        seenIds.add(caseId);
+        if (!issues.slice(issueStart).some((issue) => issue.excludesCase)) {
+            validCases.push(rawCase as unknown as GeneratedTestCase);
+        }
+    }
+    return result(issues, validCases);
+}
+
+function validateTestCase(
+    testCase: Record<string, unknown>,
+    caseId: string,
+    schema: ProductSchema,
+    validChannels: ReadonlySet<string>,
+    issues: DataValidationIssue[]
+): void {
+    const info = testCase.testInfo;
+    if (!isRecord(info)) {
+        pushCaseWarning(
+            issues,
+            "JSON_TEST_INFO_INVALID",
+            "Each case needs a testInfo object.",
+            caseId
+        );
+        return;
+    }
+    const metadata = validateJsonExecutionMetadata(info.executionFlag, info.executionCount, {
+        caseId
+    });
+    issues.push(...metadata.issues);
+    const channel = typeof info.channel === "string" ? info.channel : "";
+    if (!channel || !validChannels.has(channel.toLowerCase())) {
+        pushCaseWarning(
+            issues,
+            "JSON_CASE_CHANNEL_INVALID",
+            "The case channel is not configured for this hierarchy.",
+            caseId
+        );
+    }
+    if (typeof testCase.testCaseId !== "string" || !testCase.testCaseId.startsWith(`${channel}_`)) {
+        pushCaseWarning(
+            issues,
+            "JSON_CASE_ID_CHANNEL_PREFIX_INVALID",
+            "The Case ID must begin with its channel and an underscore.",
+            caseId
+        );
+    }
+
+    validateMappingObject(
+        info,
+        schema.groups.testInfo as FieldMapping,
+        "testInfo",
+        schema,
+        caseId,
+        issues,
+        true
+    );
+    if (!isRecord(testCase.data)) {
+        pushCaseWarning(
+            issues,
+            "JSON_CASE_DATA_INVALID",
+            "Each case needs a product data object.",
+            caseId
+        );
+        return;
+    }
+    const data = testCase.data;
+    for (const [name, mapping] of Object.entries(schema.groups)) {
+        if (name === "testInfo") continue;
+        if (typeof mapping === "string") {
+            if (typeof data[name] !== "string") {
+                pushCaseWarning(
+                    issues,
+                    "JSON_SCHEMA_FIELD_TYPE_INVALID",
+                    `Field 'data.${name}' must be a string.`,
+                    caseId
+                );
+            }
+        } else {
+            validateMappingObject(
+                data[name],
+                mapping,
+                `data.${name}`,
+                schema,
+                caseId,
+                issues,
+                false
+            );
+        }
+    }
+    for (const [name, group] of Object.entries(schema.repeatedGroups ?? {})) {
+        const records = data[name];
+        const count = findGroupControlValue(data, schema.groups, group.countField);
+        const flag = group.controlFlagField
+            ? findGroupControlValue(data, schema.groups, group.controlFlagField)
+            : undefined;
+        validateRepeatedArray(records, name, group, count, flag, caseId, issues);
+    }
+}
+
+function validateRepeatedArray(
+    records: unknown,
+    name: string,
+    group: RepeatedGroup,
+    countValue: unknown,
+    controlFlagValue: unknown,
+    caseId: string,
+    issues: DataValidationIssue[]
+): void {
+    if (!Array.isArray(records)) {
+        pushCaseWarning(
+            issues,
+            "JSON_REPEAT_ARRAY_INVALID",
+            `The '${name}' collection must be an array.`,
+            caseId
+        );
+        return;
+    }
+    const countResult = validateRepeatedSectionCount(countValue, controlFlagValue, group, {
+        caseId,
+        schemaPath: group.countField
+    });
+    issues.push(...countResult.issues);
+    if (countResult.value !== undefined && records.length !== countResult.value) {
+        pushCaseWarning(
+            issues,
+            "JSON_REPEAT_COUNT_MISMATCH",
+            `The '${name}' array length must match its count field.`,
+            caseId
+        );
+    }
+    if (records.length > group.templateCount) {
+        pushCaseWarning(
+            issues,
+            "JSON_REPEAT_MAX_EXCEEDED",
+            `The '${name}' array exceeds its schema maximum.`,
+            caseId
+        );
+    }
+    for (const record of records) {
+        if (!isRecord(record)) {
+            pushCaseWarning(
+                issues,
+                "JSON_REPEAT_ITEM_INVALID",
+                `Each '${name}' entry must be an object.`,
+                caseId
+            );
+            continue;
+        }
+        validateMappingObject(record, group.fields, name, undefined, caseId, issues, false);
+        for (const [childName, childGroup] of Object.entries(group.repeatedGroups ?? {})) {
+            const childCount = findMappingValue(record, group.fields, childGroup.countField);
+            const childFlag = childGroup.controlFlagField
+                ? findMappingValue(record, group.fields, childGroup.controlFlagField)
+                : undefined;
+            validateRepeatedArray(
+                record[childName],
+                `${name}.${childName}`,
+                childGroup,
+                childCount,
+                childFlag,
+                caseId,
+                issues
+            );
+        }
+    }
+}
+
+function validateMappingObject(
+    actual: unknown,
+    mapping: FieldMapping,
+    outputPath: string,
+    schema: ProductSchema | undefined,
+    caseId: string,
+    issues: DataValidationIssue[],
+    isTestInfo: boolean
+): void {
+    if (!isRecord(actual)) {
+        pushCaseWarning(
+            issues,
+            "JSON_SCHEMA_OBJECT_INVALID",
+            `Expected an object at '${outputPath}'.`,
+            caseId
+        );
+        return;
+    }
+    for (const [key, schemaValue] of Object.entries(mapping)) {
+        const path = `${outputPath}.${key}`;
+        const value = actual[key];
+        if (typeof schemaValue === "string") {
+            const typePath = isTestInfo ? path.slice("testInfo.".length) : path;
+            const expectedType =
+                schema?.fieldTypes?.[`testInfo.${typePath}`] ??
+                schema?.fieldTypes?.[path] ??
+                "string";
+            if (!matchesType(value, expectedType)) {
+                pushCaseWarning(
+                    issues,
+                    "JSON_SCHEMA_FIELD_TYPE_INVALID",
+                    `Field '${path}' has the wrong value type.`,
+                    caseId
+                );
+            }
+        } else {
+            validateMappingObject(value, schemaValue, path, schema, caseId, issues, isTestInfo);
+        }
+    }
+}
+
+function findGroupControlValue(
+    data: Record<string, unknown>,
+    groups: FieldMapping,
+    sourcePath: string
+): unknown {
+    for (const [name, mapping] of Object.entries(groups)) {
+        if (name === "testInfo") continue;
+        if (typeof mapping === "string") {
+            if (normalizePath(mapping) === normalizePath(sourcePath)) {
+                return data[name];
+            }
+            continue;
+        }
+        const found = findMappingOutputValue(data[name], mapping, sourcePath);
+        if (found.found) return found.value;
+    }
+    return undefined;
+}
+
+function findMappingValue(
+    actual: Record<string, unknown>,
+    mapping: FieldMapping,
+    sourcePath: string
+): unknown {
+    return findMappingOutputValue(actual, mapping, sourcePath).value;
+}
+
+function findMappingOutputValue(
+    actual: unknown,
+    mapping: FieldMapping,
+    sourcePath: string
+): { readonly found: boolean; readonly value?: unknown } {
+    if (!isRecord(actual)) return { found: false };
+    for (const [key, schemaValue] of Object.entries(mapping)) {
+        if (typeof schemaValue === "string") {
+            if (normalizePath(schemaValue) === normalizePath(sourcePath))
+                return { found: true, value: actual[key] };
+        } else {
+            const found = findMappingOutputValue(actual[key], schemaValue, sourcePath);
+            if (found.found) return found;
+        }
+    }
+    return { found: false };
+}
+
+function result(
+    issues: DataValidationIssue[],
+    validCases: readonly GeneratedTestCase[]
+): JsonValidationResult {
+    const validIds = validCases.map((testCase) => testCase.testCaseId);
+    const allIds = issues
+        .filter((issue) => issue.excludesCase && issue.caseId)
+        .map((issue) => issue.caseId as string);
+    return Object.freeze({
+        report: createValidationReport(issues, validIds, [...new Set(allIds)]),
+        validTestCases: Object.freeze([...validCases])
+    });
+}
+
+function pushDocumentError(
+    issues: DataValidationIssue[],
+    ruleId: ValidationRuleId,
+    message: string
+): void {
+    recordValidationIssue(issues, ruleId, { message });
+}
+
+function pushCaseWarning(
+    issues: DataValidationIssue[],
+    ruleId: ValidationRuleId,
+    message: string,
+    caseId: string
+): void {
+    recordValidationIssue(issues, ruleId, { message, caseId, excludesCase: true });
+}

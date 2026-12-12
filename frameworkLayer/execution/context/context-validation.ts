@@ -33,6 +33,7 @@ const supportedParameterNames = new Set<string>([
     "browser",
     "mode",
     "approach",
+    "generateData",
     "repeat"
 ]);
 

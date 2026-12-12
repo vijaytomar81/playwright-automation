@@ -1,6 +1,7 @@
 import type {
     BrowserName,
     ExecutionMode,
+    GenerateDataPolicy,
     TestApproach,
     HierarchyParameter
 } from "@config/execution/execution.types";
@@ -27,6 +28,7 @@ export type RawExecutionParameters = RawHierarchyParameters & {
     readonly browser?: string;
     readonly mode?: string;
     readonly approach?: string;
+    readonly generateData?: string;
     readonly repeat?: string;
 };
 
@@ -107,5 +109,6 @@ export interface ResolvedExecutionParameters {
     readonly browser: ResolvedParameter<BrowserName>;
     readonly mode: ResolvedParameter<ExecutionMode>;
     readonly approach: ResolvedParameter<TestApproach>;
+    readonly generateData: ResolvedParameter<GenerateDataPolicy>;
     readonly repeat: ResolvedParameter<number>;
 }

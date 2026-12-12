@@ -46,7 +46,8 @@ test.describe("Execution parameter collection", () => {
             ENVIRONMENT: "TEST",
             BROWSER: "firefox",
             EXECUTION_MODE: "discovery",
-            REPEAT: "3"
+            REPEAT: "3",
+            GENERATE_DATA: "true"
         });
         expect(parameters).toEqual({
             business: "Allianz",
@@ -56,17 +57,20 @@ test.describe("Execution parameter collection", () => {
             environment: "TEST",
             browser: "firefox",
             mode: "discovery",
-            repeat: "3"
+            repeat: "3",
+            generateData: "true"
         });
     });
 
     test("Excludes unrelated environment variables", () => {
         const parameters = collectEnvironmentParameters({
             BROWSER: "firefox",
+            GENERATE_DATA: "false",
             UNRELATED_SETTING: "excluded",
             VERIFICATION_SECRET: "synthetic-secret"
         });
         expect(parameters.browser).toBe("firefox");
+        expect(parameters.generateData).toBe("false");
         expect(JSON.stringify(parameters)).not.toContain("synthetic-secret");
         expect(parameters).not.toHaveProperty("UNRELATED_SETTING");
     });
@@ -91,6 +95,7 @@ test.describe("Execution parameter collection", () => {
         expect(parameters.browser).toBeUndefined();
         expect(parameters.mode).toBeUndefined();
         expect(parameters.repeat).toBeUndefined();
+        expect(parameters.generateData).toBeUndefined();
     });
 
     test("Keeps explicit and environment inputs separate", () => {
@@ -242,7 +247,7 @@ test.describe("Configuration initialization", () => {
         expect(readConfigurationContext(environment)).toBeUndefined();
     });
 
-    test("Allows execution initialization without hierarchy selection", () => {
+    test("Requires mandatory Business during execution initialization", () => {
         const environment: NodeJS.ProcessEnv = { ENVIRONMENT: "TEST" };
         expect(() =>
             initializeConfiguration({
@@ -250,10 +255,12 @@ test.describe("Configuration initialization", () => {
                 environment,
                 requirements: automationRequirements
             })
-        ).not.toThrow();
-        expect(
-            readConfigurationContext(environment)?.resolvedParameters.hierarchy.combinations
-        ).toHaveLength(20);
+        ).toThrow(
+            expect.objectContaining({
+                code: "MISSING_HIERARCHY_PARAMETER"
+            })
+        );
+        expect(readConfigurationContext(environment)).toBeUndefined();
     });
 
     test("Does not modify the actual process environment", () => {
@@ -329,7 +336,7 @@ test.describe("Strict execution parameter validation", () => {
         );
     });
 
-    test("Allows omitted hierarchy inputs during execution validation", () => {
+    test("Requires mandatory Business during execution validation", () => {
         const context = initializeConfiguration({
             operationScope: "framework",
             environment: { ENVIRONMENT: "TEST" },
@@ -337,7 +344,11 @@ test.describe("Strict execution parameter validation", () => {
         });
         expect(() =>
             validateExecutionParameters(context.requestedParameters, automationRequirements)
-        ).not.toThrow();
+        ).toThrow(
+            expect.objectContaining({
+                code: "MISSING_HIERARCHY_PARAMETER"
+            })
+        );
     });
 
     test("Preserves the original context during validation", () => {
@@ -605,10 +616,10 @@ test.describe("Native business discovery validation", () => {
         );
     });
 
-    test("Allows all hierarchy levels to be omitted before execution", () => {
+    test("Allows optional hierarchy levels to be omitted before execution", () => {
         const context = initializeConfiguration({
             operationScope: "automation",
-            environment: { ENVIRONMENT: "TEST" },
+            environment: { BUSINESS: "Allianz", ENVIRONMENT: "TEST" },
             requirements: automationDiscoveryRequirements
         });
 

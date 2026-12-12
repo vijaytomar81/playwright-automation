@@ -277,18 +277,18 @@ test.describe("Execution run context", () => {
         expect(first.resolvedParameters).toEqual(second.resolvedParameters);
     });
 
-    test("Allows an all-hierarchy run when no hierarchy parameters are supplied", () => {
+    test("Expands a mandatory Business selection to all configured descendants", () => {
         const context = createRunContext({
             projectRoot,
             inputs: {
-                explicit: { environment: "TEST" },
+                explicit: { business: "Allianz", environment: "TEST" },
                 environment: {}
             },
             operationScope: "automation",
             requirements: automationRequirements
         });
-        expect(context.resolvedParameters.hierarchy.combinations).toHaveLength(20);
-        expect(context.identity.runId).toMatch(/^AllBusinesses_AllBrands_AllProducts_AllChannels_/);
+        expect(context.resolvedParameters.hierarchy.combinations).toHaveLength(15);
+        expect(context.identity.runId).toMatch(/^Allianz_AllBrands_AllProducts_AllChannels_/);
     });
 
     test("Rejects invalid browser input by default", () => {

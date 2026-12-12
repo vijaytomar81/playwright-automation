@@ -32,6 +32,10 @@ custom-test-reports/
 common-job/
 /reports/
 
+# Locally generated data artifacts
+/dataLayer/ExcelTemplate/*.xlsx
+/testData/generated/
+
 # Build output and coverage
 dist/
 build/

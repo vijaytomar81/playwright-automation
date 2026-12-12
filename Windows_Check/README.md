@@ -1,4 +1,4 @@
-# Windows Phase 2 Verification
+# Windows Phase 1 and Phase 2 Verification
 
 Run the consolidated Windows verification from the repository root in
 PowerShell:
@@ -7,9 +7,11 @@ PowerShell:
 .\Windows_Check\Run-Windows-Verification.ps1
 ```
 
-The script checks the Node.js and npm versions required by `package.json`, runs
-`npm ci`, the quality gates, framework discovery, and the complete framework
-suite once for each browser: Chromium, Firefox, and WebKit.
+The script checks the Node.js and npm versions required by `package.json` and
+runs `npm ci` followed by the repository quality gates. It then runs the Phase
+1 foundation regression on Chromium, Firefox, and WebKit, checks Phase 2
+framework discovery, and runs the complete framework suite on each of those
+three browsers.
 
 If the Playwright browsers are not installed yet, use:
 
@@ -21,9 +23,13 @@ Use `-SkipInstall` when `node_modules` is already installed from the current
 lockfile.
 
 Each run gets its own timestamped folder under `Windows_Check/verification/`.
-It contains a transcript, one log per command, npm's debug logs, and a summary
-with each command's exit code. Generated Playwright report and test-artifact
+It contains a transcript, one log per check, npm's debug logs, and a summary
+with each check's exit code. Generated Playwright report and test-artifact
 directories continue to follow the repository's configured reporting paths.
-After the run, the script creates `windows-check-<timestamp>.zip` in
-`Windows_Check/verification/`, containing the timestamped log folder. Both logs
-and ZIP archives are Git-ignored.
+After all checks finish, the script creates
+`windows-check-<timestamp>.zip` in `Windows_Check/verification/`, containing
+that run's timestamped log folder. The logs and run ZIP are Git-ignored.
+
+Use the ZIP bundle `windows-check-phase1-phase2-package.zip` to transfer the
+verification instructions and script. Extract it into the repository root,
+then run the command above from PowerShell.

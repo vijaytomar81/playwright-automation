@@ -1946,7 +1946,7 @@ No new dependency or custom execution engine is required.
 
 ## AD-104 - Explicit data generation and generated JSON reuse
 
-Status: Approved; Phase 3 implementation pending.
+Status: Superseded in part by AD-107.
 
 Date: 2026-12-09
 
@@ -1990,6 +1990,37 @@ is specDriven.
 
 Retain the approved partial data validation policy where
 applicable.
+
+## AD-107 - Approach-independent data preparation policy
+
+Status: Approved; supersedes the GENERATE_DATA default and approach
+restriction in AD-104.
+
+Date: 2026-12-11
+
+### Decision
+
+Data preparation is independent of the selected test approach. GENERATE_DATA
+may be used with specDriven or dataDriven execution and may also be invoked as
+a standalone package command once the generator is implemented.
+
+Apply the established parameter precedence: explicit execution input, then
+the GENERATE_DATA environment variable, then the configured default policy.
+Explicit and environment values accept only true or false.
+
+- GENERATE_DATA=true means generate fresh JSON from the configured workbook.
+- GENERATE_DATA=false means reuse an existing JSON file only and fail when it
+  is missing or invalid.
+- When GENERATE_DATA is omitted, reuse and validate the applicable JSON when
+  present; generate it only when it is missing.
+
+An existing but invalid JSON file shall fail validation and shall not be
+silently replaced. If generation is requested or required because the JSON is
+missing, a generation failure shall stop the operation; never fall back to
+older JSON.
+
+Expose standalone generation through a package command as part of generator
+delivery. Do not add a command until it points to implemented generator code.
 
 ### Native Playwright integration
 
@@ -2471,7 +2502,174 @@ uncreated.
 Phase 3 starts from `feature/phase-03-data-layer`. Its approved scope is
 recorded in DELIVERY_PLAN.md and implements the approved AD-103/AD-104 Data
 Layer responsibilities: configured workbook processing, `GENERATE_DATA`,
-existing JSON reuse or explicit fresh generation, schema/hierarchy/environment
+existing JSON reuse or explicit fresh generation, schema/hierarchy
 validation, discovery-time data availability and native data-driven test
 registration. Phase 4 reporting, Phase 5 resource isolation, Phase 6 business
 journeys, Phase 7 Jenkins and Phase 8 final validation remain outside Phase 3.
+
+## Phase 3 and Phase 4 ExcelJS security exception
+
+**Date:** 2026-12-10
+
+**Status:** Approved by the project owner.
+
+The project shall continue with the already-pinned ExcelJS 3.10.0 for Phase 3
+configured workbook processing and Phase 4 Excel reporting. No dependency
+change is authorized by this exception.
+
+This is an explicit acceptance of the unresolved security risk reported by
+current GitHub Advisory Database entries for ExcelJS through 4.4.0, including
+CVE-2026-128340, CVE-2026-128346 and CVE-2026-128347. Those entries currently
+report affected and patched versions as unknown. The installed 3.10.0 version
+is within the described version ceiling, but exact package applicability has
+not been established by the advisories. The local `npm audit --omit=dev`
+attempt could not reach the npm registry, so it did not provide an independent
+audit result.
+
+The exception permits use of the current dependency; it does not represent
+vulnerability remediation or evidence that the advisories are inapplicable.
+Reassess if the dependency version changes or material new security findings
+are identified.
+
+## AD-106 - Per-case Channel precedence and validation
+
+**Date:** 2026-12-10
+
+**Status:** Approved by the project owner; Phase 3 implementation pending.
+
+Each data-driven case includes a `Test Info.Channel` value. The workbook
+channel worksheet supplies its initial value. The per-case value is the
+effective channel and takes precedence over the execution `CHANNEL` parameter.
+
+During data generation, validate the effective channel against the configured
+hierarchy values applicable to the resolved Business, Brand, and Product.
+Reject unsupported channel values with an actionable diagnostic. The workbook
+drop-down list is an entry aid; runtime configuration remains authoritative.
+
+## AD-108 - TypeScript product-schema pattern
+
+**Date:** 2026-12-11
+
+**Status:** Implemented; metadata conventions are documented for owner review.
+
+Define product data schemas in TypeScript using `groups` and
+`repeatedGroups`. A field mapping's property names define generated JSON keys;
+its string values identify canonical workbook source paths. Repeated groups
+declare their section, count field and field mappings, with nested repeated
+groups where needed. `templateCount` declares how many indexed entries the
+Excel template starts with; `countField` identifies the workbook value that
+controls the number of records generated to JSON. Singular groups become JSON
+objects and repeatable groups become arrays. Scalar workbook values are
+generated as strings. Product schemas may define `templateOrder` to interleave
+group and repeated-group rows in the intended business sequence. A repeated
+group may define its own order to place its child collections between control
+fields, such as claims controls, and subsequent fields, such as convictions
+controls.
+
+Schema keys use camelCase without spaces (for example,
+`testInfo.scenarioName`). Workbook labels remain business-facing and are
+matched from the Business area and Field to complete columns, ignoring case,
+whitespace and equivalent hierarchy separators. The case ID remains the
+worksheet column heading. The Field Guide is not a runtime field lookup source.
+
+This decision approves the schema representation and workbook-to-schema
+matching convention. At the time of approval, it did not settle the generated
+JSON destination, hierarchy/environment context ownership, or
+required/partial-data validation policy. AD-109 later resolves the destination
+and confirms Environment is not part of generated data context.
+
+## AD-109 - Hierarchy-based standalone data generation paths
+
+**Date:** 2026-12-12
+
+**Status:** Approved by the project owner; Phase 3 implementation in progress.
+
+The standalone `data:generate` command uses hierarchy levels and valid values
+from `hierarchy.config.ts`. Environment is not part of generated data context.
+Workbook and output roots are configured in `discovery.config.ts`; root lists
+must have equal length and are paired by list position. Workbook scopes,
+relative paths, worksheet names and output file names are configured in
+`dataLayer/config/data-workbook-discovery.config.ts`, which the main discovery
+config references. Rules may expect one workbook per Business,
+Brand/Product, or Channel.
+
+## AD-110 - Required Business and partial hierarchy data generation
+
+**Date:** 2026-12-12
+
+**Status:** Approved by the project owner; Phase 3 implementation in progress.
+
+Business is a mandatory hierarchy level. The standalone data generation
+command shall reject a request missing any configured mandatory hierarchy
+level, validate supplied hierarchy values and relationships against the
+configured tree, and expand omitted optional levels to every matching
+configured combination. When only `business=Allianz` is supplied, generate
+separate channel JSON files for every configured descendant Brand/Product
+combination. When no Channel is supplied, include every configured channel in
+each matching combination.
+
+## AD-111 - Partial workbook discovery and output archiving
+
+**Date:** 2026-12-12
+
+**Status:** Approved by the project owner; Phase 3 implementation in progress.
+
+Process each paired input/output root in order. When one expected workbook or
+channel worksheet is missing, report a warning and skip only that
+Business/Brand/Product or channel combination; leave its existing output
+untouched. Continue processing other discovered combinations. Fail with an
+error only when no input workbooks are discovered for the selected hierarchy.
+Before writing a successfully generated JSON file, move its existing version
+to an `archive/` subfolder beside it and add a local timestamp to the archived
+file name. Unexpected workbooks are warned about and ignored.
+
+## AD-112 - Generated per-case workbook source metadata
+
+**Date:** 2026-12-12
+
+**Status:** Implemented; metadata conventions are documented for owner review.
+
+Generated test cases include a `testMetaData` object that is not sourced from
+the input workbook fields. It records project-relative `workbookPath`,
+`worksheetName`, `columnLetter`, and source `CaseId` from the workbook column
+heading. The workbook filename is not duplicated. `CaseId` remains the source
+ID while `testCaseId` carries the channel prefix. Apply the same metadata
+structure validation to generated and reused JSON.
+
+## AD-113 - Effective-channel output files and case totals
+
+**Date:** 2026-12-12
+
+**Status:** Implemented; approved through the Phase 3 implementation request.
+
+Each generated channel JSON includes `totalTestCase`, equal to the number of
+case records in its `testCases` array. Existing JSON must provide the same
+consistent value to pass validation. A case's effective channel determines
+its output JSON even when the workbook has no worksheet for that channel; the
+generator searches every available configured channel worksheet for cases
+assigned to the target channel. A missing worksheet remains a warning.
+
+## AD-114 - Hierarchy-aware input workbook discovery
+
+**Date:** 2026-12-12
+
+**Status:** Implemented; approved through the Phase 3 implementation request.
+
+Data workbook discovery rules live in the Data Layer and are referenced by the
+main discovery config, which retains the configured input and output roots.
+Rules match hierarchy values and define workbook scope (Business,
+Brand/Product, or Channel), relative workbook path, and worksheet naming.
+Expected workbook counts are derived from the matched hierarchy scope. The
+current example config uses one AZO workbook per Brand/Product, one BRI
+workbook per Product/Channel, and one Partnership workbook for the Business.
+
+## AD-115 - Brand-named worksheets for single-channel Partnership brands
+
+**Date:** 2026-12-12
+
+**Status:** Implemented; approved through the Phase 3 implementation request.
+
+The Partnership business workbook uses one worksheet named for each Brand.
+This is valid while each Brand resolves to a single Product/Channel. Before
+processing, discovery checks all configured hierarchy combinations that share
+each workbook and rejects worksheet names that collide without regard to case.

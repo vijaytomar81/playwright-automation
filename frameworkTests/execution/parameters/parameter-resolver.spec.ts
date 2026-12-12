@@ -191,10 +191,10 @@ test.describe("Consolidated parameter resolution", () => {
         expect(result.mode.value).toBe("execution");
     });
 
-    test("allows all configured hierarchy combinations when hierarchy inputs are omitted", () => {
-        const result = resolve({ environment: "UAT" });
-        expect(result.hierarchy.parameters).toEqual({});
-        expect(result.hierarchy.combinations).toHaveLength(20);
+    test("requires the configured mandatory Business hierarchy selection", () => {
+        expect(() => resolve({ environment: "UAT" })).toThrow(
+            /Mandatory hierarchy parameter 'business' is missing/
+        );
     });
 
     test("rejects missing mandatory environment", () => {
@@ -739,5 +739,86 @@ test.describe("Custom approach configuration", () => {
                 code: "INVALID_DEFAULT_APPROACH"
             })
         );
+    });
+});
+
+test.describe("GENERATE_DATA parameter resolution", () => {
+    const requirements = { hierarchyRequired: false, environmentRequired: false };
+
+    test("defaults to reuse-or-generate and reports the default source", () => {
+        const resolved = resolveParameters({
+            inputs: { explicit: {}, environment: {} },
+            requirements
+        });
+
+        expect(resolved.generateData).toEqual({ value: "reuseOrGenerate", source: "default" });
+    });
+
+    test("resolves and normalizes explicit and environment values", () => {
+        const explicit = resolveParameters({
+            inputs: {
+                explicit: { approach: "specDriven", generateData: " TRUE " },
+                environment: { generateData: "false" }
+            },
+            requirements
+        });
+        expect(explicit.generateData).toEqual({ value: "generate", source: "explicit" });
+
+        const environment = resolveParameters({
+            inputs: {
+                explicit: { approach: "specDriven" },
+                environment: { generateData: " FALSE " }
+            },
+            requirements
+        });
+        expect(environment.generateData).toEqual({ value: "reuse", source: "environment" });
+    });
+
+    test("rejects invalid explicit input without environment fallback", () => {
+        expect(() =>
+            resolveParameters({
+                inputs: {
+                    explicit: { approach: "specDriven", generateData: "yes" },
+                    environment: { generateData: "true" }
+                },
+                requirements
+            })
+        ).toThrow(expect.objectContaining({ code: "INVALID_GENERATE_DATA" }));
+    });
+
+    test("rejects unsupported values", () => {
+        for (const generateData of ["", "yes", "1", "true,false"]) {
+            expect(() =>
+                resolveParameters({
+                    inputs: { explicit: { approach: "specDriven", generateData }, environment: {} },
+                    requirements
+                })
+            ).toThrow(expect.objectContaining({ code: "INVALID_GENERATE_DATA" }));
+        }
+    });
+
+    test("allows generation independently of the selected approach", () => {
+        const resolved = resolveParameters({
+            inputs: { explicit: { approach: "specDriven", generateData: "true" }, environment: {} },
+            requirements
+        });
+
+        expect(resolved.generateData).toEqual({ value: "generate", source: "explicit" });
+    });
+
+    test("rejects an unsupported configured default policy", () => {
+        expect(() =>
+            resolveParameters({
+                inputs: { explicit: { approach: "dataDriven" }, environment: {} },
+                requirements,
+                configuration: {
+                    hierarchy: hierarchyConfig,
+                    environment: environmentConfig,
+                    browser: browserConfig,
+                    execution: { ...executionConfig, defaultGenerateData: "invalid" as never },
+                    defaultRepeat: 1
+                }
+            })
+        ).toThrow(expect.objectContaining({ code: "INVALID_DEFAULT_GENERATE_DATA_POLICY" }));
     });
 });

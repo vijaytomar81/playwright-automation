@@ -10,5 +10,6 @@ export const executionConfig: ExecutionConfiguration = Object.freeze({
     hierarchyDefaults: Object.freeze({}),
 
     defaultMode: "execution",
-    defaultApproach: "specDriven"
+    defaultApproach: "specDriven",
+    defaultGenerateData: "reuseOrGenerate"
 });

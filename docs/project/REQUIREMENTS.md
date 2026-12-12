@@ -37,7 +37,20 @@ Detailed component requirements will be expanded during their delivery phases.
 
 - Configurable Excel workbook sources.
 - One worksheet per channel.
+- Each test case has a `Test Info.Channel` value. The case value overrides
+  execution `CHANNEL` and must match a channel configured for its Business,
+  Brand, and Product.
 - Schema-driven validation and template generation.
+- Generate business-facing Excel templates from the registered product
+  schemas, including one worksheet per configured channel.
+- Define product schemas in TypeScript with singular groups and repeatable
+  groups; use JSON property names as schema keys and canonical workbook paths
+  as mapping values.
+- Match schema paths from the channel worksheet's Business area and Field to
+  complete columns, ignoring case, whitespace and equivalent hierarchy
+  separators; do not use the Field Guide for runtime lookup.
+- Generate scalar workbook values as strings and repeatable schema groups as
+  JSON arrays.
 - Support nested and repeatable business groups.
 - Generate nested JSON before discovery.
 - Support typed data access and IntelliSense.
@@ -254,8 +267,10 @@ Existing reference repositories remain unchanged.
 
 ### Future-phase compatibility requirements
 
-- One configured workbook source per Brand/Product combination.
-- One worksheet per actual Channel.
+- Configurable input workbook discovery at Business, Brand/Product, or Channel
+  scope, selected by hierarchy-specific rules.
+- Configurable worksheet names that map discovered workbook content back to
+  Business, Brand, Product, and Channel.
 - Nested JSON available before data-driven discovery.
 - Typed product-specific data access.
 - Partial data validation success supported.
@@ -1286,26 +1301,30 @@ validation and applicable eligibility requirements.
 AD-100 and AD-101 remain applicable within the selected
 test approach.
 
-## Explicit data generation and JSON reuse - AD-104
+## Explicit data generation and JSON reuse - AD-104, revised by AD-107
 
-Status: Approved; Phase 3 implementation pending.
+Status: Current requirements are governed by AD-107.
 
 ### Data generation requirements
 
-- GENERATE_DATA shall support true and false.
-- The centrally configured default shall be false.
-- The parameter shall apply to the dataDriven approach.
-- GENERATE_DATA=false shall reuse existing generated JSON.
-- GENERATE_DATA=true shall generate fresh JSON data before
-  native test registration and discovery.
-- Missing or invalid required JSON data shall be rejected.
+- GENERATE_DATA shall support true and false independently of APPROACH.
+- An explicit or environment value of true shall generate fresh JSON from the
+  configured workbook.
+- An explicit or environment value of false shall reuse existing generated
+  JSON only and fail if it is missing or invalid.
+- When GENERATE_DATA is omitted, reuse and validate existing JSON; if it is
+  missing, generate it.
+- An existing invalid JSON file shall fail validation rather than be silently
+  replaced.
 - Generated data shall be validated for compatibility with
-  the requested business hierarchy and environment.
+  the requested business hierarchy. Execution Environment is not part of
+  generated data context.
 - Failed required data generation shall prevent execution.
-- Silent regeneration shall not be permitted.
+- Silent regeneration of invalid existing data shall not be permitted.
 - Silent fallback to previously generated data following
   failed generation shall not be permitted.
-- GENERATE_DATA=true shall be rejected for specDriven.
+- A standalone package command shall expose generation after generator code is
+  implemented.
 - Approved partial data validation requirements shall
   remain applicable.
 - Native Playwright shall remain responsible for test

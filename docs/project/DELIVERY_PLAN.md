@@ -1277,14 +1277,41 @@ records available before native Playwright test discovery.
 **In scope**
 
 - Resolve `GENERATE_DATA` from execution input, environment and configured
-  default using the established parameter precedence. It applies only to the
-  `dataDriven` approach and defaults to `false`.
+  default policy using the established parameter precedence. It is independent
+  of `APPROACH`: `true` forces fresh generation, `false` requires reuse, and
+  omission reuses valid JSON or generates only when the JSON is missing.
 - Use the approved ExcelJS dependency to read configured source workbooks and
   transform applicable records according to the consumer schema.
+- Define product schemas in TypeScript with JSON field mappings, singular
+  groups and repeatable groups; match source paths against the channel sheet's
+  Business area and Field to complete labels using the approved normalization.
+- Resolve optional standalone command workbook/output paths through the paired
+  input and output root lists in `configLayer/execution/discovery.config.ts`.
+  Workbooks follow
+  `{inputRoot}/{Business}/{Brand}/{brand}_{product}_TestData.xlsx`; outputs
+  follow
+  `{outputRoot}/{Business}/{Brand}/{Product}/{brand}_{product}_{channel}_TestData.json`.
+  Explicit `workbook=` and `output=` values override roots when one pair is
+  configured. Generated data is hierarchy-scoped and excludes execution
+  Environment.
+- Enforce required hierarchy levels and expand omitted optional levels to all
+  matching configured combinations for standalone generation.
+- Warn and skip only a missing workbook or channel combination with no
+  eligible cases; error if a workbook has no configured channel tabs or no
+  workbook is discovered. Archive an existing JSON file before replacing it.
+- Read the per-case `Test Info.Channel` value from the workbook. It overrides
+  execution `CHANNEL` and must match a channel configured for the resolved
+  Business, Brand, and Product.
 - With `GENERATE_DATA=false`, reuse existing generated JSON and validate its
-  structure, schema, hierarchy and environment compatibility.
+  structure, schema and hierarchy compatibility; fail if missing.
+- When `GENERATE_DATA` is omitted, use and validate existing JSON or generate
+  it if missing. An existing invalid JSON file must fail validation.
 - With `GENERATE_DATA=true`, generate fresh JSON and validate it before native
   test registration or discovery.
+- During automation configuration loading, prepare selected data before
+  Playwright imports test files. Persist structured preparation diagnostics at
+  `reports/data-preparation/`; a later reporting phase can include them in the
+  Excel report without adding a Data Layer dependency on `reportingLayer`.
 - Provide typed, immutable data snapshots and preserve approved partial-data
   validation rules.
 - Register applicable data-driven cases with native Playwright so native test
@@ -1296,8 +1323,8 @@ records available before native Playwright test discovery.
 - Verify supported behavior on macOS and Windows, including native CLI and
   VS Code test discovery/execution compatibility.
 
-Reject `GENERATE_DATA=true` with the `specDriven` approach. A required data
-preparation failure must prevent execution.
+A package command shall expose standalone generation after generator code is
+implemented. A required data preparation failure must prevent execution.
 
 **Out of scope**
 
@@ -1314,7 +1341,7 @@ preparation failure must prevent execution.
 
 - Existing valid JSON is reused by default; fresh JSON is produced only when
   explicitly requested.
-- Missing/invalid JSON, schema errors, incompatible hierarchy/environment and
+- Missing/invalid JSON, schema errors, incompatible hierarchy and
   generation failures stop applicable discovery or execution with actionable
   diagnostics.
 - Data is available before native data-driven test registration.
