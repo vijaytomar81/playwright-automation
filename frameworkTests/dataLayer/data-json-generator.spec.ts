@@ -18,6 +18,7 @@ import {
 } from "@data/validation/case-value-validation";
 import type { DataContext } from "@data/types/generated-data.types";
 import { schemaPathLabels } from "@data/utils/schema-labels";
+import { testInfoSchema } from "@data/schemas/product-schemas";
 
 const context: DataContext = {
     business: "Allianz",
@@ -63,6 +64,7 @@ test.describe("schema-driven Data Layer generation and validation", () => {
         ]);
         expect(ctmCases[0].testInfo).toMatchObject({
             channel: "CTM",
+            browser: "",
             executionFlag: true,
             executionCount: 1
         });
@@ -99,6 +101,34 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             expect.objectContaining({ code: "DATA_REPEAT_COUNT_MISMATCH" })
         );
         expect(generated.report.excludedCaseIds).toContain("MOT003");
+    });
+
+    test("accepts blank or configured case browsers and excludes invalid Excel values", () => {
+        const workbook = buildExcelTemplate({ product: "Motor", channels: ["DJ"], caseColumns: 3 });
+        const dj = requireSheet(workbook, "DJ");
+        setField(dj, "testInfo.browser", 4, "Safari");
+        setField(dj, "testInfo.browser", 5, " Firefox ");
+
+        const generated = generateDataJsonFromWorkbook({
+            workbook,
+            workbookPath: "testData/templates/Allianz/AZO/AZO_Motor_TestData.xlsx",
+            schema: motorSchema,
+            context,
+            configuredChannels: ["DJ"]
+        });
+
+        expect(generated.files.DJ.testCases.map(({ testInfo }) => testInfo.browser)).toEqual([
+            "firefox",
+            ""
+        ]);
+        expect(generated.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_CASE_BROWSER_INVALID",
+                severity: "warning",
+                caseId: "MOT001",
+                excludesCase: true
+            })
+        );
     });
 
     test("filters to a requested channel while reading cases from every channel sheet", () => {
@@ -322,6 +352,14 @@ test.describe("schema-driven Data Layer generation and validation", () => {
         );
 
         malformed.testCases[0].testInfo.executionFlag = true;
+        malformed.testCases[0].testInfo.browser = "safari";
+        const invalidBrowser = validateDataJson(malformed, motorSchema, ["DJ"], context);
+        expect(invalidBrowser.validTestCases).toHaveLength(0);
+        expect(invalidBrowser.report.issues).toContainEqual(
+            expect.objectContaining({ code: "JSON_CASE_BROWSER_INVALID", excludesCase: true })
+        );
+
+        malformed.testCases[0].testInfo.browser = "";
         malformed.testCases[0].testMetaData.columnLetter = "4";
         const invalidMetadata = validateDataJson(malformed, motorSchema, ["DJ"], context);
         expect(invalidMetadata.validTestCases).toHaveLength(0);
@@ -404,6 +442,8 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             "testInfo.executionFlag": "boolean",
             "testInfo.executionCount": "integer"
         });
+        expect(homeSchema.groups.testInfo).toBe(testInfoSchema);
+        expect(motorSchema.groups.testInfo).toBe(testInfoSchema);
         expect(file.testCases).toHaveLength(3);
         expect(file.testCases.map((item) => item.testInfo.executionFlag)).toEqual([
             true,

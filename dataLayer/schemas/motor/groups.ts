@@ -1,24 +1,6 @@
 import type { FieldMapping } from "../../types/dataLayer.types";
 
 export const motorGroups: FieldMapping = {
-    // ==========================================
-    // Test Case Metadata
-    // ==========================================
-
-    testInfo: {
-        scenarioName: "testInfo.scenarioName",
-        scenarioType: "testInfo.scenarioType",
-        expectedResult: "testInfo.expectedResult",
-        expectedMessage: "testInfo.expectedMessage",
-        channel: "testInfo.channel",
-        executionFlag: "testInfo.executionFlag",
-        executionCount: "testInfo.executionCount"
-    },
-
-    // ==========================================
-    // Account Information
-    // ==========================================
-
     accountInformation: {
         accountEmail: "AccountInformation.AccountEmail",
         accountId: "AccountInformation.AccountId",

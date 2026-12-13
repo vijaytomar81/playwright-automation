@@ -239,10 +239,20 @@ export const validationRuleCatalog = Object.freeze({
             severity: (details) => (details.selectedChannelSheet === true ? "error" : "warning"),
             summary: "A case channel is not configured for its hierarchy."
         },
+        DATA_CASE_BROWSER_INVALID: {
+            enabled: true,
+            severity: "warning",
+            summary: "A case browser is not configured for framework execution."
+        },
         JSON_CASE_CHANNEL_INVALID: {
             enabled: true,
             severity: "warning",
             summary: "A JSON case channel is not configured for the hierarchy."
+        },
+        JSON_CASE_BROWSER_INVALID: {
+            enabled: true,
+            severity: "warning",
+            summary: "A JSON case browser is not configured for framework execution."
         },
         JSON_CONTEXT_INVALID: {
             enabled: true,

@@ -2,24 +2,6 @@ import type { FieldMapping } from "../../types/dataLayer.types";
 
 /** Home singular object groups and their canonical workbook paths. */
 export const homeGroups: FieldMapping = {
-    // ==========================================
-    // Metadata
-    // ==========================================
-
-    testInfo: {
-        scenarioName: "testInfo.scenarioName",
-        scenarioType: "testInfo.scenarioType",
-        expectedResult: "testInfo.expectedResult",
-        expectedMessage: "testInfo.expectedMessage",
-        channel: "testInfo.channel",
-        executionFlag: "testInfo.executionFlag",
-        executionCount: "testInfo.executionCount"
-    },
-
-    // ==========================================
-    // Account Information
-    // ==========================================
-
     accountInformation: {
         accountEmail: "AccountInformation.AccountEmail",
         accountId: "AccountInformation.AccountId",

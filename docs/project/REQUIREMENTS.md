@@ -40,6 +40,13 @@ Detailed component requirements will be expanded during their delivery phases.
 - Each test case has a `Test Info.Channel` value. The case value overrides
   execution `CHANNEL` and must match a channel configured for its Business,
   Brand, and Product.
+- Each test case has a `Test Info.Browser` value. Blank means no case-level
+  override; nonblank values must match a browser configured in
+  `browserConfig`. A valid case browser overrides execution browser input;
+  otherwise browser resolution follows explicit parameter, environment, then
+  configured default precedence.
+- The common `testInfo` product-schema mapping is defined once in
+  `dataLayer/schemas/product-schemas.ts` and shared by every product schema.
 - Schema-driven validation and template generation.
 - Generate business-facing Excel templates from the registered product
   schemas, including one worksheet per configured channel.

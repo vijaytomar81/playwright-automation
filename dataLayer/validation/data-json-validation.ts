@@ -1,4 +1,5 @@
 import type { DataContext, GeneratedTestCase } from "../types/generated-data.types";
+import { browserConfig } from "@config/execution/browser.config";
 import type { FieldMapping, ProductSchema, RepeatedGroup } from "../types/dataLayer.types";
 import type { DataValidationIssue, DataValidationReport } from "./validation.types";
 import { createValidationReport } from "./validation.types";
@@ -59,6 +60,9 @@ export function validateDataJson(
     }
 
     const validChannels = new Set(configuredChannels.map((channel) => channel.toLowerCase()));
+    const validBrowsers = new Set(
+        Object.keys(browserConfig.browsers).map((browser) => browser.toLowerCase())
+    );
     const validCases: GeneratedTestCase[] = [];
     const seenIds = new Set<string>();
     for (const [index, rawCase] of input.testCases.entries()) {
@@ -72,7 +76,7 @@ export function validateDataJson(
             continue;
         }
         validateTestMetadata(rawCase.testMetaData, caseId, issues);
-        validateTestCase(rawCase, caseId, schema, validChannels, issues);
+        validateTestCase(rawCase, caseId, schema, validChannels, validBrowsers, issues);
         if (seenIds.has(caseId)) {
             pushCaseWarning(
                 issues,
@@ -94,6 +98,7 @@ function validateTestCase(
     caseId: string,
     schema: ProductSchema,
     validChannels: ReadonlySet<string>,
+    validBrowsers: ReadonlySet<string>,
     issues: DataValidationIssue[]
 ): void {
     const info = testCase.testInfo;
@@ -116,6 +121,18 @@ function validateTestCase(
             issues,
             "JSON_CASE_CHANNEL_INVALID",
             "The case channel is not configured for this hierarchy.",
+            caseId
+        );
+    }
+    if (
+        typeof info.browser === "string" &&
+        info.browser.trim() !== "" &&
+        !validBrowsers.has(info.browser.trim().toLowerCase())
+    ) {
+        pushCaseWarning(
+            issues,
+            "JSON_CASE_BROWSER_INVALID",
+            "The case browser is not configured for framework execution.",
             caseId
         );
     }

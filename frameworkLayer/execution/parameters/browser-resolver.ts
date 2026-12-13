@@ -32,6 +32,11 @@ export interface TestBrowserResolutionOptions extends BrowserResolutionOptions {
     readonly testCase?: string;
 }
 
+/** Treat a blank data-driven browser cell as no case-level override. */
+export function normalizeTestCaseBrowser(value?: string): string | undefined {
+    return value?.trim() || undefined;
+}
+
 /**
  * Validate the authoritative browser selection policy.
  */

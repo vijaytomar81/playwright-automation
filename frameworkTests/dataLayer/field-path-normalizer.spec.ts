@@ -182,6 +182,13 @@ test.describe("Data Layer workbook field path normalization", () => {
                     normalizeFieldPath(row.schemaPath) === normalizeFieldPath("testInfo.channel")
             ) + 2;
         expect(channelSheet?.getCell(channelRow, 4).value).toBe("DJ");
+        const browserRow =
+            createTemplateFieldRows(motorSchema).findIndex(
+                (row) =>
+                    normalizeFieldPath(row.schemaPath) === normalizeFieldPath("testInfo.browser")
+            ) + 2;
+        expect(channelSheet?.getCell(browserRow, 3).value).toBe("Browser");
+        expect(channelSheet?.getCell(browserRow, 4).value).toBe("");
     });
 
     test("resolves channel validation values from the selected hierarchy scope", () => {

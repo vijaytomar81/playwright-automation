@@ -4,7 +4,11 @@ import { browserConfig } from "@config/execution/browser.config";
 
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 
-import { resolveBrowser } from "@framework/execution/parameters/browser-resolver";
+import {
+    normalizeTestCaseBrowser,
+    resolveBrowser,
+    resolveTestBrowser
+} from "@framework/execution/parameters/browser-resolver";
 
 import type { BrowserResolutionOptions } from "@framework/execution/parameters/browser-resolver";
 
@@ -46,6 +50,23 @@ test.describe("Browser parameter resolution", () => {
             value: "chromium",
             source: "default"
         });
+    });
+
+    test("prefers a configured case browser and treats a blank case value as no override", () => {
+        expect(
+            resolveTestBrowser({
+                configuration: browserConfig,
+                testCase: normalizeTestCaseBrowser(" Firefox "),
+                explicit: "chromium"
+            })
+        ).toEqual({ value: "firefox", source: "testCase" });
+        expect(
+            resolveTestBrowser({
+                configuration: browserConfig,
+                testCase: normalizeTestCaseBrowser("  "),
+                explicit: "webkit"
+            })
+        ).toEqual({ value: "webkit", source: "explicit" });
     });
 
     test("gives explicit input precedence over environment input", () => {

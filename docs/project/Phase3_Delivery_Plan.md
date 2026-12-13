@@ -215,6 +215,19 @@ integration, context ownership and required-field policy remain open.
   A workbook with no configured channel worksheets is an error for that
   Business/Brand/Product combination.
 
+## Shared testInfo browser field — 2026-12-13
+
+- The shared `testInfo` schema is maintained once in
+  `dataLayer/schemas/product-schemas.ts` and composed into Home and Motor.
+- The `Test Info.Browser` workbook field and `testInfo.browser` JSON property
+  accept blank or a browser configured in `browserConfig`. Invalid values
+  produce a warning and exclude that case. Valid input is normalized to the
+  configured browser key.
+- Browser resolution uses the existing native precedence: case value, explicit
+  execution parameter, `BROWSER` environment value, then configured default.
+  Blank case values are treated as no case override. Native Playwright remains
+  responsible for browser creation and execution.
+
 ## Standalone data generation command — 2026-12-11
 
 Run explicit fresh generation for a fully resolved Business, Brand and Product

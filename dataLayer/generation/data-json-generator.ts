@@ -1,5 +1,7 @@
 import ExcelJS from "exceljs";
 
+import { browserConfig } from "@config/execution/browser.config";
+
 import type {
     DataContext,
     GeneratedDataFile,
@@ -250,6 +252,27 @@ function buildCase(context: CaseBuildContext, channel: string): GeneratedTestCas
     const infoMapping = context.schema.groups.testInfo;
     if (!infoMapping || typeof infoMapping === "string") return undefined;
 
+    const rawBrowser = readMappedValue(context, getLeafPath(infoMapping, "browser"));
+    const configuredBrowsers = Object.keys(browserConfig.browsers);
+    const browser = configuredBrowsers.find(
+        (configuredBrowser) => configuredBrowser.toLowerCase() === rawBrowser.trim().toLowerCase()
+    );
+    if (rawBrowser.trim() && !browser) {
+        const rowNumber = findRow(context, getLeafPath(infoMapping, "browser"));
+        const issue = recordValidationIssue(context.issues, "DATA_CASE_BROWSER_INVALID", {
+            message: `The case Browser must be one of the configured values: ${Object.keys(browserConfig.browsers).join(", ")}.`,
+            sheetName: context.sheet.name,
+            caseId: context.caseId,
+            rowNumber,
+            cellAddress: rowNumber
+                ? `${context.sheet.getColumn(context.column).letter}${rowNumber}`
+                : undefined,
+            schemaPath: getLeafPath(infoMapping, "browser"),
+            excludesCase: true
+        });
+        if (issue) return undefined;
+    }
+
     const execution = validateExcelExecutionMetadata(
         readMappedValue(context, getLeafPath(infoMapping, "executionFlag")),
         readMappedValue(context, getLeafPath(infoMapping, "executionCount")),
@@ -260,6 +283,7 @@ function buildCase(context: CaseBuildContext, channel: string): GeneratedTestCas
 
     const testInfo = buildMappingObject(infoMapping, (key, path) => {
         if (key === "channel") return channel;
+        if (key === "browser") return browser ?? "";
         if (key === "executionFlag") return execution.value?.executionFlag ?? true;
         if (key === "executionCount") return execution.value?.executionCount ?? 1;
         return readMappedValue(context, path);

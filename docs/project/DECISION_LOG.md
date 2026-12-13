@@ -2673,3 +2673,23 @@ The Partnership business workbook uses one worksheet named for each Brand.
 This is valid while each Brand resolves to a single Product/Channel. Before
 processing, discovery checks all configured hierarchy combinations that share
 each workbook and rejects worksheet names that collide without regard to case.
+
+## AD-116 - Shared Test Info browser selection
+
+**Date:** 2026-12-13
+
+**Status:** Approved by the project owner; implementation in progress.
+
+Define the common `testInfo` mapping once in
+`dataLayer/schemas/product-schemas.ts` and compose it into each product schema.
+Include `browser` as a string field in the Test Info section of generated
+workbooks and JSON. Blank is valid and means no case-level browser override.
+Any nonblank case browser must match a key configured by `browserConfig`,
+ignoring case and surrounding whitespace. Unsupported values warn and exclude
+the case from generated or reused data. Valid values normalize to their
+configured key.
+
+At test registration, browser precedence is case value, explicit execution
+parameter, `BROWSER` environment input, then configured default. The existing
+native Playwright browser registration and execution mechanisms remain the
+authority for browser selection and execution.

@@ -6,7 +6,10 @@ import { requireConfigurationContext } from "../context/context-propagation";
 
 import { FrameworkError } from "../errors/framework-error";
 
-import { resolveDiscoveryTestBrowser } from "../parameters/browser-resolver";
+import {
+    normalizeTestCaseBrowser,
+    resolveDiscoveryTestBrowser
+} from "../parameters/browser-resolver";
 
 import {
     createResolvedBrowserAnnotation,
@@ -124,15 +127,13 @@ const browserTests = Object.freeze({
  * Strict execution validation rejects invalid original
  * execution browser input before test execution.
  */
-export function resolveBrowserTestRegistration(
-    requestedBrowser?: BrowserName
-): BrowserTestRegistration {
+export function resolveBrowserTestRegistration(requestedBrowser?: string): BrowserTestRegistration {
     const configurationContext = requireConfigurationContext();
 
     const { explicit, environment } = configurationContext.requestedParameters;
 
     const resolved = resolveDiscoveryTestBrowser({
-        testCase: requestedBrowser,
+        testCase: normalizeTestCaseBrowser(requestedBrowser),
         explicit: explicit.browser,
         environment: environment.browser,
         configuration: browserConfig
