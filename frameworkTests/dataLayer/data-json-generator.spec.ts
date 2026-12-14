@@ -1,5 +1,5 @@
 import ExcelJS from "exceljs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
@@ -10,8 +10,11 @@ import { validateDataJson } from "@data/validation/data-json-validation";
 import { validateDataJsonFile } from "@data/validation/data-json-file-validation";
 import { executeDataValidation } from "@data/validation/validation-executor";
 import { generateDataJsonFromWorkbook } from "@data/generation/data-json-generator";
+import { generateCombination } from "@data/generation/workbook-combination-generator";
 import { buildExcelTemplate } from "@data/generation/excel-template-generator";
 import { createTemplateFieldRows } from "@data/utils/template-field-rows";
+import { resolveDataWorkbookTargets } from "@data/utils/data-workbook-discovery";
+import { resolveDataHierarchyScopes } from "@data/utils/hierarchy-channels";
 import {
     validateExcelExecutionMetadata,
     validateRepeatedSectionCount
@@ -180,8 +183,7 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             dataMode: "toolBasedData"
         });
 
-        expect(generated.files.CTM.testCases).toHaveLength(0);
-        expect(generated.files.CTM.totalTestCase).toBe(0);
+        expect(generated.files).toEqual({});
         expect(generated.report.issues).toContainEqual(
             expect.objectContaining({
                 code: "DATA_TOOL_PAYLOAD_EMPTY",
@@ -192,6 +194,16 @@ test.describe("schema-driven Data Layer generation and validation", () => {
                 excludesCase: true
             })
         );
+        expect(generated.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_TOOL_NO_PAYLOAD_CASES",
+                severity: "error",
+                channel: "CTM",
+                caseCount: 1,
+                schemaPath: "pcwMessage.payload"
+            })
+        );
+        expect(generated.report.hasBlockingErrors).toBe(true);
 
         setField(ctm, "pcwMessage.format", 4, "JSON", "toolBasedData");
         setField(ctm, "pcwMessage.payload", 4, '{"quote":{}}', "toolBasedData");
@@ -227,7 +239,144 @@ test.describe("schema-driven Data Layer generation and validation", () => {
         expect(reusedValidation.report.issues).toContainEqual(
             expect.objectContaining({ code: "DATA_TOOL_PAYLOAD_EMPTY", excludesCase: true })
         );
+        expect(reusedValidation.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_TOOL_NO_PAYLOAD_CASES",
+                severity: "error"
+            })
+        );
+        expect(reusedValidation.report.hasBlockingErrors).toBe(true);
         expect(reusedValidation.validTestCases).toHaveLength(0);
+    });
+
+    test("keeps valid payload cases and applies shared Test Info rules in tool-based data", () => {
+        const workbook = buildExcelTemplate({
+            product: "Motor",
+            dataMode: "toolBasedData",
+            channels: ["CTM"],
+            caseColumns: 3
+        });
+        const ctm = requireSheet(workbook, "CTM");
+        setField(ctm, "pcwMessage.payload", 5, '{"quote":{"vehicle":"car"}}', "toolBasedData");
+        setField(ctm, "PaymentDetails.PaymentMode", 5, "Card", "toolBasedData");
+        setField(ctm, "testInfo.browser", 6, "Safari", "toolBasedData");
+        setField(ctm, "pcwMessage.payload", 6, '{"quote":{"vehicle":"van"}}', "toolBasedData");
+
+        const generated = generateDataJsonFromWorkbook({
+            workbook,
+            workbookPath: "testData/templates/toolBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx",
+            schema: motorSchema,
+            context,
+            configuredChannels: ["CTM"],
+            dataMode: "toolBasedData"
+        });
+
+        expect(generated.files.CTM.testCases).toHaveLength(1);
+        expect(generated.files.CTM.testCases[0]).toMatchObject({
+            testCaseId: "CTM_MOT002",
+            data: {
+                pcwMessage: { payload: '{"quote":{"vehicle":"car"}}' },
+                paymentDetails: { paymentMode: "Card" }
+            }
+        });
+        expect(generated.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_TOOL_PAYLOAD_EMPTY",
+                severity: "warning",
+                caseId: "CTM_MOT001",
+                excludesCase: true
+            })
+        );
+        expect(generated.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_CASE_BROWSER_INVALID",
+                severity: "warning",
+                caseId: "MOT003",
+                excludesCase: true
+            })
+        );
+        expect(generated.report.issues).not.toContainEqual(
+            expect.objectContaining({ code: "DATA_TOOL_NO_PAYLOAD_CASES" })
+        );
+        expect(generated.report.hasBlockingErrors).toBe(false);
+    });
+
+    test("writes a valid channel file while skipping a tool channel with no payload cases", async () => {
+        const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "data-layer-tool-mode-"));
+        try {
+            const resolvedScope = requireConfiguredAzoMotorScope();
+            const channels = Object.freeze(["CTM", "CNF"]);
+            const scope = Object.freeze({
+                ...resolvedScope,
+                channels,
+                selectedChannels: channels
+            });
+            const inputRoot = path.join(temporaryRoot, "input");
+            const outputRoot = path.join(temporaryRoot, "output");
+            const target = requireDataWorkbookTarget(inputRoot, scope, channels);
+
+            const workbook = buildExcelTemplate({
+                product: "Motor",
+                dataMode: "toolBasedData",
+                channels,
+                caseColumns: 1
+            });
+            setField(
+                requireSheet(workbook, "CNF"),
+                "pcwMessage.payload",
+                4,
+                '{"quote":{"vehicle":"car"}}',
+                "toolBasedData"
+            );
+            await mkdir(path.dirname(target.workbookPath), { recursive: true });
+            await workbook.xlsx.writeFile(target.workbookPath);
+
+            const issues: import("@data/validation/validation.types").DataValidationIssue[] = [];
+            const generatedFiles: Array<Readonly<Record<string, string>>> = [];
+            const combinationFailed = await generateCombination(
+                [
+                    {
+                        scope,
+                        product: "Motor",
+                        workbookPath: target.workbookPath,
+                        rootPair: { outputRoot },
+                        target
+                    }
+                ],
+                { dataMode: "toolBasedData" },
+                issues,
+                generatedFiles
+            );
+
+            expect(combinationFailed).toBe(false);
+            expect(issues).toContainEqual(
+                expect.objectContaining({
+                    code: "DATA_TOOL_NO_PAYLOAD_CASES",
+                    severity: "error",
+                    channel: "CTM"
+                })
+            );
+            expect(generatedFiles.map(({ channel }) => channel)).toEqual(["CNF"]);
+
+            const outputDirectory = path.join(
+                outputRoot,
+                "toolBasedData",
+                "Allianz",
+                "AZO",
+                "Motor"
+            );
+            expect(await readdir(outputDirectory)).toEqual(["AZO_Motor_CNF_TestData.json"]);
+            const generated = JSON.parse(
+                await readFile(path.join(outputDirectory, "AZO_Motor_CNF_TestData.json"), "utf8")
+            ) as {
+                readonly totalTestCase: number;
+                readonly testCases: readonly { testCaseId: string }[];
+            };
+            expect(generated.totalTestCase).toBe(1);
+            expect(generated.testCases.map(({ testCaseId }) => testCaseId)).toEqual(["CNF_MOT001"]);
+        } finally {
+            await rm(temporaryRoot, { recursive: true, force: true });
+        }
     });
 
     test("filters to a requested channel while reading cases from every channel sheet", () => {
@@ -624,4 +773,24 @@ function requireMotorClaimsGroup() {
     const group = motorSchema.repeatedGroups?.policyHolderClaims;
     if (!group) throw new Error("Motor claims schema is missing.");
     return group;
+}
+
+function requireConfiguredAzoMotorScope() {
+    const scope = resolveDataHierarchyScopes({
+        business: "Allianz",
+        brand: "AZO",
+        product: "Motor"
+    })[0];
+    if (!scope) throw new Error("Expected the configured AZO Motor scope.");
+    return scope;
+}
+
+function requireDataWorkbookTarget(
+    inputRoot: string,
+    scope: ReturnType<typeof requireConfiguredAzoMotorScope>,
+    channels: readonly string[]
+) {
+    const target = resolveDataWorkbookTargets(inputRoot, scope, channels)[0];
+    if (!target) throw new Error("Expected a product-scoped workbook target.");
+    return target;
 }

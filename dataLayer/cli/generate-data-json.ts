@@ -59,6 +59,34 @@ interface ModeScope {
     readonly dataMode: DataMode;
 }
 
+const helpArguments = new Set(["help", "--help", "-h"]);
+
+function printUsage(): void {
+    process.stdout.write(
+        [
+            "Usage: npm run data:generate -- business=<Business> [brand=<Brand>] [product=<Product>] [channel=<Channel>] [dataMode=<formBasedData|toolBasedData>] [workbook=<xlsx>] [output=<directory>] [rootPair=<index>]",
+            "",
+            "Required:",
+            "  business=<Business>    Mandatory hierarchy level. Omitted lower levels expand to all configured values.",
+            "",
+            "Options:",
+            "  brand=<Brand>          Optional brand filter.",
+            "  product=<Product>      Optional product filter.",
+            "  channel=<Channel>      Optional channel filter.",
+            `  dataMode=<${DATA_MODE_VALUES.join("|")}>  Data representation to generate; omitted uses ${dataConfig.defaultDataMode}.`,
+            "  workbook=<xlsx>        Optional workbook override for a single compatible selection.",
+            "  output=<directory>    Optional output directory override.",
+            "  rootPair=<index>       Optional zero-based input/output root pair selection.",
+            "  help, --help, -h       Show this help and exit without generating data.",
+            "",
+            "Examples:",
+            "  npm run data:generate -- help",
+            "  npm run data:generate -- business=Allianz",
+            "  npm run data:generate -- business=Allianz brand=AZO dataMode=toolBasedData"
+        ].join("\n") + "\n"
+    );
+}
+
 function parseArguments(): GenerateArguments {
     const values: Record<string, string> = {};
     const hierarchyParameters = new Set(
@@ -147,6 +175,14 @@ function getRootPairs(): readonly RootPair[] {
 }
 
 async function main(): Promise<void> {
+    const showHelp = process.argv
+        .slice(2)
+        .some((argument) => helpArguments.has(argument.trim().toLowerCase()));
+    if (showHelp) {
+        printUsage();
+        return;
+    }
+
     let args: GenerateArguments = {};
     let selection: Record<string, string | undefined> = {};
     let failureReason: string | undefined;

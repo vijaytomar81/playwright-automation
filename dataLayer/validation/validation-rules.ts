@@ -124,6 +124,11 @@ export const validationRuleCatalog = Object.freeze({
             enabled: true,
             severity: "warning",
             summary: "A tool-based case has no PCW payload."
+        },
+        DATA_TOOL_NO_PAYLOAD_CASES: {
+            enabled: true,
+            severity: "error",
+            summary: "A tool-based channel has no cases with a PCW payload."
         }
     },
     "json-structure": {

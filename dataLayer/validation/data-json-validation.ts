@@ -107,6 +107,26 @@ export function validateDataJson(
             validCases.push(rawCase as unknown as GeneratedTestCase);
         }
     }
+
+    const emptyPayloadIssues = issues.filter((issue) => issue.code === "DATA_TOOL_PAYLOAD_EMPTY");
+    if (
+        dataMode === DATA_MODES.toolBasedData &&
+        input.testCases.length > 0 &&
+        emptyPayloadIssues.length === input.testCases.length
+    ) {
+        const firstCase = input.testCases.find(isRecord);
+        const firstTestInfo = firstCase && isRecord(firstCase.testInfo) ? firstCase.testInfo : {};
+        recordValidationIssue(issues, "DATA_TOOL_NO_PAYLOAD_CASES", {
+            message:
+                "No case in this tool-based channel has a non-empty PCW Tool payload; no JSON file was created.",
+            ...(typeof firstTestInfo.channel === "string"
+                ? { channel: firstTestInfo.channel }
+                : {}),
+            caseCount: input.testCases.length,
+            schemaPath: "pcwMessage.payload"
+        });
+    }
+
     return result(issues, validCases);
 }
 

@@ -202,8 +202,18 @@ standalone generation.
 - Repeated counts respect the schema maximum. When the enabled flag is `Y`, the
   count must be at least one; populated items beyond the count are ignored.
 - Tool-based cases require a non-empty `pcwMessage.payload`. The registered
-  `DATA_TOOL_PAYLOAD_EMPTY` warning excludes a case from both workbook
-  generation and existing JSON reuse validation.
+  `DATA_TOOL_PAYLOAD_EMPTY` warning excludes an empty-payload case from both
+  workbook generation and existing JSON reuse validation. If every case for a
+  channel has an empty payload, `DATA_TOOL_NO_PAYLOAD_CASES` reports an error
+  and that channel JSON is not created or accepted. Other channels continue
+  processing. A channel JSON is written only when at least one case passes its
+  payload and common-group validation.
+- Tool-based schemas retain the same `commonGroup` fields and validation as
+  form-based schemas; only the policy group switches to the PCW payload.
+- Verification of the channel-level payload rule passed the macOS quality gate
+  and all 50 Data Layer functional tests. The Windows verification script
+  already runs the full `frameworkTests/dataLayer/` suite; rerun it on Windows
+  to verify this update there.
 - Generated JSON candidates and existing JSON files share the same schema and
   context validation. Case-level warnings exclude the case from the validated
   data snapshot; workbook-wide errors block generation.

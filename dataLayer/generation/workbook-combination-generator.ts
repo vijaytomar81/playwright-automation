@@ -88,7 +88,9 @@ export async function generateCombination(
             if (selectedChannel && issue.code === "DATA_CHANNEL_NO_VALID_CASES") continue;
             issues.push(issue);
         }
-        blockingErrors ||= result.report.hasBlockingErrors;
+        blockingErrors ||= result.report.issues.some(
+            ({ severity, code }) => severity === "error" && code !== "DATA_TOOL_NO_PAYLOAD_CASES"
+        );
         for (const [channel, dataFile] of Object.entries(result.generatedFiles)) {
             if (dataFile.testCases.length === 0) continue;
             const cases = casesByChannel.get(channel) ?? [];

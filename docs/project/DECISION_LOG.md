@@ -2724,11 +2724,19 @@ remains channel-specific. Existing business-facing workbooks are located under
 
 **Date:** 2026-12-14
 
-**Status:** Approved by the project owner; implementation in progress.
+**Status:** Implemented; macOS quality and Data Layer checks pass; Windows
+verification pending.
 
 Every `toolBasedData` case must contain a non-empty `pcwMessage.payload`. The
 registered `DATA_TOOL_PAYLOAD_EMPTY` rule reports a warning and excludes the
-case. Apply the same rule to workbook conversion and existing JSON validation.
+case. If every case in a channel JSON is excluded because its payload is
+empty, the registered `DATA_TOOL_NO_PAYLOAD_CASES` rule reports an error and
+the channel JSON is not created or accepted. A channel JSON is written only
+when at least one case with a payload also passes common-group validation;
+other channels continue independently. Apply these rules to workbook
+conversion and existing JSON validation. The `commonGroup` schema fields and
+validation rules remain in effect in both data modes; only the policy group is
+replaced by the PCW payload for tool-based data.
 
 ## AD-119 - Central Data Layer configuration
 
