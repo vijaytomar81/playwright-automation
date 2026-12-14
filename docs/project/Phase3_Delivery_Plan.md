@@ -137,21 +137,57 @@ records and the number of indexed rows shown in the template. Motor's
 `templateOrder` places policyholder repeat sections and additional drivers
 before Cover, Direct Debit and Payment.
 
+### Form based and tool based data
+
+Product schemas compose `commonGroup` with a mode-specific `policyGroup` in
+each product's `schema.ts`. `commonGroup` holds fields shared by both inputs
+(Test Info, account information, Direct Debit and Payment). The `policyGroup`
+selects either the form fields or PCW Tool payload fields; these group names
+are schema composition metadata and do not appear in generated JSON. Shared
+Test Info fields are in `dataLayer/schemas/common/groups.ts`, PCW payload fields
+are in `dataLayer/schemas/tool-based/groups.ts`, and
+`dataLayer/schemas/product-schemas.ts` is only the product registry.
+
+`configLayer/execution/data.config.ts` is the single source for Data Layer
+roots, workbook discovery rules, output naming, and data-mode settings. Its
+`DATA_MODES` list defines the supported identifiers used by types, parameter
+validation and command-line validation; its default is
+`DATA_MODES.formBasedData`. It assigns the `PCW` channel group from
+`hierarchy.config.ts` to `toolBasedData` globally; the assignment does not
+depend on Business, Brand or Product and does not duplicate the group's channel
+names. A request for `toolBasedData` uses the tool mode for channels in that
+group and form mode for the remaining valid channels in the selected hierarchy
+scope. A `formBasedData` request uses every valid channel in scope. The native
+`discovery.config.ts` retains Playwright discovery roots and patterns.
+This routing applies the same way to standalone generation and framework
+execution, regardless of `APPROACH`. A generation, discovery or validation
+failure in a selected mode does not trigger a retry in the other mode.
+
+Input workbooks and generated JSON are separated by mode above the hierarchy:
+
+```text
+testData/templates/<dataMode>/<Business>/<Brand>/...
+testData/generated/<dataMode>/<Business>/<Brand>/<Product>/<brand>_<product>_<channel>_TestData.json
+```
+
+The business-facing form workbooks are stored under
+`testData/templates/formBasedData/`. Generate mode-specific product templates
+with `npm run data:template -- product=motor dataMode=toolBasedData`; omit
+`dataMode` to create a form based template.
+
 ## Updated GENERATE_DATA decision — 2026-12-11
 
 The owner revised AD-104 through AD-107. Data preparation is independent of
 `APPROACH`. The resolved policy distinguishes explicit `true` (fresh
 generation), explicit `false` (reuse only), and omission (reuse valid JSON or
 generate when missing). Invalid existing JSON must fail validation; generation
-failure must stop the operation without falling back to older JSON. A
-standalone package generation command is part of generator delivery but will
-be added after the generated JSON destination is approved.
+failure must stop the operation without falling back to older JSON. The
+standalone package command and runtime lifecycle integration are implemented.
 
-Parameter resolution and its focused tests now express this policy. An
-in-memory workbook-to-JSON converter and JSON validation functions are now
-implemented, with a `data:generate` package command that requires an explicit
-output directory. The runtime's persistent JSON destination, lifecycle
-integration, context ownership and required-field policy remain open.
+Parameter resolution, the workbook-to-JSON converter, JSON validation and the
+`data:generate` package command implement this policy. Configured input and
+output roots provide default paths; explicit paths remain available for
+standalone generation.
 
 ## Data validation implementation progress — 2026-12-11
 
@@ -165,6 +201,9 @@ integration, context ownership and required-field policy remain open.
   suffixes and warnings without excluding either case.
 - Repeated counts respect the schema maximum. When the enabled flag is `Y`, the
   count must be at least one; populated items beyond the count are ignored.
+- Tool-based cases require a non-empty `pcwMessage.payload`. The registered
+  `DATA_TOOL_PAYLOAD_EMPTY` warning excludes a case from both workbook
+  generation and existing JSON reuse validation.
 - Generated JSON candidates and existing JSON files share the same schema and
   context validation. Case-level warnings exclude the case from the validated
   data snapshot; workbook-wide errors block generation.
@@ -192,11 +231,12 @@ integration, context ownership and required-field policy remain open.
   severity, and enabled state come from that registry; workbook generation,
   standalone generation, and runtime JSON validation route through the shared
   validation executor. An unregistered rule ID fails closed.
-- Input workbook placement and worksheet mapping are configured in
-  `dataLayer/config/data-workbook-discovery.config.ts`. The main
-  `discovery.config.ts` retains the input/output roots and references these
-  Data Layer rules. Rules can cover one workbook per Business, Brand/Product,
-  or Channel; the expected workbook set is derived from the hierarchy.
+- Input roots, output roots, workbook placement, worksheet mapping, data mode,
+  and output file naming are configured together in
+  `configLayer/execution/data.config.ts`. Native Playwright roots and matching
+  patterns remain in `discovery.config.ts`. Workbook rules can cover one
+  workbook per Business, Brand/Product, or Channel; the expected workbook set
+  is derived from the hierarchy.
 - The example rules configure AZO as one Brand/Product workbook with channel
   tabs, BRI as one workbook per Product/Channel, and Partnership as one
   Business workbook with one brand-named tab per configured brand. The current
@@ -218,7 +258,7 @@ integration, context ownership and required-field policy remain open.
 ## Shared testInfo browser field — 2026-12-13
 
 - The shared `testInfo` schema is maintained once in
-  `dataLayer/schemas/product-schemas.ts` and composed into Home and Motor.
+  `dataLayer/schemas/common/groups.ts` and composed into Home and Motor.
 - The `Test Info.Browser` workbook field and `testInfo.browser` JSON property
   accept blank or a browser configured in `browserConfig`. Invalid values
   produce a warning and exclude that case. Valid input is normalized to the
@@ -228,26 +268,46 @@ integration, context ownership and required-field policy remain open.
   Blank case values are treated as no case override. Native Playwright remains
   responsible for browser creation and execution.
 
+### Mode selection and folder layout
+
+The Data Layer shall support `formBasedData` and `toolBasedData` compositions
+for each product schema. Both modes include the schema's `commonGroup` and
+select their own `policyGroup`; these composition labels do not add wrapper
+objects to generated JSON. The default mode is `formBasedData` and is shared
+between standalone data generation and framework execution.
+
+`configLayer/execution/data.config.ts` contains the global mode policy and
+workbook discovery settings. When `toolBasedData` is requested, channels in the
+configured hierarchy channel groups use that mode; remaining valid channels in
+the selected scope use `formBasedData`. A selected mode that fails discovery
+or validation must not silently retry in another mode. The execution mode is
+independent of `APPROACH`.
+
+Input workbooks and generated JSON are placed below their respective roots in
+mode-specific folders, before the hierarchy folders. Each generated file
+remains channel-specific. Existing business-facing workbooks are located under
+`testData/templates/formBasedData/`.
+
 ## Standalone data generation command — 2026-12-11
 
 Run explicit fresh generation for a fully resolved Business, Brand and Product
 with:
 
-`npm run data:generate -- business=<Business> brand=<Brand> product=<Product> [channel=<Channel>] [workbook=<xlsx>] [output=<directory>]`
+`npm run data:generate -- business=<Business> brand=<Brand> product=<Product> [channel=<Channel>] [dataMode=<formBasedData|toolBasedData>] [workbook=<xlsx>] [output=<directory>]`
 
 Omitting `channel` generates one file for each configured channel in that
 hierarchy scope and warns about missing channel worksheets. Supplying a channel
 generates only that channel's file, searching all available channel sheets for
 cases assigned to it. If the requested channel has no worksheet and no routed
 cases, that product/channel is warned and skipped without failing other
-products. When `workbook` and `output` are omitted, `discovery.config.ts`
-provides input and output roots and references the Data Layer rules that
-resolve workbook paths and worksheet names. The command
+products. When `workbook` and `output` are omitted, `data.config.ts` provides
+the input and output roots, workbook rules, and output filename pattern. The
+command
 validates required levels and supplied values using `hierarchy.config.ts`,
 then expands omitted optional levels to every matching hierarchy combination.
 It pairs input and output roots by list position and processes each pair in
 order. It discovers workbooks according to the matched rule; outputs use
-`{outputRoot}/{Business}/{Brand}/{Product}/{brand}_{product}_{channel}_TestData.json`.
+`{outputRoot}/{dataMode}/{Business}/{Brand}/{Product}/{brand}_{product}_{channel}_TestData.json`.
 Explicit path arguments override configured roots when one root pair is
 configured for `output=`; `workbook=` can be used when the selection resolves
 to one Product. A missing workbook or channel worksheet warns and skips only

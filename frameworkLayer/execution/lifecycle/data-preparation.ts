@@ -2,8 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 
-import { discoveryConfig } from "@config/execution/discovery.config";
+import { dataConfig } from "@config/execution/data.config";
 import { productSchemas } from "@data/schemas/product-schemas";
+import type { DataMode } from "@data/types/dataLayer.types";
+import { resolveChannelModes } from "@data/utils/data-mode-resolver";
 import { resolveDataHierarchyScopes } from "@data/utils/hierarchy-channels";
 import { resolveDataWorkbookTargets } from "@data/utils/data-workbook-discovery";
 import type { DataContext } from "@data/types/generated-data.types";
@@ -46,6 +48,7 @@ export function prepareExecutionData(
     );
     const scopes = resolveDataHierarchyScopes(selection);
     const policy = configuration.resolvedParameters.generateData.value;
+    const requestedDataMode = configuration.resolvedParameters.dataMode.value;
     const rootPairs = resolveRootPairs(projectRoot);
     const issues: DataValidationIssue[] = [];
     const preparedFiles: string[] = [];
@@ -65,93 +68,108 @@ export function prepareExecutionData(
                 continue;
             }
 
-            const workbookPaths = [
-                ...new Set(
-                    resolveDataWorkbookTargets(rootPair.inputRoot, scope).map(
-                        ({ workbookPath }) => workbookPath
+            const channelModes = resolveChannelModes(scope, requestedDataMode);
+            for (const dataMode of Object.keys(channelModes) as DataMode[]) {
+                const channels = channelModes[dataMode];
+                if (channels.length === 0) continue;
+                const modeScope = Object.freeze({ ...scope, channels, selectedChannels: channels });
+                const modeInputRoot = path.join(rootPair.inputRoot, dataMode);
+                const modeOutputRoot = path.join(rootPair.outputRoot, dataMode);
+                const workbookPaths = [
+                    ...new Set(
+                        resolveDataWorkbookTargets(modeInputRoot, modeScope).map(
+                            ({ workbookPath }) => workbookPath
+                        )
                     )
-                )
-            ];
-            const discoveredWorkbookPaths = workbookPaths.filter((workbookPath) =>
-                existsSync(workbookPath)
-            );
-            discoveredWorkbookCount += discoveredWorkbookPaths.length;
+                ];
+                const discoveredWorkbookPaths = workbookPaths.filter((workbookPath) =>
+                    existsSync(workbookPath)
+                );
+                discoveredWorkbookCount += discoveredWorkbookPaths.length;
 
-            for (const channel of scope.selectedChannels) {
-                const outputPath = resolveOutputPath(rootPair.outputRoot, scope, channel);
-                const expectedWorkbookPath = resolveDataWorkbookTargets(rootPair.inputRoot, scope, [
-                    channel
-                ])[0]?.workbookPath;
-                const shouldGenerate =
-                    policy === "generate" ||
-                    (policy === "reuseOrGenerate" && !existsSync(outputPath));
+                for (const channel of channels) {
+                    const outputPath = resolveOutputPath(modeOutputRoot, modeScope, channel);
+                    const expectedWorkbookPath = resolveDataWorkbookTargets(
+                        modeInputRoot,
+                        modeScope,
+                        [channel]
+                    )[0]?.workbookPath;
+                    const shouldGenerate =
+                        policy === "generate" ||
+                        (policy === "reuseOrGenerate" && !existsSync(outputPath));
 
-                if (!shouldGenerate) {
+                    if (!shouldGenerate) {
+                        validateExistingFile({
+                            outputPath,
+                            schema,
+                            channels,
+                            context: {
+                                business: scope.business,
+                                brand: scope.brand,
+                                product: scope.product
+                            },
+                            channel,
+                            dataMode,
+                            issues
+                        });
+                        if (existsSync(outputPath)) preparedFiles.push(outputPath);
+                        continue;
+                    }
+
+                    generationRequested = true;
+                    if (discoveredWorkbookPaths.length === 0) {
+                        recordValidationIssue(issues, "DATA_WORKBOOK_MISSING", {
+                            message:
+                                "No input workbook was found for this hierarchy combination; this output was skipped.",
+                            workbookPath: expectedWorkbookPath,
+                            outputPath,
+                            business: scope.business,
+                            brand: scope.brand,
+                            product: scope.product,
+                            channel,
+                            dataMode
+                        });
+                        continue;
+                    }
+
+                    const generated = runGenerator({
+                        projectRoot,
+                        scope,
+                        channel,
+                        dataMode,
+                        rootPair
+                    });
+                    issues.push(...generated.issues);
+                    if (!generated.generated) {
+                        recordValidationIssue(issues, "DATA_OUTPUT_NOT_GENERATED", {
+                            message:
+                                "No fresh output was produced for this channel; an older file was not used.",
+                            workbookPath: expectedWorkbookPath,
+                            outputPath,
+                            business: scope.business,
+                            brand: scope.brand,
+                            product: scope.product,
+                            channel,
+                            dataMode
+                        });
+                        continue;
+                    }
+
                     validateExistingFile({
                         outputPath,
                         schema,
-                        channels: scope.channels,
+                        channels,
                         context: {
                             business: scope.business,
                             brand: scope.brand,
                             product: scope.product
                         },
                         channel,
+                        dataMode,
                         issues
                     });
                     if (existsSync(outputPath)) preparedFiles.push(outputPath);
-                    continue;
                 }
-
-                generationRequested = true;
-                if (discoveredWorkbookPaths.length === 0) {
-                    recordValidationIssue(issues, "DATA_WORKBOOK_MISSING", {
-                        message:
-                            "No input workbook was found for this hierarchy combination; this output was skipped.",
-                        workbookPath: expectedWorkbookPath,
-                        outputPath,
-                        business: scope.business,
-                        brand: scope.brand,
-                        product: scope.product,
-                        channel
-                    });
-                    continue;
-                }
-
-                const generated = runGenerator({
-                    projectRoot,
-                    scope,
-                    channel,
-                    rootPair
-                });
-                issues.push(...generated.issues);
-                if (!generated.generated) {
-                    recordValidationIssue(issues, "DATA_OUTPUT_NOT_GENERATED", {
-                        message:
-                            "No fresh output was produced for this channel; an older file was not used.",
-                        workbookPath: expectedWorkbookPath,
-                        outputPath,
-                        business: scope.business,
-                        brand: scope.brand,
-                        product: scope.product,
-                        channel
-                    });
-                    continue;
-                }
-
-                validateExistingFile({
-                    outputPath,
-                    schema,
-                    channels: scope.channels,
-                    context: {
-                        business: scope.business,
-                        brand: scope.brand,
-                        product: scope.product
-                    },
-                    channel,
-                    issues
-                });
-                if (existsSync(outputPath)) preparedFiles.push(outputPath);
             }
         }
     }
@@ -172,7 +190,7 @@ export function prepareExecutionData(
     const report: Omit<DataDiagnosticsReport, "version" | "createdAt"> = {
         operation: "preparation",
         status,
-        selection,
+        selection: { ...selection, dataMode: requestedDataMode },
         summary: {
             workbooksFound: discoveredWorkbookCount,
             filesPrepared: preparedFiles.length,
@@ -207,7 +225,7 @@ export function prepareExecutionData(
 }
 
 function resolveRootPairs(projectRoot: string): readonly RootPair[] {
-    const { dataInputRoots, dataOutputRoots } = discoveryConfig;
+    const { dataInputRoots, dataOutputRoots } = dataConfig;
     if (
         dataInputRoots.length === 0 ||
         dataInputRoots.length !== dataOutputRoots.length ||
@@ -236,7 +254,7 @@ function resolveOutputPath(
         scope.business,
         scope.brand,
         scope.product,
-        renderFileName(discoveryConfig.dataWorkbookDiscovery.outputDataFileName, {
+        renderFileName(dataConfig.dataWorkbookDiscovery.outputDataFileName, {
             ...scope,
             channel
         })
@@ -257,6 +275,7 @@ function validateExistingFile(options: {
     readonly channels: readonly string[];
     readonly context: DataContext;
     readonly channel: string;
+    readonly dataMode: DataMode;
     readonly issues: DataValidationIssue[];
 }): void {
     if (!existsSync(options.outputPath)) {
@@ -286,7 +305,8 @@ function validateExistingFile(options: {
         schema: options.schema,
         configuredChannels: options.channels,
         context: options.context,
-        channel: options.channel
+        channel: options.channel,
+        dataMode: options.dataMode
     });
     for (const issue of result.report.issues) {
         recordValidationIssue(options.issues, requireValidationRuleId(issue.code), {
@@ -315,6 +335,7 @@ function runGenerator(options: {
     readonly projectRoot: string;
     readonly scope: Readonly<{ business: string; brand: string; product: string }>;
     readonly channel: string;
+    readonly dataMode: DataMode;
     readonly rootPair: RootPair;
 }): { readonly generated: boolean; readonly issues: readonly DataValidationIssue[] } {
     const cliPath = path.join(options.projectRoot, "dataLayer/cli/generate-data-json.ts");
@@ -328,6 +349,7 @@ function runGenerator(options: {
         `brand=${options.scope.brand}`,
         `product=${options.scope.product}`,
         `channel=${options.channel}`,
+        `dataMode=${options.dataMode}`,
         `rootPair=${options.rootPair.index}`
     ];
     const result = spawnSync(process.execPath, argumentsList, {

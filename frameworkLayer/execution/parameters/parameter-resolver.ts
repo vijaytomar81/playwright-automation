@@ -1,8 +1,10 @@
 import { browserConfig } from "@config/execution/browser.config";
+import { DATA_MODE_VALUES } from "@config/execution/data.config";
 import { environmentConfig } from "@config/execution/environment.config";
 import { executionConfig } from "@config/execution/execution.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { playwrightSettings } from "@config/playwright.config";
+import type { DataMode } from "@data/types/dataLayer.types";
 
 import { EXECUTION_MODES, TEST_APPROACHES } from "@config/execution/execution.types";
 
@@ -202,6 +204,12 @@ export function resolveParameters(
         configuration.execution.defaultGenerateData
     );
 
+    const dataMode = resolveDataMode(
+        explicit.dataMode,
+        environment.dataMode,
+        configuration.execution.defaultDataMode
+    );
+
     const repeat = resolveRepeat(explicit.repeat, environment.repeat, configuration.defaultRepeat);
 
     return Object.freeze({
@@ -211,8 +219,35 @@ export function resolveParameters(
         mode,
         approach,
         generateData,
+        dataMode,
         repeat
     });
+}
+
+function resolveDataMode(
+    explicit: string | undefined,
+    environment: string | undefined,
+    defaultValue: DataMode
+): ResolvedParameter<DataMode> {
+    const supportedModes: readonly DataMode[] = DATA_MODE_VALUES;
+    if (!supportedModes.includes(defaultValue)) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_DEFAULT_DATA_MODE",
+            message: "The configured default data mode is invalid."
+        });
+    }
+    const input = resolveParameterInput(explicit, environment, defaultValue);
+    const mode = input ? findCanonicalValue(input.value, supportedModes) : undefined;
+    if (!input || !mode) {
+        throw new FrameworkError({
+            category: "validation",
+            code: "INVALID_DATA_MODE",
+            message: `The supplied data mode is invalid. Supported modes: ${supportedModes.join(", ")}.`,
+            details: { source: input?.source ?? "default" }
+        });
+    }
+    return Object.freeze({ value: mode, source: input.source });
 }
 
 /** Resolve the data generation/reuse policy independently of test approach. */

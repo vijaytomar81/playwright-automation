@@ -1,5 +1,8 @@
 import type { FieldMapping, ProductSchema, RepeatedGroup } from "../types/dataLayer.types";
+import type { DataMode } from "../types/dataLayer.types";
+import { dataConfig } from "@config/execution/data.config";
 import { schemaPathLabels } from "./schema-labels";
+import { selectSchemaForMode } from "../schemas/schema-composition";
 
 export interface TemplateFieldRow {
     readonly businessArea: string;
@@ -8,7 +11,11 @@ export interface TemplateFieldRow {
 }
 
 /** Flatten a product schema into the human-facing rows for its workbook. */
-export function createTemplateFieldRows(schema: ProductSchema): readonly TemplateFieldRow[] {
+export function createTemplateFieldRows(
+    sourceSchema: ProductSchema,
+    mode: DataMode = dataConfig.defaultDataMode
+): readonly TemplateFieldRow[] {
+    const schema = selectSchemaForMode(sourceSchema, mode);
     const order = schema.templateOrder ?? defaultTemplateOrder(schema);
     validateTemplateOrder(schema, order);
     const rows: TemplateFieldRow[] = [];

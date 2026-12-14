@@ -5,6 +5,7 @@ import type {
     TestApproach,
     HierarchyParameter
 } from "@config/execution/execution.types";
+import type { DataMode } from "@data/types/dataLayer.types";
 
 /**
  * Supported parameter value sources.
@@ -29,6 +30,7 @@ export type RawExecutionParameters = RawHierarchyParameters & {
     readonly mode?: string;
     readonly approach?: string;
     readonly generateData?: string;
+    readonly dataMode?: string;
     readonly repeat?: string;
 };
 
@@ -110,5 +112,6 @@ export interface ResolvedExecutionParameters {
     readonly mode: ResolvedParameter<ExecutionMode>;
     readonly approach: ResolvedParameter<TestApproach>;
     readonly generateData: ResolvedParameter<GenerateDataPolicy>;
+    readonly dataMode: ResolvedParameter<DataMode>;
     readonly repeat: ResolvedParameter<number>;
 }

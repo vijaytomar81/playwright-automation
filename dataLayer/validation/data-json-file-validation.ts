@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 
+import { dataConfig } from "@config/execution/data.config";
 import type { DataContext } from "../types/generated-data.types";
-import type { ProductSchema } from "../types/dataLayer.types";
+import type { DataMode, ProductSchema } from "../types/dataLayer.types";
 import type { DataValidationIssue } from "./validation.types";
 import { createValidationReport } from "./validation.types";
 import { recordValidationIssue } from "./validation-rules";
@@ -13,7 +14,8 @@ export async function validateDataJsonFile(
     filePath: string,
     schema: ProductSchema,
     configuredChannels: readonly string[],
-    expectedContext: DataContext
+    expectedContext: DataContext,
+    dataMode: DataMode = dataConfig.defaultDataMode
 ): Promise<JsonValidationResult> {
     let parsed: unknown;
     try {
@@ -28,5 +30,5 @@ export async function validateDataJsonFile(
             validTestCases: Object.freeze([])
         });
     }
-    return validateDataJson(parsed, schema, configuredChannels, expectedContext);
+    return validateDataJson(parsed, schema, configuredChannels, expectedContext, dataMode);
 }

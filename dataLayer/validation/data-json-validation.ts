@@ -1,6 +1,13 @@
 import type { DataContext, GeneratedTestCase } from "../types/generated-data.types";
 import { browserConfig } from "@config/execution/browser.config";
-import type { FieldMapping, ProductSchema, RepeatedGroup } from "../types/dataLayer.types";
+import { DATA_MODES, dataConfig } from "@config/execution/data.config";
+import { selectSchemaForMode } from "../schemas/schema-composition";
+import type {
+    DataMode,
+    FieldMapping,
+    ProductSchema,
+    RepeatedGroup
+} from "../types/dataLayer.types";
 import type { DataValidationIssue, DataValidationReport } from "./validation.types";
 import { createValidationReport } from "./validation.types";
 import { recordValidationIssue } from "./validation-rules";
@@ -28,8 +35,10 @@ export function validateDataJson(
     input: unknown,
     schema: ProductSchema,
     configuredChannels: readonly string[],
-    expectedContext: DataContext
+    expectedContext: DataContext,
+    dataMode: DataMode = dataConfig.defaultDataMode
 ): JsonValidationResult {
+    const activeSchema = selectSchemaForMode(schema, dataMode);
     const issues: DataValidationIssue[] = [];
     if (!isRecord(input)) {
         pushDocumentError(issues, "JSON_DOCUMENT_INVALID", "The JSON document must be an object.");
@@ -76,7 +85,15 @@ export function validateDataJson(
             continue;
         }
         validateTestMetadata(rawCase.testMetaData, caseId, issues);
-        validateTestCase(rawCase, caseId, schema, validChannels, validBrowsers, issues);
+        validateTestCase(
+            rawCase,
+            caseId,
+            activeSchema,
+            dataMode,
+            validChannels,
+            validBrowsers,
+            issues
+        );
         if (seenIds.has(caseId)) {
             pushCaseWarning(
                 issues,
@@ -97,6 +114,7 @@ function validateTestCase(
     testCase: Record<string, unknown>,
     caseId: string,
     schema: ProductSchema,
+    dataMode: DataMode,
     validChannels: ReadonlySet<string>,
     validBrowsers: ReadonlySet<string>,
     issues: DataValidationIssue[]
@@ -164,6 +182,7 @@ function validateTestCase(
         return;
     }
     const data = testCase.data;
+    if (dataMode === DATA_MODES.toolBasedData) validateToolPayload(data, caseId, issues);
     for (const [name, mapping] of Object.entries(schema.groups)) {
         if (name === "testInfo") continue;
         if (typeof mapping === "string") {
@@ -195,6 +214,22 @@ function validateTestCase(
             : undefined;
         validateRepeatedArray(records, name, group, count, flag, caseId, issues);
     }
+}
+
+function validateToolPayload(
+    data: Record<string, unknown>,
+    caseId: string,
+    issues: DataValidationIssue[]
+): void {
+    const message = data.pcwMessage;
+    const payload = isRecord(message) ? message.payload : undefined;
+    if (typeof payload === "string" && payload.trim() !== "") return;
+    recordValidationIssue(issues, "DATA_TOOL_PAYLOAD_EMPTY", {
+        message: "Enter a non-empty PCW Tool payload for this tool-based case.",
+        caseId,
+        schemaPath: "pcwMessage.payload",
+        excludesCase: true
+    });
 }
 
 function validateRepeatedArray(

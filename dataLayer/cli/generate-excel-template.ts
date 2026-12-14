@@ -1,4 +1,6 @@
 import { generateExcelTemplate } from "../generation/excel-template-generator";
+import type { DataMode } from "../types/dataLayer.types";
+import { dataConfig, DATA_MODE_VALUES } from "@config/execution/data.config";
 
 function parseArguments(): Readonly<Record<string, string>> {
     const values: Record<string, string> = {};
@@ -9,7 +11,7 @@ function parseArguments(): Readonly<Record<string, string>> {
         }
         const key = argument.slice(0, separator).toLowerCase();
         const value = argument.slice(separator + 1).trim();
-        if (!["product", "channels", "casecolumns"].includes(key) || !value) {
+        if (!["product", "channels", "casecolumns", "datamode"].includes(key) || !value) {
             throw new Error(`Unsupported or empty template argument: ${argument}`);
         }
         if (values[key] !== undefined) throw new Error(`Duplicate template argument: ${key}`);
@@ -22,8 +24,12 @@ async function main(): Promise<void> {
     const argumentsByName = parseArguments();
     const product = argumentsByName.product;
     if (!product) {
-        throw new Error("Usage: npm run data:template -- product=<Home|Motor>");
+        throw new Error(
+            `Usage: npm run data:template -- product=<Home|Motor> [dataMode=${DATA_MODE_VALUES.join("|")}]`
+        );
     }
+
+    const dataMode = resolveDataMode(argumentsByName.datamode);
 
     const caseColumnsText = argumentsByName.casecolumns;
     const caseColumns = caseColumnsText === undefined ? 3 : Number(caseColumnsText);
@@ -31,6 +37,7 @@ async function main(): Promise<void> {
 
     const generatedPath = await generateExcelTemplate({
         product,
+        dataMode,
         caseColumns,
         ...(channelsText === undefined
             ? {}
@@ -38,6 +45,17 @@ async function main(): Promise<void> {
     });
 
     process.stdout.write(`Generated template: ${generatedPath}\n`);
+}
+
+function resolveDataMode(value: string | undefined): DataMode {
+    if (!value) return dataConfig.defaultDataMode;
+    const mode = DATA_MODE_VALUES.find(
+        (candidate) => candidate.toLowerCase() === value.toLowerCase()
+    );
+    if (!mode) {
+        throw new Error(`dataMode must be one of: ${DATA_MODE_VALUES.join(", ")}.`);
+    }
+    return mode;
 }
 
 main().catch((error: unknown) => {

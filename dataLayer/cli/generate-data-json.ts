@@ -1,15 +1,17 @@
 import { access } from "node:fs/promises";
 import path from "node:path";
 
-import { discoveryConfig } from "@config/execution/discovery.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import { dataConfig, DATA_MODE_VALUES } from "@config/execution/data.config";
 import { productSchemas } from "@data/schemas/product-schemas";
+import type { DataMode } from "@data/types/dataLayer.types";
 import { generateCombination } from "@data/generation/workbook-combination-generator";
 import type { DataValidationIssue } from "@data/validation/validation.types";
 import { createValidationIssue } from "@data/validation/validation-rules";
 import type { ValidationIssueDetails } from "@data/validation/validation-rules";
 import type { ValidationRuleId } from "@data/validation/validation-rules";
 import { resolveDataHierarchyScopes } from "@data/utils/hierarchy-channels";
+import { resolveChannelModes } from "@data/utils/data-mode-resolver";
 import {
     resolveDataWorkbookRule,
     resolveDataWorkbookTargets,
@@ -35,6 +37,7 @@ interface GenerateArguments extends Readonly<Record<string, string | undefined>>
     readonly workbook?: string;
     readonly output?: string;
     readonly rootpair?: string;
+    readonly datamode?: string;
 }
 
 interface RootPair {
@@ -51,6 +54,11 @@ interface ScopeWorkbook {
     readonly target: DataWorkbookTarget;
 }
 
+interface ModeScope {
+    readonly scope: ReturnType<typeof resolveDataHierarchyScopes>[number];
+    readonly dataMode: DataMode;
+}
+
 function parseArguments(): GenerateArguments {
     const values: Record<string, string> = {};
     const hierarchyParameters = new Set(
@@ -63,7 +71,10 @@ function parseArguments(): GenerateArguments {
         }
         const key = argument.slice(0, separator).trim().toLowerCase();
         const value = argument.slice(separator + 1).trim();
-        if (!hierarchyParameters.has(key) && !["workbook", "output", "rootpair"].includes(key)) {
+        if (
+            !hierarchyParameters.has(key) &&
+            !["workbook", "output", "rootpair", "datamode"].includes(key)
+        ) {
             throw new Error(`Unsupported data generation argument: ${key}`);
         }
         if (!value) throw new Error(`The '${key}' argument cannot be empty.`);
@@ -83,8 +94,41 @@ function canonicalName(value: string, values: readonly string[], label: string):
     return canonical;
 }
 
+function resolveDataMode(value: string | undefined): DataMode {
+    if (!value) return dataConfig.defaultDataMode;
+    const mode = DATA_MODE_VALUES.find(
+        (candidate) => candidate.toLowerCase() === value.toLowerCase()
+    );
+    if (!mode) throw new Error(`dataMode must be one of: ${DATA_MODE_VALUES.join(", ")}.`);
+    return mode;
+}
+
+function resolveModeScopes(
+    scopes: ReturnType<typeof resolveDataHierarchyScopes>,
+    requestedMode: DataMode
+): readonly ModeScope[] {
+    return Object.freeze(
+        scopes.flatMap((scope) => {
+            const channelModes = resolveChannelModes(scope, requestedMode);
+            return (Object.keys(channelModes) as DataMode[])
+                .filter((mode) => channelModes[mode].length > 0)
+                .map((dataMode) => {
+                    const channels = channelModes[dataMode];
+                    return Object.freeze({
+                        dataMode,
+                        scope: Object.freeze({
+                            ...scope,
+                            channels,
+                            selectedChannels: channels
+                        })
+                    });
+                });
+        })
+    );
+}
+
 function getRootPairs(): readonly RootPair[] {
-    const { dataInputRoots, dataOutputRoots } = discoveryConfig;
+    const { dataInputRoots, dataOutputRoots } = dataConfig;
     if (
         dataInputRoots.length === 0 ||
         dataOutputRoots.length === 0 ||
@@ -111,10 +155,20 @@ async function main(): Promise<void> {
     let blockingErrors = false;
     try {
         args = parseArguments();
-        selection = Object.fromEntries(
-            hierarchyConfig.levels.map(({ name }) => [name, args[name.toLowerCase()]])
-        );
+        const requestedMode = resolveDataMode(args.datamode);
+        selection = {
+            dataMode: requestedMode,
+            ...Object.fromEntries(
+                hierarchyConfig.levels.map(({ name }) => [name, args[name.toLowerCase()]])
+            )
+        };
         const scopes = resolveDataHierarchyScopes(selection);
+        const modeScopes = resolveModeScopes(scopes, requestedMode);
+        if (args.workbook && new Set(modeScopes.map(({ dataMode }) => dataMode)).size > 1) {
+            throw new Error(
+                "A workbook override cannot be used when the selection resolves to both data modes. Omit workbook= to use configured workbook roots."
+            );
+        }
         const products = new Set(
             scopes.map(({ product }) =>
                 canonicalName(product, Object.keys(productSchemas), "product")
@@ -155,73 +209,90 @@ async function main(): Promise<void> {
             );
         }
 
-        const businessScopes = resolveDataHierarchyScopes({ business: scopes[0].business });
-        for (const rootPair of rootPairs) {
-            validateDataWorksheetNameCollisions(rootPair.inputRoot, businessScopes);
-        }
-
         const discoveredWorkbookPaths = new Set<string>();
         for (const rootPair of rootPairs) {
-            const expectedWorkbookPaths = new Set<string>();
-            const foundWorkbookPaths = new Set<string>();
-            const missingWorkbookPaths = new Set<string>();
-            for (const scope of scopes) {
-                const product = canonicalName(
-                    scope.product,
-                    Object.keys(productSchemas),
-                    "product"
-                );
-                let targets = resolveDataWorkbookTargets(rootPair.inputRoot, scope);
-                if (args.workbook && targets.some(({ rule }) => rule.workbookScope === "channel")) {
-                    targets = resolveDataWorkbookTargets(
-                        rootPair.inputRoot,
-                        scope,
-                        scope.selectedChannels
+            const modes = [...new Set(modeScopes.map(({ dataMode }) => dataMode))];
+            for (const dataMode of modes) {
+                const modeInputRoot = path.resolve(rootPair.inputRoot, dataMode);
+                const modeOutputRoot = path.resolve(rootPair.outputRoot, dataMode);
+                const modeScopesForRun = modeScopes.filter((item) => item.dataMode === dataMode);
+                const businessScopes = resolveDataHierarchyScopes({
+                    business: scopes[0].business
+                }).flatMap((scope) => {
+                    const channels = resolveChannelModes(scope, requestedMode)[dataMode];
+                    return channels.length > 0
+                        ? [Object.freeze({ ...scope, channels, selectedChannels: channels })]
+                        : [];
+                });
+                validateDataWorksheetNameCollisions(modeInputRoot, businessScopes);
+
+                const expectedWorkbookPaths = new Set<string>();
+                const foundWorkbookPaths = new Set<string>();
+                const missingWorkbookPaths = new Set<string>();
+                for (const { scope } of modeScopesForRun) {
+                    const product = canonicalName(
+                        scope.product,
+                        Object.keys(productSchemas),
+                        "product"
                     );
-                }
-                const available: ScopeWorkbook[] = [];
-                for (const target of targets) {
-                    const workbookPath = args.workbook
-                        ? path.resolve(args.workbook)
-                        : target.workbookPath;
-                    expectedWorkbookPaths.add(path.resolve(workbookPath));
-                    if (await fileExists(workbookPath)) {
-                        discoveredWorkbookPaths.add(path.resolve(workbookPath));
-                        foundWorkbookPaths.add(path.resolve(workbookPath));
-                        available.push({ scope, product, workbookPath, rootPair, target });
-                    } else if (!missingWorkbookPaths.has(path.resolve(workbookPath))) {
-                        missingWorkbookPaths.add(path.resolve(workbookPath));
-                        addIssue("DATA_WORKBOOK_MISSING", {
-                            message:
-                                "No input workbook was found for this hierarchy combination; its outputs were left untouched.",
-                            workbookPath,
-                            business: scope.business,
-                            brand: scope.brand,
-                            product,
-                            channel: target.channels.length === 1 ? target.channels[0] : undefined
-                        });
+                    let targets = resolveDataWorkbookTargets(modeInputRoot, scope);
+                    if (
+                        args.workbook &&
+                        targets.some(({ rule }) => rule.workbookScope === "channel")
+                    ) {
+                        targets = resolveDataWorkbookTargets(
+                            modeInputRoot,
+                            scope,
+                            scope.selectedChannels
+                        );
+                    }
+                    const available: ScopeWorkbook[] = [];
+                    for (const target of targets) {
+                        const workbookPath = args.workbook
+                            ? path.resolve(args.workbook)
+                            : target.workbookPath;
+                        expectedWorkbookPaths.add(path.resolve(workbookPath));
+                        if (await fileExists(workbookPath)) {
+                            discoveredWorkbookPaths.add(path.resolve(workbookPath));
+                            foundWorkbookPaths.add(path.resolve(workbookPath));
+                            available.push({ scope, product, workbookPath, rootPair, target });
+                        } else if (!missingWorkbookPaths.has(path.resolve(workbookPath))) {
+                            missingWorkbookPaths.add(path.resolve(workbookPath));
+                            addIssue("DATA_WORKBOOK_MISSING", {
+                                message:
+                                    "No input workbook was found for this hierarchy combination; its outputs were left untouched.",
+                                workbookPath,
+                                business: scope.business,
+                                brand: scope.brand,
+                                product,
+                                channel:
+                                    target.channels.length === 1 ? target.channels[0] : undefined,
+                                dataMode
+                            });
+                        }
+                    }
+
+                    if (available.length > 0) {
+                        const combinationFailed = await generateCombination(
+                            available,
+                            { ...args, dataMode },
+                            diagnostics,
+                            generatedFiles
+                        );
+                        blockingErrors ||= combinationFailed;
                     }
                 }
 
-                if (available.length > 0) {
-                    const combinationFailed = await generateCombination(
-                        available,
-                        args,
-                        diagnostics,
-                        generatedFiles
-                    );
-                    blockingErrors ||= combinationFailed;
-                }
+                expectedWorkbookCount += expectedWorkbookPaths.size;
+                foundWorkbookCount += foundWorkbookPaths.size;
+                workbookDiscovery.push({
+                    dataMode,
+                    inputRoot: modeInputRoot,
+                    outputRoot: args.output ? path.resolve(args.output, dataMode) : modeOutputRoot,
+                    expected: expectedWorkbookPaths.size,
+                    found: foundWorkbookPaths.size
+                });
             }
-
-            expectedWorkbookCount += expectedWorkbookPaths.size;
-            foundWorkbookCount += foundWorkbookPaths.size;
-            workbookDiscovery.push({
-                inputRoot: rootPair.inputRoot,
-                outputRoot: args.output ?? rootPair.outputRoot,
-                expected: expectedWorkbookPaths.size,
-                found: foundWorkbookPaths.size
-            });
         }
 
         if (discoveredWorkbookPaths.size === 0) {

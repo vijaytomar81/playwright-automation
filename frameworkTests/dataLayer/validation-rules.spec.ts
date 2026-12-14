@@ -52,6 +52,10 @@ test.describe("Data validation rule registry", () => {
         expect(validationRuleCatalog["case-values"].DATA_CHANNEL_NO_VALID_CASES.severity).toBe(
             "warning"
         );
+        expect(validationRuleCatalog["case-values"].DATA_TOOL_PAYLOAD_EMPTY).toMatchObject({
+            enabled: true,
+            severity: "warning"
+        });
     });
 
     test("fails closed when a rule ID is absent from the registry", () => {

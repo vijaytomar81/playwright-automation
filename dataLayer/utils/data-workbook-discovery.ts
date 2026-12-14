@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { dataWorkbookDiscoveryConfig } from "../config/data-workbook-discovery.config";
+import { dataConfig } from "@config/execution/data.config";
 import type {
     DataHierarchyValues,
     DataWorkbookDiscoveryConfiguration,
@@ -19,7 +19,7 @@ export interface ProductDataScope {
 export function resolveDataWorkbookRule(
     scope: ProductDataScope,
     channel: string,
-    configuration: DataWorkbookDiscoveryConfiguration = dataWorkbookDiscoveryConfig
+    configuration: DataWorkbookDiscoveryConfiguration = dataConfig.dataWorkbookDiscovery
 ): DataWorkbookDiscoveryRule {
     const values: DataHierarchyValues = { ...scope, channel };
     const matches = configuration.rules.filter((rule) =>
@@ -104,7 +104,7 @@ export function resolveDataWorkbookTargets(
     inputRoot: string,
     scope: ProductDataScope,
     channels: readonly string[] = scope.channels,
-    configuration: DataWorkbookDiscoveryConfiguration = dataWorkbookDiscoveryConfig
+    configuration: DataWorkbookDiscoveryConfiguration = dataConfig.dataWorkbookDiscovery
 ): readonly DataWorkbookTarget[] {
     const grouped = new Map<
         string,
@@ -136,7 +136,7 @@ export function resolveDataWorkbookTargets(
 export function validateDataWorksheetNameCollisions(
     inputRoot: string,
     scopes: readonly ProductDataScope[],
-    configuration: DataWorkbookDiscoveryConfiguration = dataWorkbookDiscoveryConfig
+    configuration: DataWorkbookDiscoveryConfiguration = dataConfig.dataWorkbookDiscovery
 ): void {
     const worksheetOwners = new Map<string, string>();
     for (const scope of scopes) {

@@ -2582,15 +2582,15 @@ and confirms Environment is not part of generated data context.
 
 **Date:** 2026-12-12
 
-**Status:** Approved by the project owner; Phase 3 implementation in progress.
+**Status:** Superseded by AD-119 for configuration placement; discovery behavior implemented.
 
 The standalone `data:generate` command uses hierarchy levels and valid values
 from `hierarchy.config.ts`. Environment is not part of generated data context.
-Workbook and output roots are configured in `discovery.config.ts`; root lists
-must have equal length and are paired by list position. Workbook scopes,
-relative paths, worksheet names and output file names are configured in
-`dataLayer/config/data-workbook-discovery.config.ts`, which the main discovery
-config references. Rules may expect one workbook per Business,
+Data input/output roots, workbook scopes, relative paths, worksheet names,
+output file names and data-mode policy are configured together in
+`configLayer/execution/data.config.ts`; root lists must have equal length and
+are paired by list position. `discovery.config.ts` remains responsible for
+native Playwright discovery. Rules may expect one workbook per Business,
 Brand/Product, or Channel.
 
 ## AD-110 - Required Business and partial hierarchy data generation
@@ -2680,8 +2680,8 @@ each workbook and rejects worksheet names that collide without regard to case.
 
 **Status:** Approved by the project owner; implementation in progress.
 
-Define the common `testInfo` mapping once in
-`dataLayer/schemas/product-schemas.ts` and compose it into each product schema.
+Define the common `testInfo` mapping once and compose it into each product
+schema. It is currently maintained in `dataLayer/schemas/common/groups.ts`.
 Include `browser` as a string field in the Test Info section of generated
 workbooks and JSON. Blank is valid and means no case-level browser override.
 Any nonblank case browser must match a key configured by `browserConfig`,
@@ -2693,3 +2693,54 @@ At test registration, browser precedence is case value, explicit execution
 parameter, `BROWSER` environment input, then configured default. The existing
 native Playwright browser registration and execution mechanisms remain the
 authority for browser selection and execution.
+
+## AD-117 - Form based and tool based data modes
+
+**Date:** 2026-12-14
+
+**Status:** Approved by the project owner; implementation in progress.
+
+The Data Layer shall support `formBasedData` and `toolBasedData` compositions
+for each product schema. Both modes include the schema's `commonGroup` and
+select their own `policyGroup`; these composition labels do not add wrapper
+objects to generated JSON. The default mode is `formBasedData` and is shared
+between standalone data generation and framework execution.
+
+`configLayer/execution/data.config.ts` globally assigns hierarchy channel
+groups to the tool-based representation without copying their channel names
+or scoping the assignment to Business, Brand or Product. When the requested
+mode is `toolBasedData`, channels in the configured groups use that mode and
+remaining valid channels in the selected hierarchy scope use `formBasedData`.
+A `formBasedData` request uses every valid channel in scope. A selected mode
+that fails discovery or validation must not silently retry in another mode.
+The execution mode is independent of `APPROACH`.
+
+Input workbooks and generated JSON are placed below their respective roots in
+mode-specific folders, before the hierarchy folders. Each generated file
+remains channel-specific. Existing business-facing workbooks are located under
+`testData/templates/formBasedData/`.
+
+## AD-118 - Non-empty PCW Tool payload
+
+**Date:** 2026-12-14
+
+**Status:** Approved by the project owner; implementation in progress.
+
+Every `toolBasedData` case must contain a non-empty `pcwMessage.payload`. The
+registered `DATA_TOOL_PAYLOAD_EMPTY` rule reports a warning and excludes the
+case. Apply the same rule to workbook conversion and existing JSON validation.
+
+## AD-119 - Central Data Layer configuration
+
+**Date:** 2026-12-14
+
+**Status:** Approved by the project owner; implementation in progress.
+
+Keep Data Layer runtime configuration in one file under `configLayer`:
+`configLayer/execution/data.config.ts`. It owns paired input/output roots,
+workbook discovery rules, output filename pattern, the supported `DATA_MODES`
+values, default data mode and hierarchy channel-group assignment for
+tool-based data. `discovery.config.ts` continues to own native Playwright
+roots, approach directories and matching patterns. `hierarchy.config.ts`
+remains the authoritative source of hierarchy values and channel-group
+membership; product schemas remain in `dataLayer`.

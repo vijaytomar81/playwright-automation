@@ -1,7 +1,7 @@
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 
-import { dataWorkbookDiscoveryConfig } from "@data/config/data-workbook-discovery.config";
+import { dataConfig } from "@config/execution/data.config";
 import type { DataWorkbookDiscoveryConfiguration } from "@data/types/data-discovery.types";
 import {
     resolveDataWorkbookRule,
@@ -84,8 +84,9 @@ test.describe("config-driven data workbook discovery", () => {
     });
 
     test("falls back to the configured default rule for unmatched hierarchy values", () => {
-        const fallback = dataWorkbookDiscoveryConfig.rules.find(
-            ({ id }) => id === dataWorkbookDiscoveryConfig.defaultRuleId
+        const workbookDiscovery = dataConfig.dataWorkbookDiscovery;
+        const fallback = workbookDiscovery.rules.find(
+            ({ id }) => id === workbookDiscovery.defaultRuleId
         );
         expect(fallback?.id).toBe("product-workbook");
         expect(

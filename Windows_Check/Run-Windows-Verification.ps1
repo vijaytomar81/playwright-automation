@@ -76,7 +76,7 @@ function Write-VerificationSummary {
     $summaryPath = Join-Path $runDirectory "summary.txt"
     $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
     @(
-        "Windows Phase 1 and Phase 2 verification: $overall"
+        "Windows Phase 1, Phase 2, and Phase 3 verification: $overall"
         "Started: $runName"
         "Repository: $repositoryRoot"
         "Archive: $ArchivePath"
@@ -168,19 +168,22 @@ try {
     Invoke-LoggedCommand -Name "03_quality_check" -FilePath "npm.cmd" `
         -Arguments @("run", "quality:check") | Out-Null
 
+    Invoke-LoggedCommand -Name "04_data_layer" -FilePath "npm.cmd" `
+        -Arguments @("run", "test:framework", "--", "frameworkTests/dataLayer/") | Out-Null
+
     $env:BROWSER = "chromium"
-    Invoke-LoggedCommand -Name "04_framework_discovery" -FilePath "npm.cmd" `
+    Invoke-LoggedCommand -Name "05_framework_discovery" -FilePath "npm.cmd" `
         -Arguments @("run", "test:framework:list") | Out-Null
 
     foreach ($browser in @("chromium", "firefox", "webkit")) {
         $env:BROWSER = $browser
-        Invoke-LoggedCommand -Name "phase1_foundation_$browser" -FilePath "npm.cmd" `
+        Invoke-LoggedCommand -Name "06_phase1_foundation_$browser" -FilePath "npm.cmd" `
             -Arguments @("run", "test:foundation") | Out-Null
     }
 
     foreach ($browser in @("chromium", "firefox", "webkit")) {
         $env:BROWSER = $browser
-        Invoke-LoggedCommand -Name "framework_$browser" -FilePath "npm.cmd" `
+        Invoke-LoggedCommand -Name "07_framework_$browser" -FilePath "npm.cmd" `
             -Arguments @("run", "test:framework") | Out-Null
     }
 }

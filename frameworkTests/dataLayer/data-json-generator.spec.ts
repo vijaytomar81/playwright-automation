@@ -17,8 +17,9 @@ import {
     validateRepeatedSectionCount
 } from "@data/validation/case-value-validation";
 import type { DataContext } from "@data/types/generated-data.types";
+import type { DataMode } from "@data/types/dataLayer.types";
 import { schemaPathLabels } from "@data/utils/schema-labels";
-import { testInfoSchema } from "@data/schemas/product-schemas";
+import { testInfoSchema } from "@data/schemas/common/groups";
 
 const context: DataContext = {
     business: "Allianz",
@@ -129,6 +130,104 @@ test.describe("schema-driven Data Layer generation and validation", () => {
                 excludesCase: true
             })
         );
+    });
+
+    test("builds toolBasedData from the PCW payload while retaining common sections", () => {
+        const workbook = buildExcelTemplate({
+            product: "Motor",
+            dataMode: "toolBasedData",
+            channels: ["CTM"],
+            caseColumns: 1
+        });
+        const ctm = requireSheet(workbook, "CTM");
+        setField(ctm, "pcwMessage.format", 4, "JSON", "toolBasedData");
+        setField(ctm, "pcwMessage.payload", 4, '{"quote":{"vehicle":"car"}}', "toolBasedData");
+        setField(ctm, "PaymentDetails.PaymentMode", 4, "Card", "toolBasedData");
+
+        const generated = generateDataJsonFromWorkbook({
+            workbook,
+            workbookPath: "testData/templates/toolBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx",
+            schema: motorSchema,
+            context,
+            configuredChannels: ["CTM"],
+            dataMode: "toolBasedData"
+        });
+
+        const testCase = generated.files.CTM.testCases[0];
+        expect(testCase.data).toMatchObject({
+            pcwMessage: { format: "JSON", payload: '{"quote":{"vehicle":"car"}}' },
+            paymentDetails: { paymentMode: "Card" }
+        });
+        expect(testCase.data).not.toHaveProperty("carDetails");
+        expect(testCase.data).not.toHaveProperty("policyHolder");
+        expect(generated.report.hasBlockingErrors).toBe(false);
+    });
+
+    test("warns and excludes tool-based cases with an empty payload in Excel and JSON", () => {
+        const workbook = buildExcelTemplate({
+            product: "Motor",
+            dataMode: "toolBasedData",
+            channels: ["CTM"],
+            caseColumns: 1
+        });
+        const ctm = requireSheet(workbook, "CTM");
+        const generated = generateDataJsonFromWorkbook({
+            workbook,
+            workbookPath: "testData/templates/toolBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx",
+            schema: motorSchema,
+            context,
+            configuredChannels: ["CTM"],
+            dataMode: "toolBasedData"
+        });
+
+        expect(generated.files.CTM.testCases).toHaveLength(0);
+        expect(generated.files.CTM.totalTestCase).toBe(0);
+        expect(generated.report.issues).toContainEqual(
+            expect.objectContaining({
+                code: "DATA_TOOL_PAYLOAD_EMPTY",
+                category: "case-values",
+                severity: "warning",
+                caseId: "CTM_MOT001",
+                schemaPath: "pcwMessage.payload",
+                excludesCase: true
+            })
+        );
+
+        setField(ctm, "pcwMessage.format", 4, "JSON", "toolBasedData");
+        setField(ctm, "pcwMessage.payload", 4, '{"quote":{}}', "toolBasedData");
+        const validGeneration = generateDataJsonFromWorkbook({
+            workbook,
+            workbookPath: "testData/templates/toolBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx",
+            schema: motorSchema,
+            context,
+            configuredChannels: ["CTM"],
+            dataMode: "toolBasedData"
+        });
+        const validFile = validGeneration.files.CTM;
+        const validCase = validFile.testCases[0];
+        const invalidFile = {
+            ...validFile,
+            testCases: [
+                {
+                    ...validCase,
+                    data: {
+                        ...validCase.data,
+                        pcwMessage: { format: "JSON", payload: "   " }
+                    }
+                }
+            ]
+        };
+        const reusedValidation = validateDataJson(
+            invalidFile,
+            motorSchema,
+            ["CTM"],
+            context,
+            "toolBasedData"
+        );
+        expect(reusedValidation.report.issues).toContainEqual(
+            expect.objectContaining({ code: "DATA_TOOL_PAYLOAD_EMPTY", excludesCase: true })
+        );
+        expect(reusedValidation.validTestCases).toHaveLength(0);
     });
 
     test("filters to a requested channel while reading cases from every channel sheet", () => {
@@ -501,11 +600,12 @@ function setField(
     sheet: ExcelJS.Worksheet,
     schemaPath: string,
     caseColumn: number,
-    value: string | number
+    value: string | number,
+    dataMode: DataMode = "formBasedData"
 ): void {
     const labels = schemaPathLabels(schemaPath);
     const normalized = (text: string) => text.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const rowIndex = createTemplateFieldRows(motorSchema).findIndex(
+    const rowIndex = createTemplateFieldRows(motorSchema, dataMode).findIndex(
         (row) =>
             normalized(row.businessArea) === normalized(labels.businessArea) &&
             normalized(row.field) === normalized(labels.field)

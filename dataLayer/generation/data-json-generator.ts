@@ -1,13 +1,20 @@
 import ExcelJS from "exceljs";
 
 import { browserConfig } from "@config/execution/browser.config";
+import { dataConfig } from "@config/execution/data.config";
 
+import { selectSchemaForMode } from "../schemas/schema-composition";
 import type {
     DataContext,
     GeneratedDataFile,
     GeneratedTestCase
 } from "../types/generated-data.types";
-import type { FieldMapping, ProductSchema, RepeatedGroup } from "../types/dataLayer.types";
+import type {
+    DataMode,
+    FieldMapping,
+    ProductSchema,
+    RepeatedGroup
+} from "../types/dataLayer.types";
 import type { DataValidationIssue, DataValidationReport } from "../validation/validation.types";
 import { createValidationReport } from "../validation/validation.types";
 import {
@@ -29,6 +36,7 @@ export interface WorkbookDataGenerationOptions {
     readonly schema: ProductSchema;
     readonly context: DataContext;
     readonly configuredChannels: readonly string[];
+    readonly dataMode?: DataMode;
     readonly channel?: string;
 }
 
@@ -54,6 +62,8 @@ export function generateDataJsonFromWorkbook(
     options: WorkbookDataGenerationOptions
 ): WorkbookDataGenerationResult {
     const issues: DataValidationIssue[] = [];
+    const dataMode = options.dataMode ?? dataConfig.defaultDataMode;
+    const schema = selectSchemaForMode(options.schema, dataMode);
     const channelsByName = canonicalChannelMap(options.configuredChannels);
     const selectedChannel = options.channel
         ? channelsByName.get(options.channel.trim().toLowerCase())
@@ -68,7 +78,8 @@ export function generateDataJsonFromWorkbook(
         options.workbook,
         options.schema,
         channelsByName,
-        issues
+        issues,
+        dataMode
     );
     if (sheetIndexes.length === 0) {
         recordValidationIssue(issues, "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS", {
@@ -110,7 +121,7 @@ export function generateDataJsonFromWorkbook(
                 channel: indexed.channel,
                 caseId: caseColumn.id,
                 column: caseColumn.column,
-                schema: options.schema,
+                schema,
                 configuredChannels: channelsByName,
                 descriptorRows: indexed.descriptorRows,
                 issues
@@ -181,9 +192,10 @@ export function generateDataJsonFromWorkbook(
         });
         const validation = validateDataJson(
             candidate,
-            options.schema,
+            schema,
             options.configuredChannels,
-            options.context
+            options.context,
+            dataMode
         );
         issues.push(...validation.report.issues);
         excludedCaseIds.push(...validation.report.excludedCaseIds);

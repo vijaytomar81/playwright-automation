@@ -3110,7 +3110,9 @@ approach directory. Native matching uses configured discovery patterns.
 Independent framework discovery remains isolated.
 
 Add discovery.config.ts and reporting.config.ts under configLayer/execution.
-Discovery configuration owns roots, approach directories and test matching.
+Discovery configuration owns automation roots, approach directories and test
+matching. Data input/output roots, workbook discovery conventions and data-mode
+selection are owned together by `configLayer/execution/data.config.ts`.
 Hierarchy level definitions own ordered run identity inclusion, fallback
 roles and omitted-value labels, so renaming or changing levels does not require
 edits in another configuration file. Reporting configuration owns the report

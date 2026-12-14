@@ -1,12 +1,13 @@
 import type ExcelJS from "exceljs";
 
+import { dataConfig } from "@config/execution/data.config";
 import { generateDataJsonFromWorkbook } from "../generation/data-json-generator";
 import type {
     DataContext,
     GeneratedDataFile,
     GeneratedTestCase
 } from "../types/generated-data.types";
-import type { ProductSchema } from "../types/dataLayer.types";
+import type { DataMode, ProductSchema } from "../types/dataLayer.types";
 import { validateDataJson } from "./data-json-validation";
 import { createValidationReport } from "./validation.types";
 import type { DataValidationReport } from "./validation.types";
@@ -20,6 +21,7 @@ export type DataValidationRequest =
           readonly schema: ProductSchema;
           readonly context: DataContext;
           readonly configuredChannels: readonly string[];
+          readonly dataMode?: DataMode;
           readonly channel?: string;
       }
     | {
@@ -28,6 +30,7 @@ export type DataValidationRequest =
           readonly schema: ProductSchema;
           readonly context: DataContext;
           readonly configuredChannels: readonly string[];
+          readonly dataMode?: DataMode;
           readonly channel?: string;
       };
 
@@ -55,7 +58,8 @@ export function executeDataValidation(
         request.document,
         request.schema,
         request.configuredChannels,
-        request.context
+        request.context,
+        request.dataMode ?? dataConfig.defaultDataMode
     );
     const issues = [...validated.report.issues];
     const channelMismatches =

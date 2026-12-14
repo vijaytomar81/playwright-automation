@@ -119,6 +119,11 @@ export const validationRuleCatalog = Object.freeze({
             enabled: true,
             severity: "warning",
             summary: "An enabled repeated section has no items."
+        },
+        DATA_TOOL_PAYLOAD_EMPTY: {
+            enabled: true,
+            severity: "warning",
+            summary: "A tool-based case has no PCW payload."
         }
     },
     "json-structure": {

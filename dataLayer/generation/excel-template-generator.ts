@@ -3,10 +3,13 @@ import { access, mkdir } from "node:fs/promises";
 import path from "node:path";
 
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
+import { DATA_MODES, dataConfig } from "@config/execution/data.config";
 
 import { productSchemas } from "../schemas/product-schemas";
-import type { ProductSchema } from "../types/dataLayer.types";
+import type { DataMode } from "../types/dataLayer.types";
 import { normalizeFieldPath } from "../utils/field-path-normalizer";
+import { resolveChannelModes } from "../utils/data-mode-resolver";
+import { resolveDataHierarchyScopes } from "../utils/hierarchy-channels";
 import { createTemplateFieldRows } from "../utils/template-field-rows";
 import type { TemplateFieldRow } from "../utils/template-field-rows";
 
@@ -20,6 +23,7 @@ const COLORS = Object.freeze({
 
 export interface ExcelTemplateOptions {
     readonly product: string;
+    readonly dataMode?: DataMode;
     readonly outputPath?: string;
     readonly channels?: readonly string[];
     readonly caseColumns?: number;
@@ -28,18 +32,20 @@ export interface ExcelTemplateOptions {
 /** Build a clean, business-facing workbook directly from a product schema. */
 export function buildExcelTemplate(options: ExcelTemplateOptions): ExcelJS.Workbook {
     const product = getCanonicalProductName(options.product);
-    const schema = getProductSchema(product);
-    const channels = options.channels ?? getConfiguredProductChannels(product);
+    const dataMode = options.dataMode ?? dataConfig.defaultDataMode;
+    const channels = options.channels ?? getConfiguredProductChannels(product, dataMode);
     const caseColumns = options.caseColumns ?? 3;
-    validateGenerationOptions(product, channels, caseColumns);
+    validateGenerationOptions(product, dataMode, channels, caseColumns);
 
-    const rows = createTemplateFieldRows(schema);
+    const rows = createTemplateFieldRows(productSchemas[product], dataMode);
     const workbook = new ExcelJS.Workbook();
     workbook.creator = "Allianz Automation";
 
-    addStartHereSheet(workbook, product);
+    addStartHereSheet(workbook, product, dataMode);
     addFieldGuideSheet(workbook, product, rows);
-    channels.forEach((channel) => addChannelSheet(workbook, product, channel, rows, caseColumns));
+    channels.forEach((channel) =>
+        addChannelSheet(workbook, product, channel, rows, caseColumns, dataMode)
+    );
 
     return workbook;
 }
@@ -47,18 +53,19 @@ export function buildExcelTemplate(options: ExcelTemplateOptions): ExcelJS.Workb
 /** Generate and save an Excel template from the registered product schema. */
 export async function generateExcelTemplate(options: ExcelTemplateOptions): Promise<string> {
     const product = getCanonicalProductName(options.product);
+    const dataMode = options.dataMode ?? dataConfig.defaultDataMode;
     const outputPath = options.outputPath
         ? path.resolve(options.outputPath)
-        : await createTimestampedOutputPath(product);
+        : await createTimestampedOutputPath(product, dataMode);
     await mkdir(path.dirname(outputPath), { recursive: true });
     await buildExcelTemplate({ ...options, product }).xlsx.writeFile(outputPath);
     return outputPath;
 }
 
-async function createTimestampedOutputPath(product: string): Promise<string> {
+async function createTimestampedOutputPath(product: string, dataMode: DataMode): Promise<string> {
     const outputDirectory = path.resolve("dataLayer", "ExcelTemplate");
     const timestamp = formatLocalTimestamp(new Date());
-    const baseName = `${product}_Template_${timestamp}`;
+    const baseName = `${product}_${dataMode}_Template_${timestamp}`;
     let outputPath = path.join(outputDirectory, `${baseName}.xlsx`);
     let suffix = 1;
 
@@ -89,36 +96,25 @@ async function fileExists(filePath: string): Promise<boolean> {
 }
 
 /** Read configured worksheet channels for every hierarchy branch of a product. */
-export function getConfiguredProductChannels(product: string): readonly string[] {
+export function getConfiguredProductChannels(
+    product: string,
+    dataMode: DataMode = dataConfig.defaultDataMode
+): readonly string[] {
     const canonicalProduct = getCanonicalProductName(product);
     const channels = new Set<string>();
-    collectChannels(hierarchyConfig.tree, canonicalProduct, channels);
+    for (const business of Object.keys(hierarchyConfig.tree)) {
+        const scopes = resolveDataHierarchyScopes({ business });
+        for (const scope of scopes) {
+            if (scope.product !== canonicalProduct) continue;
+            for (const channel of resolveChannelModes(scope, dataMode)[dataMode]) {
+                channels.add(channel);
+            }
+        }
+    }
     if (channels.size === 0) {
         throw new Error(`No configured channel values were found for product '${product}'.`);
     }
     return Object.freeze([...channels]);
-}
-
-function collectChannels(
-    tree: typeof hierarchyConfig.tree,
-    product: string,
-    channels: Set<string>
-): void {
-    if (Array.isArray(tree)) return;
-
-    for (const [name, child] of Object.entries(tree)) {
-        if (name === product && Array.isArray(child)) {
-            child.forEach((channel) => channels.add(channel));
-        } else if (!Array.isArray(child)) {
-            collectChannels(child, product, channels);
-        }
-    }
-}
-
-function getProductSchema(product: string): ProductSchema {
-    const schema = productSchemas[product];
-    if (!schema) throw new Error(`No product schema is registered for '${product}'.`);
-    return schema;
 }
 
 function getCanonicalProductName(product: string): string {
@@ -131,6 +127,7 @@ function getCanonicalProductName(product: string): string {
 
 function validateGenerationOptions(
     product: string,
+    dataMode: DataMode,
     channels: readonly string[],
     caseColumns: number
 ): void {
@@ -143,16 +140,23 @@ function validateGenerationOptions(
     ) {
         throw new Error(`Product '${product}' needs valid Excel worksheet channel names.`);
     }
+    const allowedChannels = new Set(getConfiguredProductChannels(product, dataMode));
+    const unsupported = channels.filter((channel) => !allowedChannels.has(channel));
+    if (unsupported.length > 0) {
+        throw new Error(
+            `Channels ${unsupported.join(", ")} are not configured for '${product}' in data mode '${dataMode}'.`
+        );
+    }
     if (new Set(channels.map((channel) => channel.toLowerCase())).size !== channels.length) {
         throw new Error("Channel worksheet names must be unique, ignoring case.");
     }
 }
 
-function addStartHereSheet(workbook: ExcelJS.Workbook, product: string): void {
+function addStartHereSheet(workbook: ExcelJS.Workbook, product: string, dataMode: DataMode): void {
     const sheet = workbook.addWorksheet("Start Here", { views: [{ state: "frozen", ySplit: 5 }] });
     sheet.columns = [{ width: 2.8 }, { width: 26 }, { width: 94 }];
-    sheet.getCell("B2").value = `${product} test data template`;
-    sheet.getCell("B3").value = "Start Here";
+    sheet.getCell("B2").value = `${product} ${dataMode} test data template`;
+    sheet.getCell("B3").value = `Start Here · ${dataMode}`;
     sheet.getCell(5, 2).value = "Topic";
     sheet.getCell(5, 3).value = "Guidance";
 
@@ -177,13 +181,21 @@ function addStartHereSheet(workbook: ExcelJS.Workbook, product: string): void {
             "Blank values",
             "Leave a value blank when it does not apply. Required field rules are checked by the data generator."
         ],
+        ...(dataMode === DATA_MODES.toolBasedData
+            ? [
+                  [
+                      "PCW payload",
+                      "Enter a non-empty PCW Tool payload for every case. A case with a blank payload is warned about and excluded from generated data."
+                  ]
+              ]
+            : []),
         [
             "Sensitive values",
             "Use synthetic test details. Do not enter real passwords, payment-card details, or bank-account information."
         ],
         [
             "Template source",
-            "The product schema defines the fields and repeatable sections in this workbook."
+            `The product schema defines the ${dataMode} fields and repeatable sections in this workbook.`
         ]
     ];
     guidance.forEach(([topic, text], index) => {
@@ -192,7 +204,7 @@ function addStartHereSheet(workbook: ExcelJS.Workbook, product: string): void {
         sheet.getCell(row, 3).value = text;
     });
 
-    styleTitle(sheet, `${product} test data template`, 3);
+    styleTitle(sheet, `${product} ${dataMode} test data template`, 3);
     styleHeader(sheet, 5, 2, 3);
     for (let row = 6; row < guidance.length + 6; row += 1) {
         styleBody(sheet, row, 2, 3);
@@ -239,7 +251,8 @@ function addChannelSheet(
     product: string,
     channel: string,
     rows: readonly TemplateFieldRow[],
-    caseColumns: number
+    caseColumns: number,
+    dataMode: DataMode
 ): void {
     const sheet = workbook.addWorksheet(channel, {
         views: [{ state: "frozen", ySplit: 1, xSplit: 3 }]
@@ -299,6 +312,26 @@ function addChannelSheet(
                 };
             }
         }
+        if (fieldPath === normalizeFieldPath("pcwMessage.format")) {
+            for (let caseIndex = 0; caseIndex < caseColumns; caseIndex += 1) {
+                sheet.getCell(row, caseIndex + 4).dataValidation = {
+                    type: "list",
+                    allowBlank: false,
+                    formulae: ['"JSON,XML"'],
+                    showErrorMessage: true,
+                    errorTitle: "Invalid PCW message format",
+                    error: "Enter JSON or XML."
+                };
+            }
+        }
+        if (fieldPath === normalizeFieldPath("pcwMessage.payload")) {
+            sheet.getRow(row).height = 90;
+            for (let caseIndex = 0; caseIndex < caseColumns; caseIndex += 1) {
+                const cell = sheet.getCell(row, caseIndex + 4);
+                cell.numFmt = "@";
+                cell.alignment = { vertical: "top", wrapText: true };
+            }
+        }
         styleBody(sheet, row, 2, caseColumns + 3);
         sheet.getCell(row, 2).fill = solidFill(COLORS.section);
     });
@@ -319,7 +352,7 @@ function addChannelSheet(
             sheet.getCell(channelRow, column).dataValidation = {
                 type: "list",
                 allowBlank: true,
-                formulae: [`"${getConfiguredProductChannels(product).join(",")}"`],
+                formulae: [`"${getConfiguredProductChannels(product, dataMode).join(",")}"`],
                 showErrorMessage: true,
                 errorTitle: "Unsupported channel",
                 error: "Choose a channel configured for this product."

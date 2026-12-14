@@ -1,6 +1,7 @@
 import ExcelJS from "exceljs";
 
-import type { ProductSchema } from "../types/dataLayer.types";
+import { dataConfig } from "@config/execution/data.config";
+import type { DataMode, ProductSchema } from "../types/dataLayer.types";
 import type { DataValidationIssue } from "./validation.types";
 import { normalizeFieldPath } from "../utils/field-path-normalizer";
 import { createTemplateFieldRows } from "../utils/template-field-rows";
@@ -25,9 +26,10 @@ export function indexChannelSheets(
     workbook: ExcelJS.Workbook,
     schema: ProductSchema,
     channelsByName: ReadonlyMap<string, string>,
-    issues: DataValidationIssue[]
+    issues: DataValidationIssue[],
+    dataMode: DataMode = dataConfig.defaultDataMode
 ): ChannelSheetIndex[] {
-    const expectedRows = createTemplateFieldRows(schema);
+    const expectedRows = createTemplateFieldRows(schema, dataMode);
     const expected = new Map(
         expectedRows.map((row) => [descriptorKey(row.businessArea, row.field), row.schemaPath])
     );

@@ -168,7 +168,7 @@ test.describe("Data Layer workbook field path normalization", () => {
             "DJ"
         ]);
         expect(workbook.getWorksheet("Start Here")?.getCell("B2").value).toBe(
-            "Motor test data template"
+            "Motor formBasedData test data template"
         );
         expect([2, 3, 4, 5].map((column) => channelSheet?.getCell(1, column).value)).toEqual([
             "Business area",
@@ -189,6 +189,24 @@ test.describe("Data Layer workbook field path normalization", () => {
             ) + 2;
         expect(channelSheet?.getCell(browserRow, 3).value).toBe("Browser");
         expect(channelSheet?.getCell(browserRow, 4).value).toBe("");
+    });
+
+    test("builds toolBasedData templates from common and PCW policy groups", () => {
+        const workbook = buildExcelTemplate({
+            product: "Motor",
+            dataMode: "toolBasedData",
+            channels: ["CTM"],
+            caseColumns: 1
+        });
+        const rows = createTemplateFieldRows(motorSchema, "toolBasedData");
+        const channelSheet = workbook.getWorksheet("CTM");
+
+        expect(rows.map(({ schemaPath }) => schemaPath)).toContain("pcwMessage.payload");
+        expect(rows.map(({ schemaPath }) => schemaPath)).toContain("testInfo.scenarioName");
+        expect(rows.map(({ schemaPath }) => schemaPath)).toContain("PaymentDetails.PaymentMode");
+        expect(rows.map(({ schemaPath }) => schemaPath)).not.toContain("CarDetails.Vehicle.Make");
+        expect(channelSheet?.getColumn(3).values).toContain("Payload");
+        expect(channelSheet?.getColumn(3).values).toContain("Format");
     });
 
     test("resolves channel validation values from the selected hierarchy scope", () => {

@@ -34,6 +34,7 @@ const supportedParameterNames = new Set<string>([
     "mode",
     "approach",
     "generateData",
+    "dataMode",
     "repeat"
 ]);
 

@@ -2,13 +2,14 @@ import ExcelJS from "exceljs";
 import { access, mkdir, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
-import { discoveryConfig } from "@config/execution/discovery.config";
+import { dataConfig } from "@config/execution/data.config";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type {
     DataContext,
     GeneratedDataFile,
     GeneratedTestCase
 } from "@data/types/generated-data.types";
+import type { DataMode } from "@data/types/dataLayer.types";
 import type { DataWorkbookTarget } from "@data/types/data-discovery.types";
 import { resolveDataWorksheetName } from "@data/utils/data-workbook-discovery";
 import { executeDataValidation } from "@data/validation/validation-executor";
@@ -29,6 +30,7 @@ interface ScopeWorkbook {
 
 interface GenerationOptions extends Readonly<Record<string, string | undefined>> {
     readonly channel?: string;
+    readonly dataMode: DataMode;
     readonly output?: string;
 }
 
@@ -40,7 +42,10 @@ export async function generateCombination(
 ): Promise<boolean> {
     const { scope, product, rootPair } = items[0];
     const context: DataContext = { business: scope.business, brand: scope.brand, product };
-    const selectedChannel = options.channel ? scope.selectedChannels[0] : undefined;
+    const selectedChannel =
+        options.channel && scope.selectedChannels.length === 1
+            ? scope.selectedChannels[0]
+            : undefined;
     const issues: DataValidationIssue[] = [];
     const sourceChannels = new Set(items.flatMap(({ target }) => target.channels));
     const mappedChannels = new Set<string>();
@@ -75,6 +80,7 @@ export async function generateCombination(
             schema: productSchemas[product],
             context,
             configuredChannels: scope.channels,
+            dataMode: options.dataMode,
             ...(selectedChannel ? { channel: selectedChannel } : {})
         });
         for (const issue of result.report.issues) {
@@ -84,6 +90,7 @@ export async function generateCombination(
         }
         blockingErrors ||= result.report.hasBlockingErrors;
         for (const [channel, dataFile] of Object.entries(result.generatedFiles)) {
+            if (dataFile.testCases.length === 0) continue;
             const cases = casesByChannel.get(channel) ?? [];
             cases.push(...dataFile.testCases);
             casesByChannel.set(channel, cases);
@@ -110,6 +117,7 @@ export async function generateCombination(
         context,
         scope,
         product,
+        options.dataMode,
         issues
     );
     diagnostics.push(...issues);
@@ -120,6 +128,7 @@ export async function generateCombination(
         rootPair,
         scope,
         product,
+        dataMode: options.dataMode,
         generatedFiles
     });
     return false;
@@ -170,6 +179,7 @@ function validateGeneratedFiles(
     context: DataContext,
     scope: DataScope,
     product: string,
+    dataMode: DataMode,
     issues: DataValidationIssue[]
 ): Map<string, GeneratedDataFile> {
     const generated = new Map<string, GeneratedDataFile>();
@@ -188,11 +198,13 @@ function validateGeneratedFiles(
             schema: productSchemas[product],
             context,
             configuredChannels: scope.channels,
+            dataMode,
             channel
         });
         issues.push(...validation.report.issues);
         if (validation.report.hasBlockingErrors) continue;
         const validCases = validation.validCasesByChannel[channel] ?? [];
+        if (validCases.length === 0) continue;
         generated.set(channel, {
             ...candidate,
             totalTestCase: validCases.length,
@@ -209,19 +221,26 @@ async function writeGeneratedFiles(
         readonly rootPair: { readonly outputRoot: string };
         readonly scope: DataScope;
         readonly product: string;
+        readonly dataMode: DataMode;
         readonly generatedFiles: Array<Readonly<Record<string, string>>>;
     }
 ): Promise<void> {
-    const { scope, product, rootPair } = options;
+    const { scope, product, rootPair, dataMode } = options;
     for (const [channel, dataFile] of generated) {
-        const fileName = renderFileName(discoveryConfig.dataWorkbookDiscovery.outputDataFileName, {
+        const fileName = renderFileName(dataConfig.dataWorkbookDiscovery.outputDataFileName, {
             business: scope.business,
             brand: scope.brand,
             product,
             channel
         });
         const outputRoot = path.resolve(options.options.output ?? rootPair.outputRoot);
-        const outputDirectory = path.join(outputRoot, scope.business, scope.brand, product);
+        const outputDirectory = path.join(
+            outputRoot,
+            dataMode,
+            scope.business,
+            scope.brand,
+            product
+        );
         const outputPath = path.join(outputDirectory, fileName);
         await mkdir(outputDirectory, { recursive: true });
         await archiveExistingOutput(outputPath);
@@ -231,6 +250,7 @@ async function writeGeneratedFiles(
             brand: scope.brand,
             product,
             channel,
+            dataMode,
             path: path.relative(process.cwd(), outputPath).split(path.sep).join("/")
         });
     }

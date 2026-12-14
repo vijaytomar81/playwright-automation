@@ -822,3 +822,46 @@ test.describe("GENERATE_DATA parameter resolution", () => {
         ).toThrow(expect.objectContaining({ code: "INVALID_DEFAULT_GENERATE_DATA_POLICY" }));
     });
 });
+
+test.describe("dataMode parameter resolution", () => {
+    const requirements = { hierarchyRequired: false, environmentRequired: false };
+
+    test("defaults to formBasedData", () => {
+        const resolved = resolveParameters({
+            inputs: { explicit: {}, environment: {} },
+            requirements
+        });
+        expect(resolved.dataMode).toEqual({ value: "formBasedData", source: "default" });
+    });
+
+    test("normalizes data mode and gives explicit input precedence", () => {
+        const resolved = resolveParameters({
+            inputs: {
+                explicit: { dataMode: " TOOLBASEDDATA " },
+                environment: { dataMode: "formBasedData" }
+            },
+            requirements
+        });
+        expect(resolved.dataMode).toEqual({ value: "toolBasedData", source: "explicit" });
+    });
+
+    test("uses DATA_MODE when no explicit data mode is supplied", () => {
+        const resolved = resolveParameters({
+            inputs: { explicit: {}, environment: { dataMode: "toolBasedData" } },
+            requirements
+        });
+        expect(resolved.dataMode).toEqual({ value: "toolBasedData", source: "environment" });
+    });
+
+    test("rejects an unsupported mode without falling back", () => {
+        expect(() =>
+            resolveParameters({
+                inputs: {
+                    explicit: { dataMode: "payload" },
+                    environment: { dataMode: "toolBasedData" }
+                },
+                requirements
+            })
+        ).toThrow(expect.objectContaining({ code: "INVALID_DATA_MODE" }));
+    });
+});

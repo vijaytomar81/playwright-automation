@@ -1,5 +1,5 @@
 import type { PlaywrightWorkerOptions } from "@playwright/test";
-import type { DataWorkbookDiscoveryConfiguration } from "../../dataLayer/types/data-discovery.types";
+import type { DataMode } from "../../dataLayer/types/dataLayer.types";
 
 /**
  * Shared configuration values and contracts.
@@ -45,9 +45,6 @@ export interface DiscoveryConfiguration {
     readonly frameworkRoots: readonly string[];
     readonly approachDirectories: Readonly<Record<TestApproach, string>>;
     readonly matchingPatterns: readonly string[];
-    readonly dataInputRoots: readonly string[];
-    readonly dataOutputRoots: readonly string[];
-    readonly dataWorkbookDiscovery: DataWorkbookDiscoveryConfiguration;
 }
 
 export interface ReportingConfiguration {
@@ -112,6 +109,7 @@ export interface ExecutionConfiguration {
     readonly defaultMode: ExecutionMode;
     readonly defaultApproach: TestApproach;
     readonly defaultGenerateData: GenerateDataPolicy;
+    readonly defaultDataMode: DataMode;
 }
 
 /** Resolved action for obtaining JSON data from the Data Layer. */

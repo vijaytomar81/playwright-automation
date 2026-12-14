@@ -46,7 +46,7 @@ Detailed component requirements will be expanded during their delivery phases.
   otherwise browser resolution follows explicit parameter, environment, then
   configured default precedence.
 - The common `testInfo` product-schema mapping is defined once in
-  `dataLayer/schemas/product-schemas.ts` and shared by every product schema.
+  `dataLayer/schemas/common/groups.ts` and shared by every product schema.
 - Schema-driven validation and template generation.
 - Generate business-facing Excel templates from the registered product
   schemas, including one worksheet per configured channel.

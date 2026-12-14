@@ -1286,11 +1286,11 @@ records available before native Playwright test discovery.
   groups and repeatable groups; match source paths against the channel sheet's
   Business area and Field to complete labels using the approved normalization.
 - Resolve optional standalone command workbook/output paths through the paired
-  input and output root lists in `configLayer/execution/discovery.config.ts`.
+  input and output root lists in `configLayer/execution/data.config.ts`.
   Workbooks follow
-  `{inputRoot}/{Business}/{Brand}/{brand}_{product}_TestData.xlsx`; outputs
-  follow
-  `{outputRoot}/{Business}/{Brand}/{Product}/{brand}_{product}_{channel}_TestData.json`.
+  `{inputRoot}/{dataMode}/{Business}/{Brand}/{brand}_{product}_TestData.xlsx`;
+  outputs follow
+  `{outputRoot}/{dataMode}/{Business}/{Brand}/{Product}/{brand}_{product}_{channel}_TestData.json`.
   Explicit `workbook=` and `output=` values override roots when one pair is
   configured. Generated data is hierarchy-scoped and excludes execution
   Environment.
