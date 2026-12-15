@@ -17,6 +17,7 @@ import {
 } from "../discovery/test-metadata";
 
 import { test as base } from "./execution.fixture";
+import { executionDevice } from "./execution-device";
 
 import type { TestContext } from "../context/context.types";
 
@@ -37,7 +38,7 @@ export interface BrowserTestFixtures {
  */
 export const test = base.extend<BrowserTestFixtures>({
     browserRegistrationValidation: [
-        async ({ browserName }, use, testInfo) => {
+        async ({ browser, browserName, channel, page }, use, testInfo) => {
             const registeredBrowser = readResolvedBrowserAnnotation(testInfo.annotations);
 
             if (registeredBrowser !== undefined && registeredBrowser !== browserName) {
@@ -53,6 +54,36 @@ export const test = base.extend<BrowserTestFixtures>({
                 });
             }
 
+            await testInfo.attach("evidence:browser", {
+                body: browserName,
+                contentType: "text/plain"
+            });
+            const headless = testInfo.project.use.headless;
+            if (typeof headless === "boolean") {
+                await testInfo.attach("evidence:headless", {
+                    body: JSON.stringify(headless),
+                    contentType: "application/json"
+                });
+            }
+            await testInfo.attach("evidence:browserChannel", {
+                body: channel ?? "",
+                contentType: "text/plain"
+            });
+            await testInfo.attach("evidence:browserVersion", {
+                body: browser.version(),
+                contentType: "text/plain"
+            });
+            const viewport = page.viewportSize();
+            if (viewport) {
+                await testInfo.attach("evidence:viewport", {
+                    body: `${viewport.width}x${viewport.height}`,
+                    contentType: "text/plain"
+                });
+            }
+            await testInfo.attach("evidence:device", {
+                body: executionDevice(testInfo.project.use),
+                contentType: "text/plain"
+            });
             await use();
         },
         { auto: true }

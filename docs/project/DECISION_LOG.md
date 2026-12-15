@@ -2774,3 +2774,43 @@ material security findings change.
 The approved overrides remove the npm-reported high findings. The npm audit
 does not cover the separate critical cell-note advisory. Record actual
 verification results in VERIFICATION_REPORT.md.
+
+## AD-121 - Phase 4 reporting layout and evidence
+
+**Date:** 2026-12-15
+
+**Status:** Approved by the project owner.
+
+Use shared ordered field definitions for schema-driven execution worksheets.
+Native results determine which evidence fields are included in schema order.
+Reject duplicate field IDs and labels. Summary sections and their fields use
+array order with configurable labels and ownership.
+
+The evidence schema defines a `field`, an independently editable `label` and
+an `order` for each column. Field keys use camelCase and default labels use readable
+capitalized words, such as Test Case Id and Test Name. The execution schema
+and Summary schemas live under `reportingLayer/schema/`. Standard execution values are
+written as left-aligned text.
+`screenshot` uses a relative hyperlink. The screenshot entry declares its hyperlink type and link text. Summary labels
+remain independently configurable.
+
+Write one workbook directly under the run directory, named with selected
+hierarchy values separated by hyphens and the local run timestamp. Copy
+screenshots from all attempts into the run's `screenshots/` directory using
+conflict-safe names. The Excel link points to the most recent failed attempt's
+screenshot when available. Preserve native artifacts.
+
+Generate All for two or more statuses, and status worksheets only when they
+contain records. Include unmapped reporting fields and applicable data and
+framework diagnostics. Generate native Allure results with the installed
+reporter. Generate Allure HTML separately using an approved CLI when available.
+
+Execution-triggered preparation failures receive a Summary and available
+diagnostic sheets. Standalone generation and discovery do not produce an
+execution workbook. Excel generation belongs to PostExecution.
+
+### Phase 4 - Run ID workbook naming
+
+The workbook filename matches the Run ID folder name with the `.xlsx`
+extension. This supersedes the earlier hierarchy and timestamp filename
+format recorded under AD-121.

@@ -77,7 +77,7 @@ function Write-VerificationSummary {
     $summaryPath = Join-Path $runDirectory "summary.txt"
     $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
     @(
-        "Windows regression and Phase 4 ExcelJS verification: $overall"
+        "Windows regression and Phase 4 reporting verification: $overall"
         "Started: $runName"
         "Repository: $repositoryRoot"
         "Archive: $ArchivePath"
@@ -88,6 +88,7 @@ function Write-VerificationSummary {
 
 Push-Location $repositoryRoot
 $previousBrowser = $env:BROWSER
+$previousReportingDemo = $env:REPORTING_DEMO
 $previousNpmLogsDir = $env:npm_config_logs_dir
 
 try {
@@ -167,6 +168,10 @@ try {
     }
 
     if (-not $ExcelJsOnly) {
+        # The opt-in demo contains an intentional failure. Keep it disabled
+        # during the normal regression, even if set in the parent shell.
+        Remove-Item Env:REPORTING_DEMO -ErrorAction SilentlyContinue
+
         Invoke-LoggedCommand -Name "03_quality_check" -FilePath "npm.cmd" `
             -Arguments @("run", "quality:check") | Out-Null
 
@@ -188,6 +193,10 @@ try {
             Invoke-LoggedCommand -Name "07_framework_$browser" -FilePath "npm.cmd" `
                 -Arguments @("run", "test:framework") | Out-Null
         }
+
+        $env:BROWSER = "chromium"
+        Invoke-LoggedCommand -Name "11_reporting_workbook" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework", "--", "frameworkTests/reporting/") | Out-Null
     }
 
     Invoke-LoggedCommand -Name "08_audit_full" -FilePath "npm.cmd" `
@@ -210,6 +219,13 @@ finally {
     }
     else {
         $env:BROWSER = $previousBrowser
+    }
+
+    if ($null -eq $previousReportingDemo) {
+        Remove-Item Env:REPORTING_DEMO -ErrorAction SilentlyContinue
+    }
+    else {
+        $env:REPORTING_DEMO = $previousReportingDemo
     }
 
     if ($null -eq $previousNpmLogsDir) {

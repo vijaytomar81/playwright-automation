@@ -25,7 +25,9 @@ import {
 import { initializeExecution } from "../lifecycle/initialize-execution";
 import { preExecution } from "../lifecycle/pre-execution";
 
-import { postExecution, preserveNativeArtifacts } from "../lifecycle/post-execution";
+import { postExecution } from "../lifecycle/post-execution";
+import { preparationFailure, readPreparationState } from "../lifecycle/preparation-state";
+import { reportingOperations } from "@reporting/finalization/reporting-operations";
 
 import { resolveOperationRequirements } from "../parameters/parameter-resolver";
 
@@ -42,6 +44,11 @@ export default class ExecutionReporter implements Reporter {
     private context: RunContext | undefined;
     private projectRoot: string | undefined;
     private preparationError: FrameworkError | undefined;
+    private readonly allureResultsDirectory?: string;
+
+    constructor(options?: { allureResultsDirectory?: string }) {
+        this.allureResultsDirectory = options?.allureResultsDirectory;
+    }
 
     onBegin(config: FullConfig, suite: Suite): void {
         clearRunContext();
@@ -89,6 +96,9 @@ export default class ExecutionReporter implements Reporter {
                 context: candidate,
                 requirements
             });
+
+            const preparation = readPreparationState();
+            if (preparation?.failed) throw preparationFailure(preparation);
 
             const nativeTests = suite.allTests();
 
@@ -203,23 +213,26 @@ export default class ExecutionReporter implements Reporter {
 
         await this.persistPreparationError();
 
+        const dataPreparationFailed =
+            this.preparationError?.code === "DATA_PREPARATION_FAILED" ||
+            this.preparationError?.code === "EXECUTION_PREPARATION_FAILED";
         if (
-            !frameworkFailed &&
+            (!frameworkFailed || dataPreparationFailed) &&
             context !== undefined &&
             projectRoot !== undefined &&
             context.resolvedParameters.mode.value === "execution"
         ) {
             const finalization = await postExecution({
                 context,
-                operations: [
-                    {
-                        name: "preserve-native-artifacts",
-                        execute: () => preserveNativeArtifacts(projectRoot, context)
-                    }
-                ]
+                operations: reportingOperations({
+                    projectRoot,
+                    context,
+                    result,
+                    preparationFailed: dataPreparationFailed,
+                    allureResultsDirectory: this.allureResultsDirectory
+                })
             });
-
-            frameworkFailed = !finalization.successful;
+            frameworkFailed = frameworkFailed || !finalization.successful;
         }
 
         if (frameworkFailed && result.status === "passed") {

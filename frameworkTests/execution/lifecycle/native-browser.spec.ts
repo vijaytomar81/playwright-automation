@@ -75,12 +75,23 @@ for (const expectedBrowser of supportedBrowsers) {
             expect(page.viewportSize()).toEqual(playwrightSettings.browser.viewport);
         });
 
-        test("Captures the actual native browser version", async ({ browser, testContext }) => {
+        test("Captures the actual native browser version", async ({
+            browser,
+            testContext
+        }, testInfo) => {
             expect(testContext.browserName).toBe(expectedBrowser);
 
             expect(testContext.browserVersion).toBe(browser.version());
 
             expect(testContext.browserVersion.length).toBeGreaterThan(0);
+            expect(testInfo.attachments.map(({ name }) => name)).toEqual(
+                expect.arrayContaining([
+                    "evidence:browserVersion",
+                    "evidence:browserChannel",
+                    "evidence:viewport",
+                    "evidence:device"
+                ])
+            );
         });
 
         test("Captures native worker identity", ({ workerContext }, testInfo) => {

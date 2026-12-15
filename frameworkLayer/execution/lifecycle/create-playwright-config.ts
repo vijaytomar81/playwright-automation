@@ -1,10 +1,20 @@
 import path from "node:path";
+import { randomUUID } from "node:crypto";
 
 import { defineConfig } from "@playwright/test";
 
 import { playwrightSettings } from "@config/playwright.config";
 import { discoveryConfig } from "@config/execution/discovery.config";
 import { reportingConfig } from "@config/execution/reporting.config";
+import {
+    overallStatusConfig,
+    validateOverallStatusConfig
+} from "@reporting/config/overall-status.config";
+import { evidenceFields } from "@reporting/schema/evidence.schema";
+import { summarySchema } from "@reporting/schema/summary.schema";
+import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
+import { reportingStyles } from "@reporting/style/reporting.style";
+import { validateReportingStyles } from "@reporting/style/apply-reporting-style";
 import { FrameworkError } from "../errors/framework-error";
 
 import type { OperationScope } from "@config/execution/execution.types";
@@ -21,6 +31,7 @@ import {
 
 import { initializeConfiguration } from "./initialize-execution";
 import { prepareExecutionData } from "./data-preparation";
+import { clearPreparationState, publishPreparationState } from "./preparation-state";
 
 /**
  * Construct native Playwright configuration for an
@@ -32,6 +43,12 @@ import { prepareExecutionData } from "./data-preparation";
 export function createPlaywrightConfig(projectRoot: string, operationScope: OperationScope) {
     const { execution, browser } = playwrightSettings;
 
+    validateReportingConfiguration({
+        fields: evidenceFields,
+        summary: summarySchema
+    });
+    validateReportingStyles(reportingStyles, evidenceFields, summarySchema);
+    validateOverallStatusConfig(overallStatusConfig);
     validateNativeReporterDestinations(projectRoot);
 
     const preliminaryConfiguration = initializeConfiguration({
@@ -53,7 +70,26 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
     const { resolvedParameters } = configuration;
 
     // Data preparation must finish before Playwright imports and registers test files.
-    prepareExecutionData(projectRoot, configuration);
+    clearPreparationState();
+    try {
+        const reportPath = prepareExecutionData(projectRoot, configuration);
+        if (reportPath && resolvedParameters.mode.value === "execution") {
+            publishPreparationState({ reportPath, failed: false });
+        }
+    } catch (cause) {
+        if (operationScope !== "automation" || resolvedParameters.mode.value !== "execution")
+            throw cause;
+        // Global setup stops native execution after reporters can be initialized.
+        const reportPath =
+            cause instanceof FrameworkError && typeof cause.details.diagnosticsPath === "string"
+                ? cause.details.diagnosticsPath
+                : undefined;
+        publishPreparationState({
+            failed: true,
+            ...(reportPath ? { reportPath } : {}),
+            ...(cause instanceof FrameworkError ? { failureCode: cause.code } : {})
+        });
+    }
 
     validatePathConfiguration();
     const testMatch =
@@ -77,6 +113,12 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
     const executionReporter = path.join(
         projectRoot,
         "frameworkLayer/execution/reporters/execution.reporter.ts"
+    );
+
+    const allureResultsDirectory = path.join(
+        projectRoot,
+        reportingConfig.destinations.allureResults,
+        randomUUID()
     );
 
     return defineConfig({
@@ -143,7 +185,8 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                               outputFile: path.join(projectRoot, reportingConfig.destinations.junit)
                           }
                       ],
-                      [executionReporter]
+                      ["allure-playwright", { resultsDir: allureResultsDirectory }],
+                      [executionReporter, { allureResultsDirectory }]
                   ],
 
         use: {

@@ -2675,3 +2675,143 @@ and checks the installed ExcelJS overrides and a relative hyperlink workbook
 round trip. Review audit findings against AD-120. The focused smoke check and
 audit commands passed on macOS, with five accepted moderate entries in each
 audit. Their Windows execution remains pending.
+
+### Windows ExcelJS focused verification
+
+The 2026-12-15 12:56 Windows archive reports successful full and production
+audits with five accepted moderate entries and no high or critical npm
+findings. The ExcelJS version and relative hyperlink round trip passed.
+The archive does not record a Git SHA.
+
+### Phase 4 M01 - Reporting configuration
+
+| Check | Result |
+| --- | --- |
+| Reporting configuration tests | 7/7 PASS |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Framework Chromium | 539/539 PASS |
+| Framework Firefox | 539/539 PASS |
+| Framework WebKit | 539/539 PASS |
+| Windows M01 verification | Pending |
+
+The browser suites ran in an isolated copy to preserve existing generated
+reports. One initial ESLint failure on a control-character regular expression
+was resolved before the successful quality run. M01 covers configuration and
+validation only. Workbook generation and reporting lifecycle integration
+remain pending.
+
+### Phase 4 M02 - Execution data and diagnostics
+
+| Check | Result |
+| --- | --- |
+| Reporting configuration and ingestion tests | 14/14 PASS on macOS |
+| Real Playwright JSON report, retries, skips and attachments | PASS |
+| Preparation and run-scoped framework diagnostic readers | PASS |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Windows verification | Pending |
+| Reporting lifecycle and workbook integration | Pending M05 and M04 |
+
+### Phase 4 M03 - Evidence collection
+
+| Check | Result |
+| --- | --- |
+| Reporting tests including screenshot collection | 18/18 PASS on macOS |
+| Retry selection, concurrent collisions, long paths, missing screenshots | PASS |
+| Preserved artifact mapping, inline screenshots, redirected destinations | PASS |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Windows verification | Pending |
+
+### Phase 4 M04 - Excel reports
+
+| Check | Result |
+| --- | --- |
+| Reporting tests including workbook round trips | 23/23 PASS on macOS |
+| Conditional sheets, schema columns, relative links and text alignment | PASS |
+| Preparation and generation diagnostics, Summary order and browser visibility | PASS |
+| Exclusive workbook write and unsafe hyperlink rejection | PASS |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Windows verification | Pending M06 |
+
+### Phase 4 M05 - Allure and lifecycle
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS on macOS |
+| Framework regression with native reporters | 556/556 PASS on macOS |
+| Native browser version evidence for Chromium, Firefox and WebKit | PASS |
+| Isolated execution, screenshot links, conditional worksheets and Allure results | PASS |
+| Execution-triggered preparation failure workbook and discovery exclusion | PASS |
+| Installed Allure CLI 2.37.0 HTML generation | PASS |
+| Windows verification | Pending M06 |
+
+The framework regression ran in an isolated copy with browser process access
+enabled. An earlier sandboxed attempt could not launch browsers due to macOS
+Mach service permissions. The successful run produced the workbook, native
+Allure results, Allure HTML and Playwright HTML in the run directory.
+
+### Phase 4 M05.1 - Configurable Excel styling
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS on macOS |
+| Framework regression with native reporters | 558/558 PASS on macOS |
+| Saved workbook style inheritance and overrides | PASS |
+| Invalid colors, font sizes and unknown references | PASS |
+| Representative pass, fail and skip review run | Generated with an intentional failure |
+| Windows verification | Pending M06 |
+
+The review workbook is available in
+`reports/Framework_20261215_144838_541/`. It uses synthetic quote values
+and includes a relative link to the captured failure screenshot. The
+workbook was regenerated in the destination directory from the preserved
+native results so its report paths point to the review folder.
+
+### Phase 4 - Worksheet filters and Summary percentages
+
+| Check | Result |
+| --- | --- |
+| AutoFilter on execution and diagnostic worksheets, excluded from Summary | PASS |
+| Numeric counts and percentage formats in Test Execution Summary | PASS |
+| Status and neutral row colors after workbook reopen | PASS |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Focused workbook and style tests | 7/7 PASS |
+
+A synthetic review run is available under
+`reports/Framework_20261215_150330_032/`. It contains one passed, one
+intentionally failed and one skipped test.
+
+### Phase 4 - Configurable overall stability
+
+The reporting configuration defaults to first-attempt passes divided by
+executed tests with a 95% Stable threshold. Tests cover threshold boundaries,
+the optional final-outcome basis, zero executed tests and workbook values.
+A synthetic native Playwright retry review is available under
+`reports/Framework_20261215_151902_334/`.
+
+### Phase 4 - Summary presentation and browser metadata
+
+The review workbook under `reports/Framework_20261215_153555_312/`
+shows the simplified Summary, unwrapped cells and runtime browser metadata.
+The saved workbook was checked for wrapping across all worksheets. The
+synthetic review includes a retry and an intentional failure.
+
+### Phase 4 M06 — macOS verification (2026-12-15)
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Full framework regression with browser process access | 565/565 PASS |
+| Focused reporting regression | 33/33 PASS |
+| Eleven-sheet review fixture and duration formatting | PASS |
+| Native results, workbook, Playwright and Allure artifact directories | PASS |
+| Windows verification | Pending |
+
+The first sandboxed browser run encountered macOS Mach service permission
+errors. The authorized retry with browser process access passed. The verified
+framework workbook is in `reports/Framework_20261215_181210_089/`.
+The full regression produced the conditional sheets appropriate to its results.
+The separate eleven-sheet test verifies representative diagnostic inputs.
+
+The Windows verification script now includes a focused reporting regression.
+The opt-in example with an intentional failure remains disabled in normal
+verification.

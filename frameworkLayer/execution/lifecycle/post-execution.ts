@@ -115,7 +115,8 @@ export async function postExecution(options: PostExecutionOptions): Promise<Fina
  */
 export async function preserveNativeArtifacts(
     projectRoot: string,
-    context: RunContext
+    context: RunContext,
+    allowMissing = false
 ): Promise<void> {
     const reporting = reportingConfig.destinations;
 
@@ -151,7 +152,7 @@ export async function preserveNativeArtifacts(
             stats = await lstat(source);
         } catch (cause) {
             if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") {
-                if (artifact.name === reporting.artifacts) {
+                if (allowMissing || artifact.name === reporting.artifacts) {
                     continue;
                 }
 

@@ -3145,3 +3145,86 @@ see VERIFICATION_REPORT.md. AD111 framework implementation and Mac/Windows
 verification are complete on the current branch. Phase 2 was accepted and
 merged into `main` on 2026-12-10. Optional IDE integration remains a separate
 pending activity. Phase 3 scope is defined in DELIVERY_PLAN.md.
+
+## AD-121 - Reporting configuration and lifecycle
+
+Consumer configuration owns ordered execution field definitions, schema
+selections and Summary layout. The Reporting Layer validates IDs, labels,
+references and section ownership. Shared field order determines the columns
+when multiple formats apply. Configuration validation runs before native
+Playwright configuration is returned.
+
+The ordered field definitions live in
+`reportingLayer/schema/evidence.schema.ts`.
+`reportingLayer/schema/summary.schema.ts` owns the Summary section and field order.
+The native results determine which evidence fields are used in the execution.
+The Excel writer will select matching schema fields in schema order.
+The evidence schema defines field names, readable labels and column order.
+It combines common, hierarchy, Motor, Home and metadata fields and derives evidence field
+identifiers from the combined schema, such as `testCaseId` and `Test Case Id`.
+The renderer will write standard values as left-aligned text and handle
+`screenshot` as a relative hyperlink.
+
+Native Playwright and Allure reporters retain ownership of their output.
+PostExecution preserves native artifacts, consumes execution results and
+applicable diagnostics, resolves screenshot copies and generates the workbook.
+Execution-triggered preparation failures need an execution identity and
+diagnostic destination before test bodies start. Standalone generation and
+discovery remain outside execution reporting.
+
+The reporting configuration checkpoint implements validation and ordering.
+M02 adds native result ingestion and explicit preparation and framework
+diagnostic readers in `reportingLayer/ingestion/`. Native results determine
+field presence across the execution. Reporting values can be attached by
+configured field name, with an `evidence:<field>` name, or in a JSON object
+named `evidence`. File attachments require an explicit artifact root.
+M03 adds `reportingLayer/evidence/collect-screenshots.ts`. It copies native
+screenshots into the run directory using collision-safe short names, preserves
+original artifacts and returns workbook-relative links for the last failed
+attempt. M04 adds `reportingLayer/excel/generate-workbook.ts`, which writes the
+schema-driven workbook directly in the reserved run directory and constructs
+relative screenshot hyperlinks. M05 connects the reporting operations to
+PostExecution after native reporters complete. Native Allure writes to a
+unique staging directory and its results are copied into the run directory.
+An installed Allure CLI generates HTML when available. The stage is retained.
+Execution preparation failures are propagated to global setup and the reporter
+so that diagnostics can be included in the run workbook. Browser metadata is
+attached during test execution, including the actual version when a native
+browser context or test context is used. Finalization operations are attempted
+independently and failures are recorded in the run diagnostics.
+
+M05.1 adds `reportingLayer/style/reporting.style.ts` for workbook appearance.
+The style resolver validates configuration against the active evidence and
+Summary schemas and applies property-level overrides to Excel cells.
+Summary section headings and field labels and values can be customized.
+Execution and diagnostic sheets support header and cell styles, with optional
+column overrides. Status and hyperlink styles supply the corresponding cell
+appearance before worksheet and field overrides are applied.
+
+Overall Status is calculated from the configured pass basis and threshold in
+`reportingLayer/config/overall-status.config.ts`. The default first-attempt
+basis divides first-attempt passes by executed tests. Flaky tests passed after
+a retry and are excluded from the numerator. The optional final-outcome basis
+includes them. Skipped tests are excluded from the denominator. The unrounded
+percentage determines Stable or Unstable. With no executed tests the status
+is blank. Execution and preparation errors remain available in diagnostics.
+
+The Summary separates Passed and Flaky counts. Its displayed percentages
+use Total Tests as the denominator, including skipped tests. The native
+Passed worksheet continues to contain all tests with a successful final
+outcome, including flaky tests.
+
+The execution workbook is named `<RunId>.xlsx` using the run directory's
+basename. The writer rejects nonportable names and protects existing files
+from being overwritten.
+
+Summary section headings use a common style and ordinary Summary fields use
+a white background. Test Execution Summary retains its status colors. Workbook
+cells have wrapping disabled. Execution Metrics is omitted from Summary.
+
+The browser fixture captures the native browser version and channel during
+browser registration. An unconfigured channel is reported as Playwright
+bundled, or Custom executable when an executable path is configured. Device
+reports the Playwright mobile emulation setting as Desktop or Mobile. It does
+not identify a physical device model. Browser fixture registration launches
+the native browser to obtain its actual version.

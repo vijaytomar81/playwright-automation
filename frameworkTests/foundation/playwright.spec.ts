@@ -22,7 +22,12 @@ for (const browserName of supportedBrowsers) {
             expect(reportingConfig.destinations.junit).toBe("results.xml");
         });
 
-        test("Browser launch and page interaction", async ({ page }) => {
+        test("Browser launch and page interaction", async ({ page }, testInfo) => {
+            expect(testInfo.attachments).toEqual(
+                expect.arrayContaining([
+                    expect.objectContaining({ name: "evidence:browserVersion" })
+                ])
+            );
             await page.setContent(`
             <html>
                 <head>

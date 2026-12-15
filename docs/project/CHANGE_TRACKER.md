@@ -1186,5 +1186,78 @@ references. See VERIFICATION_REPORT.md for consolidated evidence.
 | npm audits and macOS quality gates | Passed the approved security and quality criteria |
 | macOS functional regression | Passed, 532 tests per browser in an isolated copy |
 | Windows compatibility regression | Passed, 53 Data Layer tests and 532 framework tests per browser |
-| Windows focused audit and hyperlink checks | Added to workflow, Windows execution pending |
-| Reporting Layer source implementation | Not started |
+| Windows focused audit and hyperlink checks | Passed, five accepted moderate entries |
+| Reporting Layer source implementation | M01 configuration implemented and macOS verified |
+
+## Phase 4 - M01 reporting configuration
+
+| Activity | Status |
+| --- | --- |
+| Ordered execution fields and native-result field selection design | Implemented |
+| Summary section and field layout | Implemented |
+| Duplicate, reference and ownership validation | Implemented |
+| Focused configuration tests and quality gates | Passed on macOS |
+| Framework regression | 539 tests passed per browser in an isolated copy |
+| Windows M01 verification | Pending |
+| M02 execution data and diagnostics | Ingestion readers implemented and focused checks passed |
+
+### Phase 4 M04 - Evidence column filtering
+
+Implemented in M04. Select evidence columns from fields represented in native
+Playwright results.json across the execution. Omit absent schema fields and
+use the same selected columns across execution worksheets.
+
+### Phase 4 M03 - Evidence collection
+
+| Activity | Status |
+| --- | --- |
+| Screenshot copying and collision handling | Implemented |
+| Relative links to the last failed attempt | Implemented |
+| Path budget and missing screenshot diagnostics | Implemented |
+| Focused checks on macOS | Passed |
+| Windows verification | Pending M06 |
+
+### Phase 4 M04 - Excel reports
+
+| Activity | Status |
+| --- | --- |
+| Summary and conditional execution worksheets | Implemented |
+| Native field presence selection and relative screenshot hyperlinks | Implemented |
+| Missing field and execution-scoped diagnostic worksheets | Implemented |
+| Workbook naming and exclusive write in run directory | Implemented |
+| Workbook reopen tests and quality gates | Passed on macOS |
+| PostExecution connection and runtime metadata | Implemented in M05 |
+| Windows verification | Pending M06 |
+
+### Phase 4 M05 - Allure and lifecycle
+
+| Activity | Status |
+| --- | --- |
+| Native Allure registration and run artifact preservation | Implemented |
+| Optional Allure HTML generation using installed CLI | Implemented |
+| PostExecution workbook, screenshots and diagnostics | Implemented |
+| Execution preparation failure reporting | Implemented |
+| Runtime browser metadata | Implemented |
+| macOS verification | Passed |
+| Windows verification | Pending M06 |
+
+### Phase 4 M05.1 - Configurable Excel styling
+
+| Activity | Status |
+| --- | --- |
+| Workbook, section, field and worksheet styles | Implemented |
+| Status and hyperlink styling, property inheritance | Implemented |
+| Style validation and workbook round-trip tests | Implemented |
+| Representative review workbook | Generated under reports |
+| Windows verification | Pending M06 |
+
+### Phase 4 M06 — macOS checkpoint
+
+| Activity | Status |
+| --- | --- |
+| Shared `hh:mm:ss` duration formatting | Implemented |
+| macOS quality gates | Passed |
+| macOS framework regression | 565/565 passed |
+| Focused reporting regression | 33/33 passed |
+| Windows reporting verification script | Updated |
+| Windows execution and review | Pending |

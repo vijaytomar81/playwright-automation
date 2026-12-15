@@ -6,6 +6,7 @@ import {
 } from "../parameters/parameter-resolver";
 
 import { validateExecutionMode } from "./initialize-execution";
+import { preparationFailure, readPreparationState } from "./preparation-state";
 
 /**
  * Validate configuration at the native Playwright
@@ -28,4 +29,6 @@ export default function globalSetup(): void {
     );
 
     validateExecutionParameters(configuration.requestedParameters, requirements);
+    const preparation = readPreparationState();
+    if (preparation?.failed) throw preparationFailure(preparation);
 }

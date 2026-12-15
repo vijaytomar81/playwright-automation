@@ -5,7 +5,7 @@
 | Version | v0.4.0 |
 | Planned branch | `feature/phase-04-reporting` |
 | Prerequisite | Phase 3 accepted |
-| Status | Ready for requirements confirmation |
+| Status | M06 macOS verified, Windows verification pending |
 
 ## Objective
 
@@ -28,6 +28,83 @@ including the Reporting Layer, Allure, and Evidence Factory responsibilities.
    release notes.
 7. Obtain owner acceptance, merge to `main`, and prepare the approved v0.4.0
    release.
+
+## Implementation milestones
+
+| Milestone | Scope |
+| --- | --- |
+| M01 - Reporting configuration | Implemented and macOS verified. Define ordered execution fields and Summary sections, validate uniqueness and references, and test combined schemas. |
+| M02 - Execution data and diagnostics | Implemented and macOS verified. Read native results and execution preparation and framework diagnostics. |
+| M03 - Evidence collection | Screenshot collection implemented and macOS focused checks passed. Preserve native artifacts, copy screenshots with conflict-safe names, and resolve relative links to the last failed attempt. |
+| M04 - Excel reports | Workbook writer implemented and macOS focused checks passed. Generate the configured Summary, conditional execution and diagnostic worksheets directly in the run folder. Include only evidence schema fields represented in the native Playwright results.json for the execution, retaining schema order and labels. |
+| M05 - Allure and lifecycle | Implemented and macOS verified. Register native Allure and connect report generation to PostExecution with independent failure diagnostics. |
+| M05.1 - Configurable Excel styling | Configure workbook, section, field, worksheet and status styles. Validate references and style values and verify saved workbook formatting. |
+| M06 - Platform verification | Exercise success, failure, retry, skip, preparation and finalization paths on macOS and Windows. |
+| M07 - Closure | Complete traceability and documentation, then present Phase 4 for owner acceptance. |
+
+Each implementation milestone includes focused tests, the four quality gates
+and a review of unexpected warnings. Windows verification is recorded only
+after the corresponding checks run on Windows.
+
+### M04 evidence column selection
+
+- Use the native Playwright `results.json` as the source for determining which
+  evidence fields are present in the execution.
+- Use the evidence schema and include only configured fields represented in
+  the native results. Match
+  attached reporting keys exactly and map native Playwright metadata to its
+  schema field where applicable.
+- Omit schema fields absent from the entire execution. Use the same selected
+  columns for All, Passed, Failed and Skipped worksheets, in schema order and
+  with their configured labels.
+- Field presence determines inclusion even when a value is empty, zero or
+  false. Report unmapped native reporting fields in Missing Reporting Fields.
+- Verify absent fields, fields present on only some tests, product-specific
+  fields and screenshot attachments against the native results.
+
+### M02 ingestion boundary
+
+The native reader resolves Playwright outcomes and attempts, schema field
+presence, unmapped reporting values and native screenshot attachments.
+Reporting attachments can be named for a configured field, use
+`evidence:<field>`, or contain a JSON object named `evidence`. File-backed
+reporting attachments are read only within an explicitly supplied artifact
+directory. Preparation reports are read from the execution preparation error's
+diagnostic path. Standalone generation reports are excluded.
+
+M05 connects these readers to PostExecution. Execution preparation runs before
+native test registration. An execution preparation failure is retained until
+the reporter reserves the run directory and writes the diagnostic workbook.
+
+### M04 workbook boundary
+
+The workbook writer accepts the ingested execution, collected screenshot links,
+and execution-scoped diagnostics. It writes one workbook directly under the
+reserved run directory and rejects an existing destination. Summary section
+and field order follow the Summary schema. Browser Details is shown when all
+executed cases have the same browser recorded.
+
+M05 connects the writer to PostExecution and supplies runtime browser metadata,
+resolved execution context, and execution-triggered preparation diagnostics.
+Native Playwright results alone may lack actual browser version and channel.
+
+### M05 lifecycle boundary
+
+The native Allure reporter writes to a unique staging directory. PostExecution
+copies its results into the run directory and generates Allure HTML when an
+Allure CLI is available. The stage is retained. The framework attempts each
+finalization operation independently and records failures in the run diagnostics.
+Discovery and standalone data generation do not produce execution workbooks.
+
+### M05.1 styling
+
+Edit `reportingLayer/style/reporting.style.ts` to configure colors, font name,
+font size, bold, italic and underline. Colors use six-digit hexadecimal values.
+Summary sections and fields, evidence columns and diagnostic worksheets
+support overrides. Properties are inherited individually. Worksheet column
+overrides take precedence over evidence field overrides. Status colors apply
+to status cells and the Summary overall status. Invalid values and unknown
+schema references are rejected during configuration validation.
 
 ## Verification and completion gate
 

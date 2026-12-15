@@ -1590,3 +1590,23 @@ complete on `feature/phase-02-execution`. Windows quality gates and 466/466
 framework tests per browser passed on 2026-12-10. The owner accepted Phase 2
 and it was merged into `main`; optional companion integration remains a
 separate pending activity. Phase 3 scope is defined in DELIVERY_PLAN.md.
+
+## Phase 4 - Reporting and Evidence Factory
+
+The following requirements refine the native-first reporting boundary under
+AD-121.
+
+| ID | Requirement |
+| --- | --- |
+| PH4-01 | Configure unique execution field names and labels with explicit column order. Default labels to readable names such as Test Case Id, write standard values as left-aligned text and render `screenshot` as a relative hyperlink. Use evidence schema order. Omit evidence columns absent from the native Playwright results.json for the execution. Use the selected columns consistently across execution worksheets. |
+| PH4-02 | Configure Summary section and field order. Show Browser Details only when executed cases share a browser. |
+| PH4-03 | Generate Summary always for applicable executions, All for two or more statuses, and Passed, Failed and Skipped only when populated. |
+| PH4-04 | Report unmapped field name, value, affected tests and occurrence count in Missing Reporting Fields. |
+| PH4-05 | Include applicable data generation, warning, error and framework diagnostic sheets, including partial preparation results. |
+| PH4-06 | Write one workbook directly under the run directory, using the exact Run ID folder name with the .xlsx extension. |
+| PH4-07 | Copy screenshots from all attempts into the run's screenshots directory. Link relatively to the most recent failed attempt's screenshot when available. |
+| PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution. |
+| PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations. |
+
+Implementation and verification status is maintained in the Phase 4 delivery
+plan, change tracker and verification report.

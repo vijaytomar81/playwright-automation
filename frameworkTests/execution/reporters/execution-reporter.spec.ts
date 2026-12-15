@@ -116,7 +116,15 @@ async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
         "utf8"
     );
 
-    await writeFile(path.join(projectRoot, reporting.json), '{"native":true}', "utf8");
+    await writeFile(
+        path.join(projectRoot, reporting.json),
+        JSON.stringify({
+            suites: [],
+            errors: [],
+            stats: { startTime: successfulResult.startTime.toISOString(), duration: 100 }
+        }),
+        "utf8"
+    );
 
     await writeFile(path.join(projectRoot, reporting.junit), "<testsuites/>", "utf8");
 }
@@ -300,14 +308,17 @@ test.describe("Native execution reporter lifecycle", () => {
 
         expect(
             await readFile(path.join(directory, reportingConfig.destinations.json), "utf8")
-        ).toBe('{"native":true}');
+        ).toContain('"suites":[]');
 
-        expect((await readdir(directory)).sort()).toEqual(
+        const files = await readdir(directory);
+        expect(files.filter((file) => file.endsWith(".xlsx"))).toHaveLength(1);
+        expect(files.filter((file) => !file.endsWith(".xlsx")).sort()).toEqual(
             [
                 reportingConfig.destinations.html,
                 reportingConfig.destinations.artifacts,
                 reportingConfig.destinations.json,
-                reportingConfig.destinations.junit
+                reportingConfig.destinations.junit,
+                "screenshots"
             ].sort()
         );
 
