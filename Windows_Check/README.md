@@ -7,8 +7,9 @@ PowerShell:
 .\Windows_Check\Run-Windows-Verification.ps1
 ```
 
-The script checks the Node.js and npm versions required by `package.json` and
-runs `npm ci` followed by the repository quality gates. It then runs the Phase
+The script checks the Node.js and npm versions required by `package.json`,
+reuses the existing `node_modules` installation, and runs the repository
+quality gates. It then runs the Phase
 3 Data Layer functional suite, checks framework discovery, runs the Phase 1
 foundation regression on Chromium, Firefox, and WebKit, and runs the complete
 framework suite on each of those three browsers. The full suite includes the
@@ -29,17 +30,24 @@ If the Playwright browsers are not installed yet, use:
 .\Windows_Check\Run-Windows-Verification.ps1 -InstallBrowsers
 ```
 
-Use `-SkipInstall` when `node_modules` is already installed from the current
-lockfile.
+The default run reuses `node_modules`. Use `-InstallDependencies` to run
+`npm ci` when the lockfile has changed, dependencies are missing, or a clean
+installation is needed.
+
+```powershell
+.\Windows_Check\Run-Windows-Verification.ps1 -InstallDependencies
+```
+
+The existing `-SkipInstall` switch remains supported for older commands.
 
 After a successful full regression run, use the focused follow-up without
 repeating the browser suites:
 
 ```powershell
-.\Windows_Check\Run-Windows-Verification.ps1 -SkipInstall -ExcelJsOnly
+.\Windows_Check\Run-Windows-Verification.ps1 -ExcelJsOnly
 ```
 
-Omit `-SkipInstall` to run `npm ci` before the focused checks.
+Add `-InstallDependencies` to run `npm ci` before the focused checks.
 
 Each run gets its own timestamped folder under `Windows_Check/verification/`.
 It contains a transcript, one log per check, npm's debug logs, and a summary

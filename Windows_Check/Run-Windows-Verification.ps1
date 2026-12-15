@@ -1,6 +1,7 @@
 [CmdletBinding()]
 param(
     [switch]$SkipInstall,
+    [switch]$InstallDependencies,
     [switch]$InstallBrowsers,
     [switch]$ExcelJsOnly
 )
@@ -140,20 +141,26 @@ try {
     $env:npm_config_logs_dir = $npmLogDirectory
     $prerequisitesPassed = $true
 
-    if ($SkipInstall) {
-        if (-not (Test-Path (Join-Path $repositoryRoot "node_modules"))) {
-            Add-Result -Name "01_dependencies_present" -ExitCode 1 -LogPath $environmentLog
-            $prerequisitesPassed = $false
-        }
-        else {
-            Add-Result -Name "01_dependencies_present" -ExitCode 0 -LogPath $environmentLog
-        }
+    if ($SkipInstall -and $InstallDependencies) {
+        throw "Use either -InstallDependencies or -SkipInstall."
     }
-    else {
+
+    if ($InstallDependencies) {
         $prerequisitesPassed = Invoke-LoggedCommand `
             -Name "01_npm_ci" `
             -FilePath "npm.cmd" `
             -Arguments @("ci")
+    }
+    else {
+        # Reuse the installed dependencies for routine verification.
+        if (-not (Test-Path (Join-Path $repositoryRoot "node_modules"))) {
+            Add-Result -Name "01_dependencies_present" -ExitCode 1 -LogPath $environmentLog
+            $prerequisitesPassed = $false
+            Write-Host "Dependencies are missing. Run again with -InstallDependencies."
+        }
+        else {
+            Add-Result -Name "01_dependencies_present" -ExitCode 0 -LogPath $environmentLog
+        }
     }
 
     if ($prerequisitesPassed -and $InstallBrowsers) {
