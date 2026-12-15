@@ -119,7 +119,7 @@ export const reportingStyles: ReportingStyles = {
         overallStatus: { value: { bold: true } }
     },
     summaryColumnWidths: {
-        A: 25,
+        A: 35,
         B: 35
     },
     evidenceFields: {
