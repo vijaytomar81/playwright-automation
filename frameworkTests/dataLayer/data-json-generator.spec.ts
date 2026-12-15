@@ -166,7 +166,7 @@ test.describe("schema-driven Data Layer generation and validation", () => {
         expect(generated.report.hasBlockingErrors).toBe(false);
     });
 
-    test("warns and excludes tool-based cases with an empty payload in Excel and JSON", () => {
+    test("reports only channel errors when every tool-based case has an empty payload", () => {
         const workbook = buildExcelTemplate({
             product: "Motor",
             dataMode: "toolBasedData",
@@ -182,17 +182,14 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             configuredChannels: ["CTM"],
             dataMode: "toolBasedData"
         });
+        const payloadRowNumber =
+            createTemplateFieldRows(motorSchema, "toolBasedData").findIndex(
+                ({ schemaPath }) => schemaPath === "pcwMessage.payload"
+            ) + 2;
 
         expect(generated.files).toEqual({});
-        expect(generated.report.issues).toContainEqual(
-            expect.objectContaining({
-                code: "DATA_TOOL_PAYLOAD_EMPTY",
-                category: "case-values",
-                severity: "warning",
-                caseId: "CTM_MOT001",
-                schemaPath: "pcwMessage.payload",
-                excludesCase: true
-            })
+        expect(generated.report.issues).not.toContainEqual(
+            expect.objectContaining({ code: "DATA_TOOL_PAYLOAD_EMPTY" })
         );
         expect(generated.report.issues).toContainEqual(
             expect.objectContaining({
@@ -200,9 +197,18 @@ test.describe("schema-driven Data Layer generation and validation", () => {
                 severity: "error",
                 channel: "CTM",
                 caseCount: 1,
-                schemaPath: "pcwMessage.payload"
+                schemaPath: "pcwMessage.payload",
+                relatedLocations: [
+                    expect.objectContaining({
+                        sheetName: "CTM",
+                        caseId: "CTM_MOT001",
+                        cellAddress: `D${payloadRowNumber}`
+                    })
+                ],
+                excludesCase: true
             })
         );
+        expect(generated.report.excludedCaseIds).toEqual(["CTM_MOT001"]);
         expect(generated.report.hasBlockingErrors).toBe(true);
 
         setField(ctm, "pcwMessage.format", 4, "JSON", "toolBasedData");
@@ -236,13 +242,16 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             context,
             "toolBasedData"
         );
-        expect(reusedValidation.report.issues).toContainEqual(
-            expect.objectContaining({ code: "DATA_TOOL_PAYLOAD_EMPTY", excludesCase: true })
+        expect(reusedValidation.report.issues).not.toContainEqual(
+            expect.objectContaining({ code: "DATA_TOOL_PAYLOAD_EMPTY" })
         );
         expect(reusedValidation.report.issues).toContainEqual(
             expect.objectContaining({
                 code: "DATA_TOOL_NO_PAYLOAD_CASES",
-                severity: "error"
+                severity: "error",
+                relatedLocations: [
+                    expect.objectContaining({ caseId: "CTM_MOT001", columnLetter: "D" })
+                ]
             })
         );
         expect(reusedValidation.report.hasBlockingErrors).toBe(true);
@@ -333,6 +342,7 @@ test.describe("schema-driven Data Layer generation and validation", () => {
 
             const issues: import("@data/validation/validation.types").DataValidationIssue[] = [];
             const generatedFiles: Array<Readonly<Record<string, string>>> = [];
+            const workbookOutputs: Array<{ workbookPath: string; outputPath: string }> = [];
             const combinationFailed = await generateCombination(
                 [
                     {
@@ -345,7 +355,8 @@ test.describe("schema-driven Data Layer generation and validation", () => {
                 ],
                 { dataMode: "toolBasedData" },
                 issues,
-                generatedFiles
+                generatedFiles,
+                workbookOutputs
             );
 
             expect(combinationFailed).toBe(false);
@@ -353,10 +364,25 @@ test.describe("schema-driven Data Layer generation and validation", () => {
                 expect.objectContaining({
                     code: "DATA_TOOL_NO_PAYLOAD_CASES",
                     severity: "error",
-                    channel: "CTM"
+                    channel: "CTM",
+                    workbookPath: path
+                        .relative(process.cwd(), target.workbookPath)
+                        .split(path.sep)
+                        .join("/"),
+                    product: "Motor",
+                    dataMode: "toolBasedData"
                 })
             );
             expect(generatedFiles.map(({ channel }) => channel)).toEqual(["CNF"]);
+            expect(workbookOutputs).toEqual([
+                {
+                    workbookPath: path
+                        .relative(process.cwd(), target.workbookPath)
+                        .split(path.sep)
+                        .join("/"),
+                    outputPath: generatedFiles[0].path
+                }
+            ]);
 
             const outputDirectory = path.join(
                 outputRoot,
@@ -559,6 +585,77 @@ test.describe("schema-driven Data Layer generation and validation", () => {
             })
         );
         expect(generated.report.hasBlockingErrors).toBe(true);
+    });
+
+    test("reports one workbook error when no configured sheets are present", async () => {
+        const temporaryRoot = await mkdtemp(path.join(os.tmpdir(), "data-layer-no-sheets-"));
+        try {
+            const resolvedScope = requireConfiguredAzoMotorScope();
+            const channels = Object.freeze(["DJ", "CTM"]);
+            const scope = Object.freeze({ ...resolvedScope, channels, selectedChannels: channels });
+            const inputRoot = path.join(temporaryRoot, "input");
+            const target = requireDataWorkbookTarget(inputRoot, scope, channels);
+            const workbook = buildExcelTemplate({ product: "Motor", channels });
+            requireSheet(workbook, "DJ").name = "DJ_OLD";
+            requireSheet(workbook, "CTM").name = "CTM_OLD";
+            await mkdir(path.dirname(target.workbookPath), { recursive: true });
+            await workbook.xlsx.writeFile(target.workbookPath);
+            const issues: import("@data/validation/validation.types").DataValidationIssue[] = [];
+            const files: Array<Readonly<Record<string, string>>> = [];
+            await generateCombination(
+                [
+                    {
+                        scope,
+                        product: "Motor",
+                        workbookPath: target.workbookPath,
+                        rootPair: { outputRoot: temporaryRoot },
+                        target
+                    }
+                ],
+                { dataMode: "formBasedData" },
+                issues,
+                files
+            );
+            expect(issues.map(({ code }) => code)).toEqual([
+                "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS"
+            ]);
+            expect(issues[0].workbookPath).toBe(
+                path.relative(process.cwd(), target.workbookPath).split(path.sep).join("/")
+            );
+            expect(issues[0].expectedChannels).toEqual(["DJ", "CTM"]);
+            expect(files).toEqual([]);
+
+            requireSheet(workbook, "DJ_OLD").name = "AZO_DJ";
+            await workbook.xlsx.writeFile(target.workbookPath);
+            const customTarget = {
+                ...target,
+                rule: { ...target.rule, worksheetName: "AZO_{channel}" }
+            };
+            issues.length = 0;
+            await generateCombination(
+                [
+                    {
+                        scope,
+                        product: "Motor",
+                        workbookPath: target.workbookPath,
+                        rootPair: { outputRoot: temporaryRoot },
+                        target: customTarget
+                    }
+                ],
+                { dataMode: "formBasedData" },
+                issues,
+                files
+            );
+            expect(issues).toContainEqual(
+                expect.objectContaining({
+                    code: "DATA_CHANNEL_SHEET_MISSING",
+                    channel: "CTM",
+                    sheetName: "AZO_CTM"
+                })
+            );
+        } finally {
+            await rm(temporaryRoot, { recursive: true, force: true });
+        }
     });
 
     test("validates generated JSON and excludes a case with incorrect execution types", () => {

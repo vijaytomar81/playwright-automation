@@ -84,7 +84,8 @@ export function generateDataJsonFromWorkbook(
     if (sheetIndexes.length === 0) {
         recordValidationIssue(issues, "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS", {
             message:
-                "The workbook has no worksheet matching any configured channel for this hierarchy."
+                "The workbook has no worksheet matching any configured channel for this hierarchy.",
+            expectedChannels: options.configuredChannels
         });
         return Object.freeze({
             files: Object.freeze({}),
@@ -110,6 +111,7 @@ export function generateDataJsonFromWorkbook(
 
     const files: Record<string, GeneratedDataFile> = {};
     const testsByChannel = new Map<string, GeneratedTestCase[]>();
+    const sourceCellAddresses = new Map<string, string>();
     const excludedCaseIds: string[] = [];
     const finalIds = new Map<string, number>();
 
@@ -158,6 +160,8 @@ export function generateDataJsonFromWorkbook(
             }
 
             const testCase = Object.freeze({ ...generated, testCaseId: outputId });
+            const payloadCellAddress = findToolPayloadCellAddress(caseContext);
+            if (payloadCellAddress) sourceCellAddresses.set(outputId, payloadCellAddress);
             const list = testsByChannel.get(generated.testInfo.channel) ?? [];
             list.push(testCase);
             testsByChannel.set(generated.testInfo.channel, list);
@@ -195,7 +199,8 @@ export function generateDataJsonFromWorkbook(
             schema,
             options.configuredChannels,
             options.context,
-            dataMode
+            dataMode,
+            sourceCellAddresses
         );
         issues.push(...validation.report.issues);
         excludedCaseIds.push(...validation.report.excludedCaseIds);
@@ -390,6 +395,17 @@ function readMappedValue(context: CaseBuildContext, sourcePath: string): string 
 function findRow(context: CaseBuildContext, sourcePath: string): number | undefined {
     const labels = schemaPathLabels(sourcePath);
     return context.descriptorRows.get(workbookDescriptorKey(labels.businessArea, labels.field));
+}
+
+function findToolPayloadCellAddress(context: CaseBuildContext): string | undefined {
+    const mapping = context.schema.groups.pcwMessage;
+    if (typeof mapping !== "object" || mapping === null) return undefined;
+
+    const sourcePath = getLeafPath(mapping, "payload");
+    const rowNumber = findRow(context, sourcePath);
+    if (rowNumber === undefined) return undefined;
+
+    return `${context.sheet.getColumn(context.column).letter}${rowNumber}`;
 }
 
 function appendIndexedSection(parent: string, section: string, index: number): string {

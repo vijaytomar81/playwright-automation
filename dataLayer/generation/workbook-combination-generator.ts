@@ -38,7 +38,8 @@ export async function generateCombination(
     items: readonly ScopeWorkbook[],
     options: GenerationOptions,
     diagnostics: DataValidationIssue[],
-    generatedFiles: Array<Readonly<Record<string, string>>>
+    generatedFiles: Array<Readonly<Record<string, string>>>,
+    workbookOutputs: Array<{ workbookPath: string; outputPath: string }> = []
 ): Promise<boolean> {
     const { scope, product, rootPair } = items[0];
     const context: DataContext = { business: scope.business, brand: scope.brand, product };
@@ -47,7 +48,6 @@ export async function generateCombination(
             ? scope.selectedChannels[0]
             : undefined;
     const issues: DataValidationIssue[] = [];
-    const sourceChannels = new Set(items.flatMap(({ target }) => target.channels));
     const mappedChannels = new Set<string>();
     const casesByChannel = new Map<string, GeneratedTestCase[]>();
     let blockingErrors = false;
@@ -59,10 +59,11 @@ export async function generateCombination(
         } catch (error) {
             const issue = createValidationIssue("DATA_WORKBOOK_READ_FAILED", {
                 message: `The discovered workbook could not be read: ${errorMessage(error)}`,
-                workbookPath: item.workbookPath,
+                workbookPath: projectRelativeWorkbookPath(item.workbookPath),
                 business: scope.business,
                 brand: scope.brand,
-                product
+                product,
+                dataMode: options.dataMode
             });
             if (issue) issues.push(issue);
             blockingErrors = true;
@@ -71,7 +72,22 @@ export async function generateCombination(
 
         const mapped = mapConfiguredWorksheets(workbook, item);
         mapped.forEach((channel) => mappedChannels.add(channel));
-        if (mapped.length === 0) continue;
+        if (mapped.length === 0) {
+            const issue = createValidationIssue("DATA_WORKBOOK_NO_CONFIGURED_CHANNELS", {
+                message: "No configured channel worksheet was found in the workbook.",
+                expectedChannels: [...item.target.channels],
+                ...workbookContext(item, options.dataMode)
+            });
+            if (issue) issues.push(issue);
+            continue;
+        }
+        addMissingChannelIssues(
+            new Set(item.target.channels),
+            new Set(mapped),
+            issues,
+            item,
+            options.dataMode
+        );
 
         const result = executeDataValidation({
             source: "workbook",
@@ -86,7 +102,7 @@ export async function generateCombination(
         for (const issue of result.report.issues) {
             if (issue.code === "DATA_CHANNEL_SHEET_MISSING") continue;
             if (selectedChannel && issue.code === "DATA_CHANNEL_NO_VALID_CASES") continue;
-            issues.push(issue);
+            issues.push(Object.freeze({ ...issue, ...workbookContext(item, options.dataMode) }));
         }
         blockingErrors ||= result.report.issues.some(
             ({ severity, code }) => severity === "error" && code !== "DATA_TOOL_NO_PAYLOAD_CASES"
@@ -99,20 +115,16 @@ export async function generateCombination(
         }
     }
 
-    addMissingChannelIssues(sourceChannels, mappedChannels, issues, scope, product);
     if (mappedChannels.size === 0) {
-        const issue = createValidationIssue("DATA_WORKBOOK_NO_CONFIGURED_CHANNELS", {
-            message: "No configured channel worksheet was found in the discovered workbook files.",
-            workbookPath: items[0].workbookPath,
-            business: scope.business,
-            brand: scope.brand,
-            product
-        });
-        if (issue) issues.push(issue);
         blockingErrors = true;
     }
 
-    addNoValidChannelIssue(selectedChannel, casesByChannel, issues, scope, product);
+    if (
+        mappedChannels.size > 0 &&
+        !issues.some((issue) => issue.severity === "error" && issue.channel === selectedChannel)
+    ) {
+        addNoValidChannelIssue(selectedChannel, casesByChannel, issues, scope, product);
+    }
     const generatedByChannel = validateGeneratedFiles(
         casesByChannel,
         selectedChannel,
@@ -122,7 +134,16 @@ export async function generateCombination(
         options.dataMode,
         issues
     );
-    diagnostics.push(...issues);
+    diagnostics.push(
+        ...issues.map((issue) => {
+            if (issue.workbookPath) return issue;
+            const source =
+                items.find(
+                    ({ target }) => issue.channel && target.channels.includes(issue.channel)
+                ) ?? items[0];
+            return Object.freeze({ ...issue, ...workbookContext(source, options.dataMode) });
+        })
+    );
     if (blockingErrors) return true;
 
     await writeGeneratedFiles(generatedByChannel, {
@@ -131,7 +152,8 @@ export async function generateCombination(
         scope,
         product,
         dataMode: options.dataMode,
-        generatedFiles
+        generatedFiles,
+        workbookOutputs
     });
     return false;
 }
@@ -140,21 +162,30 @@ function addMissingChannelIssues(
     sourceChannels: ReadonlySet<string>,
     mappedChannels: ReadonlySet<string>,
     issues: DataValidationIssue[],
-    scope: DataScope,
-    product: string
+    item: ScopeWorkbook,
+    dataMode: DataMode
 ): void {
     for (const channel of sourceChannels) {
         if (mappedChannels.has(channel)) continue;
+        const expectedSheet = resolveDataWorksheetName(item.target.rule, item.scope, channel);
         const issue = createValidationIssue("DATA_CHANNEL_SHEET_MISSING", {
             message: `No configured data worksheet was found for channel '${channel}'.`,
-            sheetName: channel,
-            business: scope.business,
-            brand: scope.brand,
-            product,
+            sheetName: expectedSheet,
+            ...workbookContext(item, dataMode),
             channel
         });
         if (issue) issues.push(issue);
     }
+}
+
+function workbookContext(item: ScopeWorkbook, dataMode: DataMode) {
+    return {
+        workbookPath: projectRelativeWorkbookPath(item.workbookPath),
+        business: item.scope.business,
+        brand: item.scope.brand,
+        product: item.product,
+        dataMode
+    };
 }
 
 function addNoValidChannelIssue(
@@ -203,7 +234,25 @@ function validateGeneratedFiles(
             dataMode,
             channel
         });
-        issues.push(...validation.report.issues);
+        issues.push(
+            ...validation.report.issues.map((issue) => {
+                const sourceCase = uniqueCases.find(
+                    (testCase) =>
+                        issue.caseId === testCase.testCaseId ||
+                        issue.caseId === testCase.testMetaData.CaseId
+                );
+                const workbookPath = (sourceCase ?? uniqueCases[0])?.testMetaData.workbookPath;
+                return Object.freeze({
+                    ...issue,
+                    business: scope.business,
+                    brand: scope.brand,
+                    product,
+                    channel,
+                    dataMode,
+                    ...(workbookPath ? { workbookPath } : {})
+                });
+            })
+        );
         if (validation.report.hasBlockingErrors) continue;
         const validCases = validation.validCasesByChannel[channel] ?? [];
         if (validCases.length === 0) continue;
@@ -225,6 +274,7 @@ async function writeGeneratedFiles(
         readonly product: string;
         readonly dataMode: DataMode;
         readonly generatedFiles: Array<Readonly<Record<string, string>>>;
+        readonly workbookOutputs: Array<{ workbookPath: string; outputPath: string }>;
     }
 ): Promise<void> {
     const { scope, product, rootPair, dataMode } = options;
@@ -247,13 +297,20 @@ async function writeGeneratedFiles(
         await mkdir(outputDirectory, { recursive: true });
         await archiveExistingOutput(outputPath);
         await writeFile(outputPath, `${JSON.stringify(dataFile, null, 2)}\n`, "utf8");
+        const relativeOutput = path.relative(process.cwd(), outputPath).split(path.sep).join("/");
+        for (const workbookPath of new Set(
+            dataFile.testCases.map((testCase) => testCase.testMetaData.workbookPath)
+        )) {
+            options.workbookOutputs.push({ workbookPath, outputPath: relativeOutput });
+        }
         options.generatedFiles.push({
             business: scope.business,
             brand: scope.brand,
             product,
             channel,
             dataMode,
-            path: path.relative(process.cwd(), outputPath).split(path.sep).join("/")
+            caseCount: String(dataFile.totalTestCase),
+            path: relativeOutput
         });
     }
 }

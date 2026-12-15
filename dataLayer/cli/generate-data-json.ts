@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { dataConfig, DATA_MODE_VALUES } from "@config/execution/data.config";
+import { formatConsoleDiagnostic } from "@framework/execution/errors/console-diagnostics";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
 import { generateCombination } from "@data/generation/workbook-combination-generator";
@@ -32,6 +33,8 @@ import type {
 const diagnostics: DataValidationIssue[] = [];
 const generatedFiles: Array<Readonly<Record<string, string>>> = [];
 const workbookDiscovery: Array<Readonly<Record<string, string | number>>> = [];
+const workbookOutputs: Array<{ workbookPath: string; outputPath: string }> = [];
+const discoveredWorkbookPaths = new Set<string>();
 
 interface GenerateArguments extends Readonly<Record<string, string | undefined>> {
     readonly workbook?: string;
@@ -245,7 +248,6 @@ async function main(): Promise<void> {
             );
         }
 
-        const discoveredWorkbookPaths = new Set<string>();
         for (const rootPair of rootPairs) {
             const modes = [...new Set(modeScopes.map(({ dataMode }) => dataMode))];
             for (const dataMode of modes) {
@@ -297,7 +299,10 @@ async function main(): Promise<void> {
                             addIssue("DATA_WORKBOOK_MISSING", {
                                 message:
                                     "No input workbook was found for this hierarchy combination; its outputs were left untouched.",
-                                workbookPath,
+                                workbookPath: path
+                                    .relative(process.cwd(), workbookPath)
+                                    .split(path.sep)
+                                    .join("/"),
                                 business: scope.business,
                                 brand: scope.brand,
                                 product,
@@ -313,7 +318,8 @@ async function main(): Promise<void> {
                             available,
                             { ...args, dataMode },
                             diagnostics,
-                            generatedFiles
+                            generatedFiles,
+                            workbookOutputs
                         );
                         blockingErrors ||= combinationFailed;
                     }
@@ -339,7 +345,9 @@ async function main(): Promise<void> {
         }
         if (blockingErrors) {
             failureReason =
-                "One or more hierarchy combinations failed workbook or JSON validation; their outputs were left untouched.";
+                generatedFiles.length > 0
+                    ? "Some hierarchy combinations failed workbook or JSON validation; successful combinations were generated and failed combinations were left untouched."
+                    : "No valid JSON files were generated; outputs for failed combinations were left untouched.";
         }
     } catch (error) {
         failureReason = errorMessage(error);
@@ -364,6 +372,10 @@ async function main(): Promise<void> {
             ...counts
         },
         generatedFiles,
+        workbookPaths: [...discoveredWorkbookPaths].map((file) =>
+            path.relative(process.cwd(), file).split(path.sep).join("/")
+        ),
+        workbookOutputs,
         workbookDiscovery,
         diagnostics: groupDiagnostics(diagnostics),
         ...(failureReason ? { failureReason } : {})
@@ -399,7 +411,7 @@ function errorMessage(error: unknown): string {
 
 main().catch((error: unknown) => {
     process.stderr.write(
-        `Data generation could not write its diagnostics report: ${errorMessage(error)}\n`
+        `${formatConsoleDiagnostic(`Data generation could not write its diagnostics report: ${errorMessage(error)}`, "error", { stream: process.stderr })}\n`
     );
     process.exitCode = 1;
 });

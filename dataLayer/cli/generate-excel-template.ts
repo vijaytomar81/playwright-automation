@@ -1,6 +1,7 @@
 import { generateExcelTemplate } from "../generation/excel-template-generator";
 import type { DataMode } from "../types/dataLayer.types";
 import { dataConfig, DATA_MODE_VALUES } from "@config/execution/data.config";
+import { formatConsoleDiagnostic } from "@framework/execution/errors/console-diagnostics";
 
 function parseArguments(): Readonly<Record<string, string>> {
     const values: Record<string, string> = {};
@@ -44,7 +45,9 @@ async function main(): Promise<void> {
             : { channels: channelsText.split(",").map((channel) => channel.trim()) })
     });
 
-    process.stdout.write(`Generated template: ${generatedPath}\n`);
+    process.stdout.write(
+        `${formatConsoleDiagnostic(`Generated template: ${generatedPath}`, "success")}\n`
+    );
 }
 
 function resolveDataMode(value: string | undefined): DataMode {
@@ -60,6 +63,8 @@ function resolveDataMode(value: string | undefined): DataMode {
 
 main().catch((error: unknown) => {
     const message = error instanceof Error ? error.message : String(error);
-    process.stderr.write(`${message}\n`);
+    process.stderr.write(
+        `${formatConsoleDiagnostic(message, "error", { stream: process.stderr })}\n`
+    );
     process.exitCode = 1;
 });

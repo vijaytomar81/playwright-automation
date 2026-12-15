@@ -36,7 +36,8 @@ export function validateDataJson(
     schema: ProductSchema,
     configuredChannels: readonly string[],
     expectedContext: DataContext,
-    dataMode: DataMode = dataConfig.defaultDataMode
+    dataMode: DataMode = dataConfig.defaultDataMode,
+    sourceCellAddresses: ReadonlyMap<string, string> = new Map()
 ): JsonValidationResult {
     const activeSchema = selectSchemaForMode(schema, dataMode);
     const issues: DataValidationIssue[] = [];
@@ -92,7 +93,8 @@ export function validateDataJson(
             dataMode,
             validChannels,
             validBrowsers,
-            issues
+            issues,
+            sourceCellAddresses.get(caseId)
         );
         if (seenIds.has(caseId)) {
             pushCaseWarning(
@@ -114,6 +116,15 @@ export function validateDataJson(
         input.testCases.length > 0 &&
         emptyPayloadIssues.length === input.testCases.length
     ) {
+        const relatedLocations = emptyPayloadIssues.map((issue) => ({
+            ...(issue.sheetName ? { sheetName: issue.sheetName } : {}),
+            ...(issue.caseId ? { caseId: issue.caseId } : {}),
+            ...(issue.cellAddress ? { cellAddress: issue.cellAddress } : {}),
+            ...(issue.columnLetter ? { columnLetter: issue.columnLetter } : {})
+        }));
+        for (let index = issues.length - 1; index >= 0; index -= 1) {
+            if (issues[index].code === "DATA_TOOL_PAYLOAD_EMPTY") issues.splice(index, 1);
+        }
         const firstCase = input.testCases.find(isRecord);
         const firstTestInfo = firstCase && isRecord(firstCase.testInfo) ? firstCase.testInfo : {};
         recordValidationIssue(issues, "DATA_TOOL_NO_PAYLOAD_CASES", {
@@ -123,7 +134,9 @@ export function validateDataJson(
                 ? { channel: firstTestInfo.channel }
                 : {}),
             caseCount: input.testCases.length,
-            schemaPath: "pcwMessage.payload"
+            schemaPath: "pcwMessage.payload",
+            relatedLocations,
+            excludesCase: true
         });
     }
 
@@ -137,7 +150,8 @@ function validateTestCase(
     dataMode: DataMode,
     validChannels: ReadonlySet<string>,
     validBrowsers: ReadonlySet<string>,
-    issues: DataValidationIssue[]
+    issues: DataValidationIssue[],
+    payloadCellAddress?: string
 ): void {
     const info = testCase.testInfo;
     if (!isRecord(info)) {
@@ -202,7 +216,9 @@ function validateTestCase(
         return;
     }
     const data = testCase.data;
-    if (dataMode === DATA_MODES.toolBasedData) validateToolPayload(data, caseId, issues);
+    if (dataMode === DATA_MODES.toolBasedData) {
+        validateToolPayload(data, caseId, issues, testCase.testMetaData, payloadCellAddress);
+    }
     for (const [name, mapping] of Object.entries(schema.groups)) {
         if (name === "testInfo") continue;
         if (typeof mapping === "string") {
@@ -239,14 +255,26 @@ function validateTestCase(
 function validateToolPayload(
     data: Record<string, unknown>,
     caseId: string,
-    issues: DataValidationIssue[]
+    issues: DataValidationIssue[],
+    metadata: unknown,
+    payloadCellAddress?: string
 ): void {
     const message = data.pcwMessage;
     const payload = isRecord(message) ? message.payload : undefined;
     if (typeof payload === "string" && payload.trim() !== "") return;
     recordValidationIssue(issues, "DATA_TOOL_PAYLOAD_EMPTY", {
-        message: "Enter a non-empty PCW Tool payload for this tool-based case.",
+        message: "PCW Tool payload is missing for this tool-based case.",
         caseId,
+        ...(isRecord(metadata) && typeof metadata.worksheetName === "string"
+            ? { sheetName: metadata.worksheetName }
+            : {}),
+        ...(payloadCellAddress ? { cellAddress: payloadCellAddress } : {}),
+        ...(isRecord(metadata) && typeof metadata.columnLetter === "string"
+            ? { columnLetter: metadata.columnLetter }
+            : {}),
+        ...(isRecord(metadata) && typeof metadata.workbookPath === "string"
+            ? { workbookPath: metadata.workbookPath }
+            : {}),
         schemaPath: "pcwMessage.payload",
         excludesCase: true
     });
@@ -412,8 +440,11 @@ function result(
 ): JsonValidationResult {
     const validIds = validCases.map((testCase) => testCase.testCaseId);
     const allIds = issues
-        .filter((issue) => issue.excludesCase && issue.caseId)
-        .map((issue) => issue.caseId as string);
+        .filter((issue) => issue.excludesCase)
+        .flatMap((issue) => [
+            ...(issue.caseId ? [issue.caseId] : []),
+            ...(issue.relatedLocations?.flatMap(({ caseId }) => (caseId ? [caseId] : [])) ?? [])
+        ]);
     return Object.freeze({
         report: createValidationReport(issues, validIds, [...new Set(allIds)]),
         validTestCases: Object.freeze([...validCases])
