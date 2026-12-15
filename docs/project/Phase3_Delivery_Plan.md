@@ -5,7 +5,7 @@
 | Version      | v0.3.0                                                                                                                                                              |
 | Branch       | `feature/phase-03-data-layer` (created and pushed)                                                                                                                  |
 | Prerequisite | Phase 2 accepted and merged into `main`                                                                                                                             |
-| Status       | In progress; GENERATE_DATA resolution implemented; product schema pattern and workbook drafts approved; generation contract in progress; ExcelJS exception approved |
+| Status       | Accepted and completed on 2026-12-15; version tag pending |
 
 ## Objective
 
@@ -341,3 +341,16 @@ read from workbook fields. It records the project-relative workbook path,
 worksheet name, Excel column letter, and original Case ID from the column
 heading. The filename is already part of `workbookPath`, so it is not repeated.
 `testCaseId` remains the channel-prefixed execution ID.
+
+## Phase 3 closure — 2026-12-15
+
+The project owner accepted Phase 3 and authorized integration into main.
+The Windows verification archive recorded all 11 checks passing, including
+53 Data Layer tests and 532 framework tests on each of Chromium, Firefox
+and WebKit. All four quality gates passed. The archive did not record a Git
+SHA, so its exact tested commit could not be independently established.
+
+The accepted scope includes schema-driven form and tool data, validation and
+diagnostics, configured workbook discovery, JSON generation and reuse, and
+native Playwright registration. Phase 4 owns reporting and evidence integration.
+The v0.3.0 tag and release remain pending explicit instruction.

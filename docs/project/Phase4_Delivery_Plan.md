@@ -5,7 +5,7 @@
 | Version | v0.4.0 |
 | Planned branch | `feature/phase-04-reporting` |
 | Prerequisite | Phase 3 accepted |
-| Status | Planned; detailed requirements to be confirmed at phase start |
+| Status | Ready for requirements confirmation |
 
 ## Objective
 

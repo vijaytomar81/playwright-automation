@@ -2623,3 +2623,15 @@ successfully. No audit fix was run as part of this verification.
 - Test data and schema discovery, Allure/Excel reporting and later-phase work
   remain within their approved future phases.
 - No dependencies or lockfile entries changed for AD111. No release was made.
+
+## Phase 3 acceptance — 2026-12-15
+
+Windows verification passed all 11 checks using Node.js 24.22.1 and npm
+11.19.1. The Data Layer suite passed 53 tests, native discovery listed 532
+framework tests, and Chromium, Firefox and WebKit each passed 532 framework
+tests. The Phase 1 browser checks each passed 9 tests. TypeScript, ESLint,
+Prettier and Dependency Cruiser passed. npm reported dependency deprecation
+warnings during successful installation. The Windows archive did not record
+a Git SHA, so the exact tested commit cannot be independently established.
+The owner accepted Phase 3 and authorized merging to main. Generated Windows
+verification archives and logs are excluded from the delivered tree.
