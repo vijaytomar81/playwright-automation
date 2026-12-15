@@ -333,7 +333,9 @@ function writeSummary(
                 setText(count, value, styles.defaults, styles.value, rowStyle, fieldStyle?.value);
                 if (isCount && typeof value === "number" && Number.isFinite(value)) {
                     count.value = value;
-                    if (typeof total === "number" && Number.isFinite(total) && total >= 0) {
+                    if (field === "totalTests") {
+                        count.numFmt = "0";
+                    } else if (typeof total === "number" && Number.isFinite(total) && total >= 0) {
                         const percent = total > 0 ? Math.round((value / total) * 100) : 0;
                         count.numFmt = `0" (${percent}%)"`;
                     }

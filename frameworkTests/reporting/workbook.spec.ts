@@ -183,20 +183,18 @@ test.describe("Excel execution workbooks", () => {
             expect(summaryHeader).toBeGreaterThan(0);
             expect(summary.getCell(summaryHeader, 2).value).toBe("Count (%)");
             expect(summary.getCell(summaryHeader, 2).alignment.horizontal).toBe("left");
-            for (const [offset, count, color] of [
-                [1, 3, "FFE7EDF1"],
-                [2, 1, "FFE2F0D9"],
-                [3, 0, "FFFFF2CC"],
-                [4, 1, "FFFFC7CE"],
-                [5, 1, "FFFCE4D6"],
-                [6, 1, "FFE7EDF1"]
+            for (const [offset, count, color, numberFormat] of [
+                [1, 3, "FFE7EDF1", "0"],
+                [2, 1, "FFE2F0D9", '0" (33%)"'],
+                [3, 0, "FFFFF2CC", '0" (0%)"'],
+                [4, 1, "FFFFC7CE", '0" (33%)"'],
+                [5, 1, "FFFCE4D6", '0" (33%)"'],
+                [6, 1, "FFE7EDF1", '0" (33%)"']
             ] as const) {
                 const row = summaryHeader + offset;
                 expect(summary.getCell(row, 2).value).toBe(count);
                 expect(summary.getCell(row, 2).alignment.horizontal).toBe("left");
-                expect(summary.getCell(row, 2).numFmt).toBe(
-                    `0" (${Math.round((count / 3) * 100)}%)"`
-                );
+                expect(summary.getCell(row, 2).numFmt).toBe(numberFormat);
                 for (let column = 1; column <= 2; column++)
                     expect(summary.getCell(row, column).fill).toMatchObject({
                         fgColor: { argb: color }
