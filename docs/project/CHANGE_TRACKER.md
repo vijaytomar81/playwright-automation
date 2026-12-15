@@ -1176,3 +1176,14 @@ references. See VERIFICATION_REPORT.md for consolidated evidence.
 | Integration into main | Authorized |
 | Phase 4 reporting branch | Ready to create from main |
 | v0.3.0 tag and release | Pending instruction |
+
+## Phase 4 - ExcelJS security remediation (2026-12-15)
+
+| Activity | Status |
+| --- | --- |
+| Scoped ExcelJS dependency overrides | Applied under AD-120 |
+| Residual security risk acceptance | Approved under AD-120 |
+| npm audits and macOS quality gates | Passed the approved security and quality criteria |
+| macOS functional regression | Passed, 532 tests per browser in an isolated copy |
+| Windows compatibility verification | Pending |
+| Reporting Layer source implementation | Not started |

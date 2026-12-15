@@ -2752,3 +2752,25 @@ tool-based data. `discovery.config.ts` continues to own native Playwright
 roots, approach directories and matching patterns. `hierarchy.config.ts`
 remains the authoritative source of hierarchy values and channel-group
 membership; product schemas remain in `dataLayer`.
+
+## AD-120 - Phase 4 ExcelJS dependency remediation
+
+**Date:** 2026-12-15
+
+**Status:** Approved by the project owner.
+
+Retain ExcelJS 3.10.0 and override its `unzipper` dependency to 0.12.5 and
+`uuid` to 11.1.1. Scope both overrides to ExcelJS. The versions are outside
+ExcelJS's declared ranges, so compatibility verification remains necessary.
+
+The owner accepts the residual moderate `glob` advisory and its dependent
+audit entries. The separate cell-note prototype pollution advisory remains
+unresolved and is accepted with usage restrictions. Framework reporting shall
+avoid cell notes and streaming workbook APIs, use validated plain cell values
+and explicitly constructed hyperlinks, and restrict workbook input to trusted
+configured sources. Reassess the exception when the dependency version or
+material security findings change.
+
+The approved overrides remove the npm-reported high findings. The npm audit
+does not cover the separate critical cell-note advisory. Record actual
+verification results in VERIFICATION_REPORT.md.
