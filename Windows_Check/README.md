@@ -1,4 +1,4 @@
-# Windows Phase 1, Phase 2, and Phase 3 Verification
+# Windows Regression and Phase 4 ExcelJS Verification
 
 Run the consolidated Windows verification from the repository root in
 PowerShell:
@@ -12,7 +12,14 @@ runs `npm ci` followed by the repository quality gates. It then runs the Phase
 3 Data Layer functional suite, checks framework discovery, runs the Phase 1
 foundation regression on Chromium, Firefox, and WebKit, and runs the complete
 framework suite on each of those three browsers. The full suite includes the
-Phase 2 execution and discovery checks.
+Phase 2 execution and discovery checks. The final checks run full and
+production npm audits and verify the installed ExcelJS overrides and a
+relative hyperlink workbook round trip.
+
+The audits use `--audit-level=high` so accepted moderate findings do not
+fail the command. Review the audit logs against AD-120 for any new findings.
+The separate cell-note advisory and its usage restrictions remain recorded
+in AD-120.
 
 If the Playwright browsers are not installed yet, use:
 
@@ -23,6 +30,15 @@ If the Playwright browsers are not installed yet, use:
 Use `-SkipInstall` when `node_modules` is already installed from the current
 lockfile.
 
+After a successful full regression run, use the focused follow-up without
+repeating the browser suites:
+
+```powershell
+.\Windows_Check\Run-Windows-Verification.ps1 -SkipInstall -ExcelJsOnly
+```
+
+Omit `-SkipInstall` to run `npm ci` before the focused checks.
+
 Each run gets its own timestamped folder under `Windows_Check/verification/`.
 It contains a transcript, one log per check, npm's debug logs, and a summary
 with each check's exit code. Generated Playwright report and test-artifact
@@ -31,6 +47,10 @@ After all checks finish, the script creates
 `windows-check-<timestamp>.zip` in `Windows_Check/verification/`, containing
 that run's timestamped log folder. The logs and run ZIP are Git-ignored.
 
-Use the ZIP bundle `windows-check-phase1-phase2-phase3-package.zip` to transfer
-the verification instructions and script. Extract it into the repository
-root, then run the command above from PowerShell.
+To run the focused ExcelJS smoke check separately, use
+
+```powershell
+node .\Windows_Check\Verify-ExcelJs-Compatibility.cjs
+npm audit --audit-level=high
+npm audit --omit=dev --audit-level=high
+```

@@ -1185,5 +1185,6 @@ references. See VERIFICATION_REPORT.md for consolidated evidence.
 | Residual security risk acceptance | Approved under AD-120 |
 | npm audits and macOS quality gates | Passed the approved security and quality criteria |
 | macOS functional regression | Passed, 532 tests per browser in an isolated copy |
-| Windows compatibility verification | Pending |
+| Windows compatibility regression | Passed, 53 Data Layer tests and 532 framework tests per browser |
+| Windows focused audit and hyperlink checks | Added to workflow, Windows execution pending |
 | Reporting Layer source implementation | Not started |

@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
     [switch]$SkipInstall,
-    [switch]$InstallBrowsers
+    [switch]$InstallBrowsers,
+    [switch]$ExcelJsOnly
 )
 
 Set-StrictMode -Version Latest
@@ -76,7 +77,7 @@ function Write-VerificationSummary {
     $summaryPath = Join-Path $runDirectory "summary.txt"
     $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
     @(
-        "Windows Phase 1, Phase 2, and Phase 3 verification: $overall"
+        "Windows regression and Phase 4 ExcelJS verification: $overall"
         "Started: $runName"
         "Repository: $repositoryRoot"
         "Archive: $ArchivePath"
@@ -165,27 +166,36 @@ try {
         throw "A prerequisite failed; remaining checks were skipped. See the recorded logs."
     }
 
-    Invoke-LoggedCommand -Name "03_quality_check" -FilePath "npm.cmd" `
-        -Arguments @("run", "quality:check") | Out-Null
+    if (-not $ExcelJsOnly) {
+        Invoke-LoggedCommand -Name "03_quality_check" -FilePath "npm.cmd" `
+            -Arguments @("run", "quality:check") | Out-Null
 
-    Invoke-LoggedCommand -Name "04_data_layer" -FilePath "npm.cmd" `
-        -Arguments @("run", "test:framework", "--", "frameworkTests/dataLayer/") | Out-Null
+        Invoke-LoggedCommand -Name "04_data_layer" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework", "--", "frameworkTests/dataLayer/") | Out-Null
 
-    $env:BROWSER = "chromium"
-    Invoke-LoggedCommand -Name "05_framework_discovery" -FilePath "npm.cmd" `
-        -Arguments @("run", "test:framework:list") | Out-Null
+        $env:BROWSER = "chromium"
+        Invoke-LoggedCommand -Name "05_framework_discovery" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework:list") | Out-Null
 
-    foreach ($browser in @("chromium", "firefox", "webkit")) {
-        $env:BROWSER = $browser
-        Invoke-LoggedCommand -Name "06_phase1_foundation_$browser" -FilePath "npm.cmd" `
-            -Arguments @("run", "test:foundation") | Out-Null
+        foreach ($browser in @("chromium", "firefox", "webkit")) {
+            $env:BROWSER = $browser
+            Invoke-LoggedCommand -Name "06_phase1_foundation_$browser" -FilePath "npm.cmd" `
+                -Arguments @("run", "test:foundation") | Out-Null
+        }
+
+        foreach ($browser in @("chromium", "firefox", "webkit")) {
+            $env:BROWSER = $browser
+            Invoke-LoggedCommand -Name "07_framework_$browser" -FilePath "npm.cmd" `
+                -Arguments @("run", "test:framework") | Out-Null
+        }
     }
 
-    foreach ($browser in @("chromium", "firefox", "webkit")) {
-        $env:BROWSER = $browser
-        Invoke-LoggedCommand -Name "07_framework_$browser" -FilePath "npm.cmd" `
-            -Arguments @("run", "test:framework") | Out-Null
-    }
+    Invoke-LoggedCommand -Name "08_audit_full" -FilePath "npm.cmd" `
+        -Arguments @("audit", "--audit-level=high") | Out-Null
+    Invoke-LoggedCommand -Name "09_audit_production" -FilePath "npm.cmd" `
+        -Arguments @("audit", "--omit=dev", "--audit-level=high") | Out-Null
+    Invoke-LoggedCommand -Name "10_exceljs_compatibility" -FilePath "node.exe" `
+        -Arguments @("Windows_Check/Verify-ExcelJs-Compatibility.cjs") | Out-Null
 }
 catch {
     $errorLog = Join-Path $runDirectory "verification-error.log"

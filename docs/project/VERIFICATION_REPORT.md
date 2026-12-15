@@ -2661,3 +2661,17 @@ still exits unsuccessfully for the accepted moderate findings. The separate
 cell-note advisory remains unresolved and is covered by the AD-120 usage
 restrictions. Installation reported transitive deprecation warnings. No
 Reporting Layer source implementation was verified at this checkpoint.
+
+### Windows regression and focused follow-up
+
+The Windows verification archive dated 2026-12-15 12:36 reports a successful
+`npm ci`, all four quality gates, 53 Data Layer tests, 532 framework tests
+on each browser and 9 foundation tests on each browser. Installation reported
+five moderate findings. The archive does not record a Git SHA or separate
+full and production audits.
+
+The Windows workflow now also runs both audits at the high severity threshold
+and checks the installed ExcelJS overrides and a relative hyperlink workbook
+round trip. Review audit findings against AD-120. The focused smoke check and
+audit commands passed on macOS, with five accepted moderate entries in each
+audit. Their Windows execution remains pending.
