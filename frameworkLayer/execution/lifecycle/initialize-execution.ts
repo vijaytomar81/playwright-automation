@@ -65,6 +65,8 @@ export function collectEnvironmentParameters(
         browser: environment.BROWSER,
         mode: environment.EXECUTION_MODE,
         approach: environment.APPROACH,
+        generateData: environment.GENERATE_DATA,
+        dataMode: environment.DATA_MODE,
         repeat: environment.REPEAT
     });
 }

@@ -1,4 +1,5 @@
 import type { PlaywrightWorkerOptions } from "@playwright/test";
+import type { DataMode } from "../../dataLayer/types/dataLayer.types";
 
 /**
  * Shared configuration values and contracts.
@@ -107,7 +108,12 @@ export interface ExecutionConfiguration {
     readonly hierarchyDefaults: HierarchyDefaults;
     readonly defaultMode: ExecutionMode;
     readonly defaultApproach: TestApproach;
+    readonly defaultGenerateData: GenerateDataPolicy;
+    readonly defaultDataMode: DataMode;
 }
+
+/** Resolved action for obtaining JSON data from the Data Layer. */
+export type GenerateDataPolicy = "generate" | "reuse" | "reuseOrGenerate";
 
 /**
  * Supported consumer test implementation approaches.

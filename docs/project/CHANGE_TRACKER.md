@@ -1165,3 +1165,14 @@ DELIVERY_PLAN.md and Phase 3 starts from `feature/phase-03-data-layer`.
 The hierarchy configuration owns run identity inclusion/fallback roles and
 omitted-value labels; reporting configuration has no hierarchy-name
 references. See VERIFICATION_REPORT.md for consolidated evidence.
+
+## Phase 3 — Data Layer closure (2026-12-15)
+
+| Activity | Status |
+| --- | --- |
+| Data Layer implementation and validation | Completed |
+| Windows quality and functional verification | Passed |
+| Owner acceptance | Approved |
+| Integration into main | Authorized |
+| Phase 4 reporting branch | Ready to create from main |
+| v0.3.0 tag and release | Pending instruction |

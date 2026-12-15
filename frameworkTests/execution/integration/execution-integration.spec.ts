@@ -76,7 +76,7 @@ test.describe("Native business execution validation", () => {
         {
             name: "missing hierarchy and environment",
             parameters: {},
-            code: "MISSING_ENVIRONMENT"
+            code: "MISSING_HIERARCHY_PARAMETER"
         },
         {
             name: "missing environment with partial hierarchy",
@@ -194,7 +194,7 @@ test.describe("Native execution protection", () => {
         });
 
         expect(result.status).not.toBe(0);
-        expect(result.output).toContain("No tests found");
+        expect(result.output).toMatch(/DATA_PREPARATION_FAILED|Error: No tests found/);
     });
 });
 

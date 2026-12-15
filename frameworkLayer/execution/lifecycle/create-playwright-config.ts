@@ -15,10 +15,12 @@ import { resolveDiscoveryDirectories } from "../discovery/execution-registry";
 
 import {
     automationDiscoveryRequirements,
-    frameworkRequirements
+    frameworkRequirements,
+    resolveOperationRequirements
 } from "../parameters/parameter-resolver";
 
 import { initializeConfiguration } from "./initialize-execution";
+import { prepareExecutionData } from "./data-preparation";
 
 /**
  * Construct native Playwright configuration for an
@@ -32,15 +34,26 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
 
     validateNativeReporterDestinations(projectRoot);
 
-    const configuration = initializeConfiguration({
+    const preliminaryConfiguration = initializeConfiguration({
         operationScope,
         requirements:
             operationScope === "automation"
                 ? automationDiscoveryRequirements
                 : frameworkRequirements
     });
+    const requirements = resolveOperationRequirements(
+        operationScope === "automation",
+        preliminaryConfiguration.resolvedParameters.mode.value
+    );
+    const configuration =
+        requirements === automationDiscoveryRequirements
+            ? preliminaryConfiguration
+            : initializeConfiguration({ operationScope, requirements });
 
     const { resolvedParameters } = configuration;
+
+    // Data preparation must finish before Playwright imports and registers test files.
+    prepareExecutionData(projectRoot, configuration);
 
     validatePathConfiguration();
     const testMatch =

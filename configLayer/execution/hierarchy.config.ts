@@ -1,15 +1,15 @@
 import type { HierarchyConfiguration } from "./execution.types";
 
 const directChannels = Object.freeze(["DJ"]);
-const partnerChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
-const allChannels = Object.freeze([...directChannels, ...partnerChannels]);
+const priceComparisonChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
+const allChannels = Object.freeze([...directChannels, ...priceComparisonChannels]);
 
 /** Consumer-owned ordered levels and nested canonical hierarchy values. */
 export const hierarchyConfig: HierarchyConfiguration = Object.freeze({
     levels: Object.freeze([
         Object.freeze({
             name: "business",
-            required: false,
+            required: true,
             runIdentity: "include",
             runIdentityPlaceholder: "AllBusinesses"
         }),
@@ -46,6 +46,6 @@ export const hierarchyConfig: HierarchyConfiguration = Object.freeze({
         })
     }),
     groups: Object.freeze({
-        channel: Object.freeze({ PCW: partnerChannels })
+        channel: Object.freeze({ PCW: priceComparisonChannels })
     })
 });

@@ -1,0 +1,44 @@
+# Phase 7 Delivery Plan — Jenkins Integration
+
+| Item | Plan |
+| --- | --- |
+| Version | v0.7.0 |
+| Planned branch | `feature/phase-07-jenkins` |
+| Prerequisite | Phase 6 accepted |
+| Status | Planned; target Jenkins environment to be confirmed |
+
+## Objective
+
+Integrate the accepted framework and approved business journeys into the
+target Jenkins workflow.
+
+## Delivery sequence
+
+1. Confirm the target Jenkins environment, agents, runtime requirements,
+   pipeline triggers, parameters, and required outputs.
+2. Define secure handling for credentials and environment configuration using
+   approved project practices.
+3. Implement the approved pipeline workflow for framework execution.
+4. Verify successful and failing runs, selected execution parameters, result
+   reporting, and artifact handling.
+5. Verify the workflow against the supported framework baseline and document
+   environment-specific prerequisites.
+6. Update architecture, operational guidance, verification records, and
+   release notes.
+7. Obtain owner acceptance, merge to `main`, and prepare the approved v0.7.0
+   release.
+
+## Verification and completion gate
+
+- The approved Jenkins workflow can execute the required framework runs.
+- Parameters and environment settings resolve as intended.
+- Results and required artifacts are available after successful and failing
+  runs.
+- Credential handling and pipeline failure behavior are verified.
+- Quality and approved integration checks pass; evidence is recorded.
+- Owner acceptance is recorded before merge and release.
+
+## Boundaries
+
+This phase owns Jenkins integration. Final cross-platform, security, and
+integrated release validation belongs to Phase 8.

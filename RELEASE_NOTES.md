@@ -865,3 +865,15 @@ version tag and release have not been created.
 
 Test data/schema discovery and Allure/Excel reporting remain assigned to their
 approved future phases. No VS Code companion implementation is included.
+
+## v0.3.0 — Data Layer
+
+Status: Phase 3 accepted on 2026-12-15. Version tagging and release remain
+pending.
+
+- Schema-driven workbook discovery and generation of channel-specific JSON.
+- Form-based and PCW Tool payload data modes with shared validation.
+- Validated JSON reuse and fresh generation before native Playwright discovery.
+- Workbook-scoped, severity-aware diagnostics and structured preparation reports.
+- Windows quality and functional verification passed across Chromium, Firefox
+  and WebKit.

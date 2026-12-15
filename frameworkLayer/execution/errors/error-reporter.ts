@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 
 import { FrameworkError } from "./framework-error";
+import { formatConsoleDiagnostic } from "./console-diagnostics";
 
 import type { FrameworkErrorCategory, FrameworkErrorDetails } from "./framework-error";
 
@@ -61,7 +62,11 @@ function formatErrorRecord(record: FrameworkErrorRecord): string {
  * Report a structured framework diagnostic to stderr.
  */
 export function reportErrorToConsole(record: FrameworkErrorRecord): void {
-    console.error(`[FrameworkError] ${formatErrorRecord(record)}`);
+    console.error(
+        formatConsoleDiagnostic(`[FrameworkError] ${formatErrorRecord(record)}`, "error", {
+            stream: process.stderr
+        })
+    );
 }
 
 /**
