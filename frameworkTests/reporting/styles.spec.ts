@@ -12,6 +12,8 @@ import { summarySchema } from "@reporting/schema/summary.schema";
 import { validateReportingStyles } from "@reporting/style/apply-reporting-style";
 import { reportingStyles } from "@reporting/style/reporting.style";
 
+import { allSheetsDemoInputs } from "./fixtures/all-sheets-demo";
+
 import type { ReportingStyles } from "@reporting/style/reporting.style";
 
 test("applies section, field, worksheet and status styles with property inheritance", async () => {
@@ -105,5 +107,48 @@ test("rejects invalid style values and unknown references", () => {
         expect(() => validateReportingStyles(styles, evidenceFields, summarySchema)).toThrow(
             /style configuration is invalid/
         );
+    }
+});
+
+test("applies shared failure and warning worksheet header styles", async () => {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "report-headers-"));
+    try {
+        const inputs = allSheetsDemoInputs();
+        const execution = {
+            ...inputs.execution,
+            globalErrors: ["Example execution error"],
+            warnings: ["Example reporting warning"]
+        };
+        const file = await generateWorkbook({
+            runDirectory: directory,
+            hierarchyValues: ["Style"],
+            ...inputs,
+            execution,
+            styles: {
+                ...reportingStyles,
+                worksheetHeaders: {
+                    failed: { backgroundColor: "#AA1122", fontColor: "#FFFFFF" },
+                    warning: { backgroundColor: "#CC6600", fontColor: "#FFFFFF" }
+                }
+            }
+        });
+        const workbook = new Workbook();
+        await workbook.xlsx.readFile(file);
+        for (const [sheetName, color] of [
+            ["Failed", "FFAA1122"],
+            ["Data Validation Errors", "FFAA1122"],
+            ["Framework Errors", "FFAA1122"],
+            ["Execution Errors", "FFAA1122"],
+            ["Data Validation Warnings", "FFCC6600"],
+            ["Reporting Warnings", "FFCC6600"]
+        ] as const) {
+            const sheet = workbook.getWorksheet(sheetName)!;
+            sheet.getRow(1).eachCell((cell) => {
+                expect(cell.fill).toMatchObject({ fgColor: { argb: color } });
+                expect(cell.font).toMatchObject({ color: { argb: "FFFFFFFF" } });
+            });
+        }
+    } finally {
+        await rm(directory, { recursive: true, force: true });
     }
 });

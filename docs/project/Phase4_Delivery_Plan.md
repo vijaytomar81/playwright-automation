@@ -122,3 +122,21 @@ schema references are rejected during configuration validation.
 This phase adds reporting and evidence; it does not introduce a custom test
 runner or replace native Playwright discovery and execution. Simultaneous-run
 resource isolation is Phase 5.
+
+### Duration display configuration
+
+Set `format` in `reportingLayer/config/duration.config.ts` to choose the
+elapsed duration display in Summary and execution worksheets.
+
+| Format | Example for 3,661,123 ms |
+| --- | --- |
+| `hh:mm:ss.SSS` | `01:01:01.123` |
+| `hh:mm:ss` | `01:01:01` |
+| `mm:ss.SSS` | `61:01.123` |
+| `mm:ss` | `61:01` |
+| `hh:mm` | `01:01` |
+| `ss.SSS` | `3661.123` |
+| `ss` | `3661` |
+
+The largest displayed unit includes the full elapsed time in that unit.
+Smaller units omitted by the format are truncated.

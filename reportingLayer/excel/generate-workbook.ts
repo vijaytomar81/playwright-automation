@@ -11,7 +11,7 @@ import { summarizeOutcomes } from "@reporting/ingestion/execution-outcomes";
 import { formatDuration } from "@reporting/utils/format-duration";
 import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
 import { summarySchema } from "@reporting/schema/summary.schema";
-import { reportingStyles } from "@reporting/style/reporting.style";
+import { reportingStyles, worksheetHeaderCategories } from "@reporting/style/reporting.style";
 import {
     applyReportingStyle,
     validateReportingStyles
@@ -128,12 +128,16 @@ function columnStyles(
     hyperlink = false
 ): (ReportingCellStyle | undefined)[] {
     const sheet = styles.worksheets?.[sheetName];
+    const headerCategory = worksheetHeaderCategories[sheetName];
+    const sharedHeader =
+        part === "header" && headerCategory ? styles.worksheetHeaders?.[headerCategory] : undefined;
     const evidence = ["All", "Passed", "Failed", "Skipped"].includes(sheetName)
         ? styles.evidenceFields?.[column]
         : undefined;
     return [
         styles.defaults,
         part === "header" ? styles.header : styles.value,
+        sharedHeader,
         hyperlink ? styles.hyperlink : undefined,
         part === "cell" && (column === "status" || column === "Status")
             ? statusStyle(styles, value)

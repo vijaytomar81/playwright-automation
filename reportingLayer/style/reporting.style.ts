@@ -35,6 +35,18 @@ export const reportingWorksheetNames = [
 ] as const;
 export type ReportingWorksheetName = (typeof reportingWorksheetNames)[number];
 
+/** Worksheets that share a failure or warning header. */
+export const worksheetHeaderCategories: Partial<
+    Readonly<Record<ReportingWorksheetName, "failed" | "warning">>
+> = {
+    Failed: "failed",
+    "Data Validation Errors": "failed",
+    "Framework Errors": "failed",
+    "Execution Errors": "failed",
+    "Data Validation Warnings": "warning",
+    "Reporting Warnings": "warning"
+};
+
 export interface ReportingStyles {
     readonly defaults: ReportingCellStyle;
     readonly title: ReportingCellStyle;
@@ -43,6 +55,7 @@ export interface ReportingStyles {
     readonly value: ReportingCellStyle;
     readonly header: ReportingCellStyle;
     readonly hyperlink: ReportingCellStyle;
+    readonly worksheetHeaders?: Partial<Readonly<Record<"failed" | "warning", ReportingCellStyle>>>;
     readonly summaryTable: {
         readonly header: ReportingCellStyle;
         readonly neutral: ReportingCellStyle;
@@ -81,7 +94,8 @@ export interface ReportingStyles {
  * Edit these properties to change the appearance of generated workbooks.
  * Styles merge property by property. Defaults come first, followed by the
  * cell role, hyperlink or status, worksheet, evidence field and worksheet
- * column overrides. Summary section and field overrides follow their roles.
+ * column overrides. Shared worksheet header styles precede worksheet overrides.
+ * Summary section and field overrides follow their roles.
  */
 export const reportingStyles: ReportingStyles = {
     defaults: { fontName: "Calibri", fontSize: 11, fontColor: "#222222" },
@@ -91,6 +105,10 @@ export const reportingStyles: ReportingStyles = {
     value: {},
     header: { backgroundColor: "#25476A", fontColor: "#FFFFFF", bold: true },
     hyperlink: { fontColor: "#0563C1", underline: true },
+    worksheetHeaders: {
+        failed: { backgroundColor: "#BD3038", fontColor: "#FFFFFF", bold: true },
+        warning: { backgroundColor: "#C65911", fontColor: "#FFFFFF", bold: true }
+    },
     summaryTable: {
         header: { backgroundColor: "#D5E3EF", fontColor: "#25476A", bold: true },
         neutral: { backgroundColor: "#E7EDF1", fontColor: "#27384A", bold: true }
@@ -110,7 +128,6 @@ export const reportingStyles: ReportingStyles = {
     worksheets: {
         All: { header: { backgroundColor: "#25476A", fontColor: "#FFFFFF" } },
         Passed: { header: { backgroundColor: "#70AD47", fontColor: "#FFFFFF" } },
-        Failed: { header: { backgroundColor: "#BD3038", fontColor: "#FFFFFF" } },
         Skipped: { header: { backgroundColor: "#806000", fontColor: "#FFFFFF" } },
         "Missing Reporting Fields": {
             header: { backgroundColor: "#60497A", fontColor: "#FFFFFF" }

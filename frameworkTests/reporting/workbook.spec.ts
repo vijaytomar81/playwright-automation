@@ -8,7 +8,8 @@ import { Workbook } from "exceljs";
 import { generateWorkbook } from "@reporting/excel/generate-workbook";
 import { parseNativeResults } from "@reporting/ingestion/native-results";
 import { summarySchema } from "@reporting/schema/summary.schema";
-import { reportingStyles } from "@reporting/style/reporting.style";
+import { reportingStyles, worksheetHeaderCategories } from "@reporting/style/reporting.style";
+import { formatDuration } from "@reporting/utils/format-duration";
 
 import type { DataDiagnosticsReport } from "@data/utils/data-diagnostics-output";
 import type { ScreenshotCollection } from "@reporting/evidence/collect-screenshots";
@@ -207,7 +208,13 @@ test.describe("Excel execution workbooks", () => {
                 "Skipped",
                 "Missing Reporting Fields"
             ] as const) {
-                const color = `FF${reportingStyles.worksheets?.[name]?.header?.backgroundColor?.slice(1).toUpperCase()}`;
+                const category = worksheetHeaderCategories[name];
+                const header =
+                    reportingStyles.worksheets?.[name]?.header ??
+                    Object.entries(reportingStyles.worksheetHeaders ?? {}).find(
+                        ([key]) => key === category
+                    )?.[1];
+                const color = `FF${header?.backgroundColor?.slice(1).toUpperCase()}`;
                 const sheet = workbook.getWorksheet(name)!;
                 sheet.getRow(1).eachCell((cell) => {
                     expect(cell.fill).toMatchObject({ fgColor: { argb: color } });
@@ -281,10 +288,10 @@ test.describe("Excel execution workbooks", () => {
         const runDirectory = await mkdtemp(path.join(os.tmpdir(), "report-workbook-"));
         try {
             const report = nativeReport(["passed"], ["chromium"], [{ viewport: "1280x720" }]);
-            report.suites[0].specs[0].tests[0].results[0].duration = 60_000;
-            report.stats.duration = 60_000;
+            report.suites[0].specs[0].tests[0].results[0].duration = 60_123;
+            report.stats.duration = 60_123;
             const execution = parseNativeResults(report);
-            expect(execution.records[0].values.endTime).toBe("2026-12-15T12:01:00.000Z");
+            expect(execution.records[0].values.endTime).toBe("2026-12-15T12:01:00.123Z");
             const workbook = await openWorkbook(
                 await generateWorkbook({
                     runDirectory,
@@ -296,14 +303,16 @@ test.describe("Excel execution workbooks", () => {
             const sheet = workbook.getWorksheet("Passed")!;
             const headers = sheet.getRow(1).values as unknown[];
             expect(sheet.getCell(2, headers.indexOf("End Time")).value).toBe(
-                "2026-12-15T12:01:00.000Z"
+                "2026-12-15T12:01:00.123Z"
             );
             expect(sheet.getCell(2, headers.indexOf("Viewport")).value).toBe("1280x720");
-            expect(sheet.getCell(2, headers.indexOf("Duration")).value).toBe("00:01:00");
+            expect(sheet.getCell(2, headers.indexOf("Duration")).value).toBe(
+                formatDuration(60_123)
+            );
             const summary = workbook.getWorksheet("Summary")!;
             const fields = new Map<unknown, unknown>();
             summary.eachRow((row) => fields.set(row.getCell(1).value, row.getCell(2).value));
-            expect(fields.get("Duration")).toBe("00:01:00");
+            expect(fields.get("Duration")).toBe(formatDuration(60_123));
         } finally {
             await rm(runDirectory, { recursive: true, force: true });
         }

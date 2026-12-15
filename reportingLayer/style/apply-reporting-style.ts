@@ -112,6 +112,7 @@ export function validateReportingStyles(
             "value",
             "header",
             "hyperlink",
+            "worksheetHeaders",
             "summaryTable",
             "summaryColumnWidths",
             "summaryBorder",
@@ -125,6 +126,12 @@ export function validateReportingStyles(
     );
     for (const key of ["defaults", "title", "section", "label", "value", "header", "hyperlink"])
         validateStyle(root[key], key);
+    if (root.worksheetHeaders !== undefined) {
+        const headers = object(root.worksheetHeaders, "worksheetHeaders");
+        keys(headers, ["failed", "warning"], "worksheetHeaders");
+        for (const [key, style] of Object.entries(headers))
+            if (style !== undefined) validateStyle(style, `worksheetHeaders.${key}`);
+    }
     const summaryTable = object(root.summaryTable, "summaryTable");
     keys(summaryTable, ["header", "neutral"], "summaryTable");
     validateStyle(summaryTable.header, "summaryTable.header");
