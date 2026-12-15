@@ -17,5 +17,5 @@ export interface DurationConfiguration {
 
 /** Applies to Summary and execution worksheet durations. */
 export const durationConfig: DurationConfiguration = {
-    format: "hh:mm:ss.SSS"
+    format: "mm:ss.SSS"
 };
