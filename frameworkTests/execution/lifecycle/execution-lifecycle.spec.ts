@@ -6,7 +6,10 @@ import { test, expect } from "@playwright/test";
 
 import { createRunContext } from "@framework/execution/context/run-context";
 
-import { preExecution } from "@framework/execution/lifecycle/pre-execution";
+import {
+    preExecution,
+    removeExpiredRunDirectories
+} from "@framework/execution/lifecycle/pre-execution";
 
 import { postExecution } from "@framework/execution/lifecycle/post-execution";
 
@@ -46,6 +49,28 @@ async function withTemporaryProject(
 }
 
 test.describe("PreExecution lifecycle", () => {
+    test("removes expired run folders while preserving the active run and unrelated folders", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const reportsRoot = path.join(projectRoot, "reports");
+            const expiredRun = path.join(reportsRoot, "Framework_20200101_010203_004");
+            const activeRun = path.join(reportsRoot, "Framework_20261216_010203_004");
+            const unrelatedDirectory = path.join(reportsRoot, "data-preparation");
+            await mkdir(expiredRun, { recursive: true });
+            await mkdir(activeRun, { recursive: true });
+            await mkdir(unrelatedDirectory, { recursive: true });
+
+            removeExpiredRunDirectories(
+                reportsRoot,
+                activeRun,
+                Date.now() + 31 * 24 * 60 * 60 * 1000
+            );
+
+            await expect(stat(expiredRun)).rejects.toMatchObject({ code: "ENOENT" });
+            expect((await stat(activeRun)).isDirectory()).toBe(true);
+            expect((await stat(unrelatedDirectory)).isDirectory()).toBe(true);
+        });
+    });
+
     test("Creates a run-specific artifact directory", async () => {
         await withTemporaryProject(async (projectRoot) => {
             const context = createContext(projectRoot);

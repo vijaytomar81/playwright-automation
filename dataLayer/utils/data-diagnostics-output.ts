@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import type { DataValidationIssue } from "@data/validation/validation.types";
@@ -44,6 +44,7 @@ export function persistDataDiagnostics(
 ): string {
     const directory = path.resolve(projectRoot, reportingConfig.reportRoot, "data-preparation");
     mkdirSync(directory, { recursive: true });
+    removeExpiredDataDiagnostics(directory);
     const reportPath = path.join(directory, `${localTimestamp()}_data-${report.operation}.json`);
     writeFileSync(
         reportPath,
@@ -51,6 +52,38 @@ export function persistDataDiagnostics(
         "utf8"
     );
     return reportPath;
+}
+
+/** Remove expired diagnostics created by data generation or execution preparation. */
+export function removeExpiredDataDiagnostics(directory: string, now = Date.now()): void {
+    const retentionDays = reportingConfig.retentionDays ?? 30;
+    if (!Number.isSafeInteger(retentionDays) || retentionDays < 1) return;
+    const cutoff = now - retentionDays * 24 * 60 * 60 * 1000;
+    try {
+        const directoryStats = lstatSync(directory);
+        if (directoryStats.isSymbolicLink() || !directoryStats.isDirectory()) return;
+    } catch {
+        return;
+    }
+
+    let names: string[];
+    try {
+        names = readdirSync(directory);
+    } catch {
+        return;
+    }
+    for (const name of names) {
+        if (!/^\d{8}_\d{6}_\d{3}_data-(?:generation|preparation)\.json$/.test(name)) continue;
+        const filePath = path.join(directory, name);
+        try {
+            const fileStats = lstatSync(filePath);
+            if (fileStats.isFile() && !fileStats.isSymbolicLink() && fileStats.mtimeMs < cutoff) {
+                unlinkSync(filePath);
+            }
+        } catch {
+            // A report may be concurrently written or locked by another process.
+        }
+    }
 }
 
 export function formatDataDiagnostics(

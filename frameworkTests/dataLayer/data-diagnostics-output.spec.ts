@@ -1,4 +1,12 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import {
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    utimesSync,
+    writeFileSync
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -238,6 +246,38 @@ test.describe("Data Layer diagnostics output", () => {
             );
             expect(partialFailureOutput).toContain("Missing payloads: CTM!D18 (case CTM_MOT001)");
             expect(readFileSync(reportPath, "utf8")).not.toContain("\u001b[");
+        } finally {
+            rmSync(projectRoot, { recursive: true, force: true });
+        }
+    });
+
+    test("removes expired diagnostic reports and preserves unrelated files", () => {
+        const projectRoot = mkdtempSync(path.join(tmpdir(), "data-diagnostics-retention-"));
+        const reportDirectory = path.join(projectRoot, "reports", "data-preparation");
+        const expiredReport = path.join(
+            reportDirectory,
+            "20200101_010203_004_data-generation.json"
+        );
+        const unrelatedFile = path.join(reportDirectory, "keep.txt");
+        const oldTime = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000);
+
+        try {
+            mkdirSync(reportDirectory, { recursive: true });
+            writeFileSync(expiredReport, "{}", "utf8");
+            writeFileSync(unrelatedFile, "keep", "utf8");
+            utimesSync(expiredReport, oldTime, oldTime);
+
+            const reportPath = persistDataDiagnostics(projectRoot, {
+                operation: "generation",
+                status: "completed",
+                selection: {},
+                summary: {},
+                diagnostics: { errors: [], warnings: [] }
+            });
+
+            expect(existsSync(expiredReport)).toBe(false);
+            expect(existsSync(unrelatedFile)).toBe(true);
+            expect(existsSync(reportPath)).toBe(true);
         } finally {
             rmSync(projectRoot, { recursive: true, force: true });
         }

@@ -49,6 +49,8 @@ export interface DiscoveryConfiguration {
 
 export interface ReportingConfiguration {
     readonly reportRoot: string;
+    /** Number of days to retain generated diagnostics and execution run folders. */
+    readonly retentionDays?: number;
     readonly unspecifiedValue: string;
     readonly destinations: Readonly<Record<string, string>>;
 }

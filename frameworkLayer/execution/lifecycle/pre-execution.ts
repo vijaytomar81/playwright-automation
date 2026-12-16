@@ -1,6 +1,7 @@
-import { lstatSync, mkdirSync, realpathSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, realpathSync, rmSync } from "node:fs";
 import path from "node:path";
 
+import { reportingConfig } from "@config/execution/reporting.config";
 import { resolveArtifactPaths, validateArtifactDestinations } from "../artifacts/artifact-paths";
 
 import { FrameworkError } from "../errors/framework-error";
@@ -83,6 +84,8 @@ function reserveRunDirectory(projectRoot: string, context: RunContext): RunConte
                 recursive: false
             });
 
+            removeExpiredRunDirectories(artifacts.reportsRoot, artifacts.runDirectory);
+
             return Object.freeze({
                 ...context,
                 identity: Object.freeze({
@@ -97,6 +100,51 @@ function reserveRunDirectory(projectRoot: string, context: RunContext): RunConte
             }
 
             throw cause;
+        }
+    }
+}
+
+/** Remove expired, timestamped execution directories while preserving the active run. */
+export function removeExpiredRunDirectories(
+    reportsRoot: string,
+    currentRunDirectory: string,
+    now = Date.now()
+): void {
+    const retentionDays = reportingConfig.retentionDays ?? 30;
+    if (!Number.isSafeInteger(retentionDays) || retentionDays < 1) return;
+    const cutoff = now - retentionDays * 24 * 60 * 60 * 1000;
+    try {
+        const rootStats = lstatSync(reportsRoot);
+        if (rootStats.isSymbolicLink() || !rootStats.isDirectory()) return;
+    } catch {
+        return;
+    }
+
+    let names: string[];
+    try {
+        names = readdirSync(reportsRoot);
+    } catch {
+        return;
+    }
+
+    const activeRunDirectory = path.resolve(currentRunDirectory);
+    for (const name of names) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*_\d{8}_\d{6}_\d{3}(?:_\d{3})?$/.test(name)) continue;
+        const runDirectory = path.resolve(reportsRoot, name);
+        if (
+            path.dirname(runDirectory) !== path.resolve(reportsRoot) ||
+            runDirectory === activeRunDirectory
+        )
+            continue;
+
+        try {
+            const runStats = lstatSync(runDirectory);
+            const createdAt = runStats.birthtimeMs || runStats.mtimeMs;
+            if (!runStats.isDirectory() || runStats.isSymbolicLink() || createdAt >= cutoff)
+                continue;
+            rmSync(runDirectory, { recursive: true });
+        } catch {
+            // Cleanup is best-effort; report retention must not prevent a test run.
         }
     }
 }
