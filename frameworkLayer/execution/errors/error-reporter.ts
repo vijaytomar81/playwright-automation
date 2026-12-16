@@ -13,7 +13,7 @@ import type { FrameworkErrorCategory, FrameworkErrorDetails } from "./framework-
  */
 export interface FrameworkErrorRecord {
     readonly runId: string;
-    readonly timestamp: string;
+    readonly createdAt: string;
     readonly category: FrameworkErrorCategory;
     readonly code: string;
     readonly message: string;
@@ -38,7 +38,7 @@ export interface ErrorReportDestinations {
 export function createErrorRecord(error: FrameworkError, runId: string): FrameworkErrorRecord {
     return Object.freeze({
         runId,
-        timestamp: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
         category: error.category,
         code: error.code,
         message: error.message,

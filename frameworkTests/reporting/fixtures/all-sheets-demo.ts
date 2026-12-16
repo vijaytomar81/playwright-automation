@@ -123,7 +123,7 @@ export function allSheetsDemoInputs(): {
             frameworkErrors: [
                 {
                     runId: "ReportingDemo",
-                    timestamp: startedAt,
+                    createdAt: startedAt,
                     category: "initialization",
                     code: "DEMO_FRAMEWORK_ERROR",
                     message: "Example framework diagnostic.",

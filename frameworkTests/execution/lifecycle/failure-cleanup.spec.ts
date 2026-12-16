@@ -81,7 +81,7 @@ test.describe("Structured framework error diagnostics", () => {
             }
         });
 
-        expect(new Date(record.timestamp).toISOString()).toBe(record.timestamp);
+        expect(new Date(record.createdAt).toISOString()).toBe(record.createdAt);
 
         expect(Object.isFrozen(record)).toBe(true);
 

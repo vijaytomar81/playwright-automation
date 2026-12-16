@@ -65,7 +65,7 @@ export async function readFrameworkDiagnostics(
             (record: unknown) =>
                 !isObject(record) ||
                 typeof record.runId !== "string" ||
-                typeof record.timestamp !== "string" ||
+                typeof record.createdAt !== "string" ||
                 typeof record.category !== "string" ||
                 typeof record.code !== "string" ||
                 typeof record.message !== "string" ||

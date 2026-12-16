@@ -203,7 +203,7 @@ test("reads explicit preparation and run-scoped framework diagnostics", async ()
             JSON.stringify(
                 ["run-a", "run-b"].map((runId) => ({
                     runId,
-                    timestamp: "2026-12-15T12:00:00Z",
+                    createdAt: "2026-12-15T12:00:00Z",
                     category: "initialization",
                     code: "FAIL",
                     message: "Failed",

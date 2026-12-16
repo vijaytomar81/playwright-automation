@@ -394,7 +394,7 @@ test.describe("Excel execution workbooks", () => {
                         frameworkErrors: [
                             {
                                 runId: "run",
-                                timestamp: start,
+                                createdAt: start,
                                 category: "initialization",
                                 code: "FAIL",
                                 message: "Preparation failed",
@@ -501,7 +501,7 @@ test.describe("Excel execution workbooks", () => {
                         frameworkErrors: [
                             {
                                 runId: "run",
-                                timestamp: start,
+                                createdAt: start,
                                 category: "initialization",
                                 code: "FAIL",
                                 message: "Preparation failed",

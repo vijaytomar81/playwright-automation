@@ -595,9 +595,9 @@ function writeDiagnostics(
     if (frameworkErrors.length)
         addTable(
             "Framework Errors",
-            ["Timestamp", "Category", "Code", "Message", "Details"],
+            ["Created At", "Category", "Code", "Message", "Details"],
             frameworkErrors.map((error) => [
-                error.timestamp,
+                error.createdAt,
                 error.category,
                 error.code,
                 error.message,

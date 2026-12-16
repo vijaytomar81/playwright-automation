@@ -39,7 +39,7 @@ const diagnosticColumns: Readonly<Record<string, readonly string[]>> = {
         "Sheet",
         "Cell"
     ],
-    "Framework Errors": ["Timestamp", "Category", "Code", "Message", "Details"],
+    "Framework Errors": ["Created At", "Category", "Code", "Message", "Details"],
     "Execution Errors": ["Message"],
     "Reporting Warnings": ["Message"]
 };
