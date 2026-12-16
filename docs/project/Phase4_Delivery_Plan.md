@@ -89,9 +89,10 @@ resolved execution context, and execution-triggered preparation diagnostics.
 Native Playwright results alone may lack actual browser version and channel.
 Automation execution uses the stable filename configured by
 `reportingConfig.destinations.dataGenerationLogs` (`data-generation-logs.json`
-by default) as a staging file, overwrites it for each run, and copies it into
-that run's directory during finalization. Standalone data generation keeps
-timestamped diagnostics under `reports/data-preparation`.
+by default) as a project-root staging file, overwrites it for each run, and
+copies it into that run's directory during finalization. Framework diagnostics
+follow the same staging pattern using `framework-logs.json`. Standalone data
+generation keeps timestamped diagnostics under `reports/data-preparation`.
 
 ### M05 lifecycle boundary
 

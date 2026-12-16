@@ -235,10 +235,8 @@ test.describe("Native execution reporter lifecycle", () => {
 
         expect(await reporter.onEnd(successfulResult)).toEqual({ status: "failed" });
 
-        const directory = await reportDirectory(projectRoot);
-
         expect(
-            JSON.parse(await readFile(path.join(directory, "framework-errors.json"), "utf8"))
+            JSON.parse(await readFile(path.join(projectRoot, "framework-logs.json"), "utf8"))
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -272,10 +270,8 @@ test.describe("Native execution reporter lifecycle", () => {
             status: "failed"
         });
 
-        const directory = await reportDirectory(projectRoot);
-
         expect(
-            JSON.parse(await readFile(path.join(directory, "framework-errors.json"), "utf8"))
+            JSON.parse(await readFile(path.join(projectRoot, "framework-logs.json"), "utf8"))
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -284,7 +280,7 @@ test.describe("Native execution reporter lifecycle", () => {
             ])
         );
 
-        expect(await readdir(directory)).toEqual(["framework-errors.json"]);
+        expect(await readdir(projectRoot)).toContain("framework-logs.json");
 
         await reporter.onExit();
     });
@@ -341,7 +337,7 @@ test.describe("Native execution reporter lifecycle", () => {
         const directory = await reportDirectory(projectRoot);
 
         expect(
-            JSON.parse(await readFile(path.join(directory, "framework-errors.json"), "utf8"))
+            JSON.parse(await readFile(path.join(directory, "framework-logs.json"), "utf8"))
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({

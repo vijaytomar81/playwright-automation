@@ -242,7 +242,9 @@ test.describe("Native artifact finalization failures", () => {
 
         expect(result.failedOperations).toEqual(["preserve-native-artifacts"]);
 
-        expect(JSON.parse(await readFile(context.artifacts.frameworkErrorsJson, "utf8"))).toEqual(
+        expect(
+            JSON.parse(await readFile(context.artifacts.frameworkErrorsStagingJson, "utf8"))
+        ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
                     runId: context.identity.runId,
@@ -251,6 +253,6 @@ test.describe("Native artifact finalization failures", () => {
             ])
         );
 
-        expect(await readdir(context.artifacts.runDirectory)).toEqual(["framework-errors.json"]);
+        expect(await readdir(context.artifacts.runDirectory)).toEqual([]);
     });
 });

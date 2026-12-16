@@ -357,7 +357,7 @@ test.describe("Execution failure cleanup", () => {
             expect(await readFile(context.artifacts.nativeJson, "utf8")).toBe(nativeResults);
 
             const records: unknown = JSON.parse(
-                await readFile(context.artifacts.frameworkErrorsJson, "utf8")
+                await readFile(context.artifacts.frameworkErrorsStagingJson, "utf8")
             );
 
             expect(records).toEqual([

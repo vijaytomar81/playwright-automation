@@ -1,4 +1,4 @@
-import { lstatSync, mkdirSync, readdirSync, realpathSync, rmSync } from "node:fs";
+import { lstatSync, mkdirSync, readdirSync, realpathSync, rmSync, unlinkSync } from "node:fs";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
@@ -83,6 +83,22 @@ function reserveRunDirectory(projectRoot: string, context: RunContext): RunConte
             mkdirSync(artifacts.runDirectory, {
                 recursive: false
             });
+
+            mkdirSync(path.dirname(artifacts.frameworkErrorsStagingJson), { recursive: true });
+            try {
+                const previousLogs = lstatSync(artifacts.frameworkErrorsStagingJson);
+                if (previousLogs.isSymbolicLink() || !previousLogs.isFile()) {
+                    throw new FrameworkError({
+                        category: "initialization",
+                        code: "INVALID_FRAMEWORK_LOG_STAGING_FILE",
+                        message: "The framework logs staging destination must be a regular file."
+                    });
+                }
+                unlinkSync(artifacts.frameworkErrorsStagingJson);
+            } catch (cause) {
+                if (!(cause instanceof Error && "code" in cause && cause.code === "ENOENT"))
+                    throw cause;
+            }
 
             removeExpiredRunDirectories(artifacts.reportsRoot, artifacts.runDirectory);
 

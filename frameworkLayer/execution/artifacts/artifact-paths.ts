@@ -16,6 +16,7 @@ export interface ArtifactPaths {
     readonly runDirectory: string;
 
     readonly frameworkErrorsJson: string;
+    readonly frameworkErrorsStagingJson: string;
 
     readonly nativeJson: string;
     readonly nativeJunit: string;
@@ -92,6 +93,53 @@ function resolveChildPath(parent: string, name: string, parameter: string): stri
     return resolved;
 }
 
+/** Resolve a configured relative destination from the project root. */
+export function resolveProjectDestination(
+    projectRoot: string,
+    name: string,
+    parameter: string
+): string {
+    if (path.isAbsolute(name)) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_PROJECT_DESTINATION",
+            message: `The configured destination must be relative: ${parameter}.`,
+            details: { parameter }
+        });
+    }
+
+    const segments = name.split(/[\\/]+/);
+    if (
+        segments.length === 0 ||
+        segments.some((segment) => !segment || segment === "." || segment === "..")
+    ) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "INVALID_PROJECT_DESTINATION",
+            message: `The configured destination is invalid: ${parameter}.`,
+            details: { parameter }
+        });
+    }
+    segments.forEach((segment, index) => validatePathSegment(segment, `${parameter}.${index}`));
+
+    const resolved = path.resolve(projectRoot, ...segments);
+    const relative = path.relative(path.resolve(projectRoot), resolved);
+    if (
+        !relative ||
+        relative === ".." ||
+        relative.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(relative)
+    ) {
+        throw new FrameworkError({
+            category: "configuration",
+            code: "UNSAFE_PROJECT_DESTINATION",
+            message: `The configured destination escapes the project root: ${parameter}.`,
+            details: { parameter }
+        });
+    }
+    return resolved;
+}
+
 /**
  * Resolve all approved artifact paths for one execution run.
  *
@@ -131,7 +179,7 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
     const runDirectory = resolveChildPath(reportsRoot, runId, "runId");
 
     const resolveArtifact = (name: string, parameter: string): string =>
-        resolveChildPath(runDirectory, name, parameter);
+        resolveProjectDestination(runDirectory, name, parameter);
 
     const destinations = reporting.destinations;
 
@@ -140,6 +188,11 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
         runDirectory,
 
         frameworkErrorsJson: resolveArtifact(destinations.frameworkErrors, "frameworkErrorsJson"),
+        frameworkErrorsStagingJson: resolveProjectDestination(
+            normalizedRoot,
+            destinations.frameworkErrors,
+            "frameworkErrorsStagingJson"
+        ),
 
         nativeJson: resolveArtifact(destinations.json, "nativeJson"),
         nativeJunit: resolveArtifact(destinations.junit, "nativeJunit"),

@@ -285,7 +285,7 @@ test.describe("Data Layer diagnostics output", () => {
 
     test("overwrites a stable data-generation report when an output path is supplied", () => {
         const projectRoot = mkdtempSync(path.join(tmpdir(), "data-generation-staging-"));
-        const reportPath = path.join(projectRoot, "reports", "data-generation-logs.json");
+        const reportPath = path.join(projectRoot, "data-generation-logs.json");
         const diagnostics = { errors: [], warnings: [] };
 
         try {

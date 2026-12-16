@@ -125,7 +125,7 @@ test.skip("skipped", async () => {});
             )
         ).toBe(true);
         expect(files).not.toContain("allure-report");
-        expect(files).not.toContain("framework-errors.json");
+        expect(files).not.toContain("framework-logs.json");
 
         const preparation = run(["--config=playwright.config.ts"], {
             BUSINESS: "Allianz",
@@ -149,7 +149,7 @@ test.skip("skipped", async () => {});
             status: "failed"
         });
         expect(dataGenerationReport.diagnostics.errors.length).toBeGreaterThan(0);
-        expect(await readFile(path.join(reports, "data-generation-logs.json"), "utf8")).toBe(
+        expect(await readFile(path.join(root, "data-generation-logs.json"), "utf8")).toBe(
             await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8")
         );
         const prepWorkbook = new Workbook();
@@ -167,7 +167,7 @@ test.skip("skipped", async () => {});
             "Framework Errors"
         ]);
         const errors = JSON.parse(
-            await readFile(path.join(prepDir, "framework-errors.json"), "utf8")
+            await readFile(path.join(prepDir, "framework-logs.json"), "utf8")
         ) as { code: string }[];
         expect(errors.map(({ code }) => code)).toEqual(["DATA_PREPARATION_FAILED"]);
 

@@ -6,6 +6,7 @@ import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/re
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
+import { resolveProjectDestination } from "@framework/execution/artifacts/artifact-paths";
 import { collectScreenshots } from "@reporting/evidence/collect-screenshots";
 import { generateWorkbook } from "@reporting/excel/generate-workbook";
 import {
@@ -47,10 +48,10 @@ export function reportingOperations(
 ): readonly FinalizationOperation[] {
     const { projectRoot, context, result, preparationFailed, allureResultsDirectory } = options;
     const nativeArtifactsRoot = path.resolve(projectRoot, reportingConfig.destinations.artifacts);
-    const dataGenerationReportPath = path.resolve(
+    const dataGenerationReportPath = resolveProjectDestination(
         projectRoot,
-        reportingConfig.reportRoot,
-        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE
+        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+        "dataGenerationLogs"
     );
     let execution: IngestedExecution | undefined;
     let screenshots: ScreenshotCollection | undefined;
@@ -150,9 +151,9 @@ export function reportingOperations(
                 const data = preparation?.reportPath
                     ? await readPreparationDiagnostics(preparation.reportPath)
                     : undefined;
-                const frameworkErrors = (await exists(context.artifacts.frameworkErrorsJson))
+                const frameworkErrors = (await exists(context.artifacts.frameworkErrorsStagingJson))
                     ? await readFrameworkDiagnostics(
-                          context.artifacts.frameworkErrorsJson,
+                          context.artifacts.frameworkErrorsStagingJson,
                           context.identity.runId
                       )
                     : [];
@@ -191,5 +192,26 @@ export function reportingOperations(
             }
         }
     );
+    operations.push({
+        name: "preserve-framework-logs",
+        execute: async () => {
+            const source = context.artifacts.frameworkErrorsStagingJson;
+            let sourceStats;
+            try {
+                sourceStats = await lstat(source);
+            } catch (cause) {
+                if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") return;
+                throw cause;
+            }
+            if (sourceStats.isSymbolicLink() || !sourceStats.isFile()) {
+                throw new FrameworkError({
+                    category: "reporting",
+                    code: "INVALID_FRAMEWORK_LOGS",
+                    message: "The staged framework logs must be a regular file."
+                });
+            }
+            await copyFile(source, context.artifacts.frameworkErrorsJson, constants.COPYFILE_EXCL);
+        }
+    });
     return operations;
 }

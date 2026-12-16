@@ -82,7 +82,7 @@ export async function postExecution(options: PostExecutionOptions): Promise<Fina
 
             try {
                 await persistErrorRecord(record, {
-                    json: options.context.artifacts.frameworkErrorsJson
+                    json: options.context.artifacts.frameworkErrorsStagingJson
                 });
             } catch (persistenceError) {
                 const diagnosticError =

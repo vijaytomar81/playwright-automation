@@ -188,7 +188,7 @@ export default class ExecutionReporter implements Reporter {
 
         try {
             await persistErrorRecord(record, {
-                json: this.context.artifacts.frameworkErrorsJson
+                json: this.context.artifacts.frameworkErrorsStagingJson
             });
         } catch (cause) {
             const error =

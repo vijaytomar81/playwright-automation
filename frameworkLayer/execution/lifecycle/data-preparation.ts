@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { dataConfig } from "@config/execution/data.config";
 import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { resolveProjectDestination } from "../artifacts/artifact-paths";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
 import { resolveChannelModes } from "@data/utils/data-mode-resolver";
@@ -50,10 +51,10 @@ export function prepareExecutionData(
     const scopes = resolveDataHierarchyScopes(selection);
     const policy = configuration.resolvedParameters.generateData.value;
     const requestedDataMode = configuration.resolvedParameters.dataMode.value;
-    const stableReportPath = path.resolve(
+    const stableReportPath = resolveProjectDestination(
         projectRoot,
-        reportingConfig.reportRoot,
-        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE
+        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+        "dataGenerationLogs"
     );
     const executionMode = configuration.resolvedParameters.mode.value === "execution";
     const rootPairs = resolveRootPairs(projectRoot);

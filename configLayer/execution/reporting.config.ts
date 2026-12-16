@@ -8,7 +8,7 @@ export const reportingConfig: ReportingConfiguration = Object.freeze({
     retentionDays: 5,
     unspecifiedValue: "ALL",
     destinations: Object.freeze({
-        frameworkErrors: "framework-errors.json",
+        frameworkErrors: "framework-logs.json",
         html: "playwright-report",
         json: "results.json",
         junit: "results.xml",

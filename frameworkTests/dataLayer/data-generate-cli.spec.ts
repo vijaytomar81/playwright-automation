@@ -42,7 +42,7 @@ test.describe("data generation CLI", () => {
 
     test("writes execution-triggered diagnostics to the stable staging file", () => {
         const root = mkdtempSync(path.join(tmpdir(), "data-generation-cli-"));
-        const reportPath = path.join(root, "reports", "data-generation-logs.json");
+        const reportPath = path.join(root, "data-generation-logs.json");
         const outputPath = path.join(root, "generated");
         const workbookPath = path.join(
             projectRoot,

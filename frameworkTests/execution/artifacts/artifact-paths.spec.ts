@@ -59,7 +59,7 @@ test.describe("Execution artifact paths", () => {
         });
 
         const expected = {
-            frameworkErrorsJson: "framework-errors.json",
+            frameworkErrorsJson: "framework-logs.json",
             allureResults: "allure-results",
             allureReport: "allure-report",
             evidenceReports: "evidence-reports",
@@ -71,6 +71,9 @@ test.describe("Execution artifact paths", () => {
                 path.join(artifacts.runDirectory, name)
             );
         }
+        expect(artifacts.frameworkErrorsStagingJson).toBe(
+            path.join(projectRoot, "framework-logs.json")
+        );
     });
 
     test("Keeps every artifact within its run directory", () => {
@@ -79,13 +82,15 @@ test.describe("Execution artifact paths", () => {
             runId
         });
 
-        const { reportsRoot, runDirectory, ...destinations } = artifacts;
+        const { reportsRoot, runDirectory, frameworkErrorsStagingJson, ...destinations } =
+            artifacts;
 
         expect(path.dirname(runDirectory)).toBe(reportsRoot);
 
         for (const destination of Object.values(destinations)) {
             expect(path.dirname(destination)).toBe(runDirectory);
         }
+        expect(frameworkErrorsStagingJson).toBe(path.join(projectRoot, "framework-logs.json"));
     });
 
     test("Produces distinct destinations for different runs", () => {
