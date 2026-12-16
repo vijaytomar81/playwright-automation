@@ -21,6 +21,8 @@ blob-report/
 # Native reports
 /results.json
 /results.xml
+/data-generation-logs.json
+/framework-logs.json
 
 # Allure reports
 allure-results/
