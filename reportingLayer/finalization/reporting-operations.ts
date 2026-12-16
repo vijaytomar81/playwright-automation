@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { copyFile, lstat, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { DATA_GENERATION_REPORT_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
@@ -50,7 +50,7 @@ export function reportingOperations(
     const dataGenerationReportPath = path.resolve(
         projectRoot,
         reportingConfig.reportRoot,
-        DATA_GENERATION_REPORT_FILE
+        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE
     );
     let execution: IngestedExecution | undefined;
     let screenshots: ScreenshotCollection | undefined;
@@ -82,7 +82,7 @@ export function reportingOperations(
                 }
                 await copyFile(
                     dataGenerationReportPath,
-                    path.join(context.artifacts.runDirectory, DATA_GENERATION_REPORT_FILE),
+                    context.artifacts.dataGenerationLogs,
                     constants.COPYFILE_EXCL
                 );
             }

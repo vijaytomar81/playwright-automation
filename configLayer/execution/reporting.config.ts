@@ -1,6 +1,6 @@
 import type { ReportingConfiguration } from "./execution.types";
 
-export const DATA_GENERATION_REPORT_FILE = "data-generation.json";
+export const DATA_GENERATION_LOGS_FILE = "data-generation-logs.json";
 
 /** Report paths and generic run identity formatting for this consumer. */
 export const reportingConfig: ReportingConfiguration = Object.freeze({
@@ -15,6 +15,7 @@ export const reportingConfig: ReportingConfiguration = Object.freeze({
         artifacts: "test-results",
         allureResults: "allure-results",
         allureReport: "allure-report",
-        evidenceReports: "evidence-reports"
+        evidenceReports: "evidence-reports",
+        dataGenerationLogs: DATA_GENERATION_LOGS_FILE
     })
 });

@@ -62,7 +62,8 @@ test.describe("Execution artifact paths", () => {
             frameworkErrorsJson: "framework-errors.json",
             allureResults: "allure-results",
             allureReport: "allure-report",
-            evidenceReports: "evidence-reports"
+            evidenceReports: "evidence-reports",
+            dataGenerationLogs: "data-generation-logs.json"
         };
 
         for (const [key, name] of Object.entries(expected)) {

@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { reportingConfig } from "@config/execution/reporting.config";
+import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
 import type { ReportingConfiguration } from "@config/execution/execution.types";
 
 import { FrameworkError } from "../errors/framework-error";
@@ -25,6 +25,7 @@ export interface ArtifactPaths {
     readonly allureResults: string;
     readonly allureReport: string;
     readonly evidenceReports: string;
+    readonly dataGenerationLogs: string;
 }
 
 /**
@@ -147,7 +148,11 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
 
         allureResults: resolveArtifact(destinations.allureResults, "allureResults"),
         allureReport: resolveArtifact(destinations.allureReport, "allureReport"),
-        evidenceReports: resolveArtifact(destinations.evidenceReports, "evidenceReports")
+        evidenceReports: resolveArtifact(destinations.evidenceReports, "evidenceReports"),
+        dataGenerationLogs: resolveArtifact(
+            destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+            "dataGenerationLogs"
+        )
     });
 
     validateArtifactCollisions(artifacts);

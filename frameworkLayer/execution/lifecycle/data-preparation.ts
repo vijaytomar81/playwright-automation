@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { dataConfig } from "@config/execution/data.config";
-import { DATA_GENERATION_REPORT_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
 import { resolveChannelModes } from "@data/utils/data-mode-resolver";
@@ -53,7 +53,7 @@ export function prepareExecutionData(
     const stableReportPath = path.resolve(
         projectRoot,
         reportingConfig.reportRoot,
-        DATA_GENERATION_REPORT_FILE
+        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE
     );
     const executionMode = configuration.resolvedParameters.mode.value === "execution";
     const rootPairs = resolveRootPairs(projectRoot);
