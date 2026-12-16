@@ -140,6 +140,29 @@ test.describe("Data Layer diagnostics output", () => {
             { color: false }
         );
         expect(missingWorkbookSheets).toContain("Expected channels    DJ, CTM");
+        const preparationMissingWorkbookSheets = formatDataDiagnostics(
+            {
+                ...report,
+                operation: "preparation",
+                diagnostics: {
+                    errors: [
+                        {
+                            code: "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS",
+                            category: "workbook-structure",
+                            severity: "error",
+                            message: "No configured channel worksheet was found in the workbook.",
+                            workbookPath: workbook,
+                            expectedChannels: ["DJ"]
+                        }
+                    ],
+                    warnings: []
+                }
+            },
+            process.cwd(),
+            "reports/test.json",
+            { color: false }
+        );
+        expect(preparationMissingWorkbookSheets).toContain("Expected channels    DJ");
     });
 
     test("prints a readable summary and persists all diagnostics as valid JSON", () => {

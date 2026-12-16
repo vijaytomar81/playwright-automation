@@ -186,6 +186,15 @@ export function formatDataDiagnostics(
                 )
             );
             lines.push(formatConsoleDiagnostic(`   ${issue.message}`, color, colorOptions));
+            const expectedChannels = (issue as DataValidationIssue & Record<string, unknown>)
+                .expectedChannels;
+            if (
+                issue.code === "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS" &&
+                Array.isArray(expectedChannels) &&
+                expectedChannels.every((channel) => typeof channel === "string")
+            ) {
+                lines.push(`   Expected channels    ${expectedChannels.join(", ")}`);
+            }
             const relatedLocations = (issue as DataValidationIssue & Record<string, unknown>)
                 .relatedLocations;
             if (Array.isArray(relatedLocations) && relatedLocations.length > 0) {
