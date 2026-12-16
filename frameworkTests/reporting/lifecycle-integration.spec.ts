@@ -140,6 +140,18 @@ test.skip("skipped", async () => {});
         const prepName = (await readdir(reports)).find((name) => name.startsWith("Allianz_"))!;
         const prepDir = path.join(reports, prepName);
         const prepFiles = await readdir(prepDir);
+        expect(prepFiles).toContain("data-generation.json");
+        const dataGenerationReport = JSON.parse(
+            await readFile(path.join(prepDir, "data-generation.json"), "utf8")
+        ) as { operation: string; status: string; diagnostics: { errors: unknown[] } };
+        expect(dataGenerationReport).toMatchObject({
+            operation: "preparation",
+            status: "failed"
+        });
+        expect(dataGenerationReport.diagnostics.errors.length).toBeGreaterThan(0);
+        expect(await readFile(path.join(reports, "data-generation.json"), "utf8")).toBe(
+            await readFile(path.join(prepDir, "data-generation.json"), "utf8")
+        );
         const prepWorkbook = new Workbook();
         await prepWorkbook.xlsx.readFile(
             path.join(

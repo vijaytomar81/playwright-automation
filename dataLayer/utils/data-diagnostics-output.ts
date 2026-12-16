@@ -38,20 +38,32 @@ export interface DataDiagnosticsFormatOptions {
     readonly color?: boolean;
 }
 
+export interface PersistDataDiagnosticsOptions {
+    /** Override the normal timestamped diagnostics location with a stable staging file. */
+    readonly outputPath?: string;
+}
+
 export function persistDataDiagnostics(
     projectRoot: string,
-    report: Omit<DataDiagnosticsReport, "version" | "createdAt">
+    report: Omit<DataDiagnosticsReport, "version" | "createdAt">,
+    options: PersistDataDiagnosticsOptions = {}
 ): string {
-    const directory = path.resolve(projectRoot, reportingConfig.reportRoot, "data-preparation");
+    const reportPath = options.outputPath
+        ? path.resolve(projectRoot, options.outputPath)
+        : undefined;
+    const directory = reportPath
+        ? path.dirname(reportPath)
+        : path.resolve(projectRoot, reportingConfig.reportRoot, "data-preparation");
     mkdirSync(directory, { recursive: true });
-    removeExpiredDataDiagnostics(directory);
-    const reportPath = path.join(directory, `${localTimestamp()}_data-${report.operation}.json`);
+    if (!reportPath) removeExpiredDataDiagnostics(directory);
+    const outputPath =
+        reportPath ?? path.join(directory, `${localTimestamp()}_data-${report.operation}.json`);
     writeFileSync(
-        reportPath,
+        outputPath,
         `${JSON.stringify({ version: 1, createdAt: new Date().toISOString(), ...report }, null, 2)}\n`,
         "utf8"
     );
-    return reportPath;
+    return outputPath;
 }
 
 /** Remove expired diagnostics created by data generation or execution preparation. */

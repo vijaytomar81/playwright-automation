@@ -380,7 +380,13 @@ async function main(): Promise<void> {
         diagnostics: groupDiagnostics(diagnostics),
         ...(failureReason ? { failureReason } : {})
     };
-    const reportPath = persistDataDiagnostics(process.cwd(), report);
+    const reportPath = persistDataDiagnostics(
+        process.cwd(),
+        report,
+        process.env.FRAMEWORK_DATA_GENERATION_REPORT_PATH
+            ? { outputPath: process.env.FRAMEWORK_DATA_GENERATION_REPORT_PATH }
+            : {}
+    );
     process.stdout.write(
         formatDataDiagnostics(
             { version: 1, createdAt: new Date().toISOString(), ...report },

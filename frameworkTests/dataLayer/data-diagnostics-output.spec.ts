@@ -282,4 +282,48 @@ test.describe("Data Layer diagnostics output", () => {
             rmSync(projectRoot, { recursive: true, force: true });
         }
     });
+
+    test("overwrites a stable data-generation report when an output path is supplied", () => {
+        const projectRoot = mkdtempSync(path.join(tmpdir(), "data-generation-staging-"));
+        const reportPath = path.join(projectRoot, "reports", "data-generation.json");
+        const diagnostics = { errors: [], warnings: [] };
+
+        try {
+            expect(
+                persistDataDiagnostics(
+                    projectRoot,
+                    {
+                        operation: "generation",
+                        status: "completed",
+                        selection: {},
+                        summary: { jsonFilesGenerated: 1 },
+                        diagnostics
+                    },
+                    { outputPath: reportPath }
+                )
+            ).toBe(reportPath);
+            persistDataDiagnostics(
+                projectRoot,
+                {
+                    operation: "generation",
+                    status: "completed_with_warnings",
+                    selection: { channel: "DJ" },
+                    summary: { jsonFilesGenerated: 2, warningCount: 1 },
+                    diagnostics
+                },
+                { outputPath: reportPath }
+            );
+
+            const report = JSON.parse(readFileSync(reportPath, "utf8")) as DataDiagnosticsReport;
+            expect(report).toMatchObject({
+                operation: "generation",
+                status: "completed_with_warnings",
+                selection: { channel: "DJ" },
+                summary: { jsonFilesGenerated: 2, warningCount: 1 }
+            });
+            expect(existsSync(path.join(projectRoot, "reports", "data-preparation"))).toBe(false);
+        } finally {
+            rmSync(projectRoot, { recursive: true, force: true });
+        }
+    });
 });

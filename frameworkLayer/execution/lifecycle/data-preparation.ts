@@ -3,6 +3,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { dataConfig } from "@config/execution/data.config";
+import { DATA_GENERATION_REPORT_FILE, reportingConfig } from "@config/execution/reporting.config";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
 import { resolveChannelModes } from "@data/utils/data-mode-resolver";
@@ -49,9 +50,19 @@ export function prepareExecutionData(
     const scopes = resolveDataHierarchyScopes(selection);
     const policy = configuration.resolvedParameters.generateData.value;
     const requestedDataMode = configuration.resolvedParameters.dataMode.value;
+    const stableReportPath = path.resolve(
+        projectRoot,
+        reportingConfig.reportRoot,
+        DATA_GENERATION_REPORT_FILE
+    );
+    const executionMode = configuration.resolvedParameters.mode.value === "execution";
     const rootPairs = resolveRootPairs(projectRoot);
     const issues: DataValidationIssue[] = [];
     const preparedFiles: string[] = [];
+    const generatedFiles: Array<Readonly<Record<string, string>>> = [];
+    const generatedWorkbookOutputs: Array<{ workbookPath: string; outputPath: string }> = [];
+    const allWorkbookPaths = new Set<string>();
+    let expectedWorkbookCount = 0;
     let discoveredWorkbookCount = 0;
     let generationRequested = policy === "generate";
 
@@ -82,10 +93,16 @@ export function prepareExecutionData(
                         )
                     )
                 ];
+                expectedWorkbookCount += workbookPaths.length;
                 const discoveredWorkbookPaths = workbookPaths.filter((workbookPath) =>
                     existsSync(workbookPath)
                 );
                 discoveredWorkbookCount += discoveredWorkbookPaths.length;
+                discoveredWorkbookPaths.forEach((workbookPath) =>
+                    allWorkbookPaths.add(
+                        path.relative(projectRoot, workbookPath).split(path.sep).join("/")
+                    )
+                );
 
                 for (const channel of channels) {
                     const outputPath = resolveOutputPath(modeOutputRoot, modeScope, channel);
@@ -137,7 +154,8 @@ export function prepareExecutionData(
                         scope,
                         channel,
                         dataMode,
-                        rootPair
+                        rootPair,
+                        ...(executionMode ? { diagnosticsReportPath: stableReportPath } : {})
                     });
                     issues.push(...generated.issues);
                     if (!generated.generated) {
@@ -153,6 +171,27 @@ export function prepareExecutionData(
                             dataMode
                         });
                         continue;
+                    }
+
+                    generatedFiles.push({
+                        business: scope.business,
+                        brand: scope.brand,
+                        product: scope.product,
+                        channel,
+                        dataMode,
+                        path: path.relative(projectRoot, outputPath).split(path.sep).join("/")
+                    });
+                    if (expectedWorkbookPath) {
+                        generatedWorkbookOutputs.push({
+                            workbookPath: path
+                                .relative(projectRoot, expectedWorkbookPath)
+                                .split(path.sep)
+                                .join("/"),
+                            outputPath: path
+                                .relative(projectRoot, outputPath)
+                                .split(path.sep)
+                                .join("/")
+                        });
                     }
 
                     validateExistingFile({
@@ -192,17 +231,26 @@ export function prepareExecutionData(
         status,
         selection: { ...selection, dataMode: requestedDataMode },
         summary: {
+            workbooksExpected: expectedWorkbookCount,
             workbooksFound: discoveredWorkbookCount,
+            jsonFilesGenerated: generatedFiles.length,
             filesPrepared: preparedFiles.length,
             ...counts
         },
+        generatedFiles,
+        workbookPaths: [...allWorkbookPaths],
+        workbookOutputs: generatedWorkbookOutputs,
         preparedFiles: preparedFiles.map((file) =>
             path.relative(projectRoot, file).split(path.sep).join("/")
         ),
         diagnostics: groupDiagnostics(issues),
         policy
     };
-    const diagnosticsPath = writeDataDiagnostics(projectRoot, report);
+    const diagnosticsPath = writeDataDiagnostics(
+        projectRoot,
+        report,
+        executionMode ? { outputPath: stableReportPath } : {}
+    );
     process.env.FRAMEWORK_DATA_PREPARATION_REPORT = diagnosticsPath;
     process.stdout.write(
         formatDataDiagnostics(
@@ -337,6 +385,7 @@ function runGenerator(options: {
     readonly channel: string;
     readonly dataMode: DataMode;
     readonly rootPair: RootPair;
+    readonly diagnosticsReportPath?: string;
 }): { readonly generated: boolean; readonly issues: readonly DataValidationIssue[] } {
     const cliPath = path.join(options.projectRoot, "dataLayer/cli/generate-data-json.ts");
     const argumentsList = [
@@ -354,6 +403,14 @@ function runGenerator(options: {
     ];
     const result = spawnSync(process.execPath, argumentsList, {
         cwd: options.projectRoot,
+        ...(options.diagnosticsReportPath
+            ? {
+                  env: {
+                      ...process.env,
+                      FRAMEWORK_DATA_GENERATION_REPORT_PATH: options.diagnosticsReportPath
+                  }
+              }
+            : {}),
         encoding: "utf8",
         windowsHide: true
     });

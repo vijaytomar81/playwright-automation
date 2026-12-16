@@ -1,7 +1,8 @@
-import { stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, lstat, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { reportingConfig } from "@config/execution/reporting.config";
+import { DATA_GENERATION_REPORT_FILE, reportingConfig } from "@config/execution/reporting.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
@@ -46,6 +47,11 @@ export function reportingOperations(
 ): readonly FinalizationOperation[] {
     const { projectRoot, context, result, preparationFailed, allureResultsDirectory } = options;
     const nativeArtifactsRoot = path.resolve(projectRoot, reportingConfig.destinations.artifacts);
+    const dataGenerationReportPath = path.resolve(
+        projectRoot,
+        reportingConfig.reportRoot,
+        DATA_GENERATION_REPORT_FILE
+    );
     let execution: IngestedExecution | undefined;
     let screenshots: ScreenshotCollection | undefined;
     let allurePreserved = false;
@@ -53,6 +59,33 @@ export function reportingOperations(
         {
             name: "preserve-native-artifacts",
             execute: () => preserveNativeArtifacts(projectRoot, context, preparationFailed)
+        },
+        {
+            name: "preserve-data-generation-report",
+            execute: async () => {
+                if (context.operationScope !== "automation") return;
+                if (readPreparationState()?.reportPath !== dataGenerationReportPath) return;
+                let sourceStats;
+                try {
+                    sourceStats = await lstat(dataGenerationReportPath);
+                } catch (cause) {
+                    if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+                        return;
+                    throw cause;
+                }
+                if (sourceStats.isSymbolicLink() || !sourceStats.isFile()) {
+                    throw new FrameworkError({
+                        category: "reporting",
+                        code: "INVALID_DATA_GENERATION_REPORT",
+                        message: "The staged data-generation report must be a regular file."
+                    });
+                }
+                await copyFile(
+                    dataGenerationReportPath,
+                    path.join(context.artifacts.runDirectory, DATA_GENERATION_REPORT_FILE),
+                    constants.COPYFILE_EXCL
+                );
+            }
         }
     ];
     if (allureResultsDirectory) {

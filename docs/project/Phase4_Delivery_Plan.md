@@ -87,6 +87,10 @@ executed cases have the same browser recorded.
 M05 connects the writer to PostExecution and supplies runtime browser metadata,
 resolved execution context, and execution-triggered preparation diagnostics.
 Native Playwright results alone may lack actual browser version and channel.
+Automation execution uses a single `reports/data-generation.json` staging file,
+overwritten for each run and copied into that run's directory during
+finalization. Standalone data generation keeps timestamped diagnostics under
+`reports/data-preparation`.
 
 ### M05 lifecycle boundary
 
@@ -94,7 +98,9 @@ The native Allure reporter writes to a unique staging directory. PostExecution
 copies its results into the run directory and generates Allure HTML when an
 Allure CLI is available. The stage is retained. The framework attempts each
 finalization operation independently and records failures in the run diagnostics.
-Discovery and standalone data generation do not produce execution workbooks.
+Execution-triggered data-generation diagnostics are copied into the run
+directory during PostExecution. Discovery and standalone data generation do
+not produce execution workbooks.
 
 ### M05.1 styling
 

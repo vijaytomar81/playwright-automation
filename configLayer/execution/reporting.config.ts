@@ -1,5 +1,7 @@
 import type { ReportingConfiguration } from "./execution.types";
 
+export const DATA_GENERATION_REPORT_FILE = "data-generation.json";
+
 /** Report paths and generic run identity formatting for this consumer. */
 export const reportingConfig: ReportingConfiguration = Object.freeze({
     reportRoot: "reports",
