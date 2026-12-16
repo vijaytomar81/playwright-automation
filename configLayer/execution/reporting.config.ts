@@ -3,7 +3,7 @@ import type { ReportingConfiguration } from "./execution.types";
 /** Report paths and generic run identity formatting for this consumer. */
 export const reportingConfig: ReportingConfiguration = Object.freeze({
     reportRoot: "reports",
-    retentionDays: 30,
+    retentionDays: 5,
     unspecifiedValue: "ALL",
     destinations: Object.freeze({
         frameworkErrors: "framework-errors.json",
