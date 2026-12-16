@@ -421,13 +421,17 @@ function runGenerator(options: {
         .split(/\r?\n/)
         .map((line) => line.trim())
         .find((line) => line.startsWith("Diagnostics report: "));
+    const reportPath = options.diagnosticsReportPath
+        ? path.resolve(options.projectRoot, options.diagnosticsReportPath)
+        : reportLine
+          ? path.resolve(
+                options.projectRoot,
+                reportLine.slice("Diagnostics report: ".length).trim()
+            )
+          : undefined;
     let generated = false;
     let reportFailureReason: string | undefined;
-    if (reportLine) {
-        const reportPath = path.resolve(
-            options.projectRoot,
-            reportLine.slice("Diagnostics report: ".length).trim()
-        );
+    if (reportPath) {
         try {
             const report = JSON.parse(readFileSync(reportPath, "utf8")) as {
                 readonly diagnostics?: {

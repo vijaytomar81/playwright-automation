@@ -185,6 +185,15 @@ test.describe("Data Layer diagnostics output", () => {
             const reportPath = persistDataDiagnostics(projectRoot, baseReport);
             const report = JSON.parse(readFileSync(reportPath, "utf8")) as DataDiagnosticsReport;
             const consoleOutput = formatDataDiagnostics(report, projectRoot, reportPath);
+            const workbookOutput = formatDataDiagnostics(
+                {
+                    ...report,
+                    workbookPaths: ["testData/templates/example.xlsx"],
+                    workbookOutputs: []
+                },
+                projectRoot,
+                reportPath
+            );
             const coloredOutput = formatDataDiagnostics(report, projectRoot, reportPath, {
                 color: true
             });
@@ -226,6 +235,7 @@ test.describe("Data Layer diagnostics output", () => {
                 "[DATA_CASE_ID_DUPLICATE_SUFFIXED] Allianz / AZO / Motor / CNF"
             );
             expect(consoleOutput).toContain("Diagnostics report: reports/data-preparation/");
+            expect(workbookOutput).toContain("Diagnostics report: reports/data-preparation/");
             expect(consoleOutput.trimStart()).not.toMatch(/^\{/);
             expect(coloredOutput).toContain(
                 "\u001b[38;2;234;179;8mData generation completed with warnings\u001b[0m"

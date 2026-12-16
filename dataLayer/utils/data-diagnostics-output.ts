@@ -372,7 +372,7 @@ function formatWorkbookResults(
             );
         }
     }
-    lines.push("", `Diagnostics report  ${relative(reportPath)}`);
+    lines.push("", `Diagnostics report: ${relative(reportPath)}`);
     return `${lines.join("\n")}\n`;
 }
 

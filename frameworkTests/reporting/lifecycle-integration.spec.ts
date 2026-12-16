@@ -55,6 +55,10 @@ test("connects native reporters, screenshots, Excel and preparation failures", a
         ]) {
             await cp(path.join(project, file), path.join(root, file));
         }
+        const inputWorkbookPath =
+            "testData/templates/formBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx";
+        await mkdir(path.dirname(path.join(root, inputWorkbookPath)), { recursive: true });
+        await cp(path.join(project, inputWorkbookPath), path.join(root, inputWorkbookPath));
         await symlink(
             path.join(project, "node_modules"),
             path.join(root, "node_modules"),
@@ -143,12 +147,24 @@ test.skip("skipped", async () => {});
         expect(prepFiles).toContain("data-generation-logs.json");
         const dataGenerationReport = JSON.parse(
             await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8")
-        ) as { operation: string; status: string; diagnostics: { errors: unknown[] } };
+        ) as {
+            operation: string;
+            status: string;
+            diagnostics: { errors: { code: string }[]; warnings: { code: string }[] };
+        };
         expect(dataGenerationReport).toMatchObject({
             operation: "preparation",
             status: "failed"
         });
-        expect(dataGenerationReport.diagnostics.errors.length).toBeGreaterThan(0);
+        expect(dataGenerationReport.diagnostics.errors.map(({ code }) => code)).toContain(
+            "DATA_WORKBOOK_NO_CONFIGURED_CHANNELS"
+        );
+        expect(dataGenerationReport.diagnostics.warnings.map(({ code }) => code)).toContain(
+            "DATA_OUTPUT_NOT_GENERATED"
+        );
+        expect(preparation.stdout.match(/Diagnostics report:/g)).toHaveLength(1);
+        expect(preparation.stdout).not.toContain("Data generation failed\n\nSUMMARY");
+        expect(preparation.stdout).toContain("No configured channel worksheet was found");
         expect(await readFile(path.join(root, "data-generation-logs.json"), "utf8")).toBe(
             await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8")
         );
