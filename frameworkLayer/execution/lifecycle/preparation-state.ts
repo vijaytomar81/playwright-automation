@@ -48,13 +48,16 @@ export function readPreparationState(
     });
 }
 
-export function preparationFailure(state: PreparationState): FrameworkError {
+export function preparationFailure(
+    state: PreparationState,
+    runDiagnosticsPath = state.reportPath
+): FrameworkError {
     return new FrameworkError({
         category: "initialization",
         code: state.reportPath ? "DATA_PREPARATION_FAILED" : "EXECUTION_PREPARATION_FAILED",
         message: "Required execution data preparation failed.",
         details: {
-            ...(state.reportPath ? { diagnosticsPath: state.reportPath } : {}),
+            ...(runDiagnosticsPath ? { diagnosticsPath: runDiagnosticsPath } : {}),
             ...(state.failureCode ? { preparationCode: state.failureCode } : {})
         }
     });

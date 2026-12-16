@@ -1,4 +1,14 @@
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import {
+    cp,
+    mkdir,
+    mkdtemp,
+    readdir,
+    readFile,
+    realpath,
+    rm,
+    symlink,
+    writeFile
+} from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -186,6 +196,11 @@ test.skip("skipped", async () => {});
             await readFile(path.join(prepDir, "framework-logs.json"), "utf8")
         ) as { code: string }[];
         expect(errors.map(({ code }) => code)).toEqual(["DATA_PREPARATION_FAILED"]);
+        expect(errors[0]).toMatchObject({
+            details: {
+                diagnosticsPath: path.join(await realpath(prepDir), "data-generation-logs.json")
+            }
+        });
 
         const before = (await readdir(reports)).sort();
         const discovery = run(["--config=playwright.framework.config.ts", "--list"], {

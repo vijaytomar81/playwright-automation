@@ -98,7 +98,9 @@ export default class ExecutionReporter implements Reporter {
             });
 
             const preparation = readPreparationState();
-            if (preparation?.failed) throw preparationFailure(preparation);
+            if (preparation?.failed) {
+                throw preparationFailure(preparation, this.context.artifacts.dataGenerationLogs);
+            }
 
             const nativeTests = suite.allTests();
 
