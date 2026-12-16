@@ -877,3 +877,17 @@ pending.
 - Workbook-scoped, severity-aware diagnostics and structured preparation reports.
 - Windows quality and functional verification passed across Chromium, Firefox
   and WebKit.
+
+## v0.4.0 — Reporting and Evidence Factory
+
+Status: Phase 4 accepted and closed on 2026-12-16. Merge and version tag remain
+pending the reviewed pull-request and release process.
+
+- Schema-driven execution evidence and ordered Summary sections.
+- Run-scoped Excel workbooks with conditional status sheets, diagnostics,
+  formatting, hyperlinks and screenshot evidence.
+- Native Playwright and Allure artifact preservation with post-execution
+  report generation.
+- macOS verification passed. Windows reporting verification passed, with
+  Allure CLI/HTML generation deferred because Java is unavailable on the
+  corporate machine.

@@ -2815,3 +2815,15 @@ The separate eleven-sheet test verifies representative diagnostic inputs.
 The Windows verification script now includes a focused reporting regression.
 The opt-in example with an intentional failure remains disabled in normal
 verification.
+
+### Phase 4 Windows verification and closure — 2026-12-16
+
+The Windows verification archive `windows-check-20261216_125531_465.zip` was
+reviewed. Reporting verification passed apart from the Allure CLI/HTML check:
+`allure --version` could not start because Java and `JAVA_HOME` are unavailable
+on the corporate machine. The owner agreed to defer the Allure check until an
+approved Java runtime is available.
+
+The owner accepted Phase 4 closure on 2026-12-16. The channel-level partial
+data-preparation execution policy discussed afterward is a separate Phase 3
+follow-up and is not included in this verification or closure.

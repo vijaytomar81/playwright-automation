@@ -5,7 +5,7 @@
 | Version | v0.4.0 |
 | Planned branch | `feature/phase-04-reporting` |
 | Prerequisite | Phase 3 accepted |
-| Status | M06 macOS verified, Windows verification pending |
+| Status | Phase accepted and closed on 2026-12-16; Windows Allure HTML generation deferred |
 
 ## Objective
 
@@ -39,12 +39,29 @@ including the Reporting Layer, Allure, and Evidence Factory responsibilities.
 | M04 - Excel reports | Workbook writer implemented and macOS focused checks passed. Generate the configured Summary, conditional execution and diagnostic worksheets directly in the run folder. Include only evidence schema fields represented in the native Playwright results.json for the execution, retaining schema order and labels. |
 | M05 - Allure and lifecycle | Implemented and macOS verified. Register native Allure and connect report generation to PostExecution with independent failure diagnostics. |
 | M05.1 - Configurable Excel styling | Configure workbook, section, field, worksheet and status styles. Validate references and style values and verify saved workbook formatting. |
-| M06 - Platform verification | Exercise success, failure, retry, skip, preparation and finalization paths on macOS and Windows. |
-| M07 - Closure | Complete traceability and documentation, then present Phase 4 for owner acceptance. |
+| M06 - Platform verification | macOS verification passed. Windows verification passed; Windows Allure HTML generation was deferred because Java is unavailable on the corporate machine. |
+| M07 - Closure | Traceability and verification records updated; owner authorized Phase 4 closure on 2026-12-16. |
 
 Each implementation milestone includes focused tests, the four quality gates
 and a review of unexpected warnings. Windows verification is recorded only
 after the corresponding checks run on Windows.
+
+## Closure — 2026-12-16
+
+Phase 4 is accepted and closed. The Windows verification archive was reviewed;
+the reporting checks passed apart from the Allure CLI/HTML check, which could
+not run because Java is unavailable on the corporate Windows machine. The
+owner agreed to defer that check. Native Allure integration and macOS Allure
+verification remain complete. The Windows Allure HTML check can be revisited
+when an approved Java runtime is available.
+
+The requested channel-level partial-preparation behavior is tracked separately
+as a Phase 3 execution-policy follow-up. It is not implemented by Phase 4; the
+current execution policy still stops when required preparation fails. Phase 4
+reports execution-triggered preparation failures and their diagnostics.
+
+Phase closure does not merge the branch or create the v0.4.0 tag. Those remain
+subject to the repository's reviewed pull-request and release process.
 
 ### M04 evidence column selection
 

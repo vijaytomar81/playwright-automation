@@ -1260,4 +1260,15 @@ use the same selected columns across execution worksheets.
 | macOS framework regression | 565/565 passed |
 | Focused reporting regression | 33/33 passed |
 | Windows reporting verification script | Updated |
-| Windows execution and review | Pending |
+| Windows execution and review | Passed, except deferred Allure CLI/HTML check (Java unavailable) |
+
+## Phase 4 closure — 2026-12-16
+
+| Activity | Status |
+| --- | --- |
+| Reporting and Evidence Factory implementation | Completed |
+| macOS quality gates and reporting regression | Passed |
+| Windows reporting verification | Passed; Allure CLI/HTML check deferred because Java is unavailable |
+| Phase 4 owner closure | Accepted |
+| Phase 3 channel-level partial-preparation policy | Separate follow-up; not part of Phase 4 closure |
+| Reviewed pull request, merge and v0.4.0 tag | Pending |
