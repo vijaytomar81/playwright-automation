@@ -469,6 +469,56 @@ test.describe("Excel execution workbooks", () => {
         }
     });
 
+    test("omits data generation and framework diagnostic sheets when configured off", async () => {
+        const runDirectory = await mkdtemp(path.join(os.tmpdir(), "report-workbook-"));
+        try {
+            const preparation: DataDiagnosticsReport = {
+                version: 1,
+                operation: "preparation",
+                status: "completed_with_warnings",
+                createdAt: start,
+                selection: {},
+                summary: { warningCount: 1 },
+                diagnostics: {
+                    errors: [],
+                    warnings: [
+                        {
+                            code: "WARN",
+                            category: "case-values",
+                            severity: "warning",
+                            message: "Check value"
+                        }
+                    ]
+                }
+            };
+            const workbook = await openWorkbook(
+                await generateWorkbook({
+                    runDirectory,
+                    hierarchyValues: ["Motor"],
+                    startedAt: start,
+                    diagnostics: {
+                        preparation,
+                        frameworkErrors: [
+                            {
+                                runId: "run",
+                                timestamp: start,
+                                category: "initialization",
+                                code: "FAIL",
+                                message: "Preparation failed",
+                                details: {}
+                            }
+                        ]
+                    },
+                    includeDataGenerationLogs: false,
+                    includeFrameworkLogs: false
+                })
+            );
+            expect(workbook.worksheets.map(({ name }) => name)).toEqual(["Summary"]);
+        } finally {
+            await rm(runDirectory, { recursive: true, force: true });
+        }
+    });
+
     test("rejects unsafe screenshot links and mismatched screenshot records", async () => {
         const runDirectory = await mkdtemp(path.join(os.tmpdir(), "report-workbook-"));
         try {

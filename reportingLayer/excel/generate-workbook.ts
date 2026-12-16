@@ -7,6 +7,7 @@ import { Workbook } from "exceljs";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { evidenceFields } from "@reporting/schema/evidence.schema";
 import { overallStatusConfig } from "@reporting/config/overall-status.config";
+import { workbookDiagnosticsConfig } from "@reporting/config/workbook-diagnostics.config";
 import { summarizeOutcomes } from "@reporting/ingestion/execution-outcomes";
 import { formatDuration } from "@reporting/utils/format-duration";
 import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
@@ -48,6 +49,10 @@ export interface GenerateWorkbookOptions {
     readonly screenshots?: ScreenshotCollection;
     readonly summaryValues?: Readonly<Record<string, unknown>>;
     readonly diagnostics?: WorkbookDiagnostics;
+    /** Override the configured data-preparation diagnostics visibility. */
+    readonly includeDataGenerationLogs?: boolean;
+    /** Override the configured framework diagnostics visibility. */
+    readonly includeFrameworkLogs?: boolean;
     readonly fields?: readonly ExecutionReportingField[];
     readonly summary?: SummaryLayoutConfiguration;
     readonly styles?: ReportingStyles;
@@ -507,8 +512,12 @@ function writeDiagnostics(
             ])
         );
     }
-    const preparation = options.diagnostics?.preparation;
-    const generation = options.diagnostics?.generation;
+    const includeDataGenerationLogs =
+        options.includeDataGenerationLogs ?? workbookDiagnosticsConfig.includeDataGenerationLogs;
+    const includeFrameworkLogs =
+        options.includeFrameworkLogs ?? workbookDiagnosticsConfig.includeFrameworkLogs;
+    const preparation = includeDataGenerationLogs ? options.diagnostics?.preparation : undefined;
+    const generation = includeDataGenerationLogs ? options.diagnostics?.generation : undefined;
     if (preparation) {
         addTable(
             "Data Preparation",
@@ -580,7 +589,9 @@ function writeDiagnostics(
                 ])
             );
     }
-    const frameworkErrors = options.diagnostics?.frameworkErrors ?? [];
+    const frameworkErrors = includeFrameworkLogs
+        ? (options.diagnostics?.frameworkErrors ?? [])
+        : [];
     if (frameworkErrors.length)
         addTable(
             "Framework Errors",
