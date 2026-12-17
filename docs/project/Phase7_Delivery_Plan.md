@@ -16,8 +16,10 @@ target Jenkins workflow.
 
 1. Confirm the target Jenkins environment, agents, runtime requirements,
    pipeline triggers, parameters, and required outputs.
-2. Define secure handling for credentials and environment configuration using
-   approved project practices.
+2. Define secure handling for Phase 6 endpoint credential profiles and
+   environment configuration using approved project practices. Inject secrets
+   through Jenkins credentials or the approved secrets store; do not place
+   secret values in pipeline definitions, source control, logs or artifacts.
 3. Implement the approved pipeline workflow for framework execution.
 4. Verify successful and failing runs, selected execution parameters, result
    reporting, and artifact handling.
@@ -32,6 +34,8 @@ target Jenkins workflow.
 
 - The approved Jenkins workflow can execute the required framework runs.
 - Parameters and environment settings resolve as intended.
+- Required credential profiles are injected securely for the selected
+  environment and requested endpoints, without exposing secret values.
 - Results and required artifacts are available after successful and failing
   runs.
 - Credential handling and pipeline failure behavior are verified.

@@ -23,15 +23,23 @@ deliver the v1.0.0 baseline.
    dependency baseline.
 4. Verify installation, configuration, execution, reporting, data handling,
    parallel isolation, and Jenkins integration in the agreed release matrix.
-5. Review documentation, operational guidance, release notes, and known
+   Include endpoint resolution across supported environments and configured
+   Business/Brand/Product combinations, channel overrides where configured,
+   and missing-target failures before test execution.
+5. Verify credential secrecy across configuration loading, console output,
+   framework logs, reports and generated artifacts, including Jenkins secret
+   injection. Do not treat skipped or blocked security checks as passed.
+6. Review documentation, operational guidance, release notes, and known
    limitations for completeness.
-6. Record final verification evidence and obtain explicit owner acceptance.
-7. Merge to `main` and publish the approved v1.0.0 release/tag.
+7. Record final verification evidence and obtain explicit owner acceptance.
+8. Merge to `main` and publish the approved v1.0.0 release/tag.
 
 ## Verification and completion gate
 
 - Integrated requirements and regression checks pass on the approved matrix.
 - Cross-platform, browser, dependency/security, and installation checks pass.
+- Environment-specific endpoints resolve for the approved hierarchy matrix, and
+  endpoint credentials remain absent from source and generated artifacts.
 - No unapproved release blockers remain; known limitations are documented.
 - Final documentation and verification evidence are complete.
 - Owner acceptance is recorded before merge and v1.0.0 release.
