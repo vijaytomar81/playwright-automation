@@ -2851,3 +2851,17 @@ The Windows verification script now includes a named
 machine and retain its timestamped archive. Verify that the named check and
 the full framework browser runs pass. The separate Phase 4 Allure CLI/HTML
 check remains deferred because Java is unavailable on that machine.
+
+## AD-123 Allure HTML lifecycle follow-up — macOS verification (2026-12-17)
+
+| Check | Result |
+| --- | --- |
+| macOS quality gates: TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Focused lifecycle and reporting tests | 12/12 PASS |
+| Fresh project-root HTML staging and per-run HTML archive | PASS with a stub CLI |
+| Missing CLI warning in console and `framework-logs.json` without failing a passing run | PASS |
+| Windows verification | Pending |
+
+The focused test confirms that prior project-root Allure HTML is removed before
+generation. The Windows check should repeat the CLI invocation and archive
+copy with the approved Allure CLI and Java runtime available.

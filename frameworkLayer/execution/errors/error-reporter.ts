@@ -14,6 +14,7 @@ import type { FrameworkErrorCategory, FrameworkErrorDetails } from "./framework-
 export interface FrameworkErrorRecord {
     readonly runId: string;
     readonly createdAt: string;
+    readonly severity?: "warning";
     readonly category: FrameworkErrorCategory;
     readonly code: string;
     readonly message: string;
@@ -48,6 +49,11 @@ export function createErrorRecord(error: FrameworkError, runId: string): Framewo
     });
 }
 
+/** Convert a non-fatal framework condition into a structured warning record. */
+export function createWarningRecord(warning: FrameworkError, runId: string): FrameworkErrorRecord {
+    return Object.freeze({ ...createErrorRecord(warning, runId), severity: "warning" });
+}
+
 /**
  * Format a structured error for console output.
  *
@@ -64,6 +70,15 @@ function formatErrorRecord(record: FrameworkErrorRecord): string {
 export function reportErrorToConsole(record: FrameworkErrorRecord): void {
     console.error(
         formatConsoleDiagnostic(`[FrameworkError] ${formatErrorRecord(record)}`, "error", {
+            stream: process.stderr
+        })
+    );
+}
+
+/** Report a non-fatal framework diagnostic to stderr as a warning. */
+export function reportWarningToConsole(record: FrameworkErrorRecord): void {
+    console.warn(
+        formatConsoleDiagnostic(`[FrameworkWarning] ${formatErrorRecord(record)}`, "warning", {
             stream: process.stderr
         })
     );

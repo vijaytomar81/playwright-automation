@@ -116,12 +116,16 @@ cleanup under `reports/data-preparation` remains separate.
 ### M05 lifecycle boundary
 
 The native Allure reporter writes to a unique staging directory. PostExecution
-copies its results into the run directory and generates Allure HTML when an
-Allure CLI is available. The stage is retained. The framework attempts each
-finalization operation independently and records failures in the run diagnostics.
-Execution-triggered data-generation diagnostics are copied into the run
-directory during PostExecution. Discovery and standalone data generation do
-not produce execution workbooks.
+copies its results into the run directory, removes the previous project-root
+`allure-report/` staging output, and generates fresh HTML there when an Allure
+CLI is available. Successful HTML output is copied into the current run's
+`allure-report/` archive. The unique raw-results stage remains available.
+Unavailable CLI, generation failure, or archive-copy failure produces a
+console warning and a warning record in `framework-logs.json`; it does not by
+itself fail execution or finalization. Other finalization operations continue
+independently. Execution-triggered data-generation diagnostics are copied into
+the run directory during PostExecution. Discovery and standalone data
+generation do not produce execution workbooks.
 
 ### M05.1 styling
 

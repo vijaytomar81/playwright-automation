@@ -1,4 +1,5 @@
 import {
+    chmod,
     cp,
     mkdir,
     mkdtemp,
@@ -77,6 +78,26 @@ test("connects native reporters, screenshots, Excel and preparation failures", a
         );
         const specs = path.join(root, "frameworkTests", "smoke");
         await mkdir(specs, { recursive: true });
+        const allureReportStaging = path.join(root, reportingConfig.destinations.allureReport.path);
+        await mkdir(allureReportStaging, { recursive: true });
+        await writeFile(path.join(allureReportStaging, "stale.html"), "previous-run");
+        const allureBin = path.join(root, "fake-bin");
+        await mkdir(allureBin, { recursive: true });
+        // The fake CLI needs platform-specific executable syntax for the same lifecycle test.
+        // eslint-disable-next-line playwright/no-conditional-in-test
+        if (process.platform === "win32") {
+            await writeFile(
+                path.join(allureBin, "allure.cmd"),
+                '@echo off\r\nif not "%1"=="generate" exit /b 2\r\nif not "%3"=="--output" exit /b 3\r\nmkdir "%4" 2>nul\r\necho fresh-report>"%4\\index.html"\r\n'
+            );
+        } else {
+            const allureCli = path.join(allureBin, "allure");
+            await writeFile(
+                allureCli,
+                '#!/bin/sh\n[ "$1" = "generate" ] || exit 2\n[ "$3" = "--output" ] || exit 3\n/bin/mkdir -p "$4"\nprintf fresh-report > "$4/index.html"\n'
+            );
+            await chmod(allureCli, 0o755);
+        }
         await writeFile(
             path.join(specs, "reporting.spec.ts"),
             `
@@ -104,10 +125,10 @@ test.skip("skipped", async () => {});
                 }
             );
         }
-        const execution = run([
-            "--config=playwright.framework.config.ts",
-            "frameworkTests/smoke/reporting.spec.ts"
-        ]);
+        const execution = run(
+            ["--config=playwright.framework.config.ts", "frameworkTests/smoke/reporting.spec.ts"],
+            { PATH: [allureBin, process.env.PATH ?? ""].join(path.delimiter) }
+        );
         expect(execution.status, execution.stderr).toBe(1);
         const reports = path.join(root, "reports");
         const runName = (await readdir(reports)).find((name) => name.startsWith("Framework_"))!;
@@ -139,8 +160,47 @@ test.skip("skipped", async () => {});
                 file.endsWith("-result.json")
             )
         ).toBe(true);
-        expect(files).not.toContain("allure-report");
         expect(files).not.toContain("framework-logs.json");
+        expect(files).toContain("allure-report");
+        expect(await readFile(path.join(runDir, "allure-report", "index.html"), "utf8")).toBe(
+            "fresh-report"
+        );
+        expect(
+            await readFile(
+                path.join(root, reportingConfig.destinations.allureReport.path, "index.html"),
+                "utf8"
+            )
+        ).toBe("fresh-report");
+        expect(await readdir(allureReportStaging)).toEqual(["index.html"]);
+
+        const warningSpec = path.join(specs, "allure-warning.spec.ts");
+        await writeFile(
+            warningSpec,
+            'import { test } from "@playwright/test";\ntest("passes without Allure CLI", async () => {});\n'
+        );
+        const priorFrameworkRuns = new Set(
+            (await readdir(reports)).filter((name) => name.startsWith("Framework_"))
+        );
+        const warningRun = run(
+            [
+                "--config=playwright.framework.config.ts",
+                "frameworkTests/smoke/allure-warning.spec.ts"
+            ],
+            { PATH: "" }
+        );
+        expect(warningRun.status, warningRun.stderr).toBe(0);
+        expect(warningRun.stderr).toContain("[FrameworkWarning]");
+        const warningRunName = (await readdir(reports)).find(
+            (name) => name.startsWith("Framework_") && !priorFrameworkRuns.has(name)
+        )!;
+        const warningRunDirectory = path.join(reports, warningRunName);
+        const warningRecords = JSON.parse(
+            await readFile(path.join(warningRunDirectory, "framework-logs.json"), "utf8")
+        ) as { code: string; severity?: string }[];
+        expect(warningRecords).toContainEqual(
+            expect.objectContaining({ code: "ALLURE_CLI_UNAVAILABLE", severity: "warning" })
+        );
+        expect(await readdir(warningRunDirectory)).not.toContain("allure-report");
 
         const preparation = run(["--config=playwright.config.ts"], {
             BUSINESS: "Allianz",
@@ -149,7 +209,8 @@ test.skip("skipped", async () => {});
             CHANNEL: "DJ",
             ENVIRONMENT: "DEV",
             APPROACH: "dataDriven",
-            GENERATE_DATA: "true"
+            GENERATE_DATA: "true",
+            PATH: ""
         });
         expect(preparation.status, preparation.stderr).toBe(1);
         const prepName = (await readdir(reports)).find((name) => name.startsWith("Allianz_"))!;
@@ -198,8 +259,13 @@ test.skip("skipped", async () => {});
         ]);
         const errors = JSON.parse(
             await readFile(path.join(prepDir, "framework-logs.json"), "utf8")
-        ) as { code: string }[];
-        expect(errors.map(({ code }) => code)).toEqual(["DATA_PREPARATION_FAILED"]);
+        ) as { code: string; severity?: string }[];
+        expect(errors.map(({ code }) => code)).toEqual([
+            "DATA_PREPARATION_FAILED",
+            "ALLURE_RESULTS_UNAVAILABLE"
+        ]);
+        expect(errors[1]).toMatchObject({ severity: "warning" });
+        expect(preparation.stderr).toContain("[FrameworkWarning]");
         expect(errors[0]).toMatchObject({
             details: {
                 diagnosticsPath: path.join(await realpath(prepDir), "data-generation-logs.json")

@@ -2042,6 +2042,15 @@ entry containing its relative `path` and a `type` of
 destinations from that type instead of maintaining a
 separate directory list.
 
+For each project-root staging destination and each
+configured destination directly under a nonactive
+`reports/<runId>/`, cleanup checks the destination
+folder's age. If expired, it removes that folder as a
+complete tree; it does not inspect descendants or
+individual files. Expired `reports/<runId>/` folders
+are also removed as complete trees. Active run folders
+remain untouched.
+
 Centralized artifact path handling shall distinguish:
 
 - Native artifact source locations.
@@ -3198,7 +3207,13 @@ schema-driven workbook directly in the reserved run directory and constructs
 relative screenshot hyperlinks. M05 connects the reporting operations to
 PostExecution after native reporters complete. Native Allure writes to a
 unique staging directory and its results are copied into the run directory.
-An installed Allure CLI generates HTML when available. The stage is retained.
+The configured project-root `allure-report/` destination is cleared and used
+as refreshed HTML staging output. When an installed Allure CLI generates HTML
+successfully, that output is copied into the run directory as its Allure HTML
+archive; the unique raw-results stage is retained. If the CLI is unavailable,
+generation fails, or the HTML archive cannot be copied, the framework prints
+a warning and stores a warning record in `framework-logs.json`. That warning
+alone does not fail execution or finalization.
 Fatal global execution preparation failures are propagated to global setup
 and the reporter so that execution stops and diagnostics can be included in
 the run workbook. Under AD-122, channel-scoped preparation failures remain

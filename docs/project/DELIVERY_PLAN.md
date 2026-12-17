@@ -1202,6 +1202,30 @@ C02 or C03 before consolidated verification.
 
 These delivery boundaries remain unchanged.
 
+### Phase 6 planned requirement — environment and service endpoints
+
+Phase 6 shall define the business-facing target configuration for the
+supported environments `DEV`, `TEST`, `UAT`, `DEMO` and `NFT`. It shall support
+multiple named systems, including CustomerPortal, AZSupportPortal,
+SAPSupportPortal, Backdating, AGGTestTool, ActiveMQPortal, TestingAPI and
+BackOfficeApi. Each system's URL shall resolve using the selected environment
+and applicable Business, Brand and Product. Channel shall be part of the
+resolution only where a system has channel-specific URLs; otherwise the
+product-level URL applies to its configured channels.
+
+Keep endpoint mappings modular by system so that adding a service does not
+require a monolithic environment file. Validate that every requested system
+has a target for the selected environment and hierarchy. A missing or
+ambiguous target shall fail configuration before test execution; the resolver
+shall not silently use a URL from another environment or hierarchy.
+
+Credentials shall be referenced by endpoint or credential profile and loaded
+from ignored local environment files or an approved secrets store. Do not
+commit secret values or write them to logs or reports. Commit sanitized
+examples and configuration shape where useful. Phase 7 shall supply the
+required values to Jenkins securely; Phase 8 shall verify the integrated
+cross-platform and security behavior.
+
 No additional dependency, path alias or unapproved
 functional scope is introduced.
 

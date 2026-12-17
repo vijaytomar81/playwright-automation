@@ -1,10 +1,17 @@
 import { constants } from "node:fs";
-import { copyFile, lstat, stat } from "node:fs/promises";
+import { copyFile, cp, lstat, rm, stat } from "node:fs/promises";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
+import {
+    createErrorRecord,
+    createWarningRecord,
+    persistErrorRecord,
+    reportErrorToConsole,
+    reportWarningToConsole
+} from "@framework/execution/errors/error-reporter";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
 import { resolveProjectDestination } from "@framework/execution/artifacts/artifact-paths";
 import { collectScreenshots } from "@reporting/evidence/collect-screenshots";
@@ -59,6 +66,11 @@ export function reportingOperations(
     let execution: IngestedExecution | undefined;
     let screenshots: ScreenshotCollection | undefined;
     let allurePreserved = false;
+    const allureReportStaging = resolveProjectDestination(
+        projectRoot,
+        reportingConfig.destinations.allureReport.path,
+        "allureReportStaging"
+    );
     const operations: FinalizationOperation[] = [
         {
             name: "preserve-native-artifacts",
@@ -108,11 +120,58 @@ export function reportingOperations(
             {
                 name: "generate-allure-html",
                 execute: async () => {
-                    if (allurePreserved)
-                        await generateAllureHtml(
-                            context.artifacts.allureResults,
-                            context.artifacts.allureReport
+                    if (!allurePreserved) {
+                        await reportAllureWarning(
+                            context,
+                            "ALLURE_RESULTS_UNAVAILABLE",
+                            "The Allure HTML report was not generated because no Allure results were preserved."
                         );
+                        return;
+                    }
+
+                    try {
+                        // The project-root destination is a refreshed staging copy. The
+                        // immutable run artifact is created only after HTML generation.
+                        await rm(allureReportStaging, { recursive: true, force: true });
+                        const generated = await generateAllureHtml(
+                            context.artifacts.allureResults,
+                            allureReportStaging
+                        );
+                        if (!generated) {
+                            await reportAllureWarning(
+                                context,
+                                "ALLURE_CLI_UNAVAILABLE",
+                                "The Allure HTML report was not generated because the Allure CLI is unavailable."
+                            );
+                            return;
+                        }
+
+                        const generatedReport = await lstat(allureReportStaging);
+                        if (generatedReport.isSymbolicLink() || !generatedReport.isDirectory()) {
+                            throw new FrameworkError({
+                                category: "reporting",
+                                code: "INVALID_ALLURE_HTML_REPORT",
+                                message: "The generated Allure HTML report directory is invalid."
+                            });
+                        }
+                        await cp(allureReportStaging, context.artifacts.allureReport, {
+                            recursive: true,
+                            force: false,
+                            errorOnExist: true
+                        });
+                    } catch (cause) {
+                        const error =
+                            cause instanceof FrameworkError
+                                ? cause
+                                : new FrameworkError({
+                                      category: "reporting",
+                                      code: "ALLURE_HTML_GENERATION_FAILED",
+                                      message:
+                                          "The Allure HTML report could not be generated or preserved.",
+                                      cause
+                                  });
+                        await reportAllureWarning(context, error.code, error.message, error);
+                    }
                 }
             }
         );
@@ -217,4 +276,37 @@ export function reportingOperations(
         }
     });
     return operations;
+}
+
+async function reportAllureWarning(
+    context: RunContext,
+    code: string,
+    message: string,
+    cause?: FrameworkError
+): Promise<void> {
+    const warning = new FrameworkError({
+        category: "reporting",
+        code,
+        message,
+        details: cause ? { originalErrorCode: cause.code } : {},
+        cause
+    });
+    const record = createWarningRecord(warning, context.identity.runId);
+    reportWarningToConsole(record);
+    try {
+        await persistErrorRecord(record, {
+            json: context.artifacts.frameworkErrorsStagingJson
+        });
+    } catch (persistenceCause) {
+        const error =
+            persistenceCause instanceof FrameworkError
+                ? persistenceCause
+                : new FrameworkError({
+                      category: "reporting",
+                      code: "FRAMEWORK_ERROR_PERSISTENCE_FAILED",
+                      message: "Unable to persist the Allure HTML warning.",
+                      cause: persistenceCause
+                  });
+        reportErrorToConsole(createErrorRecord(error, context.identity.runId));
+    }
 }

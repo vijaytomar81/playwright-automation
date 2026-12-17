@@ -1272,3 +1272,22 @@ use the same selected columns across execution worksheets.
 | Phase 4 owner closure | Accepted |
 | Phase 3 channel-level partial-preparation policy | Separate follow-up; not part of Phase 4 closure |
 | Reviewed pull request, merge and v0.4.0 tag | Pending |
+
+## AD-123 reporting follow-up — 2026-12-17
+
+| Activity | Status |
+| --- | --- |
+| Refresh project-root Allure HTML staging and archive output in the run folder | Implemented |
+| Console and framework-log warning when Allure HTML is unavailable or fails | Implemented |
+| macOS quality gates and focused reporting lifecycle tests | Passed |
+| Windows Allure CLI/HTML check | Pending; corporate Java runtime unavailable |
+
+## Phase 6 requirement refinement — environment endpoints and credentials
+
+| Activity | Status |
+| --- | --- |
+| Resolve named system URLs by environment and Business/Brand/Product | Planned for Phase 6 |
+| Support channel-specific endpoint overrides where required | Planned for Phase 6 |
+| Keep credential values out of Git and generated artifacts | Required for Phase 6 |
+| Secure Jenkins credential injection | Planned for Phase 7 |
+| Integrated cross-platform and security verification | Planned for Phase 8 |

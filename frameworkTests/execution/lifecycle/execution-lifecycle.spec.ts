@@ -7,11 +7,11 @@ import { test, expect } from "@playwright/test";
 import { reportingConfig } from "@config/execution/reporting.config";
 import { createRunContext } from "@framework/execution/context/run-context";
 
+import { preExecution } from "@framework/execution/lifecycle/pre-execution";
 import {
-    preExecution,
     removeExpiredFolderDestinations,
     removeExpiredRunDirectories
-} from "@framework/execution/lifecycle/pre-execution";
+} from "@framework/execution/lifecycle/artifact-cleanup";
 
 import { postExecution } from "@framework/execution/lifecycle/post-execution";
 
@@ -85,23 +85,12 @@ test.describe("PreExecution lifecycle", () => {
                 .filter((destination) => destination.type === "directory")
                 .map(({ path: destinationPath }) => destinationPath);
             for (const name of folderNames) {
-                await mkdir(path.join(projectRoot, name), { recursive: true });
-                await mkdir(path.join(oldRunDirectory, name), { recursive: true });
+                await mkdir(path.join(projectRoot, name, "nested"), { recursive: true });
+                await writeFile(path.join(projectRoot, name, "nested", "artifact.txt"), "old");
+                await mkdir(path.join(oldRunDirectory, name, "nested"), { recursive: true });
+                await writeFile(path.join(oldRunDirectory, name, "nested", "artifact.txt"), "old");
                 await mkdir(path.join(activeRunDirectory, name), { recursive: true });
             }
-
-            const oldStagingRun = path.join(
-                projectRoot,
-                reportingConfig.destinations.allureResults.path,
-                "Framework_20200101_010203_004"
-            );
-            await mkdir(oldStagingRun, { recursive: true });
-            const activeStagingRun = path.join(
-                projectRoot,
-                reportingConfig.destinations.allureResults.path,
-                path.basename(activeRunDirectory)
-            );
-            await mkdir(activeStagingRun, { recursive: true });
 
             const fileDestination = path.join(projectRoot, reportingConfig.destinations.json.path);
             const dataPreparation = path.join(reportsRoot, "data-preparation");
@@ -117,28 +106,14 @@ test.describe("PreExecution lifecycle", () => {
             );
 
             for (const name of folderNames) {
+                await expect(stat(path.join(projectRoot, name))).rejects.toMatchObject({
+                    code: "ENOENT"
+                });
                 await expect(stat(path.join(oldRunDirectory, name))).rejects.toMatchObject({
                     code: "ENOENT"
                 });
                 expect((await stat(path.join(activeRunDirectory, name))).isDirectory()).toBe(true);
             }
-            const expiredStagingNames = folderNames.filter(
-                (name) => name !== reportingConfig.destinations.allureResults.path
-            );
-            for (const name of expiredStagingNames) {
-                await expect(stat(path.join(projectRoot, name))).rejects.toMatchObject({
-                    code: "ENOENT"
-                });
-            }
-            expect(
-                (
-                    await stat(
-                        path.join(projectRoot, reportingConfig.destinations.allureResults.path)
-                    )
-                ).isDirectory()
-            ).toBe(true);
-            expect((await stat(activeStagingRun)).isDirectory()).toBe(true);
-            await expect(stat(oldStagingRun)).rejects.toMatchObject({ code: "ENOENT" });
             expect(await readFile(fileDestination, "utf8")).toBe("preserve-json");
             expect((await stat(dataPreparation)).isDirectory()).toBe(true);
         });

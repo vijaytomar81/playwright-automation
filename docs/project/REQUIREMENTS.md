@@ -1048,10 +1048,11 @@ The PostExecution reporting sequence shall:
    native results and captured business evidence.
 
 Native Playwright and Allure reporting shall retain
-their native generation mechanisms.
-
-The framework shall not replace or regenerate
-native Playwright or Allure reports.
+their native generation mechanisms. The framework shall
+not replace or regenerate native Playwright reports.
+After native Allure results are complete, the framework
+may invoke the installed Allure CLI to generate HTML
+from those results.
 
 Actual Allure integration, Evidence Factory and
 Excel generation remain assigned to Phase 4.
@@ -1622,6 +1623,33 @@ AD-121.
 | PH4-07 | Copy screenshots from all attempts into the run's screenshots directory. Link relatively to the most recent failed attempt's screenshot when available. |
 | PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution. |
 | PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations. |
+| PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run. |
 
 Implementation and verification status is maintained in the Phase 4 delivery
 plan, change tracker and verification report.
+
+## Phase 6 - Business environment and service endpoints
+
+Business integration shall support the configured environments `DEV`,
+`TEST`, `UAT`, `DEMO` and `NFT`, and a registry of named application and API
+endpoints, including CustomerPortal, AZSupportPortal, SAPSupportPortal,
+Backdating, AGGTestTool, ActiveMQPortal, TestingAPI and BackOfficeApi.
+
+Resolve each requested endpoint using the selected environment and applicable
+Business, Brand and Product hierarchy. Resolve by Channel only when that
+endpoint has channel-specific targets; otherwise use the product-level target
+for its configured channels. Do not duplicate channel mappings that resolve to
+the same product target.
+
+Before tests execute, validate that each requested endpoint resolves to one
+target for the selected environment and hierarchy. A missing or ambiguous
+mapping shall produce a clear configuration failure. Do not silently fall
+back to a different environment or hierarchy.
+
+Associate credentials with the applicable endpoint or credential profile.
+Load secret values from ignored local environment files or an approved
+secrets store. Never commit credentials or expose them in console output,
+framework logs, reports or test artifacts. Provide sanitized examples or
+templates without secret values when needed. Phase 7 shall inject credentials
+into Jenkins securely, and Phase 8 shall verify integrated security and
+cross-platform behavior.

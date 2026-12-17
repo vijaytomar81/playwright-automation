@@ -2842,3 +2842,22 @@ behavior implied by AD-107. Preparation policy for reuse, fresh generation,
 validation, and no-stale-fallback remains unchanged. Phase 4 is closed and
 merged; this follow-up uses Phase 4 reporting without reopening its delivery
 scope. Parallel execution and resource isolation remain Phase 5 work.
+
+## AD-123 - Allure HTML staging and generation warnings
+
+**Date:** 2026-12-17
+
+**Status:** Approved by the project owner.
+
+After the native Allure reporter finishes writing raw results, PostExecution
+shall refresh the configured project-root `allure-report/` destination and
+generate HTML there with the installed Allure CLI. Successful HTML output is
+copied into the current run directory as an archive; the native raw-results
+stage remains preserved. The run directory is not used as the HTML generation
+target.
+
+If the CLI is unavailable, HTML generation fails, or the generated output
+cannot be archived, the framework shall print a warning and persist a warning
+record in `framework-logs.json`. This warning alone does not change the test
+command's exit status. Actual test failures and fatal global failures retain
+their existing exit behavior.
