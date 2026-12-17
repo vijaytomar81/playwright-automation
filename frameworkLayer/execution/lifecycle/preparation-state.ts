@@ -2,10 +2,20 @@ import { FrameworkError } from "../errors/framework-error";
 
 const KEY = "FRAMEWORK_EXECUTION_PREPARATION";
 
-interface PreparationState {
+export interface FailedPreparationChannel {
+    readonly business: string;
+    readonly brand: string;
+    readonly product: string;
+    readonly channel: string;
+    readonly dataMode: string;
+    readonly reason: string;
+}
+
+export interface PreparationState {
     readonly reportPath?: string;
     readonly failureCode?: string;
     readonly failed: boolean;
+    readonly failedChannels?: readonly FailedPreparationChannel[];
 }
 
 /** Publish only the diagnostics produced by this execution configuration. */
@@ -34,6 +44,9 @@ export function readPreparationState(
             typeof value.failed === "boolean" &&
             (!("reportPath" in value) || typeof value.reportPath === "string") &&
             (!("failureCode" in value) || typeof value.failureCode === "string") &&
+            (!("failedChannels" in value) ||
+                (Array.isArray(value.failedChannels) &&
+                    value.failedChannels.every(isFailedPreparationChannel))) &&
             (value.failed || ("reportPath" in value && typeof value.reportPath === "string"))
         ) {
             return value as PreparationState;
@@ -48,6 +61,24 @@ export function readPreparationState(
     });
 }
 
+function isFailedPreparationChannel(value: unknown): value is FailedPreparationChannel {
+    if (typeof value !== "object" || value === null) return false;
+    return (
+        "business" in value &&
+        typeof value.business === "string" &&
+        "brand" in value &&
+        typeof value.brand === "string" &&
+        "product" in value &&
+        typeof value.product === "string" &&
+        "channel" in value &&
+        typeof value.channel === "string" &&
+        "dataMode" in value &&
+        typeof value.dataMode === "string" &&
+        "reason" in value &&
+        typeof value.reason === "string"
+    );
+}
+
 export function preparationFailure(
     state: PreparationState,
     runDiagnosticsPath = state.reportPath
@@ -55,7 +86,9 @@ export function preparationFailure(
     return new FrameworkError({
         category: "initialization",
         code: state.reportPath ? "DATA_PREPARATION_FAILED" : "EXECUTION_PREPARATION_FAILED",
-        message: "Required execution data preparation failed.",
+        message: state.failedChannels?.length
+            ? "No selected channel has usable prepared data."
+            : "Required execution data preparation failed.",
         details: {
             ...(runDiagnosticsPath ? { diagnosticsPath: runDiagnosticsPath } : {}),
             ...(state.failureCode ? { preparationCode: state.failureCode } : {})

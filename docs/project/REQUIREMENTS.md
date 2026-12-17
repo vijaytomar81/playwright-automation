@@ -1308,9 +1308,10 @@ validation and applicable eligibility requirements.
 AD-100 and AD-101 remain applicable within the selected
 test approach.
 
-## Explicit data generation and JSON reuse - AD-104, revised by AD-107
+## Explicit data generation and JSON reuse - AD-104, revised by AD-107 and AD-122
 
-Status: Current requirements are governed by AD-107.
+Status: Generation and reuse requirements are governed by AD-107. Execution
+behavior for channel-scoped preparation failures is governed by AD-122.
 
 ### Data generation requirements
 
@@ -1326,7 +1327,19 @@ Status: Current requirements are governed by AD-107.
 - Generated data shall be validated for compatibility with
   the requested business hierarchy. Execution Environment is not part of
   generated data context.
-- Failed required data generation shall prevent execution.
+- A channel-scoped preparation failure during execution shall mark that
+  channel's selected tests skipped with a clear reason and keep those tests
+  visible in native Playwright results. Tests from channels with usable fresh
+  data shall execute.
+- If fresh generation was requested and failed for a channel, older JSON for
+  that channel shall not be used.
+- Preparation diagnostics for all selected channels shall be preserved and
+  included in the existing run report.
+- Channel-scoped skips alone shall not make the command fail. Actual test
+  failures and fatal global configuration or setup failures shall remain
+  nonzero. If no selected channel has usable data, execution shall stop and
+  fail without running test bodies.
+- Fatal global configuration or setup failures shall prevent execution.
 - Silent regeneration of invalid existing data shall not be permitted.
 - Silent fallback to previously generated data following
   failed generation shall not be permitted.
@@ -1528,9 +1541,11 @@ a separate framework-maintained test inventory.
   execution preparation failure.
 - Native expectedStatus shall determine execution eligibility.
 - Execution without eligible tests shall remain unsuccessful.
-- Critical preparation failures shall prevent business test
-  body execution through the approved execution fixtures.
-- Run context shall be published only after successful preparation.
+- Fatal global preparation failures shall prevent business test body
+  execution through the approved execution fixtures. Channel-scoped failures
+  follow AD-122 and skip only affected tests.
+- Run context shall be published only after global setup and the preparation
+  decision complete; AD-122 governs partial preparation with usable channels.
 - No separate framework test inventory shall be constructed
   or persisted.
 

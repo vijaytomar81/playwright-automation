@@ -2030,6 +2030,18 @@ Playwright reports.
 Native reporting configuration remains responsible
 for native report generation.
 
+Project-root file outputs are staged under
+`report-staging/`: native JSON and JUnit results,
+framework errors and data-generation diagnostics.
+PostExecution preserves those files by their original
+filenames directly in `reports/<runId>/`.
+
+Each reporting destination is configured as one typed
+entry containing its relative `path` and a `type` of
+`file` or `directory`. Retention cleanup selects folder
+destinations from that type instead of maintaining a
+separate directory list.
+
 Centralized artifact path handling shall distinguish:
 
 - Native artifact source locations.
@@ -3187,8 +3199,11 @@ relative screenshot hyperlinks. M05 connects the reporting operations to
 PostExecution after native reporters complete. Native Allure writes to a
 unique staging directory and its results are copied into the run directory.
 An installed Allure CLI generates HTML when available. The stage is retained.
-Execution preparation failures are propagated to global setup and the reporter
-so that diagnostics can be included in the run workbook. Browser metadata is
+Fatal global execution preparation failures are propagated to global setup
+and the reporter so that execution stops and diagnostics can be included in
+the run workbook. Under AD-122, channel-scoped preparation failures remain
+available through discovery, and the execution fixtures skip only tests owned
+by affected channels with an actionable reason. Browser metadata is
 attached during test execution, including the actual version when a native
 browser context or test context is used. Finalization operations are attempted
 independently and failures are recorded in the run diagnostics.

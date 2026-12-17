@@ -122,22 +122,22 @@ export async function preserveNativeArtifacts(
 
     const artifacts = [
         {
-            name: reporting.artifacts,
+            name: reporting.artifacts.path,
             destination: context.artifacts.testResults,
             directory: true
         },
         {
-            name: reporting.html,
+            name: reporting.html.path,
             destination: context.artifacts.playwrightReport,
             directory: true
         },
         {
-            name: reporting.json,
+            name: reporting.json.path,
             destination: context.artifacts.nativeJson,
             directory: false
         },
         {
-            name: reporting.junit,
+            name: reporting.junit.path,
             destination: context.artifacts.nativeJunit,
             directory: false
         }
@@ -152,7 +152,7 @@ export async function preserveNativeArtifacts(
             stats = await lstat(source);
         } catch (cause) {
             if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") {
-                if (allowMissing || artifact.name === reporting.artifacts) {
+                if (allowMissing || artifact.name === reporting.artifacts.path) {
                     continue;
                 }
 

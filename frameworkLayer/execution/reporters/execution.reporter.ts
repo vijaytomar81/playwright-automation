@@ -44,6 +44,7 @@ export default class ExecutionReporter implements Reporter {
     private context: RunContext | undefined;
     private projectRoot: string | undefined;
     private preparationError: FrameworkError | undefined;
+    private nativeTestsDiscovered = false;
     private readonly allureResultsDirectory?: string;
 
     constructor(options?: { allureResultsDirectory?: string }) {
@@ -56,6 +57,7 @@ export default class ExecutionReporter implements Reporter {
         this.context = undefined;
         this.projectRoot = undefined;
         this.preparationError = undefined;
+        this.nativeTestsDiscovered = false;
 
         try {
             const configuration = requireConfigurationContext();
@@ -98,11 +100,11 @@ export default class ExecutionReporter implements Reporter {
             });
 
             const preparation = readPreparationState();
-            if (preparation?.failed) {
-                throw preparationFailure(preparation, this.context.artifacts.dataGenerationLogs);
-            }
 
             const nativeTests = suite.allTests();
+            this.nativeTestsDiscovered = nativeTests.length > 0;
+            const allChannelsFailed =
+                preparation?.failed === true && (preparation.failedChannels?.length ?? 0) > 0;
 
             const directories = automationOperation
                 ? resolveDiscoveryDirectories(
@@ -121,7 +123,10 @@ export default class ExecutionReporter implements Reporter {
                 inputs: configuration.requestedParameters
             });
 
-            if (!nativeTests.some((test) => test.expectedStatus !== "skipped")) {
+            if (
+                !nativeTests.some((test) => test.expectedStatus !== "skipped") &&
+                !allChannelsFailed
+            ) {
                 throw new FrameworkError({
                     category: "planning",
                     code: "NO_EXECUTABLE_TESTS",
@@ -130,6 +135,15 @@ export default class ExecutionReporter implements Reporter {
             }
 
             publishRunContext(this.context);
+            if (allChannelsFailed && preparation) {
+                this.preparationError = preparationFailure(
+                    preparation,
+                    this.context.artifacts.dataGenerationLogs
+                );
+                reportErrorToConsole(
+                    createErrorRecord(this.preparationError, this.context.identity.runId)
+                );
+            }
         } catch (cause) {
             clearRunContext();
 
@@ -158,7 +172,7 @@ export default class ExecutionReporter implements Reporter {
     private validateNativeOutputDirectory(config: FullConfig, projectRoot: string): void {
         const expectedOutputDirectory = path.resolve(
             projectRoot,
-            reportingConfig.destinations.artifacts
+            reportingConfig.destinations.artifacts.path
         );
 
         for (const project of config.projects) {
@@ -215,11 +229,22 @@ export default class ExecutionReporter implements Reporter {
 
         await this.persistPreparationError();
 
+        const preparation = readPreparationState();
+        const noUsableDataChannels =
+            preparation?.failed === true && (preparation.failedChannels?.length ?? 0) > 0;
         const dataPreparationFailed =
-            this.preparationError?.code === "DATA_PREPARATION_FAILED" ||
-            this.preparationError?.code === "EXECUTION_PREPARATION_FAILED";
+            !noUsableDataChannels &&
+            (this.preparationError?.code === "DATA_PREPARATION_FAILED" ||
+                this.preparationError?.code === "EXECUTION_PREPARATION_FAILED");
+        const skipNativeResultIngestion =
+            dataPreparationFailed ||
+            (!this.nativeTestsDiscovered && this.preparationError !== undefined);
+        const noExecutableTests = this.preparationError?.code === "NO_EXECUTABLE_TESTS";
         if (
-            (!frameworkFailed || dataPreparationFailed) &&
+            (!frameworkFailed ||
+                dataPreparationFailed ||
+                noUsableDataChannels ||
+                noExecutableTests) &&
             context !== undefined &&
             projectRoot !== undefined &&
             context.resolvedParameters.mode.value === "execution"
@@ -230,7 +255,7 @@ export default class ExecutionReporter implements Reporter {
                     projectRoot,
                     context,
                     result,
-                    preparationFailed: dataPreparationFailed,
+                    preparationFailed: skipNativeResultIngestion,
                     allureResultsDirectory: this.allureResultsDirectory
                 })
             });

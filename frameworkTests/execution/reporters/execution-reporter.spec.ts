@@ -45,7 +45,7 @@ function nativeConfig(projectRoot: string): FullConfig {
         projects: [
             {
                 name: "execution",
-                outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts)
+                outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts.path)
             }
         ]
     } as FullConfig;
@@ -101,23 +101,24 @@ async function reportDirectory(projectRoot: string): Promise<string> {
 
 async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
     const reporting = reportingConfig.destinations;
+    await mkdir(path.join(projectRoot, path.dirname(reporting.json.path)), { recursive: true });
 
-    await mkdir(path.join(projectRoot, reporting.html), {
+    await mkdir(path.join(projectRoot, reporting.html.path), {
         recursive: true
     });
 
-    await mkdir(path.join(projectRoot, reporting.artifacts), {
+    await mkdir(path.join(projectRoot, reporting.artifacts.path), {
         recursive: true
     });
 
     await writeFile(
-        path.join(projectRoot, reporting.html, "index.html"),
+        path.join(projectRoot, reporting.html.path, "index.html"),
         "<html>Native report</html>",
         "utf8"
     );
 
     await writeFile(
-        path.join(projectRoot, reporting.json),
+        path.join(projectRoot, reporting.json.path),
         JSON.stringify({
             suites: [],
             errors: [],
@@ -126,7 +127,7 @@ async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
         "utf8"
     );
 
-    await writeFile(path.join(projectRoot, reporting.junit), "<testsuites/>", "utf8");
+    await writeFile(path.join(projectRoot, reporting.junit.path), "<testsuites/>", "utf8");
 }
 
 test.describe("Native execution reporter lifecycle", () => {
@@ -236,7 +237,12 @@ test.describe("Native execution reporter lifecycle", () => {
         expect(await reporter.onEnd(successfulResult)).toEqual({ status: "failed" });
 
         expect(
-            JSON.parse(await readFile(path.join(projectRoot, "framework-logs.json"), "utf8"))
+            JSON.parse(
+                await readFile(
+                    path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path),
+                    "utf8"
+                )
+            )
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -271,7 +277,12 @@ test.describe("Native execution reporter lifecycle", () => {
         });
 
         expect(
-            JSON.parse(await readFile(path.join(projectRoot, "framework-logs.json"), "utf8"))
+            JSON.parse(
+                await readFile(
+                    path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path),
+                    "utf8"
+                )
+            )
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -280,7 +291,14 @@ test.describe("Native execution reporter lifecycle", () => {
             ])
         );
 
-        expect(await readdir(projectRoot)).toContain("framework-logs.json");
+        expect(
+            await readdir(
+                path.join(
+                    projectRoot,
+                    path.dirname(reportingConfig.destinations.frameworkErrors.path)
+                )
+            )
+        ).toContain(path.basename(reportingConfig.destinations.frameworkErrors.path));
 
         await reporter.onExit();
     });
@@ -303,17 +321,20 @@ test.describe("Native execution reporter lifecycle", () => {
         const directory = await reportDirectory(projectRoot);
 
         expect(
-            await readFile(path.join(directory, reportingConfig.destinations.json), "utf8")
+            await readFile(
+                path.join(directory, path.basename(reportingConfig.destinations.json.path)),
+                "utf8"
+            )
         ).toContain('"suites":[]');
 
         const files = await readdir(directory);
         expect(files.filter((file) => file.endsWith(".xlsx"))).toHaveLength(1);
         expect(files.filter((file) => !file.endsWith(".xlsx")).sort()).toEqual(
             [
-                reportingConfig.destinations.html,
-                reportingConfig.destinations.artifacts,
-                reportingConfig.destinations.json,
-                reportingConfig.destinations.junit,
+                reportingConfig.destinations.html.path,
+                reportingConfig.destinations.artifacts.path,
+                path.basename(reportingConfig.destinations.json.path),
+                path.basename(reportingConfig.destinations.junit.path),
                 "screenshots"
             ].sort()
         );

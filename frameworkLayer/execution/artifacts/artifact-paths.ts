@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 import type { ReportingConfiguration } from "@config/execution/execution.types";
 
 import { FrameworkError } from "../errors/framework-error";
@@ -180,6 +180,10 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
 
     const resolveArtifact = (name: string, parameter: string): string =>
         resolveProjectDestination(runDirectory, name, parameter);
+    const resolveRunFile = (name: string, parameter: string): string => {
+        const stagingPath = resolveProjectDestination(normalizedRoot, name, parameter);
+        return resolveArtifact(path.basename(stagingPath), parameter);
+    };
 
     const destinations = reporting.destinations;
 
@@ -187,23 +191,26 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
         reportsRoot,
         runDirectory,
 
-        frameworkErrorsJson: resolveArtifact(destinations.frameworkErrors, "frameworkErrorsJson"),
+        frameworkErrorsJson: resolveRunFile(
+            destinations.frameworkErrors.path,
+            "frameworkErrorsJson"
+        ),
         frameworkErrorsStagingJson: resolveProjectDestination(
             normalizedRoot,
-            destinations.frameworkErrors,
+            destinations.frameworkErrors.path,
             "frameworkErrorsStagingJson"
         ),
 
-        nativeJson: resolveArtifact(destinations.json, "nativeJson"),
-        nativeJunit: resolveArtifact(destinations.junit, "nativeJunit"),
-        playwrightReport: resolveArtifact(destinations.html, "playwrightReport"),
-        testResults: resolveArtifact(destinations.artifacts, "testResults"),
+        nativeJson: resolveRunFile(destinations.json.path, "nativeJson"),
+        nativeJunit: resolveRunFile(destinations.junit.path, "nativeJunit"),
+        playwrightReport: resolveArtifact(destinations.html.path, "playwrightReport"),
+        testResults: resolveArtifact(destinations.artifacts.path, "testResults"),
 
-        allureResults: resolveArtifact(destinations.allureResults, "allureResults"),
-        allureReport: resolveArtifact(destinations.allureReport, "allureReport"),
-        evidenceReports: resolveArtifact(destinations.evidenceReports, "evidenceReports"),
-        dataGenerationLogs: resolveArtifact(
-            destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+        allureResults: resolveArtifact(destinations.allureResults.path, "allureResults"),
+        allureReport: resolveArtifact(destinations.allureReport.path, "allureReport"),
+        evidenceReports: resolveArtifact(destinations.evidenceReports.path, "evidenceReports"),
+        dataGenerationLogs: resolveRunFile(
+            destinations.dataGenerationLogs.path,
             "dataGenerationLogs"
         )
     });
@@ -292,19 +299,19 @@ export function validateNativeReporterDestinations(
     const overrides = [
         {
             name: "PLAYWRIGHT_HTML_OUTPUT_DIR",
-            destination: destinations.html
+            destination: destinations.html.path
         },
         {
             name: "PLAYWRIGHT_HTML_REPORT",
-            destination: destinations.html
+            destination: destinations.html.path
         },
         {
             name: "PLAYWRIGHT_JSON_OUTPUT_FILE",
-            destination: destinations.json
+            destination: destinations.json.path
         },
         {
             name: "PLAYWRIGHT_JUNIT_OUTPUT_FILE",
-            destination: destinations.junit
+            destination: destinations.junit.path
         }
     ] as const;
 

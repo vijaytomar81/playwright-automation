@@ -1993,7 +1993,8 @@ applicable.
 
 ## AD-107 - Approach-independent data preparation policy
 
-Status: Approved; supersedes the GENERATE_DATA default and approach
+Status: Approved for generation and reuse policy; its execution fail-fast rule
+is superseded by AD-122. It supersedes the GENERATE_DATA default and approach
 restriction in AD-104.
 
 Date: 2026-12-11
@@ -2016,8 +2017,9 @@ Explicit and environment values accept only true or false.
 
 An existing but invalid JSON file shall fail validation and shall not be
 silently replaced. If generation is requested or required because the JSON is
-missing, a generation failure shall stop the operation; never fall back to
-older JSON.
+missing, a generation failure shall never fall back to older JSON. During
+execution, channel-scoped failures follow AD-122; global failures and
+standalone generation retain fail-fast behavior.
 
 Expose standalone generation through a package command as part of generator
 delivery. Do not add a command until it points to implemented generator code.
@@ -2307,9 +2309,9 @@ Phase 4 Excel reporting shall include applicable framework
 error details. Ordinary test failures shall be obtained
 from native Playwright results without duplication.
 
-Critical preparation failures must prevent business test
-execution. Required finalization failures must produce
-an unsuccessful overall command status.
+Fatal global preparation failures must prevent business test
+execution. Channel-scoped failures follow AD-122. Required
+finalization failures must produce an unsuccessful overall command status.
 
 Successful discovery-only operations shall not generate
 custom reports or unnecessary run directories.
@@ -2814,3 +2816,29 @@ execution workbook. Excel generation belongs to PostExecution.
 The workbook filename matches the Run ID folder name with the `.xlsx`
 extension. This supersedes the earlier hierarchy and timestamp filename
 format recorded under AD-121.
+
+## AD-122 - Partial execution after channel-scoped preparation failures
+
+**Date:** 2026-12-16
+
+**Status:** Approved by the project owner.
+
+During execution, data preparation remains before native Playwright test
+discovery. A channel-scoped preparation failure shall be retained as a
+channel-specific skip reason. Playwright shall still discover and report the
+selected tests for that channel as skipped, while tests for channels with
+usable fresh data run normally. Requested fresh generation must never fall
+back to an older JSON file.
+
+Channel skips alone do not make the overall command fail. Actual test failures
+and fatal global configuration or setup failures remain nonzero. When no
+selected channel has usable data, no test body may run and the command fails.
+Preparation diagnostics for all channels remain included in the existing run
+report.
+
+This decision revises the Phase 3 fail-fast execution policy in the scope
+baseline and requirements, and supersedes the corresponding execution-failure
+behavior implied by AD-107. Preparation policy for reuse, fresh generation,
+validation, and no-stale-fallback remains unchanged. Phase 4 is closed and
+merged; this follow-up uses Phase 4 reporting without reopening its delivery
+scope. Parallel execution and resource isolation remain Phase 5 work.

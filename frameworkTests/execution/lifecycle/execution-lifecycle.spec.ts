@@ -4,10 +4,12 @@ import path from "node:path";
 
 import { test, expect } from "@playwright/test";
 
+import { reportingConfig } from "@config/execution/reporting.config";
 import { createRunContext } from "@framework/execution/context/run-context";
 
 import {
     preExecution,
+    removeExpiredFolderDestinations,
     removeExpiredRunDirectories
 } from "@framework/execution/lifecycle/pre-execution";
 
@@ -68,6 +70,77 @@ test.describe("PreExecution lifecycle", () => {
             await expect(stat(expiredRun)).rejects.toMatchObject({ code: "ENOENT" });
             expect((await stat(activeRun)).isDirectory()).toBe(true);
             expect((await stat(unrelatedDirectory)).isDirectory()).toBe(true);
+        });
+    });
+
+    test("cleans configured folder destinations at staging and run locations only", async () => {
+        await withTemporaryProject(async (projectRoot) => {
+            const reportsRoot = path.join(projectRoot, reportingConfig.reportRoot);
+            const activeRunDirectory = path.join(reportsRoot, "Framework_20261216_010203_004");
+            const oldRunDirectory = path.join(reportsRoot, "Framework_20261215_010203_004");
+            await mkdir(activeRunDirectory, { recursive: true });
+            await mkdir(oldRunDirectory, { recursive: true });
+
+            const folderNames = Object.values(reportingConfig.destinations)
+                .filter((destination) => destination.type === "directory")
+                .map(({ path: destinationPath }) => destinationPath);
+            for (const name of folderNames) {
+                await mkdir(path.join(projectRoot, name), { recursive: true });
+                await mkdir(path.join(oldRunDirectory, name), { recursive: true });
+                await mkdir(path.join(activeRunDirectory, name), { recursive: true });
+            }
+
+            const oldStagingRun = path.join(
+                projectRoot,
+                reportingConfig.destinations.allureResults.path,
+                "Framework_20200101_010203_004"
+            );
+            await mkdir(oldStagingRun, { recursive: true });
+            const activeStagingRun = path.join(
+                projectRoot,
+                reportingConfig.destinations.allureResults.path,
+                path.basename(activeRunDirectory)
+            );
+            await mkdir(activeStagingRun, { recursive: true });
+
+            const fileDestination = path.join(projectRoot, reportingConfig.destinations.json.path);
+            const dataPreparation = path.join(reportsRoot, "data-preparation");
+            await mkdir(path.dirname(fileDestination), { recursive: true });
+            await writeFile(fileDestination, "preserve-json");
+            await mkdir(dataPreparation, { recursive: true });
+
+            removeExpiredFolderDestinations(
+                projectRoot,
+                reportsRoot,
+                activeRunDirectory,
+                Date.now() + 31 * 24 * 60 * 60 * 1000
+            );
+
+            for (const name of folderNames) {
+                await expect(stat(path.join(oldRunDirectory, name))).rejects.toMatchObject({
+                    code: "ENOENT"
+                });
+                expect((await stat(path.join(activeRunDirectory, name))).isDirectory()).toBe(true);
+            }
+            const expiredStagingNames = folderNames.filter(
+                (name) => name !== reportingConfig.destinations.allureResults.path
+            );
+            for (const name of expiredStagingNames) {
+                await expect(stat(path.join(projectRoot, name))).rejects.toMatchObject({
+                    code: "ENOENT"
+                });
+            }
+            expect(
+                (
+                    await stat(
+                        path.join(projectRoot, reportingConfig.destinations.allureResults.path)
+                    )
+                ).isDirectory()
+            ).toBe(true);
+            expect((await stat(activeStagingRun)).isDirectory()).toBe(true);
+            await expect(stat(oldStagingRun)).rejects.toMatchObject({ code: "ENOENT" });
+            expect(await readFile(fileDestination, "utf8")).toBe("preserve-json");
+            expect((await stat(dataPreparation)).isDirectory()).toBe(true);
         });
     });
 

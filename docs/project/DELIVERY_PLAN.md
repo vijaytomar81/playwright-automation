@@ -1309,9 +1309,11 @@ records available before native Playwright test discovery.
 - With `GENERATE_DATA=true`, generate fresh JSON and validate it before native
   test registration or discovery.
 - During automation configuration loading, prepare selected data before
-  Playwright imports test files. Persist structured preparation diagnostics at
-  `reports/data-preparation/`; a later reporting phase can include them in the
-  Excel report without adding a Data Layer dependency on `reportingLayer`.
+  Playwright imports test files. Persist structured preparation diagnostics in
+  the stable `report-staging/data-generation-logs.json` file and copy it into
+  the run report. Standalone generation overwrites the same staging file.
+  Reporting can include these diagnostics in the Excel report without adding a
+  Data Layer dependency on `reportingLayer`.
 - Provide typed, immutable data snapshots and preserve approved partial-data
   validation rules.
 - Register applicable data-driven cases with native Playwright so native test
@@ -1324,7 +1326,15 @@ records available before native Playwright test discovery.
   VS Code test discovery/execution compatibility.
 
 A package command shall expose standalone generation after generator code is
-implemented. A required data preparation failure must prevent execution.
+implemented. During execution, a channel-scoped preparation failure shall mark
+that channel's selected tests skipped with an actionable reason while keeping
+them visible in native Playwright results. Tests from channels with usable
+fresh data shall execute. Requested fresh generation shall never fall back to
+older JSON. Channel skips alone shall not fail the command; actual test
+failures and fatal global configuration or setup failures shall remain
+nonzero. If no selected channel has usable data, no test body may execute and
+the command shall fail. Discovery and standalone generation retain their
+applicable validation behavior.
 
 **Out of scope**
 
@@ -1341,9 +1351,10 @@ implemented. A required data preparation failure must prevent execution.
 
 - Existing valid JSON is reused by default; fresh JSON is produced only when
   explicitly requested.
-- Missing/invalid JSON, schema errors, incompatible hierarchy and
-  generation failures stop applicable discovery or execution with actionable
-  diagnostics.
+- Missing/invalid JSON, schema errors, incompatible hierarchy and generation
+  failures produce actionable diagnostics. During execution, channel-scoped
+  errors skip affected tests while eligible channels proceed; fatal global
+  errors stop execution.
 - Data is available before native data-driven test registration.
 - Native selection, Repeat/Retry, CLI and VS Code behavior pass on macOS and
   Windows.

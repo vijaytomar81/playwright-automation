@@ -3,7 +3,7 @@ import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { dataConfig } from "@config/execution/data.config";
-import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 import { resolveProjectDestination } from "../artifacts/artifact-paths";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
@@ -29,6 +29,13 @@ import type {
 
 import { FrameworkError } from "../errors/framework-error";
 import type { ConfigurationContext } from "../context/context.types";
+import type { FailedPreparationChannel } from "./preparation-state";
+
+export interface ExecutionDataPreparationResult {
+    readonly reportPath: string;
+    readonly failed: boolean;
+    readonly failedChannels: readonly FailedPreparationChannel[];
+}
 
 interface RootPair {
     readonly inputRoot: string;
@@ -40,8 +47,8 @@ interface RootPair {
 export function prepareExecutionData(
     projectRoot: string,
     configuration: ConfigurationContext
-): string {
-    if (configuration.operationScope !== "automation") return "";
+): ExecutionDataPreparationResult | undefined {
+    if (configuration.operationScope !== "automation") return undefined;
 
     const selection = Object.fromEntries(
         Object.entries(configuration.resolvedParameters.hierarchy.parameters).map(
@@ -53,13 +60,24 @@ export function prepareExecutionData(
     const requestedDataMode = configuration.resolvedParameters.dataMode.value;
     const stableReportPath = resolveProjectDestination(
         projectRoot,
-        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+        reportingConfig.destinations.dataGenerationLogs.path,
         "dataGenerationLogs"
     );
     const executionMode = configuration.resolvedParameters.mode.value === "execution";
     const rootPairs = resolveRootPairs(projectRoot);
     const issues: DataValidationIssue[] = [];
-    const preparedFiles: string[] = [];
+    const preparedFiles = new Set<string>();
+    const selectedChannels = new Map<
+        string,
+        {
+            readonly business: string;
+            readonly brand: string;
+            readonly product: string;
+            readonly channel: string;
+            readonly dataMode: DataMode;
+            readonly outputPaths: Set<string>;
+        }
+    >();
     const generatedFiles: Array<Readonly<Record<string, string>>> = [];
     const generatedWorkbookOutputs: Array<{ workbookPath: string; outputPath: string }> = [];
     const allWorkbookPaths = new Set<string>();
@@ -107,6 +125,23 @@ export function prepareExecutionData(
 
                 for (const channel of channels) {
                     const outputPath = resolveOutputPath(modeOutputRoot, modeScope, channel);
+                    const channelKey = JSON.stringify([
+                        scope.business,
+                        scope.brand,
+                        scope.product,
+                        channel,
+                        dataMode
+                    ]);
+                    const channelSelection = selectedChannels.get(channelKey) ?? {
+                        business: scope.business,
+                        brand: scope.brand,
+                        product: scope.product,
+                        channel,
+                        dataMode,
+                        outputPaths: new Set<string>()
+                    };
+                    channelSelection.outputPaths.add(outputPath);
+                    selectedChannels.set(channelKey, channelSelection);
                     const expectedWorkbookPath = resolveDataWorkbookTargets(
                         modeInputRoot,
                         modeScope,
@@ -117,7 +152,7 @@ export function prepareExecutionData(
                         (policy === "reuseOrGenerate" && !existsSync(outputPath));
 
                     if (!shouldGenerate) {
-                        validateExistingFile({
+                        const valid = validateExistingFile({
                             outputPath,
                             schema,
                             channels,
@@ -130,7 +165,7 @@ export function prepareExecutionData(
                             dataMode,
                             issues
                         });
-                        if (existsSync(outputPath)) preparedFiles.push(outputPath);
+                        if (valid) preparedFiles.add(outputPath);
                         continue;
                     }
 
@@ -195,7 +230,7 @@ export function prepareExecutionData(
                         });
                     }
 
-                    validateExistingFile({
+                    const valid = validateExistingFile({
                         outputPath,
                         schema,
                         channels,
@@ -208,21 +243,24 @@ export function prepareExecutionData(
                         dataMode,
                         issues
                     });
-                    if (existsSync(outputPath)) preparedFiles.push(outputPath);
+                    if (valid && !hasChannelErrors(issues, scope, channel, dataMode)) {
+                        preparedFiles.add(outputPath);
+                    }
                 }
             }
         }
     }
 
-    if (generationRequested && discoveredWorkbookCount === 0) {
+    if (generationRequested && discoveredWorkbookCount === 0 && !executionMode) {
         recordValidationIssue(issues, "DATA_NO_WORKBOOKS_DISCOVERED", {
             message: "No input workbooks were discovered for the selected hierarchy."
         });
     }
 
     const counts = summarizeDiagnostics(issues);
+    const failedChannels = collectFailedChannels(selectedChannels, preparedFiles, issues);
     const status: DataDiagnosticsStatus =
-        counts.errorCount > 0
+        counts.errorCount > 0 || (executionMode && failedChannels.length > 0)
             ? "failed"
             : counts.warningCount > 0
               ? "completed_with_warnings"
@@ -235,13 +273,13 @@ export function prepareExecutionData(
             workbooksExpected: expectedWorkbookCount,
             workbooksFound: discoveredWorkbookCount,
             jsonFilesGenerated: generatedFiles.length,
-            filesPrepared: preparedFiles.length,
+            filesPrepared: preparedFiles.size,
             ...counts
         },
         generatedFiles,
         workbookPaths: [...allWorkbookPaths],
         workbookOutputs: generatedWorkbookOutputs,
-        preparedFiles: preparedFiles.map((file) =>
+        preparedFiles: [...preparedFiles].map((file) =>
             path.relative(projectRoot, file).split(path.sep).join("/")
         ),
         diagnostics: groupDiagnostics(issues),
@@ -261,7 +299,9 @@ export function prepareExecutionData(
         )
     );
 
-    if (issues.some(({ severity }) => severity === "error")) {
+    const errors = issues.filter(({ severity }) => severity === "error");
+    const fatalErrors = executionMode ? errors.filter((issue) => !issue.channel) : errors;
+    if (fatalErrors.length > 0) {
         throw new FrameworkError({
             category: "initialization",
             code: "DATA_PREPARATION_FAILED",
@@ -270,7 +310,73 @@ export function prepareExecutionData(
         });
     }
 
-    return diagnosticsPath;
+    return {
+        reportPath: diagnosticsPath,
+        failed: selectedChannels.size > 0 && failedChannels.length === selectedChannels.size,
+        failedChannels
+    };
+}
+
+function hasChannelErrors(
+    issues: readonly DataValidationIssue[],
+    scope: Readonly<{ business: string; brand: string; product: string }>,
+    channel: string,
+    dataMode: DataMode
+): boolean {
+    return issues.some(
+        (issue) =>
+            issue.severity === "error" &&
+            issue.channel?.toLowerCase() === channel.toLowerCase() &&
+            issue.dataMode === dataMode &&
+            issue.business === scope.business &&
+            issue.brand === scope.brand &&
+            issue.product === scope.product
+    );
+}
+
+function collectFailedChannels(
+    selectedChannels: ReadonlyMap<
+        string,
+        {
+            readonly business: string;
+            readonly brand: string;
+            readonly product: string;
+            readonly channel: string;
+            readonly dataMode: DataMode;
+            readonly outputPaths: ReadonlySet<string>;
+        }
+    >,
+    preparedFiles: ReadonlySet<string>,
+    issues: readonly DataValidationIssue[]
+): readonly FailedPreparationChannel[] {
+    const failures: FailedPreparationChannel[] = [];
+    for (const selected of selectedChannels.values()) {
+        const relatedIssues = issues.filter(
+            (issue) =>
+                issue.business === selected.business &&
+                issue.brand === selected.brand &&
+                issue.product === selected.product &&
+                issue.channel?.toLowerCase() === selected.channel.toLowerCase() &&
+                issue.dataMode === selected.dataMode
+        );
+        const hasErrors = relatedIssues.some(({ severity }) => severity === "error");
+        const hasPreparedFile = [...selected.outputPaths].some((file) => preparedFiles.has(file));
+        if (hasPreparedFile && !hasErrors) continue;
+        failures.push({
+            business: selected.business,
+            brand: selected.brand,
+            product: selected.product,
+            channel: selected.channel,
+            dataMode: selected.dataMode,
+            reason:
+                relatedIssues
+                    .map(({ message }) => message)
+                    .filter(Boolean)
+                    .join(" ") ||
+                `No usable data file was prepared for channel '${selected.channel}'.`
+        });
+    }
+    return Object.freeze(failures);
 }
 
 function resolveRootPairs(projectRoot: string): readonly RootPair[] {
@@ -326,15 +432,16 @@ function validateExistingFile(options: {
     readonly channel: string;
     readonly dataMode: DataMode;
     readonly issues: DataValidationIssue[];
-}): void {
+}): boolean {
     if (!existsSync(options.outputPath)) {
         recordValidationIssue(options.issues, "DATA_JSON_MISSING", {
             message: "A required generated data JSON file is missing.",
             outputPath: options.outputPath,
             ...options.context,
-            channel: options.channel
+            channel: options.channel,
+            dataMode: options.dataMode
         });
-        return;
+        return false;
     }
     let parsed: unknown;
     try {
@@ -344,9 +451,10 @@ function validateExistingFile(options: {
             message: "The existing data JSON is unreadable or malformed.",
             outputPath: options.outputPath,
             ...options.context,
-            channel: options.channel
+            channel: options.channel,
+            dataMode: options.dataMode
         });
-        return;
+        return false;
     }
     const result = executeDataValidation({
         source: "json",
@@ -367,17 +475,21 @@ function validateExistingFile(options: {
             ...(issue.excludesCase === undefined ? {} : { excludesCase: issue.excludesCase }),
             outputPath: options.outputPath,
             ...options.context,
-            channel: options.channel
+            channel: options.channel,
+            dataMode: options.dataMode
         });
     }
-    if (!result.report.issues.length && Object.keys(result.validCasesByChannel).length === 0) {
+    const hasValidCases = Object.keys(result.validCasesByChannel).length > 0;
+    if (!hasValidCases) {
         recordValidationIssue(options.issues, "DATA_JSON_HAS_NO_VALID_CASES", {
             message: "The data JSON contains no eligible test cases.",
             outputPath: options.outputPath,
             ...options.context,
-            channel: options.channel
+            channel: options.channel,
+            dataMode: options.dataMode
         });
     }
+    return hasValidCases && !result.report.issues.some(({ severity }) => severity === "error");
 }
 
 function runGenerator(options: {
@@ -454,24 +566,48 @@ function runGenerator(options: {
                         ([key]) => !["code", "category", "severity"].includes(key)
                     )
                 ) as ValidationIssueDetails;
-                recordValidationIssue(issues, ruleId, details);
+                recordValidationIssue(issues, ruleId, {
+                    ...details,
+                    business:
+                        typeof details.business === "string"
+                            ? details.business
+                            : options.scope.business,
+                    brand: typeof details.brand === "string" ? details.brand : options.scope.brand,
+                    product:
+                        typeof details.product === "string"
+                            ? details.product
+                            : options.scope.product,
+                    channel:
+                        typeof details.channel === "string" ? details.channel : options.channel,
+                    dataMode:
+                        typeof details.dataMode === "string" ? details.dataMode : options.dataMode
+                });
             }
         } catch (error) {
             recordValidationIssue(issues, "DATA_GENERATION_PROCESS_FAILED", {
-                message: `The generation diagnostics report could not be read: ${error instanceof Error ? error.message : String(error)}`
+                message: `The generation diagnostics report could not be read: ${error instanceof Error ? error.message : String(error)}`,
+                ...options.scope,
+                channel: options.channel,
+                dataMode: options.dataMode
             });
         }
     }
     if (result.error) {
         recordValidationIssue(issues, "DATA_GENERATION_PROCESS_FAILED", {
-            message: result.error.message
+            message: result.error.message,
+            ...options.scope,
+            channel: options.channel,
+            dataMode: options.dataMode
         });
     }
     if (result.status !== 0 && issues.length === 0) {
         recordValidationIssue(issues, "DATA_GENERATION_PROCESS_FAILED", {
             message:
                 reportFailureReason ??
-                (output.trim() || "The generation process exited unsuccessfully.")
+                (output.trim() || "The generation process exited unsuccessfully."),
+            ...options.scope,
+            channel: options.channel,
+            dataMode: options.dataMode
         });
     }
     return { generated, issues };

@@ -47,12 +47,34 @@ export interface DiscoveryConfiguration {
     readonly matchingPatterns: readonly string[];
 }
 
+export interface FileReportingDestination {
+    readonly path: string;
+    readonly type: "file";
+}
+
+export interface DirectoryReportingDestination {
+    readonly path: string;
+    readonly type: "directory";
+}
+
+export interface ReportingDestinations {
+    readonly frameworkErrors: FileReportingDestination;
+    readonly html: DirectoryReportingDestination;
+    readonly json: FileReportingDestination;
+    readonly junit: FileReportingDestination;
+    readonly artifacts: DirectoryReportingDestination;
+    readonly allureResults: DirectoryReportingDestination;
+    readonly allureReport: DirectoryReportingDestination;
+    readonly evidenceReports: DirectoryReportingDestination;
+    readonly dataGenerationLogs: FileReportingDestination;
+}
+
 export interface ReportingConfiguration {
     readonly reportRoot: string;
-    /** Number of days to retain generated diagnostics and execution run folders. */
+    /** Number of days to retain configured report folders and execution run folders. */
     readonly retentionDays?: number;
     readonly unspecifiedValue: string;
-    readonly destinations: Readonly<Record<string, string>>;
+    readonly destinations: ReportingDestinations;
 }
 
 /**

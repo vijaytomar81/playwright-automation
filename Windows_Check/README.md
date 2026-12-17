@@ -19,6 +19,11 @@ screenshots, and the eleven-sheet review fixture. The final checks run full and
 production npm audits and verify the installed ExcelJS overrides and a
 relative hyperlink workbook round trip.
 
+The verification also runs a named Phase 3 partial-preparation regression. It
+checks mixed channel success and skip reporting, stale JSON protection, and
+the all-channels-failed outcome; its result is recorded separately in the run
+archive.
+
 The audits use `--audit-level=high` so accepted moderate findings do not
 fail the command. Review the audit logs against AD-120 for any new findings.
 The separate cell-note advisory and its usage restrictions remain recorded

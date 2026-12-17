@@ -87,12 +87,14 @@ npm test -- --project=chromium
 
 ### Native reporting
 
-| Artifact       | Default location   |
-| -------------- | ------------------ |
-| HTML report    | playwright-report/ |
-| JSON report    | results.json       |
-| JUnit report   | results.xml        |
-| Test artifacts | test-results/      |
+| Artifact         | Default location                         |
+| ---------------- | ---------------------------------------- |
+| HTML report      | playwright-report/                       |
+| JSON report      | report-staging/results.json              |
+| JUnit report     | report-staging/results.xml               |
+| Framework errors | report-staging/framework-logs.json       |
+| Data diagnostics | report-staging/data-generation-logs.json |
+| Test artifacts   | test-results/                            |
 
 Open the latest HTML report using:
 

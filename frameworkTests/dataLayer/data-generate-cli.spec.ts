@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { expect, test } from "@playwright/test";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 const projectRoot = path.resolve(".");
 
@@ -17,9 +18,9 @@ test.describe("data generation CLI", () => {
                 process.execPath,
                 [
                     "-r",
-                    "ts-node/register",
+                    path.join(projectRoot, "node_modules/ts-node/register"),
                     "-r",
-                    "tsconfig-paths/register",
+                    path.join(projectRoot, "node_modules/tsconfig-paths/register"),
                     "dataLayer/cli/generate-data-json.ts",
                     argument
                 ],
@@ -40,7 +41,61 @@ test.describe("data generation CLI", () => {
         });
     }
 
-    test("writes execution-triggered diagnostics to the stable staging file", () => {
+    test("writes one stable root diagnostics file by default", () => {
+        const root = mkdtempSync(path.join(tmpdir(), "data-generation-cli-default-"));
+        const outputPath = path.join(root, "generated");
+        const workbookPath = path.join(
+            projectRoot,
+            "testData/templates/formBasedData/Allianz/AZO/AZO_Motor_TestData.xlsx"
+        );
+        const environment: NodeJS.ProcessEnv = {
+            ...process.env,
+            TS_NODE_PROJECT: path.join(projectRoot, "tsconfig.json")
+        };
+        delete environment.FRAMEWORK_DATA_GENERATION_REPORT_PATH;
+        delete environment.NO_COLOR;
+        delete environment.FORCE_COLOR;
+
+        try {
+            const result = spawnSync(
+                process.execPath,
+                [
+                    "-r",
+                    path.join(projectRoot, "node_modules/ts-node/register"),
+                    "-r",
+                    path.join(projectRoot, "node_modules/tsconfig-paths/register"),
+                    path.join(projectRoot, "dataLayer/cli/generate-data-json.ts"),
+                    "business=Allianz",
+                    "brand=AZO",
+                    "product=Motor",
+                    "channel=DJ",
+                    "dataMode=formBasedData",
+                    `workbook=${workbookPath}`,
+                    `output=${outputPath}`
+                ],
+                {
+                    cwd: root,
+                    env: environment,
+                    encoding: "utf8",
+                    timeout: 15000
+                }
+            );
+
+            expect(result.error).toBeUndefined();
+            expect([0, 1], result.stdout + result.stderr).toContain(result.status);
+            expect(
+                existsSync(path.join(root, reportingConfig.destinations.dataGenerationLogs.path))
+            ).toBe(true);
+            expect(result.stdout).toContain(
+                `Diagnostics report: ${reportingConfig.destinations.dataGenerationLogs.path}`
+            );
+            expect(existsSync(path.join(root, "reports", "data-preparation"))).toBe(false);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
+    test("supports an explicit stable diagnostics path for execution", () => {
         const root = mkdtempSync(path.join(tmpdir(), "data-generation-cli-"));
         const reportPath = path.join(root, "data-generation-logs.json");
         const outputPath = path.join(root, "generated");

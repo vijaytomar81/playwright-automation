@@ -2827,3 +2827,27 @@ approved Java runtime is available.
 The owner accepted Phase 4 closure on 2026-12-16. The channel-level partial
 data-preparation execution policy discussed afterward is a separate Phase 3
 follow-up and is not included in this verification or closure.
+
+## Phase 3 partial-preparation follow-up — macOS verification (2026-12-16)
+
+| Check | Result |
+| --- | --- |
+| TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
+| Focused partial-preparation, execution and reporting integration | 14/14 PASS |
+| Full framework suite | 573/573 PASS on macOS with browser process access |
+| Windows verification | Pending |
+
+The focused regression confirms that tests for a failed channel remain in
+Playwright results as skipped with the preparation reason, usable channels
+execute with fresh data, stale JSON is not consumed after requested generation
+fails, and all-channel failure runs no test bodies and exits nonzero. The
+existing run report retains preparation diagnostics. An initial sandboxed
+full-suite attempt passed 523 tests but browser processes exited during
+launch; the retry with browser process access passed all 573 tests.
+
+The Windows verification script now includes a named
+`12_partial_preparation` check. Run
+`Windows_Check\Run-Windows-Verification.ps1` on the corporate Windows
+machine and retain its timestamped archive. Verify that the named check and
+the full framework browser runs pass. The separate Phase 4 Allure CLI/HTML
+check remains deferred because Java is unavailable on that machine.

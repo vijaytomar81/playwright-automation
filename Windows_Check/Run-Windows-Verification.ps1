@@ -204,6 +204,9 @@ try {
         $env:BROWSER = "chromium"
         Invoke-LoggedCommand -Name "11_reporting_workbook" -FilePath "npm.cmd" `
             -Arguments @("run", "test:framework", "--", "frameworkTests/reporting/") | Out-Null
+
+        Invoke-LoggedCommand -Name "12_partial_preparation" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework", "--", "frameworkTests/execution/integration/partial-preparation.spec.ts") | Out-Null
     }
 
     Invoke-LoggedCommand -Name "08_audit_full" -FilePath "npm.cmd" `

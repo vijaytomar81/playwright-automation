@@ -2,7 +2,7 @@ import { constants } from "node:fs";
 import { copyFile, lstat, stat } from "node:fs/promises";
 import path from "node:path";
 
-import { DATA_GENERATION_LOGS_FILE, reportingConfig } from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
@@ -47,10 +47,13 @@ export function reportingOperations(
     options: ReportingOperationsOptions
 ): readonly FinalizationOperation[] {
     const { projectRoot, context, result, preparationFailed, allureResultsDirectory } = options;
-    const nativeArtifactsRoot = path.resolve(projectRoot, reportingConfig.destinations.artifacts);
+    const nativeArtifactsRoot = path.resolve(
+        projectRoot,
+        reportingConfig.destinations.artifacts.path
+    );
     const dataGenerationReportPath = resolveProjectDestination(
         projectRoot,
-        reportingConfig.destinations.dataGenerationLogs ?? DATA_GENERATION_LOGS_FILE,
+        reportingConfig.destinations.dataGenerationLogs.path,
         "dataGenerationLogs"
     );
     let execution: IngestedExecution | undefined;

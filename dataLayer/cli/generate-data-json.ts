@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { dataConfig, DATA_MODE_VALUES } from "@config/execution/data.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 import { formatConsoleDiagnostic } from "@framework/execution/errors/console-diagnostics";
 import { productSchemas } from "@data/schemas/product-schemas";
 import type { DataMode } from "@data/types/dataLayer.types";
@@ -380,13 +381,11 @@ async function main(): Promise<void> {
         diagnostics: groupDiagnostics(diagnostics),
         ...(failureReason ? { failureReason } : {})
     };
-    const reportPath = persistDataDiagnostics(
-        process.cwd(),
-        report,
-        process.env.FRAMEWORK_DATA_GENERATION_REPORT_PATH
-            ? { outputPath: process.env.FRAMEWORK_DATA_GENERATION_REPORT_PATH }
-            : {}
-    );
+    const reportPath = persistDataDiagnostics(process.cwd(), report, {
+        outputPath:
+            process.env.FRAMEWORK_DATA_GENERATION_REPORT_PATH ??
+            reportingConfig.destinations.dataGenerationLogs.path
+    });
     process.stdout.write(
         formatDataDiagnostics(
             { version: 1, createdAt: new Date().toISOString(), ...report },

@@ -21,6 +21,21 @@ import { environmentConfig } from "@config/execution/environment.config";
 import { executionConfig } from "@config/execution/execution.config";
 import { playwrightSettings } from "@config/playwright.config";
 
+const fileDestination = (path: string) => ({ path, type: "file" as const });
+const directoryDestination = (path: string) => ({ path, type: "directory" as const });
+
+const genericReportDestinations: ReportingConfiguration["destinations"] = {
+    frameworkErrors: fileDestination("errors.json"),
+    html: directoryDestination("html"),
+    json: fileDestination("run.json"),
+    junit: fileDestination("run.xml"),
+    artifacts: directoryDestination("raw"),
+    allureResults: directoryDestination("allure-results"),
+    allureReport: directoryDestination("allure-report"),
+    evidenceReports: directoryDestination("evidence"),
+    dataGenerationLogs: fileDestination("data-generation-logs.json")
+};
+
 const configuration = (
     levels: HierarchyConfiguration["levels"],
     tree: HierarchyConfiguration["tree"],
@@ -169,16 +184,7 @@ test.describe("Configuration driven generic framework compatibility", () => {
         const reports: ReportingConfiguration = {
             reportRoot: "artifacts/monthly",
             unspecifiedValue: "all",
-            destinations: {
-                frameworkErrors: "errors.json",
-                html: "html",
-                json: "run.json",
-                junit: "run.xml",
-                artifacts: "raw",
-                allureResults: "allure-results",
-                allureReport: "allure-report",
-                evidenceReports: "evidence"
-            }
+            destinations: genericReportDestinations
         };
         const paths = resolveArtifactPaths({
             projectRoot: path.resolve("/tmp/generic-consumer"),
@@ -208,16 +214,7 @@ test.describe("Configuration driven generic framework compatibility", () => {
         const reports: ReportingConfiguration = {
             reportRoot: "run-reports",
             unspecifiedValue: "all",
-            destinations: {
-                frameworkErrors: "errors.json",
-                html: "html",
-                json: "run.json",
-                junit: "run.xml",
-                artifacts: "raw",
-                allureResults: "allure-results",
-                allureReport: "allure-report",
-                evidenceReports: "evidence"
-            }
+            destinations: genericReportDestinations
         };
         expect(
             createRunIdentity(context, new Date("2026-12-10T00:00:00.000Z"), hierarchy, reports)
@@ -236,16 +233,7 @@ test.describe("Configuration driven generic framework compatibility", () => {
         const reports: ReportingConfiguration = {
             reportRoot: "run-reports",
             unspecifiedValue: "General",
-            destinations: {
-                frameworkErrors: "errors.json",
-                html: "html",
-                json: "run.json",
-                junit: "run.xml",
-                artifacts: "raw",
-                allureResults: "allure-results",
-                allureReport: "allure-report",
-                evidenceReports: "evidence"
-            }
+            destinations: genericReportDestinations
         };
         expect(
             createRunIdentity(context, new Date("2026-12-10T00:00:00.000Z"), hierarchy, reports)

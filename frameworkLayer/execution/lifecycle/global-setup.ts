@@ -30,5 +30,7 @@ export default function globalSetup(): void {
 
     validateExecutionParameters(configuration.requestedParameters, requirements);
     const preparation = readPreparationState();
-    if (preparation?.failed) throw preparationFailure(preparation);
+    if (preparation?.failed && !preparation.failedChannels?.length) {
+        throw preparationFailure(preparation);
+    }
 }

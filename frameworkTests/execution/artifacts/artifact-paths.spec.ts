@@ -2,7 +2,7 @@ import path from "node:path";
 
 import { test, expect } from "@playwright/test";
 
-import { reportingConfig } from "@config/execution/reporting.config";
+import { REPORT_STAGING_DIRECTORY, reportingConfig } from "@config/execution/reporting.config";
 
 import {
     resolveArtifactPaths,
@@ -43,13 +43,21 @@ test.describe("Execution artifact paths", () => {
 
         const reporting = reportingConfig.destinations;
 
-        expect(artifacts.nativeJson).toBe(path.join(artifacts.runDirectory, reporting.json));
+        expect(artifacts.nativeJson).toBe(
+            path.join(artifacts.runDirectory, path.basename(reporting.json.path))
+        );
 
-        expect(artifacts.nativeJunit).toBe(path.join(artifacts.runDirectory, reporting.junit));
+        expect(artifacts.nativeJunit).toBe(
+            path.join(artifacts.runDirectory, path.basename(reporting.junit.path))
+        );
 
-        expect(artifacts.playwrightReport).toBe(path.join(artifacts.runDirectory, reporting.html));
+        expect(artifacts.playwrightReport).toBe(
+            path.join(artifacts.runDirectory, reporting.html.path)
+        );
 
-        expect(artifacts.testResults).toBe(path.join(artifacts.runDirectory, reporting.artifacts));
+        expect(artifacts.testResults).toBe(
+            path.join(artifacts.runDirectory, reporting.artifacts.path)
+        );
     });
 
     test("Resolves framework-owned artifact names", () => {
@@ -59,11 +67,11 @@ test.describe("Execution artifact paths", () => {
         });
 
         const expected = {
-            frameworkErrorsJson: "framework-logs.json",
+            frameworkErrorsJson: path.basename(reportingConfig.destinations.frameworkErrors.path),
             allureResults: "allure-results",
             allureReport: "allure-report",
             evidenceReports: "evidence-reports",
-            dataGenerationLogs: "data-generation-logs.json"
+            dataGenerationLogs: path.basename(reportingConfig.destinations.dataGenerationLogs.path)
         };
 
         for (const [key, name] of Object.entries(expected)) {
@@ -72,7 +80,21 @@ test.describe("Execution artifact paths", () => {
             );
         }
         expect(artifacts.frameworkErrorsStagingJson).toBe(
-            path.join(projectRoot, "framework-logs.json")
+            path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path)
+        );
+    });
+
+    test("Groups project-root report files under the configured staging folder", () => {
+        const { destinations } = reportingConfig;
+        const fileDestinations = [
+            destinations.json.path,
+            destinations.junit.path,
+            destinations.frameworkErrors.path,
+            destinations.dataGenerationLogs.path
+        ];
+
+        expect(new Set(fileDestinations.map((destination) => path.dirname(destination)))).toEqual(
+            new Set([REPORT_STAGING_DIRECTORY])
         );
     });
 
@@ -90,7 +112,9 @@ test.describe("Execution artifact paths", () => {
         for (const destination of Object.values(destinations)) {
             expect(path.dirname(destination)).toBe(runDirectory);
         }
-        expect(frameworkErrorsStagingJson).toBe(path.join(projectRoot, "framework-logs.json"));
+        expect(frameworkErrorsStagingJson).toBe(
+            path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path)
+        );
     });
 
     test("Produces distinct destinations for different runs", () => {
@@ -225,9 +249,9 @@ test.describe("Artifact destination validation", () => {
 
         expect(() =>
             validateNativeReporterDestinations(projectRoot, {
-                PLAYWRIGHT_HTML_OUTPUT_DIR: path.join(projectRoot, reporting.html),
-                PLAYWRIGHT_JSON_OUTPUT_FILE: path.join(projectRoot, reporting.json),
-                PLAYWRIGHT_JUNIT_OUTPUT_FILE: path.join(projectRoot, reporting.junit)
+                PLAYWRIGHT_HTML_OUTPUT_DIR: path.join(projectRoot, reporting.html.path),
+                PLAYWRIGHT_JSON_OUTPUT_FILE: path.join(projectRoot, reporting.json.path),
+                PLAYWRIGHT_JUNIT_OUTPUT_FILE: path.join(projectRoot, reporting.junit.path)
             })
         ).not.toThrow();
     });

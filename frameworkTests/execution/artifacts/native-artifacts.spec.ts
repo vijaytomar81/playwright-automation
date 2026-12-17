@@ -38,9 +38,9 @@ function prepareRun(projectRoot: string) {
 async function createNativeArtifacts(projectRoot: string, marker: string): Promise<void> {
     const reporting = reportingConfig.destinations;
 
-    const htmlDirectory = path.join(projectRoot, reporting.html);
+    const htmlDirectory = path.join(projectRoot, reporting.html.path);
 
-    const testResultsDirectory = path.join(projectRoot, reporting.artifacts);
+    const testResultsDirectory = path.join(projectRoot, reporting.artifacts.path);
 
     await mkdir(path.join(htmlDirectory, "data"), {
         recursive: true
@@ -57,10 +57,15 @@ async function createNativeArtifacts(projectRoot: string, marker: string): Promi
         Buffer.from([0, 1, 2, 127, 128, 255])
     );
 
-    await writeFile(path.join(projectRoot, reporting.json), JSON.stringify({ marker }), "utf8");
+    await mkdir(path.join(projectRoot, path.dirname(reporting.json.path)), { recursive: true });
+    await writeFile(
+        path.join(projectRoot, reporting.json.path),
+        JSON.stringify({ marker }),
+        "utf8"
+    );
 
     await writeFile(
-        path.join(projectRoot, reporting.junit),
+        path.join(projectRoot, reporting.junit.path),
         `<testsuites name="${marker}"/>`,
         "utf8"
     );
@@ -105,11 +110,11 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await readFile(context.artifacts.nativeJson)).toEqual(
-            await readFile(path.join(projectRoot, reportingConfig.destinations.json))
+            await readFile(path.join(projectRoot, reportingConfig.destinations.json.path))
         );
 
         expect(await readFile(context.artifacts.nativeJunit)).toEqual(
-            await readFile(path.join(projectRoot, reportingConfig.destinations.junit))
+            await readFile(path.join(projectRoot, reportingConfig.destinations.junit.path))
         );
     });
 
@@ -123,7 +128,7 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.playwrightReport)).toEqual(
-            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.html))
+            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.html.path))
         );
     });
 
@@ -137,7 +142,9 @@ test.describe("Native artifact preservation", () => {
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.testResults)).toEqual(
-            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.artifacts))
+            await snapshotDirectory(
+                path.join(projectRoot, reportingConfig.destinations.artifacts.path)
+            )
         );
     });
 

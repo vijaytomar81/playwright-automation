@@ -1,10 +1,10 @@
 # Phase 3 Delivery Plan — Data Layer
 
-| Item         | Plan                                                                                                                                                                |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version      | v0.3.0                                                                                                                                                              |
-| Branch       | `feature/phase-03-data-layer` (created and pushed)                                                                                                                  |
-| Prerequisite | Phase 2 accepted and merged into `main`                                                                                                                             |
+| Item         | Plan                                                      |
+| ------------ | --------------------------------------------------------- |
+| Version      | v0.3.0                                                    |
+| Branch       | `feature/phase-03-data-layer` (created and pushed)        |
+| Prerequisite | Phase 2 accepted and merged into `main`                   |
 | Status       | Accepted and completed on 2026-12-15; version tag pending |
 
 ## Objective
@@ -231,9 +231,12 @@ standalone generation.
   channel tabs in the same workbook can still be processed. A product workbook
   with no configured channel tabs is an error and its outputs remain untouched.
   A requested generation failure never falls back to an older output. Data
-  validation and generation diagnostics are written as a timestamped JSON
-  artifact under `reports/data-preparation/`; its path is exposed to the run
-  through `FRAMEWORK_DATA_PREPARATION_REPORT`.
+  validation and generation diagnostics are written to the stable
+  `report-staging/data-generation-logs.json` file. Framework execution copies
+  that file into `reports/<RunId>/`; standalone `npm run data:generate`
+  overwrites the same staging file. Existing timestamped JSON cleanup under
+  `reports/data-preparation/` remains separate for previously generated
+  diagnostics.
 - The diagnostics artifact is the Phase 3 handoff for a later reporting phase
   to include data warnings and errors in Excel. The Data Layer does not depend
   on `reportingLayer`, which remains outside Phase 3.
@@ -354,3 +357,27 @@ The accepted scope includes schema-driven form and tool data, validation and
 diagnostics, configured workbook discovery, JSON generation and reuse, and
 native Playwright registration. Phase 4 owns reporting and evidence integration.
 The v0.3.0 tag and release remain pending explicit instruction.
+
+## Phase 3 execution policy follow-up — 2026-12-16
+
+Implementation branch: `feature/phase-03-data-layer-partial-execution`,
+created from updated `main` after the Phase 4 merge (`86006fd`).
+
+After Phase 4 merged, the project owner approved AD-122 to revise the
+channel-scoped preparation failure behavior. During execution, preparation
+errors for an individual channel produce visible skipped tests with a clear
+reason; tests for channels with usable fresh data continue. Requested fresh
+generation never falls back to stale JSON. Diagnostics for successful and
+failed channels remain in the existing run report.
+
+Channel skips alone do not fail the command. Test failures and fatal global
+configuration or setup failures remain nonzero. If no selected channel has
+usable data, test bodies do not run and the command fails. This is a focused
+Phase 3 follow-up; Phase 4 remains closed, and parallel execution and worker
+resource isolation remain in Phase 5.
+
+macOS quality gates and the 573-test framework suite passed; the focused
+partial-preparation and reporting regressions passed 14/14. Windows
+verification remains pending through the named check in
+`Windows_Check/Run-Windows-Verification.ps1`. See the
+[verification record](VERIFICATION_REPORT.md#phase-3-partial-preparation-follow-up--macos-verification-2026-12-16).

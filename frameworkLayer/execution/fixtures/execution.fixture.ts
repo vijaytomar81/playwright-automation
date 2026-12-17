@@ -1,6 +1,8 @@
 import { isDeepStrictEqual } from "node:util";
+import path from "node:path";
 
 import { test as base } from "@playwright/test";
+import { discoveryConfig } from "@config/execution/discovery.config";
 
 import { FrameworkError } from "../errors/framework-error";
 
@@ -12,6 +14,8 @@ import {
     resolveOperationRequirements,
     validateExecutionParameters
 } from "../parameters/parameter-resolver";
+import { resolveDiscoveryDirectories } from "../discovery/execution-registry";
+import { readPreparationState } from "../lifecycle/preparation-state";
 
 import type { RunContext, WorkerContext } from "../context/context.types";
 
@@ -26,6 +30,10 @@ export interface ExecutionWorkerFixtures {
     readonly workerContext: WorkerContext;
 }
 
+export interface ExecutionTestFixtures {
+    readonly channelPreparationSkip: void;
+}
+
 /**
  * Extend native Playwright with framework execution
  * context and automatic worker-level validation.
@@ -33,7 +41,7 @@ export interface ExecutionWorkerFixtures {
  * Native Playwright retains ownership of worker
  * scheduling, replacement and resource lifecycle.
  */
-export const test = base.extend<object, ExecutionWorkerFixtures>({
+export const test = base.extend<ExecutionTestFixtures, ExecutionWorkerFixtures>({
     runContext: [
         // eslint-disable-next-line no-empty-pattern -- Playwright requires fixture dependency destructuring.
         async ({}, use) => {
@@ -71,6 +79,49 @@ export const test = base.extend<object, ExecutionWorkerFixtures>({
             scope: "worker",
             auto: true
         }
+    ],
+
+    channelPreparationSkip: [
+        async ({ runContext }, use, testInfo) => {
+            if (runContext.operationScope === "automation") {
+                const preparation = readPreparationState();
+                const approach = runContext.resolvedParameters.approach.value;
+                const directories = discoveryConfig.automationRoots.flatMap((root) =>
+                    resolveDiscoveryDirectories(
+                        runContext.resolvedParameters.hierarchy,
+                        approach,
+                        root,
+                        discoveryConfig.approachDirectories[approach]
+                    )
+                );
+                const relativeFile = path
+                    .relative(testInfo.config.rootDir, testInfo.file)
+                    .split(path.sep)
+                    .join("/");
+                const directory = directories.find(({ directory: candidate }) =>
+                    relativeFile.startsWith(`${candidate}/`)
+                );
+                const hierarchy = directory?.hierarchy;
+                const failedChannel = preparation?.failedChannels?.find(
+                    (failed) =>
+                        failed.business.toLowerCase() === hierarchy?.business?.toLowerCase() &&
+                        failed.brand.toLowerCase() === hierarchy?.brand?.toLowerCase() &&
+                        failed.product.toLowerCase() === hierarchy?.product?.toLowerCase() &&
+                        failed.channel.toLowerCase() === hierarchy?.channel?.toLowerCase()
+                );
+                if (failedChannel) {
+                    const diagnostics = preparation?.reportPath
+                        ? ` Diagnostics: ${path.relative(testInfo.config.rootDir, preparation.reportPath).split(path.sep).join("/")}.`
+                        : "";
+                    test.skip(
+                        true,
+                        `Data preparation failed for ${failedChannel.business} / ${failedChannel.brand} / ${failedChannel.product} / ${failedChannel.channel}: ${failedChannel.reason}${diagnostics}`
+                    );
+                }
+            }
+            await use();
+        },
+        { auto: true }
     ],
 
     workerContext: [

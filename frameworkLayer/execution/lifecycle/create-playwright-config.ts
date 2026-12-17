@@ -72,9 +72,13 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
     // Data preparation must finish before Playwright imports and registers test files.
     clearPreparationState();
     try {
-        const reportPath = prepareExecutionData(projectRoot, configuration);
-        if (reportPath && resolvedParameters.mode.value === "execution") {
-            publishPreparationState({ reportPath, failed: false });
+        const preparation = prepareExecutionData(projectRoot, configuration);
+        if (preparation && resolvedParameters.mode.value === "execution") {
+            publishPreparationState({
+                reportPath: preparation.reportPath,
+                failed: preparation.failed,
+                failedChannels: preparation.failedChannels
+            });
         }
     } catch (cause) {
         if (operationScope !== "automation" || resolvedParameters.mode.value !== "execution")
@@ -117,7 +121,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
 
     const allureResultsDirectory = path.join(
         projectRoot,
-        reportingConfig.destinations.allureResults,
+        reportingConfig.destinations.allureResults.path,
         randomUUID()
     );
 
@@ -156,7 +160,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
 
         globalSetup: path.join(projectRoot, "frameworkLayer/execution/lifecycle/global-setup.ts"),
 
-        outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts),
+        outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts.path),
 
         reporter:
             resolvedParameters.mode.value === "discovery"
@@ -168,7 +172,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                           {
                               outputFolder: path.join(
                                   projectRoot,
-                                  reportingConfig.destinations.html
+                                  reportingConfig.destinations.html.path
                               ),
                               open: "never"
                           }
@@ -176,13 +180,19 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                       [
                           "json",
                           {
-                              outputFile: path.join(projectRoot, reportingConfig.destinations.json)
+                              outputFile: path.join(
+                                  projectRoot,
+                                  reportingConfig.destinations.json.path
+                              )
                           }
                       ],
                       [
                           "junit",
                           {
-                              outputFile: path.join(projectRoot, reportingConfig.destinations.junit)
+                              outputFile: path.join(
+                                  projectRoot,
+                                  reportingConfig.destinations.junit.path
+                              )
                           }
                       ],
                       ["allure-playwright", { resultsDir: allureResultsDirectory }],

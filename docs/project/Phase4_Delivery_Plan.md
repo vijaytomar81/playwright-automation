@@ -1,11 +1,11 @@
 # Phase 4 Delivery Plan — Reporting and Evidence Factory
 
-| Item | Plan |
-| --- | --- |
-| Version | v0.4.0 |
-| Planned branch | `feature/phase-04-reporting` |
-| Prerequisite | Phase 3 accepted |
-| Status | Phase accepted and closed on 2026-12-16; Windows Allure HTML generation deferred |
+| Item           | Plan                                                                             |
+| -------------- | -------------------------------------------------------------------------------- |
+| Version        | v0.4.0                                                                           |
+| Planned branch | `feature/phase-04-reporting`                                                     |
+| Prerequisite   | Phase 3 accepted                                                                 |
+| Status         | Phase accepted and closed on 2026-12-16; Windows Allure HTML generation deferred |
 
 ## Objective
 
@@ -31,16 +31,16 @@ including the Reporting Layer, Allure, and Evidence Factory responsibilities.
 
 ## Implementation milestones
 
-| Milestone | Scope |
-| --- | --- |
-| M01 - Reporting configuration | Implemented and macOS verified. Define ordered execution fields and Summary sections, validate uniqueness and references, and test combined schemas. |
-| M02 - Execution data and diagnostics | Implemented and macOS verified. Read native results and execution preparation and framework diagnostics. |
-| M03 - Evidence collection | Screenshot collection implemented and macOS focused checks passed. Preserve native artifacts, copy screenshots with conflict-safe names, and resolve relative links to the last failed attempt. |
-| M04 - Excel reports | Workbook writer implemented and macOS focused checks passed. Generate the configured Summary, conditional execution and diagnostic worksheets directly in the run folder. Include only evidence schema fields represented in the native Playwright results.json for the execution, retaining schema order and labels. |
-| M05 - Allure and lifecycle | Implemented and macOS verified. Register native Allure and connect report generation to PostExecution with independent failure diagnostics. |
-| M05.1 - Configurable Excel styling | Configure workbook, section, field, worksheet and status styles. Validate references and style values and verify saved workbook formatting. |
-| M06 - Platform verification | macOS verification passed. Windows verification passed; Windows Allure HTML generation was deferred because Java is unavailable on the corporate machine. |
-| M07 - Closure | Traceability and verification records updated; owner authorized Phase 4 closure on 2026-12-16. |
+| Milestone                            | Scope                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M01 - Reporting configuration        | Implemented and macOS verified. Define ordered execution fields and Summary sections, validate uniqueness and references, and test combined schemas.                                                                                                                                                                  |
+| M02 - Execution data and diagnostics | Implemented and macOS verified. Read native results and execution preparation and framework diagnostics.                                                                                                                                                                                                              |
+| M03 - Evidence collection            | Screenshot collection implemented and macOS focused checks passed. Preserve native artifacts, copy screenshots with conflict-safe names, and resolve relative links to the last failed attempt.                                                                                                                       |
+| M04 - Excel reports                  | Workbook writer implemented and macOS focused checks passed. Generate the configured Summary, conditional execution and diagnostic worksheets directly in the run folder. Include only evidence schema fields represented in the native Playwright results.json for the execution, retaining schema order and labels. |
+| M05 - Allure and lifecycle           | Implemented and macOS verified. Register native Allure and connect report generation to PostExecution with independent failure diagnostics.                                                                                                                                                                           |
+| M05.1 - Configurable Excel styling   | Configure workbook, section, field, worksheet and status styles. Validate references and style values and verify saved workbook formatting.                                                                                                                                                                           |
+| M06 - Platform verification          | macOS verification passed. Windows verification passed; Windows Allure HTML generation was deferred because Java is unavailable on the corporate machine.                                                                                                                                                             |
+| M07 - Closure                        | Traceability and verification records updated; owner authorized Phase 4 closure on 2026-12-16.                                                                                                                                                                                                                        |
 
 Each implementation milestone includes focused tests, the four quality gates
 and a review of unexpected warnings. Windows verification is recorded only
@@ -55,10 +55,10 @@ owner agreed to defer that check. Native Allure integration and macOS Allure
 verification remain complete. The Windows Allure HTML check can be revisited
 when an approved Java runtime is available.
 
-The requested channel-level partial-preparation behavior is tracked separately
-as a Phase 3 execution-policy follow-up. It is not implemented by Phase 4; the
-current execution policy still stops when required preparation fails. Phase 4
-reports execution-triggered preparation failures and their diagnostics.
+Channel-level partial-preparation behavior was approved as a Phase 3 execution
+policy follow-up (AD-122) after Phase 4 closed and merged. The follow-up uses
+the existing Phase 4 run report to retain diagnostics for successful and
+failed channels; it does not reopen Phase 4 delivery scope.
 
 Phase closure does not merge the branch or create the v0.4.0 tag. Those remain
 subject to the repository's reviewed pull-request and release process.
@@ -104,12 +104,14 @@ executed cases have the same browser recorded.
 M05 connects the writer to PostExecution and supplies runtime browser metadata,
 resolved execution context, and execution-triggered preparation diagnostics.
 Native Playwright results alone may lack actual browser version and channel.
-Automation execution uses the stable filename configured by
-`reportingConfig.destinations.dataGenerationLogs` (`data-generation-logs.json`
-by default) as a project-root staging file, overwrites it for each run, and
-copies it into that run's directory during finalization. Framework diagnostics
-follow the same staging pattern using `framework-logs.json`. Standalone data
-generation keeps timestamped diagnostics under `reports/data-preparation`.
+Automation execution uses the stable path configured by
+`reportingConfig.destinations.dataGenerationLogs`
+(`report-staging/data-generation-logs.json` by default), overwrites it for each
+run, and copies it into that run's directory during finalization. Standalone
+`npm run data:generate` also overwrites this staging file and does not create an
+additional timestamped report. Framework diagnostics follow the same staging
+pattern using `report-staging/framework-logs.json`. Existing timestamped JSON
+cleanup under `reports/data-preparation` remains separate.
 
 ### M05 lifecycle boundary
 
@@ -153,15 +155,15 @@ resource isolation is Phase 5.
 Set `format` in `reportingLayer/config/duration.config.ts` to choose the
 elapsed duration display in Summary and execution worksheets.
 
-| Format | Example for 3,661,123 ms |
-| --- | --- |
-| `hh:mm:ss.SSS` | `01:01:01.123` |
-| `hh:mm:ss` | `01:01:01` |
-| `mm:ss.SSS` | `61:01.123` |
-| `mm:ss` | `61:01` |
-| `hh:mm` | `01:01` |
-| `ss.SSS` | `3661.123` |
-| `ss` | `3661` |
+| Format         | Example for 3,661,123 ms |
+| -------------- | ------------------------ |
+| `hh:mm:ss.SSS` | `01:01:01.123`           |
+| `hh:mm:ss`     | `01:01:01`               |
+| `mm:ss.SSS`    | `61:01.123`              |
+| `mm:ss`        | `61:01`                  |
+| `hh:mm`        | `01:01`                  |
+| `ss.SSS`       | `3661.123`               |
+| `ss`           | `3661`                   |
 
 The largest displayed unit includes the full elapsed time in that unit.
 Smaller units omitted by the format are truncated.

@@ -15,6 +15,7 @@ import { spawnSync } from "node:child_process";
 
 import { expect, test } from "@playwright/test";
 import { Workbook } from "exceljs";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 function isolatedEnvironment(): NodeJS.ProcessEnv {
     const environment: NodeJS.ProcessEnv = { ...process.env };
@@ -175,9 +176,12 @@ test.skip("skipped", async () => {});
         expect(preparation.stdout.match(/Diagnostics report:/g)).toHaveLength(1);
         expect(preparation.stdout).not.toContain("Data generation failed\n\nSUMMARY");
         expect(preparation.stdout).toContain("No configured channel worksheet was found");
-        expect(await readFile(path.join(root, "data-generation-logs.json"), "utf8")).toBe(
-            await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8")
-        );
+        expect(
+            await readFile(
+                path.join(root, reportingConfig.destinations.dataGenerationLogs.path),
+                "utf8"
+            )
+        ).toBe(await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8"));
         const prepWorkbook = new Workbook();
         await prepWorkbook.xlsx.readFile(
             path.join(
