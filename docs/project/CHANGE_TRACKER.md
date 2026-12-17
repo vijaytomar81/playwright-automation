@@ -1291,3 +1291,13 @@ use the same selected columns across execution worksheets.
 | Keep credential values out of Git and generated artifacts | Required for Phase 6 |
 | Secure Jenkins credential injection | Planned for Phase 7 |
 | Integrated cross-platform and security verification | Planned for Phase 8 |
+
+## Phase 3 partial-preparation Windows follow-up — 2026-12-17
+
+| Activity | Status |
+| --- | --- |
+| Named partial-preparation check | Passed, 2/2 |
+| Windows quality gates and functional checks, excluding approved Allure case | Passed |
+| Allure HTML checks | Accepted exception; corporate Java path unavailable |
+| Full and production npm audits | Accepted environment exception; corporate TLS verification blocked registry access |
+| Windows functional verification | Closed and accepted with exceptions by the owner |

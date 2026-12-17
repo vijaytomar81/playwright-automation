@@ -2835,7 +2835,7 @@ follow-up and is not included in this verification or closure.
 | TypeScript, ESLint, Prettier, Dependency Cruiser | PASS |
 | Focused partial-preparation, execution and reporting integration | 14/14 PASS |
 | Full framework suite | 573/573 PASS on macOS with browser process access |
-| Windows verification | Pending |
+| Windows verification | Accepted with exceptions on 2026-12-17; details below |
 
 The focused regression confirms that tests for a failed channel remain in
 Playwright results as skipped with the preparation reason, usable channels
@@ -2852,6 +2852,30 @@ machine and retain its timestamped archive. Verify that the named check and
 the full framework browser runs pass. The separate Phase 4 Allure CLI/HTML
 check remains deferred because Java is unavailable on that machine.
 
+### Windows follow-up — archive `windows-check-20261217_131857_049.zip`
+
+The owner accepted the Windows functional verification with the approved
+Allure and npm-audit exceptions. The Windows archive records passing quality
+gates, Data Layer checks, discovery, foundation checks for Chromium, Firefox
+and WebKit, ExcelJS compatibility, and the named partial-preparation check
+(2/2). The partial-preparation scenario confirmed usable channels ran and
+affected-channel tests were reported skipped.
+
+The Chromium, Firefox, WebKit and reporting-workbook checks each report the
+same single failure in `lifecycle-integration.spec.ts`: the test expected no
+Framework Errors worksheet, but the Allure generation warning was correctly
+included in the workbook. This is covered by the approved Allure exception
+because Java is unavailable on the corporate Windows machine; it is not a
+separate execution or data-layer failure.
+
+The full and production npm audits could not retrieve vulnerability data from
+the npm registry. Node reported `UNABLE_TO_VERIFY_LEAF_SIGNATURE` for the
+corporate certificate chain. These checks are accepted as an environment
+exception, not recorded as successful audits; the archive provides no
+vulnerability assessment for those two checks. The Windows functional
+verification is therefore closed as accepted with exceptions, while the
+archive's raw overall status remains FAIL.
+
 ## AD-123 Allure HTML lifecycle follow-up — macOS verification (2026-12-17)
 
 | Check | Result |
@@ -2860,8 +2884,10 @@ check remains deferred because Java is unavailable on that machine.
 | Focused lifecycle and reporting tests | 12/12 PASS |
 | Fresh project-root HTML staging and per-run HTML archive | PASS with a stub CLI |
 | Missing CLI warning in console and `framework-logs.json` without failing a passing run | PASS |
-| Windows verification | Pending |
+| Windows verification | Accepted with approved Allure exception; npm audit checks unverified due corporate TLS |
 
 The focused test confirms that prior project-root Allure HTML is removed before
 generation. The Windows check should repeat the CLI invocation and archive
-copy with the approved Allure CLI and Java runtime available.
+copy with the approved Allure CLI and Java runtime available. The owner
+accepted the 2026-12-17 Windows regression run with that Allure exception and
+the npm audit TLS exception; see the Windows follow-up record above.

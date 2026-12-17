@@ -1385,6 +1385,15 @@ applicable validation behavior.
 - The approved quality gates and Phase 3 functional suite pass; evidence is
   recorded before Phase 3 acceptance.
 
+### Phase 3 partial-preparation follow-up closure
+
+The owner accepted the Windows follow-up on 2026-12-17 with documented
+exceptions. The named partial-preparation check passed. Allure HTML checks are
+excepted because Java is unavailable on the corporate machine. Full and
+production npm audits could not complete because Node could not verify the
+corporate TLS certificate chain; they are recorded as unverified, not passed.
+See the Windows archive analysis in `docs/project/VERIFICATION_REPORT.md`.
+
 ### Delivery sequence
 
 Retain the existing approved phase sequence.
