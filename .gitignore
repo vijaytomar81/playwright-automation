@@ -24,7 +24,7 @@ blob-report/
 /results.xml
 /data-generation-logs.json
 /framework-logs.json
-/report-staging/
+/playwright-artifacts/
 
 # Allure reports
 allure-results/
