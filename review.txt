@@ -1,10 +1,1 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> where.exe allure
-C:\Users\tp70707\AppData\Roaming\npm\allure
-C:\Users\tp70707\AppData\Roaming\npm\allure.cmd
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> allure --version
- 
-ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH. 
- 
-Please set the JAVA_HOME variable in your environment to match the 
-location of your Java installation. 
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+npx playwright test --config=playwright.framework.config.ts frameworkTests/foundation/playwright.spec.ts --grep 'Playwright Foundation \[firefox\].*Framework configuration and path alias' --workers=1 --repeat-each=10 --trace=on
