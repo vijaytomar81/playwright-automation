@@ -1,1 +1,23 @@
-npx playwright test --config=playwright.framework.config.ts frameworkTests/foundation/playwright.spec.ts --grep 'Playwright Foundation \[firefox\].*Framework configuration and path alias' --workers=1 --repeat-each=10 --trace=on
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npx playwright test --config=playwright.framework.config.ts frameworkTests/foundation/playwright.spec.ts --grep 'Playwright Foundation \[firefox\].*Framework configuration and path alias' --workers=1 --repeat-each=10 --trace=on
+
+Running 10 tests using 1 worker
+
+  ✓   1 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (1.8s)
+  ✓   2 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (2.3s)
+  ✓   3 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (2.0s)
+  ✓   4 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (2.1s)
+  ✓   5 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (1.8s)
+  ✓   6 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (3.6s)
+  ✓   7 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (28.2s)
+  ✓   8 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (1.9s)
+  ✓   9 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (2.0s)
+  ✓  10 [execution] › frameworkTests\foundation\playwright.spec.ts:18:9 › Playwright Foundation [firefox] › Framework configuration and path alias (1.9s)
+
+  10 passed (1.4m)
+[FrameworkWarning] {"runId":"Framework_20261218_164653_515","createdAt":"2026-12-18T15:48:17.873Z","category":"reporting","code":"ALLURE_HTML_GENERATION_FAILED","message":"The installed Allure CLI could not generate allure-report.","details":{"originalErrorCode":"ALLURE_HTML_GENERATION_FAILED"},"severity":"warning"}
+
+To open last HTML report run:
+
+  npx playwright show-report playwright-run-staging\a778d5ad-a732-40b7-86b3-31c0db6b70a7\playwright-report
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
