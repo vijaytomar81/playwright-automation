@@ -78,7 +78,7 @@ function Write-VerificationSummary {
     $summaryPath = Join-Path $runDirectory "summary.txt"
     $overall = if ($script:failures.Count -eq 0) { "PASS" } else { "FAIL" }
     @(
-        "Windows regression and Phase 4 reporting verification: $overall"
+        "Windows regression, Phase 4 reporting, and Phase 5 parallel execution verification: $overall"
         "Started: $runName"
         "Repository: $repositoryRoot"
         "Archive: $ArchivePath"
@@ -207,6 +207,9 @@ try {
 
         Invoke-LoggedCommand -Name "12_partial_preparation" -FilePath "npm.cmd" `
             -Arguments @("run", "test:framework", "--", "frameworkTests/execution/integration/partial-preparation.spec.ts") | Out-Null
+
+        Invoke-LoggedCommand -Name "13_phase5_parallel_execution" -FilePath "npm.cmd" `
+            -Arguments @("run", "test:framework", "--", "frameworkTests/execution/integration/parallel-execution.spec.ts", "--workers=1") | Out-Null
     }
 
     Invoke-LoggedCommand -Name "08_audit_full" -FilePath "npm.cmd" `

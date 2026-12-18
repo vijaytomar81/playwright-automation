@@ -66,8 +66,8 @@ overwriting one another's run-specific resources and outputs.
   including Chromium, Firefox, WebKit, and two overlapping invocations against
   the same project root.
 - `git diff --check` passed.
-- Windows verification is prepared in
-  [Phase5_Windows_Check.md](Phase5_Windows_Check.md); it has not been run.
+- Windows verification is prepared in the established
+  [Windows_Check workflow](../../Windows_Check/README.md); it has not been run.
 - The Windows check requires the pushed Phase 5 branch contents. Windows
   verification remains pending; merge and release remain subject to owner
   acceptance.

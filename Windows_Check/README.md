@@ -1,4 +1,4 @@
-# Windows Regression and Phase 4 Reporting Verification
+# Windows Regression and Phase 4–5 Verification
 
 Run the consolidated Windows verification from the repository root in
 PowerShell:
@@ -23,6 +23,74 @@ The verification also runs a named Phase 3 partial-preparation regression. It
 checks mixed channel success and skip reporting, stale JSON protection, and
 the all-channels-failed outcome; its result is recorded separately in the run
 archive.
+
+Phase 5 adds the named `13_phase5_parallel_execution` check. It starts two
+Playwright CLI invocations concurrently against the same checkout and verifies
+that each succeeds with a separate run folder and native reports. The full
+framework suite also exercises invocation staging, artifact preservation, and
+cleanup paths. Its result is included in the timestamped verification logs and
+summary.
+
+For a manual failure/cancellation interaction check, create a temporary
+60-second framework test:
+
+```powershell
+New-Item -ItemType Directory -Force frameworkTests/smoke | Out-Null
+@'
+import { test } from "@playwright/test";
+test("Phase 5 cancellation check", async () => {
+    await new Promise((resolve) => setTimeout(resolve, 60000));
+});
+'@ | Set-Content -Encoding utf8 frameworkTests/smoke/phase5-cancellation.spec.ts
+```
+
+Run that spec in one PowerShell window while a normal framework run is active
+in a second window. Use `Ctrl+C` in the first window. Confirm the other run
+finishes successfully with its own report and that the canceled invocation
+does not leave an active marker or alter the sibling's outputs. Repeat with an
+intentionally unmatched `--grep` filter to check that a failed invocation does
+not change the sibling's outputs. Remove the temporary test after the check:
+
+```powershell
+Remove-Item frameworkTests/smoke/phase5-cancellation.spec.ts
+```
+
+Phase 5 does not add business journeys. Overlap using different and identical
+business hierarchy/parameter combinations should be exercised when Phase 6
+provides runnable business fixtures; the current automated overlap check uses
+the same framework test selection and parameter set in both invocations.
+
+To run only the focused overlapping-invocation regression without the complete
+Windows verification:
+
+```powershell
+npm run test:framework -- frameworkTests/execution/integration/parallel-execution.spec.ts --workers=1
+```
+
+For a manual `--last-failed` handoff check, temporarily add a failing framework
+spec, run it once, then rerun the previous failure through Playwright's native
+selection:
+
+```powershell
+New-Item -ItemType Directory -Force frameworkTests/smoke | Out-Null
+@'
+import { test } from "@playwright/test";
+test("Phase 5 last-failed handoff", () => { throw new Error("Expected verification failure"); });
+'@ | Set-Content -Encoding utf8 frameworkTests/smoke/phase5-last-failed.spec.ts
+npm run test:framework -- frameworkTests/smoke/phase5-last-failed.spec.ts --workers=1
+npm run test:framework -- --last-failed --workers=1
+Remove-Item frameworkTests/smoke/phase5-last-failed.spec.ts
+```
+
+Confirm each run reports the deliberate failure and that the second run
+selected it from the previous completed run's archived
+`test-results/.last-run.json`. The temporary spec is not part of the commit.
+
+The earlier Phase 3 Windows check was accepted with exceptions: the named
+partial-preparation check passed 2/2; Windows Allure HTML was excepted because
+Java was unavailable; and full/production npm audits could not complete because
+of corporate TLS certificate verification. Those audits were not passed. The
+Phase 5 Windows report must preserve those exceptions accurately.
 
 The audits use `--audit-level=high` so accepted moderate findings do not
 fail the command. Review the audit logs against AD-120 for any new findings.
