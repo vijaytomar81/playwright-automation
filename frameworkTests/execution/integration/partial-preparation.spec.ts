@@ -39,7 +39,7 @@ test.describe("Channel-scoped data preparation failures", () => {
             expect(await readFile(staleDataPath, "utf8")).toBe(staleContents);
 
             const nativeResults = await readFile(
-                path.join(root, reportingConfig.destinations.json.path),
+                path.join(await findRunDirectory(root), reportingConfig.destinations.json.path),
                 "utf8"
             );
             expect(nativeResults).toContain(
@@ -49,7 +49,10 @@ test.describe("Channel-scoped data preparation failures", () => {
 
             const runDirectory = await findRunDirectory(root);
             const preparation = JSON.parse(
-                await readFile(path.join(runDirectory, "data-generation-logs.json"), "utf8")
+                await readFile(
+                    path.join(runDirectory, reportingConfig.destinations.dataGenerationLogs.path),
+                    "utf8"
+                )
             ) as {
                 readonly status: string;
                 readonly generatedFiles: readonly Readonly<Record<string, string>>[];
@@ -103,7 +106,7 @@ test.describe("Channel-scoped data preparation failures", () => {
                 );
             }
             const nativeResults = await readFile(
-                path.join(root, reportingConfig.destinations.json.path),
+                path.join(await findRunDirectory(root), reportingConfig.destinations.json.path),
                 "utf8"
             );
             expect(nativeResults).toContain('"status": "skipped"');
@@ -253,7 +256,7 @@ function runBusinessExecution(root: string, markerPath: string) {
     });
     const result = spawnSync(
         process.execPath,
-        [playwrightCli, "test", "--config=playwright.config.ts"],
+        [playwrightCli, "test", "--config=playwright.config.ts", "--workers=1"],
         {
             cwd: root,
             env: environment,

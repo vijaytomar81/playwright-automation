@@ -17,7 +17,7 @@ import {
     preserveNativeArtifacts
 } from "@framework/execution/lifecycle/post-execution";
 
-function prepareRun(projectRoot: string) {
+async function prepareRun(projectRoot: string, marker?: string) {
     const context = createRunContext({
         projectRoot,
         operationScope: "framework",
@@ -27,6 +27,8 @@ function prepareRun(projectRoot: string) {
         },
         requirements: frameworkRequirements
     });
+    if (marker)
+        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, marker);
 
     return preExecution({
         projectRoot,
@@ -35,12 +37,17 @@ function prepareRun(projectRoot: string) {
     });
 }
 
-async function createNativeArtifacts(projectRoot: string, marker: string): Promise<void> {
+async function createNativeArtifacts(
+    projectRoot: string,
+    stagingDirectory: string,
+    marker: string
+): Promise<void> {
     const reporting = reportingConfig.destinations;
 
-    const htmlDirectory = path.join(projectRoot, reporting.html.path);
+    const resolveStaged = (destination: string): string => path.join(stagingDirectory, destination);
+    const htmlDirectory = resolveStaged(reporting.html.path);
 
-    const testResultsDirectory = path.join(projectRoot, reporting.artifacts.path);
+    const testResultsDirectory = resolveStaged(reporting.artifacts.path);
 
     await mkdir(path.join(htmlDirectory, "data"), {
         recursive: true
@@ -57,18 +64,10 @@ async function createNativeArtifacts(projectRoot: string, marker: string): Promi
         Buffer.from([0, 1, 2, 127, 128, 255])
     );
 
-    await mkdir(path.join(projectRoot, path.dirname(reporting.json.path)), { recursive: true });
-    await writeFile(
-        path.join(projectRoot, reporting.json.path),
-        JSON.stringify({ marker }),
-        "utf8"
-    );
+    await mkdir(path.dirname(resolveStaged(reporting.json.path)), { recursive: true });
+    await writeFile(resolveStaged(reporting.json.path), JSON.stringify({ marker }), "utf8");
 
-    await writeFile(
-        path.join(projectRoot, reporting.junit.path),
-        `<testsuites name="${marker}"/>`,
-        "utf8"
-    );
+    await writeFile(resolveStaged(reporting.junit.path), `<testsuites name="${marker}"/>`, "utf8");
 
     await writeFile(
         path.join(testResultsDirectory, "test-001", "trace.zip"),
@@ -103,47 +102,59 @@ test.describe("Native artifact preservation", () => {
     test("Preserves native JSON and JUnit reports byte for byte", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "first-run");
-
-        const context = prepareRun(projectRoot);
+        const context = await prepareRun(projectRoot, "first-run");
 
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await readFile(context.artifacts.nativeJson)).toEqual(
-            await readFile(path.join(projectRoot, reportingConfig.destinations.json.path))
+            await readFile(
+                path.join(
+                    context.artifacts.stagingDirectory,
+                    reportingConfig.destinations.json.path
+                )
+            )
         );
 
         expect(await readFile(context.artifacts.nativeJunit)).toEqual(
-            await readFile(path.join(projectRoot, reportingConfig.destinations.junit.path))
+            await readFile(
+                path.join(
+                    context.artifacts.stagingDirectory,
+                    reportingConfig.destinations.junit.path
+                )
+            )
         );
     });
 
     test("Preserves complete native HTML report directory", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "html-run");
-
-        const context = prepareRun(projectRoot);
+        const context = await prepareRun(projectRoot, "html-run");
 
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.playwrightReport)).toEqual(
-            await snapshotDirectory(path.join(projectRoot, reportingConfig.destinations.html.path))
+            await snapshotDirectory(
+                path.join(
+                    context.artifacts.stagingDirectory,
+                    reportingConfig.destinations.html.path
+                )
+            )
         );
     });
 
     test("Preserves nested binary execution artifacts", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "binary-run");
-
-        const context = prepareRun(projectRoot);
+        const context = await prepareRun(projectRoot, "binary-run");
 
         await preserveNativeArtifacts(projectRoot, context);
 
         expect(await snapshotDirectory(context.artifacts.testResults)).toEqual(
             await snapshotDirectory(
-                path.join(projectRoot, reportingConfig.destinations.artifacts.path)
+                path.join(
+                    context.artifacts.stagingDirectory,
+                    reportingConfig.destinations.artifacts.path
+                )
             )
         );
     });
@@ -151,15 +162,13 @@ test.describe("Native artifact preservation", () => {
     test("Preserves native source artifacts after copying", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "source-run");
+        const context = await prepareRun(projectRoot, "source-run");
 
-        const before = await snapshotDirectory(projectRoot);
-
-        const context = prepareRun(projectRoot);
+        const before = await snapshotDirectory(context.artifacts.stagingDirectory);
 
         await preserveNativeArtifacts(projectRoot, context);
 
-        const after = await snapshotDirectory(projectRoot);
+        const after = await snapshotDirectory(context.artifacts.stagingDirectory);
 
         for (const [file, contents] of Object.entries(before)) {
             expect(after[file]).toBe(contents);
@@ -169,17 +178,13 @@ test.describe("Native artifact preservation", () => {
     test("Protects previous run artifacts during subsequent runs", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "first-run");
-
-        const first = prepareRun(projectRoot);
+        const first = await prepareRun(projectRoot, "first-run");
 
         await preserveNativeArtifacts(projectRoot, first);
 
         const firstSnapshot = await snapshotDirectory(first.artifacts.runDirectory);
 
-        await createNativeArtifacts(projectRoot, "second-run");
-
-        const second = prepareRun(projectRoot);
+        const second = await prepareRun(projectRoot, "second-run");
 
         await preserveNativeArtifacts(projectRoot, second);
 
@@ -201,15 +206,15 @@ test.describe("Native artifact preservation", () => {
     test("Rejects overwriting existing preserved artifacts", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
 
-        await createNativeArtifacts(projectRoot, "original");
+        const context = await prepareRun(projectRoot);
 
-        const context = prepareRun(projectRoot);
+        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, "original");
 
         await preserveNativeArtifacts(projectRoot, context);
 
         const original = await snapshotDirectory(context.artifacts.runDirectory);
 
-        await createNativeArtifacts(projectRoot, "replacement");
+        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, "replacement");
 
         await expect(preserveNativeArtifacts(projectRoot, context)).rejects.toThrow();
 
@@ -223,7 +228,7 @@ test.describe("Native artifact finalization failures", () => {
 
         await mkdir(projectRoot, { recursive: true });
 
-        const context = prepareRun(projectRoot);
+        const context = await prepareRun(projectRoot);
 
         await expect(preserveNativeArtifacts(projectRoot, context)).rejects.toThrow();
     });
@@ -233,7 +238,7 @@ test.describe("Native artifact finalization failures", () => {
 
         await mkdir(projectRoot, { recursive: true });
 
-        const context = prepareRun(projectRoot);
+        const context = await prepareRun(projectRoot);
 
         const result = await postExecution({
             context,
@@ -250,7 +255,15 @@ test.describe("Native artifact finalization failures", () => {
         expect(result.failedOperations).toEqual(["preserve-native-artifacts"]);
 
         expect(
-            JSON.parse(await readFile(context.artifacts.frameworkErrorsStagingJson, "utf8"))
+            JSON.parse(
+                await readFile(
+                    path.join(
+                        context.artifacts.stagingDirectory,
+                        reportingConfig.destinations.frameworkErrors.path
+                    ),
+                    "utf8"
+                )
+            )
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -260,6 +273,6 @@ test.describe("Native artifact finalization failures", () => {
             ])
         );
 
-        expect(await readdir(context.artifacts.runDirectory)).toEqual([]);
+        expect(await readdir(context.artifacts.runDirectory)).toEqual(["framework-active.marker"]);
     });
 });

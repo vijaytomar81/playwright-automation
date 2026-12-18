@@ -2861,3 +2861,54 @@ cannot be archived, the framework shall print a warning and persist a warning
 record in `framework-logs.json`. This warning alone does not change the test
 command's exit status. Actual test failures and fatal global failures retain
 their existing exit behavior.
+
+## AD-124 - Per-invocation staging isolation
+
+**Date:** 2026-12-18
+
+**Status:** Approved by the project owner for Phase 5 implementation.
+
+Each independent execution receives a unique invocation ID before native
+reporters and execution data preparation begin. Native Playwright output,
+framework and data diagnostics, Allure output, and generated execution data
+shall use a temporary staging root scoped to that invocation. Startup refresh
+and cleanup shall not touch another invocation's staging paths.
+
+After native reporters finish, applicable artifacts and generated data are
+preserved under the unique `reports/<RunId>/` directory. Remove the temporary
+staging root only after preservation succeeds. If finalization fails or the
+process is interrupted before preservation, retain the staging directory for
+recovery. Retention cleanup shall skip active run directories.
+
+AD-124 supersedes AD-123's project-root `allure-report/` staging destination.
+Allure HTML generation remains enabled when the CLI is available, but its
+staging directory is invocation-specific and successful output is archived
+under that run's report directory. Allure generation warnings remain
+nonfatal and are persisted in the run diagnostics.
+
+## AD-125 - Isolated native last-failed state
+
+**Date:** 2026-12-18
+
+**Status:** Approved by the project owner for Phase 5 implementation.
+
+Playwright's `.last-run.json` remains native operational state. For its default
+output path, each invocation is seeded with a byte-for-byte copy from the most
+recent completed run before Playwright applies `--last-failed`. Playwright
+continues to read and write the file. The updated state is archived under that
+run's `test-results/` directory after Playwright's internal LastRunReporter
+finishes, using the framework reporter's `onExit` callback. The invocation
+staging directory is removed only after this handoff succeeds.
+Retention cleanup preserves the report directory containing the newest
+completed state until a newer state is archived. This may retain that run's
+other artifacts beyond the normal retention period.
+
+Each concurrent invocation reads its own private copy and never shares a
+writable state file. Invocations starting while another run is still active
+use the latest completed state available at their own startup. Explicit
+`--last-failed-file` and `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE` overrides remain
+caller-managed and are not seeded or archived by this mechanism.
+
+AD-125 refines AD107: last-run state remains operational rather than mandatory
+historical evidence, but default-path handoff is required to preserve native
+`--last-failed` behavior with invocation-specific output directories.

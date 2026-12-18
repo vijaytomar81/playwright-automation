@@ -73,7 +73,7 @@ test.describe("PreExecution lifecycle", () => {
         });
     });
 
-    test("cleans configured folder destinations at staging and run locations only", async () => {
+    test("cleans expired run destinations and preserves shared staging destinations", async () => {
         await withTemporaryProject(async (projectRoot) => {
             const reportsRoot = path.join(projectRoot, reportingConfig.reportRoot);
             const activeRunDirectory = path.join(reportsRoot, "Framework_20261216_010203_004");
@@ -92,7 +92,10 @@ test.describe("PreExecution lifecycle", () => {
                 await mkdir(path.join(activeRunDirectory, name), { recursive: true });
             }
 
-            const fileDestination = path.join(projectRoot, reportingConfig.destinations.json.path);
+            const fileDestination = path.join(
+                activeRunDirectory,
+                reportingConfig.destinations.json.path
+            );
             const dataPreparation = path.join(reportsRoot, "data-preparation");
             await mkdir(path.dirname(fileDestination), { recursive: true });
             await writeFile(fileDestination, "preserve-json");
@@ -106,9 +109,8 @@ test.describe("PreExecution lifecycle", () => {
             );
 
             for (const name of folderNames) {
-                await expect(stat(path.join(projectRoot, name))).rejects.toMatchObject({
-                    code: "ENOENT"
-                });
+                // Shared project-root paths are no longer cleanup targets.
+                expect((await stat(path.join(projectRoot, name))).isDirectory()).toBe(true);
                 await expect(stat(path.join(oldRunDirectory, name))).rejects.toMatchObject({
                     code: "ENOENT"
                 });

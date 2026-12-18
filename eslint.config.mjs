@@ -12,6 +12,7 @@ export default defineConfig([
             "build/**",
             "coverage/**",
             "test-results/**",
+            "playwright-run-staging/**",
             "playwright-report/**",
             "blob-report/**",
             "allure-results/**",

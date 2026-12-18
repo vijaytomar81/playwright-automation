@@ -1,10 +1,11 @@
 import { constants } from "node:fs";
-import { copyFile, cp, lstat, rm, stat } from "node:fs/promises";
+import { copyFile, cp, lstat, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-
 import { reportingConfig } from "@config/execution/reporting.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
+import { resolveProjectDestination } from "@framework/execution/artifacts/artifact-paths";
+import { publishGeneratedTestData } from "./publish-generated-test-data";
 import {
     createErrorRecord,
     createWarningRecord,
@@ -13,7 +14,6 @@ import {
     reportWarningToConsole
 } from "@framework/execution/errors/error-reporter";
 import { preserveNativeArtifacts } from "@framework/execution/lifecycle/post-execution";
-import { resolveProjectDestination } from "@framework/execution/artifacts/artifact-paths";
 import { collectScreenshots } from "@reporting/evidence/collect-screenshots";
 import { generateWorkbook } from "@reporting/excel/generate-workbook";
 import {
@@ -54,22 +54,34 @@ export function reportingOperations(
     options: ReportingOperationsOptions
 ): readonly FinalizationOperation[] {
     const { projectRoot, context, result, preparationFailed, allureResultsDirectory } = options;
-    const nativeArtifactsRoot = path.resolve(
-        projectRoot,
-        reportingConfig.destinations.artifacts.path
+    const stagingPath = (destination: string, parameter: string): string =>
+        resolveProjectDestination(context.artifacts.stagingDirectory, destination, parameter);
+    const nativeArtifactsRoot = stagingPath(
+        reportingConfig.destinations.artifacts.path,
+        "testResultsStaging"
     );
-    const dataGenerationReportPath = resolveProjectDestination(
-        projectRoot,
+    const dataGenerationReportPath = stagingPath(
         reportingConfig.destinations.dataGenerationLogs.path,
-        "dataGenerationLogs"
+        "dataGenerationLogsStaging"
     );
     let execution: IngestedExecution | undefined;
     let screenshots: ScreenshotCollection | undefined;
     let allurePreserved = false;
-    const allureReportStaging = resolveProjectDestination(
-        projectRoot,
+    const allureReportStaging = stagingPath(
         reportingConfig.destinations.allureReport.path,
         "allureReportStaging"
+    );
+    const generatedDataStaging = stagingPath(
+        reportingConfig.destinations.testData.path,
+        "generatedDataStaging"
+    );
+    const frameworkErrorsStaging = stagingPath(
+        reportingConfig.destinations.frameworkErrors.path,
+        "frameworkErrorsStaging"
+    );
+    const allureResultsStaging = stagingPath(
+        reportingConfig.destinations.allureResults.path,
+        "allureResultsStaging"
     );
     const operations: FinalizationOperation[] = [
         {
@@ -80,6 +92,26 @@ export function reportingOperations(
             name: "preserve-data-generation-report",
             execute: async () => {
                 if (context.operationScope !== "automation") return;
+                const dataStats = await lstat(generatedDataStaging).catch((cause: unknown) => {
+                    if (cause instanceof Error && "code" in cause && cause.code === "ENOENT")
+                        return undefined;
+                    throw cause;
+                });
+                if (dataStats) {
+                    if (dataStats.isSymbolicLink() || !dataStats.isDirectory()) {
+                        throw new FrameworkError({
+                            category: "reporting",
+                            code: "INVALID_GENERATED_DATA_DIRECTORY",
+                            message:
+                                "The generated data staging destination must be a physical directory."
+                        });
+                    }
+                    await cp(generatedDataStaging, context.artifacts.testData, {
+                        recursive: true,
+                        force: false,
+                        errorOnExist: true
+                    });
+                }
                 if (readPreparationState()?.reportPath !== dataGenerationReportPath) return;
                 let sourceStats;
                 try {
@@ -96,11 +128,44 @@ export function reportingOperations(
                         message: "The staged data-generation report must be a regular file."
                     });
                 }
-                await copyFile(
-                    dataGenerationReportPath,
-                    context.artifacts.dataGenerationLogs,
-                    constants.COPYFILE_EXCL
+                const sourceRoot = path
+                    .relative(projectRoot, generatedDataStaging)
+                    .split(path.sep)
+                    .join("/");
+                const destinationRoot = path
+                    .relative(projectRoot, context.artifacts.testData)
+                    .split(path.sep)
+                    .join("/");
+                const report: unknown = JSON.parse(
+                    await readFile(dataGenerationReportPath, "utf8")
                 );
+                await mkdir(path.dirname(context.artifacts.dataGenerationLogs), {
+                    recursive: true
+                });
+                await writeFile(
+                    context.artifacts.dataGenerationLogs,
+                    `${JSON.stringify(rewriteGeneratedDataPaths(report, sourceRoot, destinationRoot), null, 2)}\n`,
+                    { encoding: "utf8", flag: "wx" }
+                );
+            }
+        },
+        {
+            name: "publish-generated-test-data",
+            execute: async () => {
+                if (
+                    context.operationScope !== "automation" ||
+                    readPreparationState()?.reportPath !== dataGenerationReportPath
+                )
+                    return;
+                const report: unknown = JSON.parse(
+                    await readFile(dataGenerationReportPath, "utf8")
+                );
+                await publishGeneratedTestData({
+                    report,
+                    projectRoot,
+                    stagingDirectory: context.artifacts.stagingDirectory,
+                    invocationId: context.artifacts.invocationId
+                });
             }
         }
     ];
@@ -111,7 +176,7 @@ export function reportingOperations(
                 execute: async () => {
                     if (preparationFailed && !(await exists(allureResultsDirectory))) return;
                     await preserveAllureResults(
-                        allureResultsDirectory,
+                        allureResultsDirectory ?? allureResultsStaging,
                         context.artifacts.allureResults
                     );
                     allurePreserved = true;
@@ -130,8 +195,7 @@ export function reportingOperations(
                     }
 
                     try {
-                        // The project-root destination is a refreshed staging copy. The
-                        // immutable run artifact is created only after HTML generation.
+                        // Every invocation generates HTML in its own staging destination.
                         await rm(allureReportStaging, { recursive: true, force: true });
                         const generated = await generateAllureHtml(
                             context.artifacts.allureResults,
@@ -213,11 +277,8 @@ export function reportingOperations(
                 const data = preparation?.reportPath
                     ? await readPreparationDiagnostics(preparation.reportPath)
                     : undefined;
-                const frameworkErrors = (await exists(context.artifacts.frameworkErrorsStagingJson))
-                    ? await readFrameworkDiagnostics(
-                          context.artifacts.frameworkErrorsStagingJson,
-                          context.identity.runId
-                      )
+                const frameworkErrors = (await exists(frameworkErrorsStaging))
+                    ? await readFrameworkDiagnostics(frameworkErrorsStaging, context.identity.runId)
                     : [];
                 const parameters = context.resolvedParameters;
                 const hierarchyValues =
@@ -257,7 +318,7 @@ export function reportingOperations(
     operations.push({
         name: "preserve-framework-logs",
         execute: async () => {
-            const source = context.artifacts.frameworkErrorsStagingJson;
+            const source = frameworkErrorsStaging;
             let sourceStats;
             try {
                 sourceStats = await lstat(source);
@@ -272,10 +333,35 @@ export function reportingOperations(
                     message: "The staged framework logs must be a regular file."
                 });
             }
+            await mkdir(path.dirname(context.artifacts.frameworkErrorsJson), { recursive: true });
             await copyFile(source, context.artifacts.frameworkErrorsJson, constants.COPYFILE_EXCL);
         }
     });
     return operations;
+}
+
+function rewriteGeneratedDataPaths(
+    value: unknown,
+    sourceRoot: string,
+    destinationRoot: string
+): unknown {
+    if (typeof value === "string") {
+        return value === sourceRoot || value.startsWith(`${sourceRoot}/`)
+            ? `${destinationRoot}${value.slice(sourceRoot.length)}`
+            : value;
+    }
+    if (Array.isArray(value)) {
+        return value.map((child) => rewriteGeneratedDataPaths(child, sourceRoot, destinationRoot));
+    }
+    if (value !== null && typeof value === "object") {
+        return Object.fromEntries(
+            Object.entries(value).map(([key, child]) => [
+                key,
+                rewriteGeneratedDataPaths(child, sourceRoot, destinationRoot)
+            ])
+        );
+    }
+    return value;
 }
 
 async function reportAllureWarning(
@@ -295,7 +381,11 @@ async function reportAllureWarning(
     reportWarningToConsole(record);
     try {
         await persistErrorRecord(record, {
-            json: context.artifacts.frameworkErrorsStagingJson
+            json: resolveProjectDestination(
+                context.artifacts.stagingDirectory,
+                reportingConfig.destinations.frameworkErrors.path,
+                "frameworkErrorsStaging"
+            )
         });
     } catch (persistenceCause) {
         const error =

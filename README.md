@@ -87,24 +87,40 @@ npm test -- --project=chromium
 
 ### Native reporting
 
-| Artifact         | Default location                         |
-| ---------------- | ---------------------------------------- |
-| HTML report      | playwright-report/                       |
-| JSON report      | report-staging/results.json              |
-| JUnit report     | report-staging/results.xml               |
-| Framework errors | report-staging/framework-logs.json       |
-| Data diagnostics | report-staging/data-generation-logs.json |
-| Test artifacts   | test-results/                            |
+| Artifact         | Default location                                               |
+| ---------------- | -------------------------------------------------------------- |
+| HTML report      | reports/<RunId>/playwright-report/                             |
+| JSON report      | reports/<RunId>/playwright-artifacts/results.json              |
+| JUnit report     | reports/<RunId>/playwright-artifacts/results.xml               |
+| Framework errors | reports/<RunId>/playwright-artifacts/framework-logs.json       |
+| Data diagnostics | reports/<RunId>/playwright-artifacts/data-generation-logs.json |
+| Test artifacts   | reports/<RunId>/test-results/                                  |
+| Test data        | reports/<RunId>/test-data/                                     |
 
-Open the latest HTML report using:
+Native and framework outputs are first written to the invocation-specific
+`playwright-run-staging/<InvocationId>/` directory. After finalization, the
+completed artifacts are preserved in `reports/<RunId>/`; successful
+finalization removes that invocation's temporary staging directory.
+
+Open a run's HTML report using:
 
 ```bash
-npm run report:show
+npm run report:show -- reports/Allianz_AZO_Motor_DJ_20261208_153045_123/playwright-report
 ```
 
-The current foundation uses one active execution per
-workspace. Independent simultaneous run isolation
-will be implemented in Phase 5.
+The files configured under `playwright-artifacts/` use that same relative
+folder inside invocation staging and the archived run directory. Each
+concurrent invocation has independent report, log, browser artifact and
+generated data paths. A failed finalization retains its temporary staging
+directory for recovery.
+
+Freshly generated, validated test data is also copied back to its configured
+`testData` output path after execution. Reused files are not copied back.
+
+For default Playwright last-run paths, each invocation starts with a private
+copy of the most recently completed run's `.last-run.json`. Playwright updates
+that copy, which is archived under the run's `test-results/` directory. Runs
+that overlap use the latest completed state available when each starts.
 
 ### Framework architecture
 
@@ -957,8 +973,9 @@ Execution identities must remain unique.
 Previous preserved execution artifacts must not
 be overwritten.
 
-Native Playwright reports are generated at their
-standard configured locations.
+Native Playwright reports are generated in the
+invocation-specific staging directory before they
+are preserved in the per-run report directory.
 
 During PostExecution, applicable completed native
 reports and artifacts are preserved under:

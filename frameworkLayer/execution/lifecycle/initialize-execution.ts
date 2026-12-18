@@ -40,6 +40,7 @@ export interface ExecutionInitializationOptions {
     readonly projectRoot: string;
     readonly configuration: ConfigurationContext;
     readonly requirements: ParameterResolutionRequirements;
+    readonly invocationId?: string;
 }
 
 /**
@@ -104,6 +105,7 @@ export function initializeExecution(options: ExecutionInitializationOptions): Ru
         operationScope: options.configuration.operationScope,
         inputs: options.configuration.requestedParameters,
         requirements: options.requirements,
+        invocationId: options.invocationId,
         allowDiscoveryBrowserFallback:
             options.configuration.resolvedParameters.mode.value === "discovery"
     });

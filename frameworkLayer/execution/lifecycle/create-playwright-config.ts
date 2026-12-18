@@ -1,6 +1,4 @@
 import path from "node:path";
-import { randomUUID } from "node:crypto";
-
 import { defineConfig } from "@playwright/test";
 
 import { playwrightSettings } from "@config/playwright.config";
@@ -19,7 +17,11 @@ import { FrameworkError } from "../errors/framework-error";
 
 import type { OperationScope } from "@config/execution/execution.types";
 
-import { validateNativeReporterDestinations } from "../artifacts/artifact-paths";
+import {
+    resolveArtifactPaths,
+    resolveProjectDestination,
+    validateNativeReporterDestinations
+} from "../artifacts/artifact-paths";
 
 import { resolveDiscoveryDirectories } from "../discovery/execution-registry";
 
@@ -32,6 +34,8 @@ import {
 import { initializeConfiguration } from "./initialize-execution";
 import { prepareExecutionData } from "./data-preparation";
 import { clearPreparationState, publishPreparationState } from "./preparation-state";
+import { prepareInvocationStaging } from "./invocation-staging";
+import { seedLastRunState, usesCustomLastRunFile } from "./last-run-state";
 
 /**
  * Construct native Playwright configuration for an
@@ -49,8 +53,6 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
     });
     validateReportingStyles(reportingStyles, evidenceFields, summarySchema);
     validateOverallStatusConfig(overallStatusConfig);
-    validateNativeReporterDestinations(projectRoot);
-
     const preliminaryConfiguration = initializeConfiguration({
         operationScope,
         requirements:
@@ -68,11 +70,34 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
             : initializeConfiguration({ operationScope, requirements });
 
     const { resolvedParameters } = configuration;
+    const executionMode = resolvedParameters.mode.value === "execution";
+    const invocationId = executionMode ? prepareInvocationStaging(projectRoot) : undefined;
+    const invocationArtifacts = invocationId
+        ? resolveArtifactPaths({ projectRoot, runId: invocationId, invocationId })
+        : undefined;
+    const resolveStagingDestination = (name: string, parameter: string): string | undefined =>
+        invocationArtifacts
+            ? resolveProjectDestination(invocationArtifacts.stagingDirectory, name, parameter)
+            : undefined;
+    const usesInvocationLastRunState = !usesCustomLastRunFile();
+    if (invocationArtifacts && usesInvocationLastRunState) {
+        seedLastRunState(projectRoot, invocationArtifacts.stagingDirectory);
+    }
+    validateNativeReporterDestinations(projectRoot, process.env, reportingConfig, invocationId);
 
     // Data preparation must finish before Playwright imports and registers test files.
     clearPreparationState();
     try {
-        const preparation = prepareExecutionData(projectRoot, configuration);
+        const preparation = prepareExecutionData(projectRoot, configuration, {
+            diagnosticsReportPath: resolveStagingDestination(
+                reportingConfig.destinations.dataGenerationLogs.path,
+                "dataGenerationLogsStaging"
+            ),
+            generatedDataRoot: resolveStagingDestination(
+                reportingConfig.destinations.testData.path,
+                "generatedDataStaging"
+            )
+        });
         if (preparation && resolvedParameters.mode.value === "execution") {
             publishPreparationState({
                 reportPath: preparation.reportPath,
@@ -119,10 +144,9 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
         "frameworkLayer/execution/reporters/execution.reporter.ts"
     );
 
-    const allureResultsDirectory = path.join(
-        projectRoot,
+    const allureResultsDirectory = resolveStagingDestination(
         reportingConfig.destinations.allureResults.path,
-        randomUUID()
+        "allureResultsStaging"
     );
 
     return defineConfig({
@@ -136,6 +160,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
             "**/build/**",
             "**/coverage/**",
             "**/test-results/**",
+            "**/playwright-run-staging/**",
             "**/playwright-report/**",
             "**/blob-report/**",
             "**/allure-results/**",
@@ -160,7 +185,11 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
 
         globalSetup: path.join(projectRoot, "frameworkLayer/execution/lifecycle/global-setup.ts"),
 
-        outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts.path),
+        outputDir:
+            resolveStagingDestination(
+                reportingConfig.destinations.artifacts.path,
+                "testResultsStaging"
+            ) ?? path.join(projectRoot, reportingConfig.destinations.artifacts.path),
 
         reporter:
             resolvedParameters.mode.value === "discovery"
@@ -170,33 +199,42 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                       [
                           "html",
                           {
-                              outputFolder: path.join(
-                                  projectRoot,
-                                  reportingConfig.destinations.html.path
-                              ),
+                              outputFolder:
+                                  resolveStagingDestination(
+                                      reportingConfig.destinations.html.path,
+                                      "playwrightReportStaging"
+                                  ) ??
+                                  path.join(projectRoot, reportingConfig.destinations.html.path),
                               open: "never"
                           }
                       ],
                       [
                           "json",
                           {
-                              outputFile: path.join(
-                                  projectRoot,
-                                  reportingConfig.destinations.json.path
-                              )
+                              outputFile:
+                                  resolveStagingDestination(
+                                      reportingConfig.destinations.json.path,
+                                      "nativeJsonStaging"
+                                  ) ??
+                                  path.join(projectRoot, reportingConfig.destinations.json.path)
                           }
                       ],
                       [
                           "junit",
                           {
-                              outputFile: path.join(
-                                  projectRoot,
-                                  reportingConfig.destinations.junit.path
-                              )
+                              outputFile:
+                                  resolveStagingDestination(
+                                      reportingConfig.destinations.junit.path,
+                                      "nativeJunitStaging"
+                                  ) ??
+                                  path.join(projectRoot, reportingConfig.destinations.junit.path)
                           }
                       ],
                       ["allure-playwright", { resultsDir: allureResultsDirectory }],
-                      [executionReporter, { allureResultsDirectory }]
+                      [
+                          executionReporter,
+                          { allureResultsDirectory, invocationId, usesInvocationLastRunState }
+                      ]
                   ],
 
         use: {

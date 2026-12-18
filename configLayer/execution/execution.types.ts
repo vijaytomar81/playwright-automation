@@ -66,6 +66,7 @@ export interface ReportingDestinations {
     readonly allureResults: DirectoryReportingDestination;
     readonly allureReport: DirectoryReportingDestination;
     readonly evidenceReports: DirectoryReportingDestination;
+    readonly testData: DirectoryReportingDestination;
     readonly dataGenerationLogs: FileReportingDestination;
 }
 

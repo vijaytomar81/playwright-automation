@@ -1334,7 +1334,7 @@ records available before native Playwright test discovery.
   test registration or discovery.
 - During automation configuration loading, prepare selected data before
   Playwright imports test files. Persist structured preparation diagnostics in
-  the stable `report-staging/data-generation-logs.json` file and copy it into
+  the stable `playwright-artifacts/data-generation-logs.json` file and copy it into
   the run report. Standalone generation overwrites the same staging file.
   Reporting can include these diagnostics in the Excel report without adding a
   Data Layer dependency on `reportingLayer`.

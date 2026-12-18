@@ -2,6 +2,7 @@ import { cp, lstat } from "node:fs/promises";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
+import { resolveProjectDestination } from "../artifacts/artifact-paths";
 
 import { FrameworkError } from "../errors/framework-error";
 
@@ -57,6 +58,11 @@ export interface FinalizationResult {
 export async function postExecution(options: PostExecutionOptions): Promise<FinalizationResult> {
     const completedOperations: string[] = [];
     const failedOperations: string[] = [];
+    const frameworkErrorsStaging = resolveProjectDestination(
+        options.context.artifacts.stagingDirectory,
+        reportingConfig.destinations.frameworkErrors.path,
+        "frameworkErrorsStaging"
+    );
 
     for (const operation of options.operations) {
         try {
@@ -82,7 +88,7 @@ export async function postExecution(options: PostExecutionOptions): Promise<Fina
 
             try {
                 await persistErrorRecord(record, {
-                    json: options.context.artifacts.frameworkErrorsStagingJson
+                    json: frameworkErrorsStaging
                 });
             } catch (persistenceError) {
                 const diagnosticError =
@@ -119,32 +125,66 @@ export async function preserveNativeArtifacts(
     allowMissing = false
 ): Promise<void> {
     const reporting = reportingConfig.destinations;
+    const stagingDirectory = context.artifacts.stagingDirectory;
 
     const artifacts = [
         {
             name: reporting.artifacts.path,
+            source: resolveProjectDestination(
+                stagingDirectory,
+                reporting.artifacts.path,
+                "testResultsStaging"
+            ),
             destination: context.artifacts.testResults,
             directory: true
         },
         {
             name: reporting.html.path,
+            source: resolveProjectDestination(
+                stagingDirectory,
+                reporting.html.path,
+                "playwrightReportStaging"
+            ),
             destination: context.artifacts.playwrightReport,
             directory: true
         },
         {
             name: reporting.json.path,
+            source: resolveProjectDestination(
+                stagingDirectory,
+                reporting.json.path,
+                "nativeJsonStaging"
+            ),
             destination: context.artifacts.nativeJson,
             directory: false
         },
         {
             name: reporting.junit.path,
+            source: resolveProjectDestination(
+                stagingDirectory,
+                reporting.junit.path,
+                "nativeJunitStaging"
+            ),
             destination: context.artifacts.nativeJunit,
             directory: false
         }
     ] as const;
 
     for (const artifact of artifacts) {
-        const source = path.resolve(projectRoot, artifact.name);
+        const source = artifact.source;
+        const relativeSource = path.relative(path.resolve(projectRoot), path.resolve(source));
+        if (
+            relativeSource === ".." ||
+            relativeSource.startsWith(`..${path.sep}`) ||
+            path.isAbsolute(relativeSource)
+        ) {
+            throw new FrameworkError({
+                category: "finalization",
+                code: "UNSAFE_NATIVE_ARTIFACT_SOURCE",
+                message: "The native artifact source escapes the project root.",
+                details: { artifact: artifact.name }
+            });
+        }
 
         let stats;
 

@@ -85,6 +85,31 @@ Detailed component requirements will be expanded during their delivery phases.
 - Isolate execution context, data and artifacts.
 - Prevent conflicting shared resource updates.
 
+### Phase 5 isolation acceptance criteria
+
+- Assign each independent execution a unique invocation identity before
+  native reporters and execution data preparation begin.
+- Place native Playwright output, framework logs, data diagnostics and
+  generated execution data under that invocation's temporary staging root.
+- Ensure pre-execution refresh and cleanup only touch the active invocation's
+  staging paths.
+- Preserve each completed run's native reports, framework diagnostics,
+  generated data and browser artifacts in its unique `reports/<RunId>/`
+  directory without overwriting another run.
+- After execution, copy freshly generated and validated test-data files from
+  invocation staging back to their configured shared output paths. Reused
+  files are not republished.
+- Remove temporary staging only after applicable preservation succeeds.
+  Retain staging when finalization fails or the process is interrupted before
+  preservation.
+- Protect active run directories from retention cleanup.
+- Protect the report directory containing the newest completed `.last-run.json`
+  from retention cleanup until a newer state replaces it.
+- Verify concurrent runs with different and identical hierarchy/parameter
+  combinations, including failure, cancellation and cleanup interactions.
+- Preserve native Playwright worker scheduling, retries, browser ownership,
+  execution outcomes and reporter content.
+
 ## Jenkins
 
 - Reuse native Playwright execution and reporting.
@@ -1464,8 +1489,14 @@ mandatory historical execution evidence. Its archival is
 not required.
 
 Native --last-failed functionality must remain unaffected.
-The framework must not recreate, modify or manage this
-operational state file.
+Keep Playwright responsible for creating, reading and writing
+the native state file. For default output paths, the framework
+may copy the most recently completed run's file into the new
+invocation's private output directory before Playwright filters
+tests, then archive Playwright's updated file after reporter
+completion. Do not parse or modify its contents. Respect explicit
+`--last-failed-file` and `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE` overrides.
+Parallel invocations must not share a writable last-run file.
 
 ## AD108 - Reporting requirement refinements
 
@@ -1612,18 +1643,22 @@ separate pending activity. Phase 3 scope is defined in DELIVERY_PLAN.md.
 The following requirements refine the native-first reporting boundary under
 AD-121.
 
-| ID | Requirement |
-| --- | --- |
+| ID     | Requirement                                                                                                                                                                                                                                                                                                                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | PH4-01 | Configure unique execution field names and labels with explicit column order. Default labels to readable names such as Test Case Id, write standard values as left-aligned text and render `screenshot` as a relative hyperlink. Use evidence schema order. Omit evidence columns absent from the native Playwright results.json for the execution. Use the selected columns consistently across execution worksheets. |
-| PH4-02 | Configure Summary section and field order. Show Browser Details only when executed cases share a browser. |
-| PH4-03 | Generate Summary always for applicable executions, All for two or more statuses, and Passed, Failed and Skipped only when populated. |
-| PH4-04 | Report unmapped field name, value, affected tests and occurrence count in Missing Reporting Fields. |
-| PH4-05 | Include applicable data generation, warning, error and framework diagnostic sheets, including partial preparation results. |
-| PH4-06 | Write one workbook directly under the run directory, using the exact Run ID folder name with the .xlsx extension. |
-| PH4-07 | Copy screenshots from all attempts into the run's screenshots directory. Link relatively to the most recent failed attempt's screenshot when available. |
-| PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution. |
-| PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations. |
-| PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run. |
+| PH4-02 | Configure Summary section and field order. Show Browser Details only when executed cases share a browser.                                                                                                                                                                                                                                                                                                              |
+| PH4-03 | Generate Summary always for applicable executions, All for two or more statuses, and Passed, Failed and Skipped only when populated.                                                                                                                                                                                                                                                                                   |
+| PH4-04 | Report unmapped field name, value, affected tests and occurrence count in Missing Reporting Fields.                                                                                                                                                                                                                                                                                                                    |
+| PH4-05 | Include applicable data generation, warning, error and framework diagnostic sheets, including partial preparation results.                                                                                                                                                                                                                                                                                             |
+| PH4-06 | Write one workbook directly under the run directory, using the exact Run ID folder name with the .xlsx extension.                                                                                                                                                                                                                                                                                                      |
+| PH4-07 | Copy screenshots from all attempts into the run's screenshots directory. Link relatively to the most recent failed attempt's screenshot when available.                                                                                                                                                                                                                                                                |
+| PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution.                                                                                                                                                                                                                                                                                                          |
+| PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations.                                                                                                                                                                                                                                                                                |
+| PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run.                                                                                                          |
+
+AD-124 supersedes the shared project-root Allure HTML staging destination in
+PH4-10. Per-run HTML staging and archive behavior remain; CLI and archive
+warnings remain nonfatal and are recorded in the run diagnostics.
 
 Implementation and verification status is maintained in the Phase 4 delivery
 plan, change tracker and verification report.

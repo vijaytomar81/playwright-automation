@@ -12,11 +12,13 @@ import { FrameworkError } from "../errors/framework-error";
  * has been created or is required for the current mode.
  */
 export interface ArtifactPaths {
+    readonly invocationId: string;
+    readonly stagingDirectory: string;
     readonly reportsRoot: string;
     readonly runDirectory: string;
+    readonly activeRunMarker: string;
 
     readonly frameworkErrorsJson: string;
-    readonly frameworkErrorsStagingJson: string;
 
     readonly nativeJson: string;
     readonly nativeJunit: string;
@@ -26,6 +28,7 @@ export interface ArtifactPaths {
     readonly allureResults: string;
     readonly allureReport: string;
     readonly evidenceReports: string;
+    readonly testData: string;
     readonly dataGenerationLogs: string;
 }
 
@@ -35,6 +38,7 @@ export interface ArtifactPaths {
 export interface ArtifactPathOptions {
     readonly projectRoot: string;
     readonly runId: string;
+    readonly invocationId?: string;
     readonly reporting?: ReportingConfiguration;
 }
 
@@ -148,6 +152,7 @@ export function resolveProjectDestination(
  */
 export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPaths {
     const { projectRoot, runId } = options;
+    const invocationId = options.invocationId ?? runId;
     const reporting = options.reporting ?? reportingConfig;
 
     if (!path.isAbsolute(projectRoot)) {
@@ -177,39 +182,38 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
     );
 
     const runDirectory = resolveChildPath(reportsRoot, runId, "runId");
+    const stagingDirectory = resolveProjectDestination(
+        normalizedRoot,
+        `playwright-run-staging/${invocationId}`,
+        "invocationStagingDirectory"
+    );
 
     const resolveArtifact = (name: string, parameter: string): string =>
         resolveProjectDestination(runDirectory, name, parameter);
-    const resolveRunFile = (name: string, parameter: string): string => {
-        const stagingPath = resolveProjectDestination(normalizedRoot, name, parameter);
-        return resolveArtifact(path.basename(stagingPath), parameter);
-    };
-
     const destinations = reporting.destinations;
 
     const artifacts: ArtifactPaths = Object.freeze({
+        invocationId,
+        stagingDirectory,
         reportsRoot,
         runDirectory,
+        activeRunMarker: resolveArtifact("framework-active.marker", "activeRunMarker"),
 
-        frameworkErrorsJson: resolveRunFile(
+        frameworkErrorsJson: resolveArtifact(
             destinations.frameworkErrors.path,
             "frameworkErrorsJson"
         ),
-        frameworkErrorsStagingJson: resolveProjectDestination(
-            normalizedRoot,
-            destinations.frameworkErrors.path,
-            "frameworkErrorsStagingJson"
-        ),
 
-        nativeJson: resolveRunFile(destinations.json.path, "nativeJson"),
-        nativeJunit: resolveRunFile(destinations.junit.path, "nativeJunit"),
+        nativeJson: resolveArtifact(destinations.json.path, "nativeJson"),
+        nativeJunit: resolveArtifact(destinations.junit.path, "nativeJunit"),
         playwrightReport: resolveArtifact(destinations.html.path, "playwrightReport"),
         testResults: resolveArtifact(destinations.artifacts.path, "testResults"),
 
         allureResults: resolveArtifact(destinations.allureResults.path, "allureResults"),
         allureReport: resolveArtifact(destinations.allureReport.path, "allureReport"),
         evidenceReports: resolveArtifact(destinations.evidenceReports.path, "evidenceReports"),
-        dataGenerationLogs: resolveRunFile(
+        testData: resolveArtifact(destinations.testData.path, "testData"),
+        dataGenerationLogs: resolveArtifact(
             destinations.dataGenerationLogs.path,
             "dataGenerationLogs"
         )
@@ -256,7 +260,10 @@ export function validateArtifactDestinations(
     options: ArtifactPathOptions,
     artifacts: ArtifactPaths
 ): void {
-    const expected = resolveArtifactPaths(options);
+    const expected = resolveArtifactPaths({
+        ...options,
+        invocationId: options.invocationId ?? artifacts.invocationId
+    });
 
     for (const [key, value] of Object.entries(expected)) {
         if (artifacts[key as keyof ArtifactPaths] !== value) {
@@ -292,33 +299,53 @@ export function validateArtifactDestinations(
 export function validateNativeReporterDestinations(
     projectRoot: string,
     environment: NodeJS.ProcessEnv = process.env,
-    reporting: ReportingConfiguration = reportingConfig
+    reporting: ReportingConfiguration = reportingConfig,
+    invocationId?: string
 ): void {
     const destinations = reporting.destinations;
+    const stagedDirectory = invocationId
+        ? resolveArtifactPaths({ projectRoot, runId: invocationId, invocationId, reporting })
+              .stagingDirectory
+        : undefined;
 
     const overrides = [
         {
             name: "PLAYWRIGHT_HTML_OUTPUT_DIR",
-            destination: destinations.html.path
+            destination: stagedDirectory
+                ? resolveProjectDestination(stagedDirectory, destinations.html.path, "htmlStaging")
+                : destinations.html.path
         },
         {
             name: "PLAYWRIGHT_HTML_REPORT",
-            destination: destinations.html.path
+            destination: stagedDirectory
+                ? resolveProjectDestination(stagedDirectory, destinations.html.path, "htmlStaging")
+                : destinations.html.path
         },
         {
             name: "PLAYWRIGHT_JSON_OUTPUT_FILE",
-            destination: destinations.json.path
+            destination: stagedDirectory
+                ? resolveProjectDestination(stagedDirectory, destinations.json.path, "jsonStaging")
+                : destinations.json.path
         },
         {
             name: "PLAYWRIGHT_JUNIT_OUTPUT_FILE",
-            destination: destinations.junit.path
+            destination: stagedDirectory
+                ? resolveProjectDestination(
+                      stagedDirectory,
+                      destinations.junit.path,
+                      "junitStaging"
+                  )
+                : destinations.junit.path
         }
     ] as const;
 
     for (const override of overrides) {
         const value = environment[override.name];
 
-        if (value && path.resolve(value) !== path.resolve(projectRoot, override.destination)) {
+        const expected = path.isAbsolute(override.destination)
+            ? override.destination
+            : path.resolve(projectRoot, override.destination);
+        if (value && path.resolve(value) !== expected) {
             throw new FrameworkError({
                 category: "configuration",
                 code: "NATIVE_REPORTER_DESTINATION_OVERRIDE",

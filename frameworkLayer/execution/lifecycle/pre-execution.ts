@@ -1,7 +1,12 @@
-import { lstatSync, mkdirSync, realpathSync, unlinkSync } from "node:fs";
+import { lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { resolveArtifactPaths, validateArtifactDestinations } from "../artifacts/artifact-paths";
+import { reportingConfig } from "@config/execution/reporting.config";
+import {
+    resolveArtifactPaths,
+    resolveProjectDestination,
+    validateArtifactDestinations
+} from "../artifacts/artifact-paths";
 import { removeExpiredFolderDestinations, removeExpiredRunDirectories } from "./artifact-cleanup";
 
 import { FrameworkError } from "../errors/framework-error";
@@ -76,7 +81,8 @@ function reserveRunDirectory(projectRoot: string, context: RunContext): RunConte
 
         const artifacts = resolveArtifactPaths({
             projectRoot,
-            runId
+            runId,
+            invocationId: context.artifacts.invocationId
         });
 
         try {
@@ -84,21 +90,7 @@ function reserveRunDirectory(projectRoot: string, context: RunContext): RunConte
                 recursive: false
             });
 
-            mkdirSync(path.dirname(artifacts.frameworkErrorsStagingJson), { recursive: true });
-            try {
-                const previousLogs = lstatSync(artifacts.frameworkErrorsStagingJson);
-                if (previousLogs.isSymbolicLink() || !previousLogs.isFile()) {
-                    throw new FrameworkError({
-                        category: "initialization",
-                        code: "INVALID_FRAMEWORK_LOG_STAGING_FILE",
-                        message: "The framework logs staging destination must be a regular file."
-                    });
-                }
-                unlinkSync(artifacts.frameworkErrorsStagingJson);
-            } catch (cause) {
-                if (!(cause instanceof Error && "code" in cause && cause.code === "ENOENT"))
-                    throw cause;
-            }
+            writeFileSync(artifacts.activeRunMarker, String(process.pid), { flag: "wx" });
 
             removeExpiredRunDirectories(artifacts.reportsRoot, artifacts.runDirectory);
             removeExpiredFolderDestinations(
@@ -149,12 +141,31 @@ export function preExecution(options: PreExecutionOptions): RunContext {
     validateArtifactDestinations(
         {
             projectRoot,
-            runId: context.identity.runId
+            runId: context.identity.runId,
+            invocationId: context.artifacts.invocationId
         },
         context.artifacts
     );
 
     try {
+        const stagingRoot = path.dirname(context.artifacts.stagingDirectory);
+        prepareReportsRoot(projectRoot, stagingRoot);
+        try {
+            mkdirSync(context.artifacts.stagingDirectory, { recursive: false });
+        } catch (cause) {
+            if (!(cause instanceof Error && "code" in cause && cause.code === "EEXIST"))
+                throw cause;
+            const stageStats = lstatSync(context.artifacts.stagingDirectory);
+            if (stageStats.isSymbolicLink() || !stageStats.isDirectory()) throw cause;
+        }
+        const frameworkErrorsStaging = resolveProjectDestination(
+            context.artifacts.stagingDirectory,
+            reportingConfig.destinations.frameworkErrors.path,
+            "frameworkErrorsStaging"
+        );
+        mkdirSync(path.dirname(frameworkErrorsStaging), {
+            recursive: true
+        });
         prepareReportsRoot(projectRoot, context.artifacts.reportsRoot);
 
         return reserveRunDirectory(projectRoot, context);

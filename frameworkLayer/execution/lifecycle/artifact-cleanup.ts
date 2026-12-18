@@ -1,4 +1,4 @@
-import { lstatSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
@@ -28,12 +28,15 @@ export function removeExpiredRunDirectories(
     }
 
     const activeRunDirectory = path.resolve(currentRunDirectory);
+    const lastRunStateDirectory = findLatestLastRunStateDirectory(reportsRoot);
     for (const name of names) {
         if (!/^[A-Za-z0-9][A-Za-z0-9._-]*_\d{8}_\d{6}_\d{3}(?:_\d{3})?$/.test(name)) continue;
         const runDirectory = path.resolve(reportsRoot, name);
         if (
             path.dirname(runDirectory) !== path.resolve(reportsRoot) ||
-            runDirectory === activeRunDirectory
+            runDirectory === activeRunDirectory ||
+            runDirectory === lastRunStateDirectory ||
+            existsSync(path.join(runDirectory, "framework-active.marker"))
         )
             continue;
 
@@ -63,15 +66,7 @@ export function removeExpiredFolderDestinations(
         .filter((destination) => destination.type === "directory")
         .map(({ path: destinationPath }) => destinationPath);
     const activeRunPath = path.resolve(currentRunDirectory);
-
-    for (const name of configuredNames) {
-        const stagingDestination = resolveProjectDestination(
-            projectRoot,
-            name,
-            "directoryDestination"
-        );
-        removeExpiredDirectory(stagingDestination, cutoff, projectRoot);
-    }
+    const lastRunStateDirectory = findLatestLastRunStateDirectory(reportsRoot);
 
     let runNames: string[];
     try {
@@ -85,6 +80,8 @@ export function removeExpiredFolderDestinations(
         if (
             !/^[A-Za-z0-9][A-Za-z0-9._-]*_\d{8}_\d{6}_\d{3}(?:_\d{3})?$/.test(runName) ||
             runDirectory === activeRunPath ||
+            runDirectory === lastRunStateDirectory ||
+            existsSync(path.join(runDirectory, "framework-active.marker")) ||
             !isSafeDirectoryPath(runDirectory, reportsRoot)
         )
             continue;
@@ -94,6 +91,49 @@ export function removeExpiredFolderDestinations(
             removeExpiredDirectory(destination, cutoff, reportsRoot);
         }
     }
+}
+
+/** Keep the latest completed Playwright last-run state available to seed --last-failed. */
+function findLatestLastRunStateDirectory(reportsRoot: string): string | undefined {
+    let names: string[];
+    try {
+        names = readdirSync(reportsRoot);
+    } catch {
+        return undefined;
+    }
+
+    let latest: { readonly directory: string; readonly modifiedAt: number } | undefined;
+    for (const name of names) {
+        if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) continue;
+        const directory = path.resolve(reportsRoot, name);
+        if (path.dirname(directory) !== path.resolve(reportsRoot)) continue;
+        try {
+            const directoryStats = lstatSync(directory);
+            if (!directoryStats.isDirectory() || directoryStats.isSymbolicLink()) continue;
+            try {
+                lstatSync(path.join(directory, "framework-active.marker"));
+                continue;
+            } catch (cause) {
+                if (!(cause instanceof Error && "code" in cause && cause.code === "ENOENT"))
+                    throw cause;
+            }
+            const testResultsDirectory = resolveProjectDestination(
+                directory,
+                reportingConfig.destinations.artifacts.path,
+                "testResults"
+            );
+            const statePath = path.join(testResultsDirectory, ".last-run.json");
+            const stateStats = lstatSync(statePath);
+            if (!stateStats.isFile() || stateStats.isSymbolicLink()) continue;
+            if (!latest || stateStats.mtimeMs > latest.modifiedAt) {
+                latest = { directory, modifiedAt: stateStats.mtimeMs };
+            }
+        } catch (cause) {
+            if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") continue;
+            // A malformed unrelated run must not block retention cleanup.
+        }
+    }
+    return latest?.directory;
 }
 
 function removeExpiredDirectory(directory: string, cutoff: number, trustedRoot: string): void {

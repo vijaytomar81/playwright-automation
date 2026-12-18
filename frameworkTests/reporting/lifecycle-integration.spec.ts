@@ -81,6 +81,12 @@ test("connects native reporters, screenshots, Excel and preparation failures", a
         const allureReportStaging = path.join(root, reportingConfig.destinations.allureReport.path);
         await mkdir(allureReportStaging, { recursive: true });
         await writeFile(path.join(allureReportStaging, "stale.html"), "previous-run");
+        const sharedDataGenerationReport = path.join(
+            root,
+            reportingConfig.destinations.dataGenerationLogs.path
+        );
+        await mkdir(path.dirname(sharedDataGenerationReport), { recursive: true });
+        await writeFile(sharedDataGenerationReport, "previous-data-generation-log", "utf8");
         const allureBin = path.join(root, "fake-bin");
         await mkdir(allureBin, { recursive: true });
         // The fake CLI needs platform-specific executable syntax for the same lifecycle test.
@@ -165,13 +171,8 @@ test.skip("skipped", async () => {});
         expect(await readFile(path.join(runDir, "allure-report", "index.html"), "utf8")).toBe(
             "fresh-report"
         );
-        expect(
-            await readFile(
-                path.join(root, reportingConfig.destinations.allureReport.path, "index.html"),
-                "utf8"
-            )
-        ).toBe("fresh-report");
-        expect(await readdir(allureReportStaging)).toEqual(["index.html"]);
+        // The shared project-root Allure destination is not refreshed by an invocation.
+        expect(await readdir(allureReportStaging)).toEqual(["stale.html"]);
 
         const warningSpec = path.join(specs, "allure-warning.spec.ts");
         await writeFile(
@@ -195,7 +196,10 @@ test.skip("skipped", async () => {});
         )!;
         const warningRunDirectory = path.join(reports, warningRunName);
         const warningRecords = JSON.parse(
-            await readFile(path.join(warningRunDirectory, "framework-logs.json"), "utf8")
+            await readFile(
+                path.join(warningRunDirectory, reportingConfig.destinations.frameworkErrors.path),
+                "utf8"
+            )
         ) as { code: string; severity?: string }[];
         expect(warningRecords).toContainEqual(
             expect.objectContaining({ code: "ALLURE_CLI_UNAVAILABLE", severity: "warning" })
@@ -216,9 +220,17 @@ test.skip("skipped", async () => {});
         const prepName = (await readdir(reports)).find((name) => name.startsWith("Allianz_"))!;
         const prepDir = path.join(reports, prepName);
         const prepFiles = await readdir(prepDir);
-        expect(prepFiles).toContain("data-generation-logs.json");
+        expect(prepFiles).toContain(
+            path.dirname(reportingConfig.destinations.dataGenerationLogs.path)
+        );
+        const diagnosticsDirectory = path.dirname(
+            reportingConfig.destinations.dataGenerationLogs.path
+        );
         const dataGenerationReport = JSON.parse(
-            await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8")
+            await readFile(
+                path.join(prepDir, reportingConfig.destinations.dataGenerationLogs.path),
+                "utf8"
+            )
         ) as {
             operation: string;
             status: string;
@@ -237,12 +249,9 @@ test.skip("skipped", async () => {});
         expect(preparation.stdout.match(/Diagnostics report:/g)).toHaveLength(1);
         expect(preparation.stdout).not.toContain("Data generation failed\n\nSUMMARY");
         expect(preparation.stdout).toContain("No configured channel worksheet was found");
-        expect(
-            await readFile(
-                path.join(root, reportingConfig.destinations.dataGenerationLogs.path),
-                "utf8"
-            )
-        ).toBe(await readFile(path.join(prepDir, "data-generation-logs.json"), "utf8"));
+        expect(await readFile(sharedDataGenerationReport, "utf8")).toBe(
+            "previous-data-generation-log"
+        );
         const prepWorkbook = new Workbook();
         await prepWorkbook.xlsx.readFile(
             path.join(
@@ -258,7 +267,10 @@ test.skip("skipped", async () => {});
             "Framework Errors"
         ]);
         const errors = JSON.parse(
-            await readFile(path.join(prepDir, "framework-logs.json"), "utf8")
+            await readFile(
+                path.join(prepDir, reportingConfig.destinations.frameworkErrors.path),
+                "utf8"
+            )
         ) as { code: string; severity?: string }[];
         expect(errors.map(({ code }) => code)).toEqual([
             "DATA_PREPARATION_FAILED",
@@ -268,7 +280,10 @@ test.skip("skipped", async () => {});
         expect(preparation.stderr).toContain("[FrameworkWarning]");
         expect(errors[0]).toMatchObject({
             details: {
-                diagnosticsPath: path.join(await realpath(prepDir), "data-generation-logs.json")
+                diagnosticsPath: path.join(
+                    await realpath(path.join(prepDir, diagnosticsDirectory)),
+                    path.basename(reportingConfig.destinations.dataGenerationLogs.path)
+                )
             }
         });
 

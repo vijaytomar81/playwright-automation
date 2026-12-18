@@ -2,7 +2,10 @@ import path from "node:path";
 
 import { test, expect } from "@playwright/test";
 
-import { REPORT_STAGING_DIRECTORY, reportingConfig } from "@config/execution/reporting.config";
+import {
+    PLAYWRIGHT_ARTIFACTS_DIRECTORY,
+    reportingConfig
+} from "@config/execution/reporting.config";
 
 import {
     resolveArtifactPaths,
@@ -43,13 +46,9 @@ test.describe("Execution artifact paths", () => {
 
         const reporting = reportingConfig.destinations;
 
-        expect(artifacts.nativeJson).toBe(
-            path.join(artifacts.runDirectory, path.basename(reporting.json.path))
-        );
+        expect(artifacts.nativeJson).toBe(path.join(artifacts.runDirectory, reporting.json.path));
 
-        expect(artifacts.nativeJunit).toBe(
-            path.join(artifacts.runDirectory, path.basename(reporting.junit.path))
-        );
+        expect(artifacts.nativeJunit).toBe(path.join(artifacts.runDirectory, reporting.junit.path));
 
         expect(artifacts.playwrightReport).toBe(
             path.join(artifacts.runDirectory, reporting.html.path)
@@ -67,11 +66,11 @@ test.describe("Execution artifact paths", () => {
         });
 
         const expected = {
-            frameworkErrorsJson: path.basename(reportingConfig.destinations.frameworkErrors.path),
+            frameworkErrorsJson: reportingConfig.destinations.frameworkErrors.path,
             allureResults: "allure-results",
             allureReport: "allure-report",
             evidenceReports: "evidence-reports",
-            dataGenerationLogs: path.basename(reportingConfig.destinations.dataGenerationLogs.path)
+            dataGenerationLogs: reportingConfig.destinations.dataGenerationLogs.path
         };
 
         for (const [key, name] of Object.entries(expected)) {
@@ -79,8 +78,15 @@ test.describe("Execution artifact paths", () => {
                 path.join(artifacts.runDirectory, name)
             );
         }
-        expect(artifacts.frameworkErrorsStagingJson).toBe(
-            path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path)
+        expect(
+            path.join(artifacts.stagingDirectory, reportingConfig.destinations.frameworkErrors.path)
+        ).toBe(
+            path.join(
+                projectRoot,
+                "playwright-run-staging",
+                artifacts.invocationId,
+                reportingConfig.destinations.frameworkErrors.path
+            )
         );
     });
 
@@ -94,7 +100,7 @@ test.describe("Execution artifact paths", () => {
         ];
 
         expect(new Set(fileDestinations.map((destination) => path.dirname(destination)))).toEqual(
-            new Set([REPORT_STAGING_DIRECTORY])
+            new Set([PLAYWRIGHT_ARTIFACTS_DIRECTORY])
         );
     });
 
@@ -104,17 +110,33 @@ test.describe("Execution artifact paths", () => {
             runId
         });
 
-        const { reportsRoot, runDirectory, frameworkErrorsStagingJson, ...destinations } =
-            artifacts;
+        const { reportsRoot, runDirectory, stagingDirectory } = artifacts;
 
         expect(path.dirname(runDirectory)).toBe(reportsRoot);
 
-        for (const destination of Object.values(destinations)) {
-            expect(path.dirname(destination)).toBe(runDirectory);
-        }
-        expect(frameworkErrorsStagingJson).toBe(
-            path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path)
+        const stagingDestinations = Object.values(reportingConfig.destinations).map((destination) =>
+            path.join(stagingDirectory, destination.path)
         );
+        const runDestinations = [
+            artifacts.activeRunMarker,
+            artifacts.frameworkErrorsJson,
+            artifacts.nativeJson,
+            artifacts.nativeJunit,
+            artifacts.playwrightReport,
+            artifacts.testResults,
+            artifacts.allureResults,
+            artifacts.allureReport,
+            artifacts.evidenceReports,
+            artifacts.testData,
+            artifacts.dataGenerationLogs
+        ];
+
+        for (const destination of stagingDestinations) {
+            expect(path.relative(stagingDirectory, destination).startsWith("..")).toBe(false);
+        }
+        for (const destination of runDestinations) {
+            expect(path.relative(runDirectory, destination).startsWith("..")).toBe(false);
+        }
     });
 
     test("Produces distinct destinations for different runs", () => {

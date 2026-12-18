@@ -22,7 +22,7 @@ module.exports = {
             path: "node_modules"
         },
         exclude: {
-            path: "(^|/)(node_modules|dist|build|coverage|test-results|playwright-report|blob-report|allure-results|allure-report|evidence-reports|custom-test-reports|common-job|reports)(/|$)"
+            path: "(^|/)(node_modules|dist|build|coverage|test-results|playwright-run-staging|playwright-report|blob-report|allure-results|allure-report|evidence-reports|custom-test-reports|common-job|reports)(/|$)"
         },
         tsConfig: {
             fileName: "tsconfig.json"

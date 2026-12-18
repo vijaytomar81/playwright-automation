@@ -106,11 +106,11 @@ resolved execution context, and execution-triggered preparation diagnostics.
 Native Playwright results alone may lack actual browser version and channel.
 Automation execution uses the stable path configured by
 `reportingConfig.destinations.dataGenerationLogs`
-(`report-staging/data-generation-logs.json` by default), overwrites it for each
+(`playwright-artifacts/data-generation-logs.json` by default), overwrites it for each
 run, and copies it into that run's directory during finalization. Standalone
 `npm run data:generate` also overwrites this staging file and does not create an
 additional timestamped report. Framework diagnostics follow the same staging
-pattern using `report-staging/framework-logs.json`. Existing timestamped JSON
+pattern using `playwright-artifacts/framework-logs.json`. Existing timestamped JSON
 cleanup under `reports/data-preparation` remains separate.
 
 ### M05 lifecycle boundary

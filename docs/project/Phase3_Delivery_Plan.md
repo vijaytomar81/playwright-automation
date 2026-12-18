@@ -232,7 +232,7 @@ standalone generation.
   with no configured channel tabs is an error and its outputs remain untouched.
   A requested generation failure never falls back to an older output. Data
   validation and generation diagnostics are written to the stable
-  `report-staging/data-generation-logs.json` file. Framework execution copies
+  `playwright-artifacts/data-generation-logs.json` file. Framework execution copies
   that file into `reports/<RunId>/`; standalone `npm run data:generate`
   overwrites the same staging file. Existing timestamped JSON cleanup under
   `reports/data-preparation/` remains separate for previously generated

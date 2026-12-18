@@ -9,6 +9,10 @@ import type { FullConfig, FullResult, Suite, TestCase } from "@playwright/test/r
 import { reportingConfig } from "@config/execution/reporting.config";
 
 import ExecutionReporter from "@framework/execution/reporters/execution.reporter";
+import {
+    resolveArtifactPaths,
+    resolveProjectDestination
+} from "@framework/execution/artifacts/artifact-paths";
 
 import { initializeConfiguration } from "@framework/execution/lifecycle/initialize-execution";
 
@@ -30,6 +34,13 @@ const successfulResult: FullResult = {
     duration: 100
 };
 
+const invocationId = "reporter-verification";
+
+function stagingDirectory(projectRoot: string): string {
+    return resolveArtifactPaths({ projectRoot, runId: invocationId, invocationId })
+        .stagingDirectory;
+}
+
 function configure(mode: "execution" | "discovery"): void {
     initializeConfiguration({
         operationScope: "framework",
@@ -40,12 +51,17 @@ function configure(mode: "execution" | "discovery"): void {
 }
 
 function nativeConfig(projectRoot: string): FullConfig {
+    const stagedOutputDirectory = resolveProjectDestination(
+        stagingDirectory(projectRoot),
+        reportingConfig.destinations.artifacts.path,
+        "testResultsStaging"
+    );
     return {
         configFile: path.join(projectRoot, "playwright.framework.config.ts"),
         projects: [
             {
                 name: "execution",
-                outputDir: path.join(projectRoot, reportingConfig.destinations.artifacts.path)
+                outputDir: stagedOutputDirectory
             }
         ]
     } as FullConfig;
@@ -101,24 +117,25 @@ async function reportDirectory(projectRoot: string): Promise<string> {
 
 async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
     const reporting = reportingConfig.destinations;
-    await mkdir(path.join(projectRoot, path.dirname(reporting.json.path)), { recursive: true });
+    const stage = stagingDirectory(projectRoot);
+    await mkdir(path.join(stage, path.dirname(reporting.json.path)), { recursive: true });
 
-    await mkdir(path.join(projectRoot, reporting.html.path), {
+    await mkdir(path.join(stage, reporting.html.path), {
         recursive: true
     });
 
-    await mkdir(path.join(projectRoot, reporting.artifacts.path), {
+    await mkdir(path.join(stage, reporting.artifacts.path), {
         recursive: true
     });
 
     await writeFile(
-        path.join(projectRoot, reporting.html.path, "index.html"),
+        path.join(stage, reporting.html.path, "index.html"),
         "<html>Native report</html>",
         "utf8"
     );
 
     await writeFile(
-        path.join(projectRoot, reporting.json.path),
+        path.join(stage, reporting.json.path),
         JSON.stringify({
             suites: [],
             errors: [],
@@ -127,7 +144,7 @@ async function prepareNativeArtifacts(projectRoot: string): Promise<void> {
         "utf8"
     );
 
-    await writeFile(path.join(projectRoot, reporting.junit.path), "<testsuites/>", "utf8");
+    await writeFile(path.join(stage, reporting.junit.path), "<testsuites/>", "utf8");
 }
 
 test.describe("Native execution reporter lifecycle", () => {
@@ -162,7 +179,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("discovery");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([nativeTest(projectRoot)]));
 
@@ -184,7 +201,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("discovery");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([]));
 
@@ -206,7 +223,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("execution");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([nativeTest(projectRoot)]));
 
@@ -214,7 +231,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         expect((await stat(context.artifacts.runDirectory)).isDirectory()).toBe(true);
 
-        expect(await readdir(context.artifacts.runDirectory)).toEqual([]);
+        expect(await readdir(context.artifacts.runDirectory)).toEqual(["framework-active.marker"]);
 
         await reporter.onExit();
 
@@ -228,7 +245,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("execution");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([]));
 
@@ -239,7 +256,10 @@ test.describe("Native execution reporter lifecycle", () => {
         expect(
             JSON.parse(
                 await readFile(
-                    path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path),
+                    path.join(
+                        await reportDirectory(projectRoot),
+                        reportingConfig.destinations.frameworkErrors.path
+                    ),
                     "utf8"
                 )
             )
@@ -261,7 +281,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("execution");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         await prepareNativeArtifacts(projectRoot);
 
@@ -279,7 +299,10 @@ test.describe("Native execution reporter lifecycle", () => {
         expect(
             JSON.parse(
                 await readFile(
-                    path.join(projectRoot, reportingConfig.destinations.frameworkErrors.path),
+                    path.join(
+                        await reportDirectory(projectRoot),
+                        reportingConfig.destinations.frameworkErrors.path
+                    ),
                     "utf8"
                 )
             )
@@ -294,7 +317,7 @@ test.describe("Native execution reporter lifecycle", () => {
         expect(
             await readdir(
                 path.join(
-                    projectRoot,
+                    await reportDirectory(projectRoot),
                     path.dirname(reportingConfig.destinations.frameworkErrors.path)
                 )
             )
@@ -310,7 +333,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("execution");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([nativeTest(projectRoot)]));
 
@@ -321,10 +344,7 @@ test.describe("Native execution reporter lifecycle", () => {
         const directory = await reportDirectory(projectRoot);
 
         expect(
-            await readFile(
-                path.join(directory, path.basename(reportingConfig.destinations.json.path)),
-                "utf8"
-            )
+            await readFile(path.join(directory, reportingConfig.destinations.json.path), "utf8")
         ).toContain('"suites":[]');
 
         const files = await readdir(directory);
@@ -333,9 +353,9 @@ test.describe("Native execution reporter lifecycle", () => {
             [
                 reportingConfig.destinations.html.path,
                 reportingConfig.destinations.artifacts.path,
-                path.basename(reportingConfig.destinations.json.path),
-                path.basename(reportingConfig.destinations.junit.path),
-                "screenshots"
+                path.dirname(reportingConfig.destinations.json.path),
+                "screenshots",
+                "framework-active.marker"
             ].sort()
         );
 
@@ -349,7 +369,7 @@ test.describe("Native execution reporter lifecycle", () => {
 
         configure("execution");
 
-        const reporter = new ExecutionReporter();
+        const reporter = new ExecutionReporter({ invocationId });
 
         reporter.onBegin(nativeConfig(projectRoot), nativeSuite([nativeTest(projectRoot)]));
 
@@ -358,7 +378,12 @@ test.describe("Native execution reporter lifecycle", () => {
         const directory = await reportDirectory(projectRoot);
 
         expect(
-            JSON.parse(await readFile(path.join(directory, "framework-logs.json"), "utf8"))
+            JSON.parse(
+                await readFile(
+                    path.join(directory, reportingConfig.destinations.frameworkErrors.path),
+                    "utf8"
+                )
+            )
         ).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
