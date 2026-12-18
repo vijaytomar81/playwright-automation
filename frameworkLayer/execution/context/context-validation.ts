@@ -162,7 +162,6 @@ function hasConsistentResolvedParameters(
 function hasConsistentArtifactPaths(artifacts: unknown, runId: string): boolean {
     if (
         !isRecord(artifacts) ||
-        typeof artifacts.invocationId !== "string" ||
         typeof artifacts.reportsRoot !== "string" ||
         !path.isAbsolute(artifacts.reportsRoot)
     ) {
@@ -176,8 +175,7 @@ function hasConsistentArtifactPaths(artifacts: unknown, runId: string): boolean 
         for (let index = 0; index < depth; index += 1) projectRoot = path.dirname(projectRoot);
         const expected = resolveArtifactPaths({
             projectRoot,
-            runId,
-            invocationId: artifacts.invocationId
+            runId
         });
 
         return matchesSerializedValue(artifacts, expected);

@@ -18,6 +18,6 @@ Running 10 tests using 1 worker
 
 To open last HTML report run:
 
-  npx playwright show-report playwright-run-staging\a778d5ad-a732-40b7-86b3-31c0db6b70a7\playwright-report
+  npx playwright show-report playwright-report
 
 PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 

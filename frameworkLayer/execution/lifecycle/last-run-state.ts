@@ -1,18 +1,8 @@
-import {
-    constants,
-    copyFileSync,
-    lstatSync,
-    mkdirSync,
-    readdirSync,
-    renameSync,
-    rmSync
-} from "node:fs";
+import { constants, copyFileSync, lstatSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
 import { resolveArtifactPaths, resolveProjectDestination } from "../artifacts/artifact-paths";
-import { FrameworkError } from "../errors/framework-error";
-import type { RunContext } from "../context/context.types";
 
 /** Detect when the caller supplied Playwright's own alternate state-file path. */
 export function usesCustomLastRunFile(
@@ -28,8 +18,8 @@ export function usesCustomLastRunFile(
     );
 }
 
-/** Seed this invocation's private output with the last completed run's native state. */
-export function seedLastRunState(projectRoot: string, stagingDirectory: string): void {
+/** Seed this run's private output with the newest completed run's native state. */
+export function seedLastRunState(projectRoot: string, runDirectory: string): void {
     const reportsRoot = resolveProjectDestination(
         projectRoot,
         reportingConfig.reportRoot,
@@ -75,7 +65,7 @@ export function seedLastRunState(projectRoot: string, stagingDirectory: string):
     if (!latest) return;
 
     const outputDirectory = resolveProjectDestination(
-        stagingDirectory,
+        runDirectory,
         reportingConfig.destinations.artifacts.path,
         "testResultsStaging"
     );
@@ -88,43 +78,8 @@ export function seedLastRunState(projectRoot: string, stagingDirectory: string):
         );
     } catch (cause) {
         // Playwright loads config in more than one process for a multi-worker run.
-        // The first loader seeds this invocation's shared staging file.
+        // The first config loader seeds this run's shared Playwright output file.
         if (cause instanceof Error && "code" in cause && cause.code === "EEXIST") return;
-        throw cause;
-    }
-}
-
-/** Archive Playwright's updated operational state after its internal reporter runs. */
-export function preserveLastRunState(context: RunContext): void {
-    const sourceDirectory = resolveProjectDestination(
-        context.artifacts.stagingDirectory,
-        reportingConfig.destinations.artifacts.path,
-        "testResultsStaging"
-    );
-    const source = path.join(sourceDirectory, ".last-run.json");
-    let sourceStats;
-    try {
-        sourceStats = lstatSync(source);
-    } catch (cause) {
-        if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") return;
-        throw cause;
-    }
-    if (sourceStats.isSymbolicLink() || !sourceStats.isFile()) {
-        throw new FrameworkError({
-            category: "finalization",
-            code: "INVALID_LAST_RUN_STATE",
-            message: "Playwright's last-run state must be a regular file."
-        });
-    }
-
-    mkdirSync(context.artifacts.testResults, { recursive: true });
-    const destination = path.join(context.artifacts.testResults, ".last-run.json");
-    const temporary = `${destination}.${context.artifacts.invocationId}.tmp`;
-    try {
-        copyFileSync(source, temporary, constants.COPYFILE_EXCL);
-        renameSync(temporary, destination);
-    } catch (cause) {
-        rmSync(temporary, { force: true });
         throw cause;
     }
 }

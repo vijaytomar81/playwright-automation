@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, readdirSync, rmSync } from "node:fs";
+import { lstatSync, readFileSync, readdirSync, rmSync, unlinkSync } from "node:fs";
 import path from "node:path";
 
 import { reportingConfig } from "@config/execution/reporting.config";
@@ -36,7 +36,7 @@ export function removeExpiredRunDirectories(
             path.dirname(runDirectory) !== path.resolve(reportsRoot) ||
             runDirectory === activeRunDirectory ||
             runDirectory === lastRunStateDirectory ||
-            existsSync(path.join(runDirectory, "framework-active.marker"))
+            hasLiveRunMarker(runDirectory)
         )
             continue;
 
@@ -81,7 +81,7 @@ export function removeExpiredFolderDestinations(
             !/^[A-Za-z0-9][A-Za-z0-9._-]*_\d{8}_\d{6}_\d{3}(?:_\d{3})?$/.test(runName) ||
             runDirectory === activeRunPath ||
             runDirectory === lastRunStateDirectory ||
-            existsSync(path.join(runDirectory, "framework-active.marker")) ||
+            hasLiveRunMarker(runDirectory) ||
             !isSafeDirectoryPath(runDirectory, reportsRoot)
         )
             continue;
@@ -111,8 +111,7 @@ function findLatestLastRunStateDirectory(reportsRoot: string): string | undefine
             const directoryStats = lstatSync(directory);
             if (!directoryStats.isDirectory() || directoryStats.isSymbolicLink()) continue;
             try {
-                lstatSync(path.join(directory, "framework-active.marker"));
-                continue;
+                if (hasLiveRunMarker(directory)) continue;
             } catch (cause) {
                 if (!(cause instanceof Error && "code" in cause && cause.code === "ENOENT"))
                     throw cause;
@@ -134,6 +133,28 @@ function findLatestLastRunStateDirectory(reportsRoot: string): string | undefine
         }
     }
     return latest?.directory;
+}
+
+/** Treat markers from interrupted processes as stale so retention can recover. */
+function hasLiveRunMarker(runDirectory: string): boolean {
+    const marker = path.join(runDirectory, "framework-active.marker");
+    try {
+        const stats = lstatSync(marker);
+        if (stats.isSymbolicLink() || !stats.isFile()) return true;
+        const pidText = readFileSync(marker, "utf8").trim();
+        if (!/^\d+$/.test(pidText)) return true;
+        try {
+            process.kill(Number(pidText), 0);
+            return true;
+        } catch (cause) {
+            if (!(cause instanceof Error && "code" in cause && cause.code === "ESRCH")) return true;
+        }
+        unlinkSync(marker);
+        return false;
+    } catch (cause) {
+        if (cause instanceof Error && "code" in cause && cause.code === "ENOENT") return false;
+        return true;
+    }
 }
 
 function removeExpiredDirectory(directory: string, cutoff: number, trustedRoot: string): void {

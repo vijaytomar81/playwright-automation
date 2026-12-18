@@ -25,11 +25,17 @@ the all-channels-failed outcome; its result is recorded separately in the run
 archive.
 
 Phase 5 adds the named `13_phase5_parallel_execution` check. It starts two
-Playwright CLI invocations concurrently against the same checkout and verifies
-that each succeeds with a separate run folder and native reports. The full
-framework suite also exercises invocation staging, artifact preservation, and
-cleanup paths. Its result is included in the timestamped verification logs and
-summary.
+Playwright CLI runs concurrently against the same checkout and verifies that
+each succeeds with a separate `reports/<RunId>/` archive. It also checks that
+the serialized project-root `results.json`, `results.xml`, and
+`playwright-report/` destinations contain a complete report from one run. The
+framework and data-preparation logs (`framework-logs.json` and
+`data-preparation-logs.json`) are stored directly in each RunId folder, along
+with `results.json` and `results.xml`; there is no intermediate
+`playwright-artifacts/` directory. The full framework and reporting suites
+exercise RunId workspaces, artifact preservation, cleanup, and publishing
+Allure HTML to the project root when generation succeeds. Its result is
+included in the timestamped logs and summary.
 
 For a manual failure/cancellation interaction check, create a temporary
 60-second framework test:
@@ -46,10 +52,10 @@ test("Phase 5 cancellation check", async () => {
 
 Run that spec in one PowerShell window while a normal framework run is active
 in a second window. Use `Ctrl+C` in the first window. Confirm the other run
-finishes successfully with its own report and that the canceled invocation
-does not leave an active marker or alter the sibling's outputs. Repeat with an
-intentionally unmatched `--grep` filter to check that a failed invocation does
-not change the sibling's outputs. Remove the temporary test after the check:
+finishes successfully with its own report and that the canceled run does not
+leave an active marker or alter the sibling's outputs. Repeat with an
+intentionally unmatched `--grep` filter to check that a failed run does not
+change the sibling's outputs. Remove the temporary test after the check:
 
 ```powershell
 Remove-Item frameworkTests/smoke/phase5-cancellation.spec.ts
@@ -58,9 +64,9 @@ Remove-Item frameworkTests/smoke/phase5-cancellation.spec.ts
 Phase 5 does not add business journeys. Overlap using different and identical
 business hierarchy/parameter combinations should be exercised when Phase 6
 provides runnable business fixtures; the current automated overlap check uses
-the same framework test selection and parameter set in both invocations.
+the same framework test selection and parameter set in both runs.
 
-To run only the focused overlapping-invocation regression without the complete
+To run only the focused overlapping-run regression without the complete
 Windows verification:
 
 ```powershell
@@ -125,7 +131,12 @@ Add `-InstallDependencies` to run `npm ci` before the focused checks.
 Each run gets its own timestamped folder under `Windows_Check/verification/`.
 It contains a transcript, one log per check, npm's debug logs, and a summary
 with each check's exit code. Generated Playwright report and test-artifact
-directories continue to follow the repository's configured reporting paths.
+directories follow the repository's configured reporting paths. Per-run
+diagnostic and native reports are retained under `reports/<RunId>/`; completed
+runs publish `results.json`, `results.xml`, `playwright-report/`, and generated
+`allure-report/` to their configured project-root locations. The console prints
+`npx playwright show-report playwright-report` for the published Playwright
+report.
 After all checks finish, the script creates
 `windows-check-<timestamp>.zip` in `Windows_Check/verification/`, containing
 that run's timestamped log folder. The logs and run ZIP are Git-ignored.

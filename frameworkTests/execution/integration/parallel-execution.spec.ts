@@ -12,7 +12,7 @@ const projectRoot = path.resolve(".");
 const playwrightCli = require.resolve("@playwright/test/cli");
 const selectedTestTitle = "Resolves the authoritative reports root";
 
-test("isolates two overlapping Playwright invocations in the same project", async () => {
+test("isolates two overlapping Playwright runs in the same project", async () => {
     test.setTimeout(60_000);
 
     const environment = { ...process.env };
@@ -37,7 +37,7 @@ test("isolates two overlapping Playwright invocations in the same project", asyn
     const reportsRoot = path.join(projectRoot, reportingConfig.reportRoot);
     const existingRunNames = new Set(await readdir(reportsRoot));
 
-    const executeInvocation = (): Promise<{
+    const executeRun = (): Promise<{
         readonly code: number | null;
         readonly output: string;
     }> =>
@@ -61,7 +61,7 @@ test("isolates two overlapping Playwright invocations in the same project", asyn
             child.once("close", (code) => resolve({ code, output }));
         });
 
-    const results = await Promise.all([executeInvocation(), executeInvocation()]);
+    const results = await Promise.all([executeRun(), executeRun()]);
     expect(
         results.map(({ code }) => code),
         results.map(({ output }) => output).join("\n")
@@ -93,4 +93,14 @@ test("isolates two overlapping Playwright invocations in the same project", asyn
             await readFile(path.join(runDirectory, reportingConfig.destinations.json.path), "utf8")
         ).toContain(selectedTestTitle);
     }
+
+    expect(await readFile(path.join(projectRoot, "results.json"), "utf8")).toContain(
+        selectedTestTitle
+    );
+    expect(await readFile(path.join(projectRoot, "results.xml"), "utf8")).toContain(
+        selectedTestTitle
+    );
+    expect((await stat(path.join(projectRoot, "playwright-report", "index.html"))).isFile()).toBe(
+        true
+    );
 });

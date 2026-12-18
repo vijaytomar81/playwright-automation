@@ -1,12 +1,7 @@
 import { lstatSync, mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { reportingConfig } from "@config/execution/reporting.config";
-import {
-    resolveArtifactPaths,
-    resolveProjectDestination,
-    validateArtifactDestinations
-} from "../artifacts/artifact-paths";
+import { validateArtifactDestinations } from "../artifacts/artifact-paths";
 import { removeExpiredFolderDestinations, removeExpiredRunDirectories } from "./artifact-cleanup";
 
 import { FrameworkError } from "../errors/framework-error";
@@ -72,49 +67,36 @@ function prepareReportsRoot(projectRoot: string, reportsRoot: string): void {
  * Existing destinations remain untouched.
  * Only an existing destination triggers a numeric suffix.
  */
-function reserveRunDirectory(projectRoot: string, context: RunContext): RunContext {
-    const baseRunId = context.identity.runId;
-
-    for (let collision = 0; ; collision += 1) {
-        const runId =
-            collision === 0 ? baseRunId : `${baseRunId}_${String(collision).padStart(3, "0")}`;
-
-        const artifacts = resolveArtifactPaths({
-            projectRoot,
-            runId,
-            invocationId: context.artifacts.invocationId
-        });
-
-        try {
-            mkdirSync(artifacts.runDirectory, {
-                recursive: false
-            });
-
-            writeFileSync(artifacts.activeRunMarker, String(process.pid), { flag: "wx" });
-
-            removeExpiredRunDirectories(artifacts.reportsRoot, artifacts.runDirectory);
-            removeExpiredFolderDestinations(
-                projectRoot,
-                artifacts.reportsRoot,
-                artifacts.runDirectory
-            );
-
-            return Object.freeze({
-                ...context,
-                identity: Object.freeze({
-                    ...context.identity,
-                    runId
-                }),
-                artifacts
-            });
-        } catch (cause) {
-            if (cause instanceof Error && "code" in cause && cause.code === "EEXIST") {
-                continue;
-            }
-
-            throw cause;
-        }
+function prepareReservedRunDirectory(projectRoot: string, context: RunContext): RunContext {
+    mkdirSync(path.dirname(context.artifacts.runDirectory), { recursive: true });
+    try {
+        mkdirSync(context.artifacts.runDirectory, { recursive: false });
+        writeFileSync(context.artifacts.activeRunMarker, String(process.pid), { flag: "wx" });
+    } catch (cause) {
+        if (!(cause instanceof Error && "code" in cause && cause.code === "EEXIST")) throw cause;
     }
+    const directoryStats = lstatSync(context.artifacts.runDirectory);
+    const markerStats = lstatSync(context.artifacts.activeRunMarker);
+    if (
+        directoryStats.isSymbolicLink() ||
+        !directoryStats.isDirectory() ||
+        markerStats.isSymbolicLink() ||
+        !markerStats.isFile()
+    ) {
+        throw new FrameworkError({
+            category: "initialization",
+            code: "INVALID_RUN_WORKSPACE",
+            message: "The RunId workspace must be a reserved physical directory."
+        });
+    }
+    mkdirSync(path.dirname(context.artifacts.frameworkErrorsJson), { recursive: true });
+    removeExpiredRunDirectories(context.artifacts.reportsRoot, context.artifacts.runDirectory);
+    removeExpiredFolderDestinations(
+        projectRoot,
+        context.artifacts.reportsRoot,
+        context.artifacts.runDirectory
+    );
+    return context;
 }
 
 /**
@@ -141,34 +123,14 @@ export function preExecution(options: PreExecutionOptions): RunContext {
     validateArtifactDestinations(
         {
             projectRoot,
-            runId: context.identity.runId,
-            invocationId: context.artifacts.invocationId
+            runId: context.identity.runId
         },
         context.artifacts
     );
 
     try {
-        const stagingRoot = path.dirname(context.artifacts.stagingDirectory);
-        prepareReportsRoot(projectRoot, stagingRoot);
-        try {
-            mkdirSync(context.artifacts.stagingDirectory, { recursive: false });
-        } catch (cause) {
-            if (!(cause instanceof Error && "code" in cause && cause.code === "EEXIST"))
-                throw cause;
-            const stageStats = lstatSync(context.artifacts.stagingDirectory);
-            if (stageStats.isSymbolicLink() || !stageStats.isDirectory()) throw cause;
-        }
-        const frameworkErrorsStaging = resolveProjectDestination(
-            context.artifacts.stagingDirectory,
-            reportingConfig.destinations.frameworkErrors.path,
-            "frameworkErrorsStaging"
-        );
-        mkdirSync(path.dirname(frameworkErrorsStaging), {
-            recursive: true
-        });
         prepareReportsRoot(projectRoot, context.artifacts.reportsRoot);
-
-        return reserveRunDirectory(projectRoot, context);
+        return prepareReservedRunDirectory(projectRoot, context);
     } catch (cause) {
         if (cause instanceof FrameworkError) {
             throw cause;

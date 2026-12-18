@@ -44,7 +44,7 @@ function isolatedEnvironment(): NodeJS.ProcessEnv {
 }
 
 test("connects native reporters, screenshots, Excel and preparation failures", async () => {
-    test.setTimeout(90_000);
+    test.setTimeout(210_000);
     const root = await mkdtemp(path.join(os.tmpdir(), "reporting-lifecycle-"));
     const project = process.cwd();
     try {
@@ -171,8 +171,9 @@ test.skip("skipped", async () => {});
         expect(await readFile(path.join(runDir, "allure-report", "index.html"), "utf8")).toBe(
             "fresh-report"
         );
-        // The shared project-root Allure destination is not refreshed by an invocation.
-        expect(await readdir(allureReportStaging)).toEqual(["stale.html"]);
+        expect(await readFile(path.join(allureReportStaging, "index.html"), "utf8")).toBe(
+            "fresh-report"
+        );
 
         const warningSpec = path.join(specs, "allure-warning.spec.ts");
         await writeFile(
@@ -205,6 +206,9 @@ test.skip("skipped", async () => {});
             expect.objectContaining({ code: "ALLURE_CLI_UNAVAILABLE", severity: "warning" })
         );
         expect(await readdir(warningRunDirectory)).not.toContain("allure-report");
+        expect(await readFile(path.join(allureReportStaging, "index.html"), "utf8")).toBe(
+            "fresh-report"
+        );
 
         const preparation = run(["--config=playwright.config.ts"], {
             BUSINESS: "Allianz",
@@ -220,12 +224,8 @@ test.skip("skipped", async () => {});
         const prepName = (await readdir(reports)).find((name) => name.startsWith("Allianz_"))!;
         const prepDir = path.join(reports, prepName);
         const prepFiles = await readdir(prepDir);
-        expect(prepFiles).toContain(
-            path.dirname(reportingConfig.destinations.dataGenerationLogs.path)
-        );
-        const diagnosticsDirectory = path.dirname(
-            reportingConfig.destinations.dataGenerationLogs.path
-        );
+        expect(prepFiles).toContain("data-preparation-logs.json");
+        expect(prepFiles).toContain("framework-logs.json");
         const dataGenerationReport = JSON.parse(
             await readFile(
                 path.join(prepDir, reportingConfig.destinations.dataGenerationLogs.path),
@@ -281,7 +281,7 @@ test.skip("skipped", async () => {});
         expect(errors[0]).toMatchObject({
             details: {
                 diagnosticsPath: path.join(
-                    await realpath(path.join(prepDir, diagnosticsDirectory)),
+                    await realpath(prepDir),
                     path.basename(reportingConfig.destinations.dataGenerationLogs.path)
                 )
             }

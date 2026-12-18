@@ -13,7 +13,6 @@ playwright/.auth/
 .auth/
 
 # Playwright execution artifacts
-playwright-run-staging/
 test-results/
 playwright-report/
 playwright/.cache/
@@ -22,19 +21,24 @@ blob-report/
 # Native reports
 /results.json
 /results.xml
+/results.json.*.tmp
+/results.xml.*.tmp
 /data-generation-logs.json
 /framework-logs.json
-/playwright-artifacts/
+/.playwright-report.*.tmp/
+/.playwright-report.*.previous/
+/.allure-report.*.tmp/
+/.allure-report.*.previous/
 
 # Allure reports
 allure-results/
 allure-report/
 
 # Framework-generated reports
-evidence-reports/
 custom-test-reports/
 common-job/
 /reports/
+/.report-publish.lock/
 
 # Locally generated data artifacts
 /dataLayer/ExcelTemplate/*.xlsx

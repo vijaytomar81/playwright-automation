@@ -12,8 +12,6 @@ import { FrameworkError } from "../errors/framework-error";
  * has been created or is required for the current mode.
  */
 export interface ArtifactPaths {
-    readonly invocationId: string;
-    readonly stagingDirectory: string;
     readonly reportsRoot: string;
     readonly runDirectory: string;
     readonly activeRunMarker: string;
@@ -27,7 +25,6 @@ export interface ArtifactPaths {
 
     readonly allureResults: string;
     readonly allureReport: string;
-    readonly evidenceReports: string;
     readonly testData: string;
     readonly dataGenerationLogs: string;
 }
@@ -38,7 +35,6 @@ export interface ArtifactPaths {
 export interface ArtifactPathOptions {
     readonly projectRoot: string;
     readonly runId: string;
-    readonly invocationId?: string;
     readonly reporting?: ReportingConfiguration;
 }
 
@@ -152,7 +148,6 @@ export function resolveProjectDestination(
  */
 export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPaths {
     const { projectRoot, runId } = options;
-    const invocationId = options.invocationId ?? runId;
     const reporting = options.reporting ?? reportingConfig;
 
     if (!path.isAbsolute(projectRoot)) {
@@ -182,19 +177,11 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
     );
 
     const runDirectory = resolveChildPath(reportsRoot, runId, "runId");
-    const stagingDirectory = resolveProjectDestination(
-        normalizedRoot,
-        `playwright-run-staging/${invocationId}`,
-        "invocationStagingDirectory"
-    );
-
     const resolveArtifact = (name: string, parameter: string): string =>
         resolveProjectDestination(runDirectory, name, parameter);
     const destinations = reporting.destinations;
 
     const artifacts: ArtifactPaths = Object.freeze({
-        invocationId,
-        stagingDirectory,
         reportsRoot,
         runDirectory,
         activeRunMarker: resolveArtifact("framework-active.marker", "activeRunMarker"),
@@ -211,7 +198,6 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
 
         allureResults: resolveArtifact(destinations.allureResults.path, "allureResults"),
         allureReport: resolveArtifact(destinations.allureReport.path, "allureReport"),
-        evidenceReports: resolveArtifact(destinations.evidenceReports.path, "evidenceReports"),
         testData: resolveArtifact(destinations.testData.path, "testData"),
         dataGenerationLogs: resolveArtifact(
             destinations.dataGenerationLogs.path,
@@ -261,8 +247,7 @@ export function validateArtifactDestinations(
     artifacts: ArtifactPaths
 ): void {
     const expected = resolveArtifactPaths({
-        ...options,
-        invocationId: options.invocationId ?? artifacts.invocationId
+        ...options
     });
 
     for (const [key, value] of Object.entries(expected)) {
@@ -300,40 +285,49 @@ export function validateNativeReporterDestinations(
     projectRoot: string,
     environment: NodeJS.ProcessEnv = process.env,
     reporting: ReportingConfiguration = reportingConfig,
-    invocationId?: string
+    runDirectory?: string
 ): void {
     const destinations = reporting.destinations;
-    const stagedDirectory = invocationId
-        ? resolveArtifactPaths({ projectRoot, runId: invocationId, invocationId, reporting })
-              .stagingDirectory
-        : undefined;
+    const nativeOutputDirectory = runDirectory;
 
     const overrides = [
         {
             name: "PLAYWRIGHT_HTML_OUTPUT_DIR",
-            destination: stagedDirectory
-                ? resolveProjectDestination(stagedDirectory, destinations.html.path, "htmlStaging")
+            destination: nativeOutputDirectory
+                ? resolveProjectDestination(
+                      nativeOutputDirectory,
+                      destinations.html.path,
+                      "htmlRun"
+                  )
                 : destinations.html.path
         },
         {
             name: "PLAYWRIGHT_HTML_REPORT",
-            destination: stagedDirectory
-                ? resolveProjectDestination(stagedDirectory, destinations.html.path, "htmlStaging")
+            destination: nativeOutputDirectory
+                ? resolveProjectDestination(
+                      nativeOutputDirectory,
+                      destinations.html.path,
+                      "htmlRun"
+                  )
                 : destinations.html.path
         },
         {
             name: "PLAYWRIGHT_JSON_OUTPUT_FILE",
-            destination: stagedDirectory
-                ? resolveProjectDestination(stagedDirectory, destinations.json.path, "jsonStaging")
+            destination: nativeOutputDirectory
+                ? resolveProjectDestination(
+                      nativeOutputDirectory,
+                      destinations.json.path,
+                      "jsonRun"
+                  )
                 : destinations.json.path
         },
         {
             name: "PLAYWRIGHT_JUNIT_OUTPUT_FILE",
-            destination: stagedDirectory
+            destination: nativeOutputDirectory
                 ? resolveProjectDestination(
-                      stagedDirectory,
+                      nativeOutputDirectory,
                       destinations.junit.path,
-                      "junitStaging"
+                      "junitRun"
                   )
                 : destinations.junit.path
         }

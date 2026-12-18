@@ -1,278 +1,98 @@
 import path from "node:path";
 
-import { mkdir, readFile, writeFile, readdir } from "node:fs/promises";
-
+import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import { test, expect } from "@playwright/test";
 
 import { reportingConfig } from "@config/execution/reporting.config";
-
 import { createRunContext } from "@framework/execution/context/run-context";
-
-import { frameworkRequirements } from "@framework/execution/parameters/parameter-resolver";
-
 import { preExecution } from "@framework/execution/lifecycle/pre-execution";
+import { frameworkRequirements } from "@framework/execution/parameters/parameter-resolver";
+import { publishDefaultReports } from "@reporting/finalization/publish-default-reports";
 
-import {
-    postExecution,
-    preserveNativeArtifacts
-} from "@framework/execution/lifecycle/post-execution";
-
-async function prepareRun(projectRoot: string, marker?: string) {
-    const context = createRunContext({
+async function createRun(projectRoot: string, marker: string) {
+    const candidate = createRunContext({
         projectRoot,
-        operationScope: "framework",
-        inputs: {
-            explicit: {},
-            environment: {}
+        identity: {
+            runId: `Framework_${Date.now()}_${marker}`,
+            startedAt: new Date().toISOString()
         },
+        operationScope: "framework",
+        inputs: { explicit: {}, environment: {} },
         requirements: frameworkRequirements
     });
-    if (marker)
-        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, marker);
-
-    return preExecution({
+    const context = preExecution({
         projectRoot,
-        context,
+        context: candidate,
         requirements: frameworkRequirements
     });
-}
-
-async function createNativeArtifacts(
-    projectRoot: string,
-    stagingDirectory: string,
-    marker: string
-): Promise<void> {
-    const reporting = reportingConfig.destinations;
-
-    const resolveStaged = (destination: string): string => path.join(stagingDirectory, destination);
-    const htmlDirectory = resolveStaged(reporting.html.path);
-
-    const testResultsDirectory = resolveStaged(reporting.artifacts.path);
-
-    await mkdir(path.join(htmlDirectory, "data"), {
-        recursive: true
-    });
-
-    await mkdir(path.join(testResultsDirectory, "test-001"), {
-        recursive: true
-    });
-
-    await writeFile(path.join(htmlDirectory, "index.html"), `<html>${marker}</html>`, "utf8");
-
+    await mkdir(context.artifacts.playwrightReport, { recursive: true });
+    await mkdir(context.artifacts.testResults, { recursive: true });
+    await writeFile(context.artifacts.nativeJson, JSON.stringify({ marker }), "utf8");
+    await writeFile(context.artifacts.nativeJunit, `<testsuites name="${marker}"/>`, "utf8");
     await writeFile(
-        path.join(htmlDirectory, "data", "attachment.bin"),
-        Buffer.from([0, 1, 2, 127, 128, 255])
+        path.join(context.artifacts.playwrightReport, "index.html"),
+        `<html>${marker}</html>`,
+        "utf8"
     );
-
-    await mkdir(path.dirname(resolveStaged(reporting.json.path)), { recursive: true });
-    await writeFile(resolveStaged(reporting.json.path), JSON.stringify({ marker }), "utf8");
-
-    await writeFile(resolveStaged(reporting.junit.path), `<testsuites name="${marker}"/>`, "utf8");
-
-    await writeFile(
-        path.join(testResultsDirectory, "test-001", "trace.zip"),
-        Buffer.from([80, 75, 3, 4, 0, 255])
-    );
+    return context;
 }
 
-async function snapshotDirectory(
-    directory: string,
-    relativeDirectory = ""
-): Promise<Record<string, string>> {
-    const snapshot: Record<string, string> = {};
-
-    const entries = await readdir(path.join(directory, relativeDirectory), { withFileTypes: true });
-
-    for (const entry of entries) {
-        const relativePath = path.join(relativeDirectory, entry.name);
-
-        if (entry.isDirectory()) {
-            Object.assign(snapshot, await snapshotDirectory(directory, relativePath));
-        } else if (entry.isFile()) {
-            snapshot[relativePath.split(path.sep).join("/")] = (
-                await readFile(path.join(directory, relativePath))
-            ).toString("base64");
-        }
-    }
-
-    return snapshot;
-}
-
-test.describe("Native artifact preservation", () => {
-    test("Preserves native JSON and JUnit reports byte for byte", async ({}, testInfo) => {
+test.describe("Run-specific native reports and default publishing", () => {
+    test("Publishes JSON, JUnit and Playwright HTML to configured root destinations", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
+        await mkdir(projectRoot, { recursive: true });
+        const context = await createRun(projectRoot, "first-run");
 
-        const context = await prepareRun(projectRoot, "first-run");
+        await publishDefaultReports({ projectRoot, context, includeAllure: false });
 
-        await preserveNativeArtifacts(projectRoot, context);
-
-        expect(await readFile(context.artifacts.nativeJson)).toEqual(
-            await readFile(
-                path.join(
-                    context.artifacts.stagingDirectory,
-                    reportingConfig.destinations.json.path
-                )
-            )
+        expect(JSON.parse(await readFile(path.join(projectRoot, "results.json"), "utf8"))).toEqual({
+            marker: "first-run"
+        });
+        expect(await readFile(path.join(projectRoot, "results.xml"), "utf8")).toContain(
+            "first-run"
         );
-
-        expect(await readFile(context.artifacts.nativeJunit)).toEqual(
-            await readFile(
-                path.join(
-                    context.artifacts.stagingDirectory,
-                    reportingConfig.destinations.junit.path
-                )
-            )
-        );
+        expect(
+            await readFile(path.join(projectRoot, "playwright-report", "index.html"), "utf8")
+        ).toContain("first-run");
+        expect((await stat(context.artifacts.runDirectory)).isDirectory()).toBe(true);
     });
 
-    test("Preserves complete native HTML report directory", async ({}, testInfo) => {
+    test("Keeps each run archive and publishes the latest publisher at root", async ({}, testInfo) => {
         const projectRoot = testInfo.outputPath("project");
+        await mkdir(projectRoot, { recursive: true });
+        const first = await createRun(projectRoot, "first-run");
+        const second = await createRun(projectRoot, "second-run");
 
-        const context = await prepareRun(projectRoot, "html-run");
-
-        await preserveNativeArtifacts(projectRoot, context);
-
-        expect(await snapshotDirectory(context.artifacts.playwrightReport)).toEqual(
-            await snapshotDirectory(
-                path.join(
-                    context.artifacts.stagingDirectory,
-                    reportingConfig.destinations.html.path
-                )
-            )
-        );
-    });
-
-    test("Preserves nested binary execution artifacts", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        const context = await prepareRun(projectRoot, "binary-run");
-
-        await preserveNativeArtifacts(projectRoot, context);
-
-        expect(await snapshotDirectory(context.artifacts.testResults)).toEqual(
-            await snapshotDirectory(
-                path.join(
-                    context.artifacts.stagingDirectory,
-                    reportingConfig.destinations.artifacts.path
-                )
-            )
-        );
-    });
-
-    test("Preserves native source artifacts after copying", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        const context = await prepareRun(projectRoot, "source-run");
-
-        const before = await snapshotDirectory(context.artifacts.stagingDirectory);
-
-        await preserveNativeArtifacts(projectRoot, context);
-
-        const after = await snapshotDirectory(context.artifacts.stagingDirectory);
-
-        for (const [file, contents] of Object.entries(before)) {
-            expect(after[file]).toBe(contents);
-        }
-    });
-
-    test("Protects previous run artifacts during subsequent runs", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        const first = await prepareRun(projectRoot, "first-run");
-
-        await preserveNativeArtifacts(projectRoot, first);
-
-        const firstSnapshot = await snapshotDirectory(first.artifacts.runDirectory);
-
-        const second = await prepareRun(projectRoot, "second-run");
-
-        await preserveNativeArtifacts(projectRoot, second);
-
-        expect(second.identity.runId).not.toBe(first.identity.runId);
-
-        expect(second.artifacts.runDirectory).not.toBe(first.artifacts.runDirectory);
-
-        expect(await snapshotDirectory(first.artifacts.runDirectory)).toEqual(firstSnapshot);
+        await publishDefaultReports({ projectRoot, context: first, includeAllure: false });
+        await publishDefaultReports({ projectRoot, context: second, includeAllure: false });
 
         expect(JSON.parse(await readFile(first.artifacts.nativeJson, "utf8"))).toEqual({
             marker: "first-run"
         });
-
         expect(JSON.parse(await readFile(second.artifacts.nativeJson, "utf8"))).toEqual({
             marker: "second-run"
         });
-    });
-
-    test("Rejects overwriting existing preserved artifacts", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        const context = await prepareRun(projectRoot);
-
-        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, "original");
-
-        await preserveNativeArtifacts(projectRoot, context);
-
-        const original = await snapshotDirectory(context.artifacts.runDirectory);
-
-        await createNativeArtifacts(projectRoot, context.artifacts.stagingDirectory, "replacement");
-
-        await expect(preserveNativeArtifacts(projectRoot, context)).rejects.toThrow();
-
-        expect(await snapshotDirectory(context.artifacts.runDirectory)).toEqual(original);
-    });
-});
-
-test.describe("Native artifact finalization failures", () => {
-    test("Reports missing required native artifacts", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        await mkdir(projectRoot, { recursive: true });
-
-        const context = await prepareRun(projectRoot);
-
-        await expect(preserveNativeArtifacts(projectRoot, context)).rejects.toThrow();
-    });
-
-    test("Persists framework diagnostics when preservation fails", async ({}, testInfo) => {
-        const projectRoot = testInfo.outputPath("project");
-
-        await mkdir(projectRoot, { recursive: true });
-
-        const context = await prepareRun(projectRoot);
-
-        const result = await postExecution({
-            context,
-            operations: [
-                {
-                    name: "preserve-native-artifacts",
-                    execute: () => preserveNativeArtifacts(projectRoot, context)
-                }
-            ]
+        expect(JSON.parse(await readFile(path.join(projectRoot, "results.json"), "utf8"))).toEqual({
+            marker: "second-run"
         });
-
-        expect(result.successful).toBe(false);
-
-        expect(result.failedOperations).toEqual(["preserve-native-artifacts"]);
-
         expect(
-            JSON.parse(
-                await readFile(
-                    path.join(
-                        context.artifacts.stagingDirectory,
-                        reportingConfig.destinations.frameworkErrors.path
-                    ),
-                    "utf8"
-                )
-            )
-        ).toEqual(
-            expect.arrayContaining([
-                expect.objectContaining({
-                    runId: context.identity.runId,
-                    code: "FINALIZATION_OPERATION_FAILED"
-                })
-            ])
-        );
+            await readFile(path.join(projectRoot, "playwright-report", "index.html"), "utf8")
+        ).toContain("second-run");
+    });
 
-        expect(await readdir(context.artifacts.runDirectory)).toEqual(["framework-active.marker"]);
+    test("Publishes Allure HTML only when the run has a generated report", async ({}, testInfo) => {
+        const projectRoot = testInfo.outputPath("project");
+        await mkdir(projectRoot, { recursive: true });
+        const context = await createRun(projectRoot, "allure-run");
+        await mkdir(context.artifacts.allureReport, { recursive: true });
+        await writeFile(path.join(context.artifacts.allureReport, "index.html"), "allure", "utf8");
+
+        await publishDefaultReports({ projectRoot, context, includeAllure: true });
+
+        expect(await readFile(path.join(projectRoot, "allure-report", "index.html"), "utf8")).toBe(
+            "allure"
+        );
+        expect(reportingConfig.destinations.json.path).toBe("results.json");
+        expect(reportingConfig.destinations.junit.path).toBe("results.xml");
     });
 });

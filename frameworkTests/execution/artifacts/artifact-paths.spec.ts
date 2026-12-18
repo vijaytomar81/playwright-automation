@@ -2,10 +2,7 @@ import path from "node:path";
 
 import { test, expect } from "@playwright/test";
 
-import {
-    PLAYWRIGHT_ARTIFACTS_DIRECTORY,
-    reportingConfig
-} from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
 import {
     resolveArtifactPaths,
@@ -69,7 +66,7 @@ test.describe("Execution artifact paths", () => {
             frameworkErrorsJson: reportingConfig.destinations.frameworkErrors.path,
             allureResults: "allure-results",
             allureReport: "allure-report",
-            evidenceReports: "evidence-reports",
+            testData: "test-data",
             dataGenerationLogs: reportingConfig.destinations.dataGenerationLogs.path
         };
 
@@ -78,30 +75,14 @@ test.describe("Execution artifact paths", () => {
                 path.join(artifacts.runDirectory, name)
             );
         }
-        expect(
-            path.join(artifacts.stagingDirectory, reportingConfig.destinations.frameworkErrors.path)
-        ).toBe(
-            path.join(
-                projectRoot,
-                "playwright-run-staging",
-                artifacts.invocationId,
-                reportingConfig.destinations.frameworkErrors.path
-            )
-        );
     });
 
-    test("Groups project-root report files under the configured staging folder", () => {
+    test("Uses project-root destinations for native JSON and JUnit reports", () => {
         const { destinations } = reportingConfig;
-        const fileDestinations = [
-            destinations.json.path,
-            destinations.junit.path,
-            destinations.frameworkErrors.path,
-            destinations.dataGenerationLogs.path
-        ];
-
-        expect(new Set(fileDestinations.map((destination) => path.dirname(destination)))).toEqual(
-            new Set([PLAYWRIGHT_ARTIFACTS_DIRECTORY])
-        );
+        expect(destinations.json.path).toBe("results.json");
+        expect(destinations.junit.path).toBe("results.xml");
+        expect(destinations.frameworkErrors.path).toBe("framework-logs.json");
+        expect(destinations.dataGenerationLogs.path).toBe("data-preparation-logs.json");
     });
 
     test("Keeps every artifact within its run directory", () => {
@@ -110,13 +91,10 @@ test.describe("Execution artifact paths", () => {
             runId
         });
 
-        const { reportsRoot, runDirectory, stagingDirectory } = artifacts;
+        const { reportsRoot, runDirectory } = artifacts;
 
         expect(path.dirname(runDirectory)).toBe(reportsRoot);
 
-        const stagingDestinations = Object.values(reportingConfig.destinations).map((destination) =>
-            path.join(stagingDirectory, destination.path)
-        );
         const runDestinations = [
             artifacts.activeRunMarker,
             artifacts.frameworkErrorsJson,
@@ -126,14 +104,10 @@ test.describe("Execution artifact paths", () => {
             artifacts.testResults,
             artifacts.allureResults,
             artifacts.allureReport,
-            artifacts.evidenceReports,
             artifacts.testData,
             artifacts.dataGenerationLogs
         ];
 
-        for (const destination of stagingDestinations) {
-            expect(path.relative(stagingDirectory, destination).startsWith("..")).toBe(false);
-        }
         for (const destination of runDestinations) {
             expect(path.relative(runDirectory, destination).startsWith("..")).toBe(false);
         }

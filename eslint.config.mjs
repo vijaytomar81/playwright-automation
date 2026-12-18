@@ -12,12 +12,10 @@ export default defineConfig([
             "build/**",
             "coverage/**",
             "test-results/**",
-            "playwright-run-staging/**",
             "playwright-report/**",
             "blob-report/**",
             "allure-results/**",
             "allure-report/**",
-            "evidence-reports/**",
             "custom-test-reports/**",
             "common-job/**",
             "reports/**"

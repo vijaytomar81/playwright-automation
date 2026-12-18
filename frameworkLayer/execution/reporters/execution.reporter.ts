@@ -26,16 +26,15 @@ import {
 
 import { initializeExecution } from "../lifecycle/initialize-execution";
 import { preExecution } from "../lifecycle/pre-execution";
+import { clearPreparedRunWorkspace } from "../lifecycle/prepare-run-workspace";
 
 import { postExecution } from "../lifecycle/post-execution";
 import { preparationFailure, readPreparationState } from "../lifecycle/preparation-state";
-import { removeInvocationStaging } from "../lifecycle/invocation-staging";
-import { preserveLastRunState } from "../lifecycle/last-run-state";
 import { reportingOperations } from "@reporting/finalization/reporting-operations";
 
 import { resolveOperationRequirements } from "../parameters/parameter-resolver";
 
-import type { RunContext } from "../context/context.types";
+import type { RunContext, RunIdentity } from "../context/context.types";
 
 /**
  * Coordinate framework lifecycle operations using
@@ -51,17 +50,11 @@ export default class ExecutionReporter implements Reporter {
     private nativeTestsDiscovered = false;
     private finalizationSuccessful = false;
     private readonly allureResultsDirectory?: string;
-    private readonly invocationId?: string;
-    private readonly usesInvocationLastRunState: boolean;
+    private readonly identity?: RunIdentity;
 
-    constructor(options?: {
-        allureResultsDirectory?: string;
-        invocationId?: string;
-        usesInvocationLastRunState?: boolean;
-    }) {
+    constructor(options?: { allureResultsDirectory?: string; identity?: RunIdentity }) {
         this.allureResultsDirectory = options?.allureResultsDirectory;
-        this.invocationId = options?.invocationId;
-        this.usesInvocationLastRunState = options?.usesInvocationLastRunState ?? true;
+        this.identity = options?.identity;
     }
 
     onBegin(config: FullConfig, suite: Suite): void {
@@ -93,7 +86,6 @@ export default class ExecutionReporter implements Reporter {
 
             const projectRoot = path.dirname(config.configFile);
             this.projectRoot = projectRoot;
-
             this.validateNativeOutputDirectory(config, projectRoot);
 
             const requirements = resolveOperationRequirements(
@@ -105,7 +97,7 @@ export default class ExecutionReporter implements Reporter {
                 projectRoot,
                 configuration,
                 requirements,
-                invocationId: this.invocationId
+                identity: this.identity
             });
 
             this.context = preExecution({
@@ -185,16 +177,12 @@ export default class ExecutionReporter implements Reporter {
      * Protect the configured native artifact destination.
      */
     private validateNativeOutputDirectory(config: FullConfig, projectRoot: string): void {
-        const invocationId = this.invocationId ?? "preflight";
-        const stagingDirectory = resolveArtifactPaths({
-            projectRoot,
-            runId: invocationId,
-            invocationId
-        }).stagingDirectory;
         const expectedOutputDirectory = resolveProjectDestination(
-            stagingDirectory,
+            this.identity
+                ? resolveArtifactPaths({ projectRoot, runId: this.identity.runId }).runDirectory
+                : projectRoot,
             reportingConfig.destinations.artifacts.path,
-            "testResultsStaging"
+            "testResultsRun"
         );
 
         for (const project of config.projects) {
@@ -226,11 +214,7 @@ export default class ExecutionReporter implements Reporter {
 
         try {
             await persistErrorRecord(record, {
-                json: resolveProjectDestination(
-                    this.context.artifacts.stagingDirectory,
-                    reportingConfig.destinations.frameworkErrors.path,
-                    "frameworkErrorsStaging"
-                )
+                json: this.context.artifacts.frameworkErrorsJson
             });
         } catch (cause) {
             const error =
@@ -298,47 +282,11 @@ export default class ExecutionReporter implements Reporter {
 
     async onExit(): Promise<void> {
         const context = this.context;
-        const projectRoot = this.projectRoot;
-        let lifecycleError: Error | undefined;
-        try {
-            if (context && projectRoot) {
-                if (this.usesInvocationLastRunState) preserveLastRunState(context);
-                if (this.finalizationSuccessful) {
-                    removeInvocationStaging(
-                        projectRoot,
-                        context.artifacts.invocationId,
-                        context.artifacts.stagingDirectory
-                    );
-                }
-            }
-        } catch (cause) {
-            lifecycleError =
-                cause instanceof Error
-                    ? cause
-                    : new FrameworkError({
-                          category: "finalization",
-                          code: "INVOCATION_CLEANUP_FAILED",
-                          message: "Invocation final cleanup failed.",
-                          cause
-                      });
-            reportErrorToConsole(
-                createErrorRecord(
-                    lifecycleError instanceof FrameworkError
-                        ? lifecycleError
-                        : new FrameworkError({
-                              category: "finalization",
-                              code: "INVOCATION_CLEANUP_FAILED",
-                              message: "Invocation final cleanup failed.",
-                              cause: lifecycleError
-                          }),
-                    context?.identity.runId ?? "unassigned"
-                )
-            );
-        } finally {
-            if (context) this.releaseActiveRunMarker(context);
-            clearRunContext();
+        if (context) {
+            this.releaseActiveRunMarker(context);
+            clearPreparedRunWorkspace(context.identity.runId);
         }
-        if (lifecycleError) throw lifecycleError;
+        clearRunContext();
     }
 
     private releaseActiveRunMarker(context: RunContext): void {

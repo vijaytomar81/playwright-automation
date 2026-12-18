@@ -87,26 +87,36 @@ Detailed component requirements will be expanded during their delivery phases.
 
 ### Phase 5 isolation acceptance criteria
 
-- Assign each independent execution a unique invocation identity before
-  native reporters and execution data preparation begin.
-- Place native Playwright output, framework logs, data diagnostics and
-  generated execution data under that invocation's temporary staging root.
-- Ensure pre-execution refresh and cleanup only touch the active invocation's
-  staging paths.
-- Preserve each completed run's native reports, framework diagnostics,
-  generated data and browser artifacts in its unique `reports/<RunId>/`
-  directory without overwriting another run.
+- Assign each independent execution one unique RunId before data preparation
+  and native reporters begin. Use that identity for its run workspace and
+  worker propagation; do not generate a separate invocation ID.
+- Generate native Playwright outputs, framework logs, data diagnostics,
+  generated execution data and browser artifacts directly under that run's
+  unique `reports/<RunId>/` workspace.
+- Keep pre-execution refresh and cleanup scoped to the current RunId and
+  preserve other active and completed run directories.
+- Retain each run's native JSON, JUnit XML, Playwright HTML, raw Allure data,
+  generated Allure HTML when available, framework diagnostics, generated
+  data and browser artifacts in its RunId directory.
+- After finalization, publish `results.json`, `results.xml` and
+  `playwright-report/` to project-root destinations. Publish `allure-report/`
+  only when its generation succeeds. Serialize publication so the shared
+  project-root artifacts remain from one publisher rather than interleaving.
+  Interrupted runs retain their RunId reports but do not replace the shared
+  project-root report set.
+- Ensure terminal output includes
+  `npx playwright show-report playwright-report` after root publishing.
 - After execution, copy freshly generated and validated test-data files from
-  invocation staging back to their configured shared output paths. Reused
+  the RunId workspace back to their configured shared output paths. Reused
   files are not republished.
-- Remove temporary staging only after applicable preservation succeeds.
-  Retain staging when finalization fails or the process is interrupted before
-  preservation.
+- Retain the RunId workspace on failure, cancellation or finalization errors;
+  release only its active marker during normal reporter exit.
 - Protect active run directories from retention cleanup.
 - Protect the report directory containing the newest completed `.last-run.json`
   from retention cleanup until a newer state replaces it.
 - Verify concurrent runs with different and identical hierarchy/parameter
-  combinations, including failure, cancellation and cleanup interactions.
+  combinations, including shared-root publication, failure, cancellation
+  and cleanup interactions.
 - Preserve native Playwright worker scheduling, retries, browser ownership,
   execution outcomes and reporter content.
 
@@ -1491,12 +1501,12 @@ not required.
 Native --last-failed functionality must remain unaffected.
 Keep Playwright responsible for creating, reading and writing
 the native state file. For default output paths, the framework
-may copy the most recently completed run's file into the new
-invocation's private output directory before Playwright filters
-tests, then archive Playwright's updated file after reporter
-completion. Do not parse or modify its contents. Respect explicit
+copies the most recently completed run's file into the new
+RunId's `test-results/` directory before Playwright filters
+tests. Playwright updates that file directly in the run workspace.
+Do not parse or modify its contents. Respect explicit
 `--last-failed-file` and `PLAYWRIGHT_LAST_RUN_OUTPUT_FILE` overrides.
-Parallel invocations must not share a writable last-run file.
+Parallel runs must not share a writable last-run file.
 
 ## AD108 - Reporting requirement refinements
 

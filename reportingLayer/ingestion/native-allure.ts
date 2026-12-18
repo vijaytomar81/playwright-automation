@@ -1,23 +1,10 @@
 import { execFile } from "node:child_process";
-import { cp, lstat } from "node:fs/promises";
 import path from "node:path";
 import { promisify } from "node:util";
 
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 
 const execFileAsync = promisify(execFile);
-
-export async function preserveAllureResults(source: string, destination: string): Promise<void> {
-    const entry = await lstat(source);
-    if (entry.isSymbolicLink() || !entry.isDirectory()) {
-        throw new FrameworkError({
-            category: "reporting",
-            code: "INVALID_ALLURE_RESULTS",
-            message: "The native Allure results directory is invalid."
-        });
-    }
-    await cp(source, destination, { recursive: true, force: false, errorOnExist: true });
-}
 
 async function allureCommand(): Promise<string | undefined> {
     if (process.platform !== "win32") return "allure";

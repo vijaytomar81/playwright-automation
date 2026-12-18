@@ -2912,3 +2912,35 @@ caller-managed and are not seeded or archived by this mechanism.
 AD-125 refines AD107: last-run state remains operational rather than mandatory
 historical evidence, but default-path handoff is required to preserve native
 `--last-failed` behavior with invocation-specific output directories.
+
+## AD-126 - RunId workspace and default report publication
+
+**Date:** 2026-12-18
+
+**Status:** Approved by the project owner for Phase 5 implementation.
+
+Use the reserved `reports/<RunId>/` directory as each independent execution's
+working workspace and retained archive. Generate native results, browser
+artifacts, framework diagnostics, generated data, raw Allure results and
+Allure HTML there. Do not generate a separate invocation ID or use
+`playwright-run-staging/`.
+
+After finalization, publish the run's `results.json` and `results.xml` directly
+to the project root, and publish its Playwright HTML to project-root
+`playwright-report/`. Publish project-root `allure-report/` only when the
+current run generates valid Allure HTML successfully. Serialize these shared
+root updates so parallel completions cannot interleave outputs. The run that
+publishes last supplies the shared project-root report set; each run's own
+archive remains available under its RunId. Print
+`npx playwright show-report playwright-report` after successful publication.
+
+Keep freshly generated, validated test data's configured copy-back behavior.
+Keep `.last-run.json` private to each run's `test-results/` directory and
+seed it from the newest completed run before Playwright filters
+`--last-failed`. Remove the unused `evidence-reports/` destination and its
+active code/configuration references.
+
+AD-126 supersedes AD-124's temporary invocation staging and the associated
+Allure staging portion of AD-123. It updates AD-125's default last-run
+handoff from invocation-private output to the RunId workspace while
+preserving Playwright's ownership of the state file.

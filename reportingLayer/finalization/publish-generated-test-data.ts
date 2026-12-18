@@ -9,8 +9,8 @@ import { FrameworkError } from "@framework/execution/errors/framework-error";
 export async function publishGeneratedTestData(options: {
     readonly report: unknown;
     readonly projectRoot: string;
-    readonly stagingDirectory: string;
-    readonly invocationId: string;
+    readonly runDirectory: string;
+    readonly runId: string;
 }): Promise<void> {
     if (typeof options.report !== "object" || options.report === null) return;
     const report = options.report as {
@@ -29,7 +29,7 @@ export async function publishGeneratedTestData(options: {
             continue;
 
         const source = path.resolve(options.projectRoot, file.path);
-        const sourceRelative = path.relative(options.stagingDirectory, source);
+        const sourceRelative = path.relative(options.runDirectory, source);
         if (
             sourceRelative === ".." ||
             sourceRelative.startsWith(`..${path.sep}`) ||
@@ -38,7 +38,7 @@ export async function publishGeneratedTestData(options: {
             throw new FrameworkError({
                 category: "finalization",
                 code: "UNSAFE_GENERATED_DATA_SOURCE",
-                message: "A generated test data file is outside this invocation's staging root."
+                message: "A generated test data file is outside its RunId directory."
             });
         }
         const sourceStats = await lstat(source);
@@ -70,7 +70,7 @@ export async function publishGeneratedTestData(options: {
                 throw cause;
         }
 
-        const temporary = `${destination}.${options.invocationId}.tmp`;
+        const temporary = `${destination}.${options.runId}.tmp`;
         try {
             await copyFile(source, temporary, constants.COPYFILE_EXCL);
             await rename(temporary, destination);

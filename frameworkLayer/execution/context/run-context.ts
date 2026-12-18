@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { OperationScope } from "@config/execution/execution.types";
 
 import { resolveArtifactPaths } from "../artifacts/artifact-paths";
@@ -44,7 +43,7 @@ export interface ConfigurationContextOptions {
  */
 export interface RunContextOptions extends ConfigurationContextOptions {
     readonly projectRoot: string;
-    readonly invocationId?: string;
+    readonly identity?: RunIdentity;
 }
 
 /**
@@ -180,12 +179,11 @@ export function createConfigurationContext(
 export function createRunContext(options: RunContextOptions): RunContext {
     const configuration = createConfigurationContext(options);
 
-    const identity = createRunIdentity(configuration);
+    const identity = options.identity ?? createRunIdentity(configuration);
 
     const artifacts = resolveArtifactPaths({
         projectRoot: options.projectRoot,
-        runId: identity.runId,
-        invocationId: options.invocationId ?? randomUUID()
+        runId: identity.runId
     });
 
     return Object.freeze({

@@ -32,9 +32,8 @@ const genericReportDestinations: ReportingConfiguration["destinations"] = {
     artifacts: directoryDestination("raw"),
     allureResults: directoryDestination("allure-results"),
     allureReport: directoryDestination("allure-report"),
-    evidenceReports: directoryDestination("evidence"),
     testData: directoryDestination("test-data"),
-    dataGenerationLogs: fileDestination("data-generation-logs.json")
+    dataGenerationLogs: fileDestination("data-preparation-logs.json")
 };
 
 const configuration = (

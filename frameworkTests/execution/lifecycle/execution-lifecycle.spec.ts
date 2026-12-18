@@ -167,7 +167,7 @@ test.describe("PreExecution lifecycle", () => {
         });
     });
 
-    test("Reserves unique directories without overwriting existing runs", async () => {
+    test("Uses the RunId workspace consistently without overwriting existing runs", async () => {
         await withTemporaryProject(async (projectRoot) => {
             const context = createContext(projectRoot);
 
@@ -183,22 +183,31 @@ test.describe("PreExecution lifecycle", () => {
 
             await writeFile(existingFile, "existing-artifact");
 
-            const second = preExecution(options);
-            const third = preExecution(options);
+            const repeated = preExecution(options);
+            const secondContext = createRunContext({
+                operationScope: "framework",
+                projectRoot,
+                identity: {
+                    runId: `${first.identity.runId}_001`,
+                    startedAt: first.identity.startedAt
+                },
+                inputs: { explicit: {}, environment: {} },
+                requirements,
+                allowDiscoveryBrowserFallback: true
+            });
+            const second = preExecution({ ...options, context: secondContext });
 
             expect(first.identity.runId).toBe(context.identity.runId);
 
+            expect(repeated.identity.runId).toBe(first.identity.runId);
+            expect(repeated.artifacts.runDirectory).toBe(first.artifacts.runDirectory);
             expect(second.identity.runId).toBe(first.identity.runId + "_001");
-
-            expect(third.identity.runId).toBe(first.identity.runId + "_002");
 
             expect(second.artifacts.runDirectory).toBe(
                 path.join(second.artifacts.reportsRoot, second.identity.runId)
             );
 
             expect((await stat(second.artifacts.runDirectory)).isDirectory()).toBe(true);
-            expect((await stat(third.artifacts.runDirectory)).isDirectory()).toBe(true);
-
             expect(await readFile(existingFile, "utf8")).toBe("existing-artifact");
         });
     });

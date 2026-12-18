@@ -18,11 +18,11 @@ for (const browserName of supportedBrowsers) {
         test("Framework configuration and path alias", () => {
             expect(playwrightSettings.execution.workers).toBe(1);
             expect(playwrightSettings.execution.retries).toBe(0);
-            expect(reportingConfig.destinations.json.path).toBe(
-                "playwright-artifacts/results.json"
-            );
-            expect(reportingConfig.destinations.junit.path).toBe(
-                "playwright-artifacts/results.xml"
+            expect(reportingConfig.destinations.json.path).toBe("results.json");
+            expect(reportingConfig.destinations.junit.path).toBe("results.xml");
+            expect(reportingConfig.destinations.frameworkErrors.path).toBe("framework-logs.json");
+            expect(reportingConfig.destinations.dataGenerationLogs.path).toBe(
+                "data-preparation-logs.json"
             );
         });
 

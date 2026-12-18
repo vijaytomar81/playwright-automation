@@ -5,7 +5,7 @@
 | Version        | v0.5.0                                                         |
 | Planned branch | `feature/phase-05-parallel-execution`                          |
 | Prerequisite   | Phase 4 accepted                                               |
-| Status         | In progress; Mac verification passed; Windows check prepared |
+| Status         | Implementation updated; Mac quality gates and focused verification passed; full cross-browser and Windows checks pending |
 
 ## Objective
 
@@ -14,24 +14,36 @@ overwriting one another's run-specific resources and outputs.
 
 ## Confirmed implementation contract
 
-- Create one unique invocation ID before reporters and execution data
-  preparation start. Keep it stable through configuration evaluation and
-  worker propagation.
-- Write start-refreshed native reports, framework/data diagnostics and
-  execution-generated data beneath `playwright-run-staging/<InvocationId>/`.
-- Preserve completed artifacts under the unique `reports/<RunId>/` directory.
+- Generate and reserve one unique RunId workspace before data preparation
+  and native reporters start. Use that identity through configuration and
+  worker propagation; do not create a second invocation staging directory.
+- Write native reports, framework/data diagnostics, browser artifacts, and
+  generated execution data directly under `reports/<RunId>/`.
+- Keep each run's reports and artifacts in its RunId directory, including
+  `results.json`, `results.xml`, Playwright HTML, raw Allure results and
+  generated Allure HTML when available.
+- Publish JSON, JUnit XML and Playwright HTML to configured project-root
+  destinations after finalization. Publish Allure HTML only after successful
+  generation. Serialize root publishing so overlapping completions cannot
+  interleave files; the latest publisher determines the root-level report set.
+  Interrupted runs retain their archive and leave root reports as published
+  by another completed run.
 - After execution, publish freshly generated, validated test data back to its
   configured output location; do not rewrite files that were only reused.
 - Seed each default Playwright last-run file from the most recently completed
-  run into the new invocation's private output, then archive Playwright's
-  updated state after its internal reporter completes.
+  run into the new RunId's `test-results/` directory. Playwright updates that
+  file directly in the run workspace.
 - Retention cleanup preserves the report directory containing the newest
   completed last-run state until a newer state is archived.
-- Remove only the completed invocation's temporary staging, and only after
-  preservation succeeds. Failed finalization retains staging for recovery.
+- Retain the RunId workspace as the run archive, including after failed or
+  canceled execution. Remove its active marker during normal reporter exit;
+  cleanup must not remove another active run.
 - Keep active run folders out of retention cleanup.
-- Allure HTML generation uses the invocation's private staging directory;
-  successful HTML is archived in that run's report directory.
+- Allure HTML generation uses the run's private `allure-results/` and writes
+  to its `allure-report/` directory before successful output is published to
+  the project root.
+- Remove `evidence-reports/` as an unused destination and remove its active
+  configuration, ignore and discovery references.
 
 ## Delivery sequence
 
@@ -58,11 +70,11 @@ overwriting one another's run-specific resources and outputs.
 - Quality gates and approved functional checks pass; evidence is recorded.
 - Owner acceptance is recorded before merge and release.
 
-## Verification record — 2026-12-18
+## Earlier Phase 5 checkpoint — superseded by RunId workspace revision
 
 - macOS quality gates passed: typecheck, lint, formatting, and dependency
   boundary checks.
-- macOS framework suite passed: 577/577 tests with four Playwright workers,
+- macOS framework suite passed at the earlier checkpoint: 577/577 tests with four Playwright workers,
   including Chromium, Firefox, WebKit, and two overlapping invocations against
   the same project root.
 - `git diff --check` passed.
@@ -71,6 +83,32 @@ overwriting one another's run-specific resources and outputs.
 - The Windows check requires the pushed Phase 5 branch contents. Windows
   verification remains pending; merge and release remain subject to owner
   acceptance.
+
+## RunId workspace revision — 2026-12-18
+
+- Removed the separate invocation ID and `playwright-run-staging/` workspace.
+- Changed native report generation and pre-execution data generation to use
+  the reserved `reports/<RunId>/` directory directly.
+- Changed project-root JSON and XML destinations to `results.json` and
+  `results.xml`; Playwright HTML uses `playwright-report/`.
+- Added serialized publishing of project-root reports and the normal
+  `npx playwright show-report playwright-report` command.
+- Repository quality gates passed after the revision: typecheck, lint,
+  formatting, and dependency boundary checks.
+- The final focused artifact, reporter, lifecycle, parallel execution, and
+  reporting integration suite passed: 79/79 tests with one worker. This
+  includes the interrupted-run check that confirms incomplete runs do not
+  publish over project-root reports.
+- A full framework run attempted 572 tests with four workers: 520 passed and
+  52 were unexpected. Most unexpected results were browser process launch
+  failures in the current Mac execution environment; two old assertions
+  expecting staging-era destinations were then corrected and passed in
+  focused reruns. This full run is not recorded as passed.
+- `git diff --check` passed. Windows verification is pending and must retain
+  the previously accepted exceptions accurately: Windows Allure HTML was
+  excepted because Java was unavailable, and full/production npm audits did
+  not complete because of corporate TLS certificate verification. Those
+  audits are not recorded as passed.
 
 ## Boundaries
 

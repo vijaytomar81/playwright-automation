@@ -4,7 +4,6 @@ import os from "node:os";
 import path from "node:path";
 
 import { test, expect } from "@playwright/test";
-import { reportingConfig } from "@config/execution/reporting.config";
 
 import { createRunContext } from "@framework/execution/context/run-context";
 
@@ -359,13 +358,7 @@ test.describe("Execution failure cleanup", () => {
             expect(await readFile(context.artifacts.nativeJson, "utf8")).toBe(nativeResults);
 
             const records: unknown = JSON.parse(
-                await readFile(
-                    path.join(
-                        context.artifacts.stagingDirectory,
-                        reportingConfig.destinations.frameworkErrors.path
-                    ),
-                    "utf8"
-                )
+                await readFile(path.join(context.artifacts.frameworkErrorsJson), "utf8")
             );
 
             expect(records).toEqual([

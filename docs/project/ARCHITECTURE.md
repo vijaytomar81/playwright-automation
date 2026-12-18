@@ -585,15 +585,14 @@ Each independent run uses a unique run-specific directory.
         execution-plan.json
         execution-summary.json
         execution-summary.html
-        framework-errors.json
-        framework-errors.log
+        framework-logs.json
+        data-preparation-logs.json
         results.json
         results.xml
         playwright-report/
         test-results/
         allure-results/
         allure-report/
-        evidence-reports/
 
 Not every artifact is generated in every mode or delivery phase.
 
@@ -2015,13 +2014,13 @@ executions across Chromium, Firefox and WebKit.
 ### Native artifact generation
 
 Native Playwright reporters remain responsible for
-generating reports and test artifacts, using the
-current invocation's isolated staging destinations.
+generating reports and test artifacts directly in the
+reserved `reports/<RunId>/` workspace.
 
 Applicable native artifact names remain:
 
-    playwright-artifacts/results.json
-    playwright-artifacts/results.xml
+    results.json
+    results.xml
     playwright-report/
     test-results/
 
@@ -2031,30 +2030,33 @@ Playwright reports.
 Native reporting configuration remains responsible
 for native report generation.
 
-Each execution receives a unique invocation ID before
-reporter configuration and execution data preparation.
-Native JSON and JUnit results, Playwright HTML,
-test artifacts, Allure output, framework errors,
-data-generation diagnostics and generated execution
-data are written under
-`playwright-run-staging/<InvocationId>/`.
+Each execution receives one RunId before reporter
+configuration and execution data preparation. Native
+JSON and JUnit results, Playwright HTML, test artifacts,
+Allure results and HTML, framework errors,
+data-preparation diagnostics and generated execution data
+are written directly under `reports/<RunId>/`. Framework
+and data-preparation logs are files at the RunId root;
+there is no intermediate `playwright-artifacts/` folder.
 PreExecution and native Playwright may refresh only
-destinations inside that invocation's staging root.
-PostExecution preserves outputs in the unique
-`reports/<runId>/` directory, then removes the
-temporary staging root only after all required
-preservation operations succeed.
+destinations inside that RunId workspace.
 Freshly generated, validated test data is also copied
 back to its configured shared output path after execution.
 Data files that were only reused are not republished.
 
-If finalization fails or the process is interrupted
-before preservation, keep the invocation staging root
-for recovery. Retention cleanup skips report folders
-marked as active and the latest completed report folder
-that contains Playwright's last-run operational state.
-Startup and cleanup may operate only on the current
-invocation's staging directory.
+After finalization, publish `results.json`, `results.xml`
+and `playwright-report/` to their configured project-root
+locations. Publish root `allure-report/` only after
+successful generation. A project-root publish lock keeps
+overlapping runs from interleaving those shared outputs;
+the last run to publish supplies the root-level report set.
+The terminal prints `npx playwright show-report playwright-report`.
+
+Failed or canceled runs retain their RunId workspaces for
+diagnosis. Normal reporter exit removes only that run's
+active marker. Retention cleanup skips active run folders
+and the report folder containing the newest completed
+Playwright last-run state.
 
 Each reporting destination is configured as one typed
 entry containing its relative `path` and a `type` of
@@ -2100,16 +2102,14 @@ The final run directory structure is:
             execution-plan.json
             execution-summary.json
             execution-summary.html
-            playwright-artifacts/
-                framework-logs.json
-                data-generation-logs.json
-                results.json
-                results.xml
+            framework-logs.json
+            data-preparation-logs.json
+            results.json
+            results.xml
             playwright-report/
             test-results/
             allure-results/
             allure-report/
-            evidence-reports/
             test-data/
 
 Not every artifact is applicable to every mode
@@ -2126,11 +2126,8 @@ for native execution outcomes.
 
 Do not overwrite previously preserved run directories.
 
-Full simultaneous independent-run artifact isolation
-remains assigned to Phase 5.
-
-Phase 2 establishes sequential execution preservation
-and the applicable path contracts.
+Phase 5 extends these contracts to simultaneous
+independent runs.
 
 ### Discovery-only lifecycle
 
@@ -2974,13 +2971,11 @@ framework finalization failures through the native execution
 status.
 
 Playwright internally registers its LastRunReporter after
-configured reporters. The framework therefore archives the
-updated .last-run.json during its onExit callback, after
-Playwright has written it. At invocation startup, the framework
-copies the most recently completed archived state into that
-invocation's private output directory. Playwright alone reads
-and writes the file contents. Explicit last-run file overrides
-remain under caller control.
+configured reporters. The framework seeds the new RunId's
+`test-results/.last-run.json` from the newest completed run
+before Playwright filters tests. Playwright reads and writes
+the file directly in the RunId workspace. Explicit last-run
+file overrides remain under caller control.
 
 ## AD108 - Simplified native-first reporting architecture
 
@@ -3023,7 +3018,6 @@ without custom reports or unnecessary run directories.
         <runId>/
             allure-results/
             allure-report/
-            evidence-reports/
 
 Native results.json remains the authoritative source of
 test execution outcomes.
@@ -3225,16 +3219,13 @@ original artifacts and returns workbook-relative links for the last failed
 attempt. M04 adds `reportingLayer/excel/generate-workbook.ts`, which writes the
 schema-driven workbook directly in the reserved run directory and constructs
 relative screenshot hyperlinks. M05 connects the reporting operations to
-PostExecution after native reporters complete. Native Allure writes to a
-unique staging directory and its results are copied into the run directory.
-Allure HTML is generated in the current invocation's private staging
-directory. When an installed Allure CLI generates HTML successfully, that
-output is copied into the run directory as its Allure HTML archive; the raw
-results are preserved there as well. If the CLI is unavailable, generation
-fails, or the HTML archive cannot be copied, the framework prints a warning
-and stores a warning record in `framework-logs.json`. That warning alone does
-not fail execution or finalization. AD-124 supersedes AD-123's shared
-project-root HTML staging destination.
+PostExecution after native reporters complete. Native Allure writes raw
+results directly into the run directory. Allure HTML is generated in that
+run's `allure-report/` directory. When the installed CLI succeeds, the output
+is published to the project-root `allure-report/`. If the CLI is unavailable
+or generation fails, the framework prints a warning and stores it in the
+run's `framework-logs.json`; this warning alone does not fail execution.
+AD-126 supersedes the earlier invocation-staging decisions for Phase 5.
 Fatal global execution preparation failures are propagated to global setup
 and the reporter so that execution stops and diagnostics can be included in
 the run workbook. Under AD-122, channel-scoped preparation failures remain
