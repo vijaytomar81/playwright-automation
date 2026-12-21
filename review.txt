@@ -1,1 +1,60 @@
-npm run test:framework -- frameworkTests/reporting/lifecycle-integration.spec.ts --grep "connects native reporters, screenshots, Excel and preparation failures" --workers=1
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> npm run test:framework -- frameworkTests/reporting/lifecycle-integration.spec.ts --grep "connects native reporters, screenshots, Excel and preparation failures" --workers=1
+
+> playwright-automation@0.1.0 test:framework
+> playwright test --config=playwright.framework.config.ts frameworkTests/reporting/lifecycle-integration.spec.ts --grep connects native reporters, screenshots, Excel and preparation failures --workers=1
+
+
+Running 1 test using 1 worker
+
+  ✘  1 [execution] › frameworkTests\reporting\lifecycle-integration.spec.ts:46:5 › connects native reporters, screenshots, Excel and preparation failures (7.0s)
+
+
+  1) [execution] › frameworkTests\reporting\lifecycle-integration.spec.ts:46:5 › connects native reporters, screenshots, Excel and preparation failures 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 0
+    + Received  + 1
+
+    @@ -3,6 +3,7 @@
+        "All",
+        "Passed",
+        "Failed",
+        "Skipped",
+        "Missing Reporting Fields",
+    +   "Framework Errors",
+      ]
+
+      148 |             )
+      149 |         );
+    > 150 |         expect(workbook.worksheets.map(({ name }) => name)).toEqual([
+          |                                                             ^
+      151 |             "Summary",
+      152 |             "All",
+      153 |             "Passed",
+        at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\frameworkTests\reporting\lifecycle-integration.spec.ts:150:61
+
+    Error Context: reports\Framework_20261221_101523_612\test-results\frameworkTests-reporting-l-5ff32-el-and-preparation-failures-execution\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    reports\Framework_20261221_101523_612\test-results\frameworkTests-reporting-l-5ff32-el-and-preparation-failures-execution\trace.zip
+    Usage:
+
+        npx playwright show-trace reports\Framework_20261221_101523_612\test-results\frameworkTests-reporting-l-5ff32-el-and-preparation-failures-execution\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [execution] › frameworkTests\reporting\lifecycle-integration.spec.ts:46:5 › connects native reporters, screenshots, Excel and preparation failures 
+[FrameworkWarning] {"runId":"Framework_20261221_101523_612","createdAt":"2026-12-21T09:15:35.496Z","category":"reporting","code":"ALLURE_HTML_GENERATION_FAILED","message":"The installed Allure CLI could not generate allure-report.","details":{"originalErrorCode":"ALLURE_HTML_GENERATION_FAILED"},"severity":"warning"}
+
+To open last HTML report run:
+
+npx playwright show-report playwright-report
+
+
+To open last HTML report run:
+
+  npx playwright show-report reports\Framework_20261221_101523_612\playwright-report
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
