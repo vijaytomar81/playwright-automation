@@ -1,6 +1,6 @@
 import { reportingConfig } from "@config/execution/reporting.config";
 
-import type { DurationFormat } from "@config/execution/execution.types";
+import type { DurationFormat } from "@reporting/config/reporting-options";
 
 /** Format elapsed milliseconds. The largest displayed unit includes elapsed time beyond 59. */
 export function formatDuration(

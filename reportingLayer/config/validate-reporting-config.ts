@@ -1,5 +1,5 @@
 import { FrameworkError } from "@framework/execution/errors/framework-error";
-import { durationFormats } from "@config/execution/reporting.config";
+import { durationFormats } from "@reporting/config/reporting-options";
 
 import type {
     EmailTemplateConfiguration,

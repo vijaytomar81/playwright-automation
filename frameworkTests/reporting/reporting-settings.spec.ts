@@ -1,16 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-import {
-    duration,
-    overallPassBasis,
-    reportingConfig,
-    scenarioLimit
-} from "@config/execution/reporting.config";
-import type {
-    DurationFormat,
-    ReportingConfiguration,
-    ReportingSettings
-} from "@config/execution/execution.types";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { duration, overallPassBasis, scenarioLimit } from "@reporting/config/reporting-options";
+import type { ReportingConfiguration, ReportingSettings } from "@config/execution/execution.types";
+import type { DurationFormat } from "@reporting/config/reporting-options";
 import { validateReportingSettings } from "@reporting/config/validate-reporting-config";
 
 test.describe("Central reporting settings", () => {

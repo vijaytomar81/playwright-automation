@@ -1,5 +1,6 @@
 import type { PlaywrightWorkerOptions } from "@playwright/test";
 import type { DataMode } from "../../dataLayer/types/dataLayer.types";
+import type { DurationFormat, OverallPassBasis } from "@reporting/config/reporting-options";
 
 /**
  * Shared configuration values and contracts.
@@ -78,14 +79,9 @@ export interface ReportingConfiguration {
     readonly destinations: ReportingDestinations;
 }
 
-export type DurationFormat =
-    "hh:mm:ss.SSS" | "hh:mm:ss" | "mm:ss.SSS" | "mm:ss" | "hh:mm" | "ss.SSS" | "ss";
-
 export interface DurationConfiguration {
     readonly format: DurationFormat;
 }
-
-export type OverallPassBasis = "firstAttempt" | "finalOutcome";
 
 export interface OverallStatusConfiguration {
     /** firstAttempt excludes flaky passes from the numerator. */

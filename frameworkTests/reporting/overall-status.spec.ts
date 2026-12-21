@@ -5,7 +5,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { Workbook } from "exceljs";
 
-import { overallPassBasis, reportingConfig } from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { overallPassBasis } from "@reporting/config/reporting-options";
 import { validateOverallStatusConfig } from "@reporting/config/validate-reporting-config";
 import { generateWorkbook } from "@reporting/excel/generate-workbook";
 import { summarizeOutcomes } from "@reporting/ingestion/execution-outcomes";

@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-import { reportingConfig, scenarioLimit } from "@config/execution/reporting.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { scenarioLimit } from "@reporting/config/reporting-options";
 import type { EmailTemplateConfiguration } from "@config/execution/execution.types";
 import { validateEmailTemplateConfiguration } from "@reporting/config/validate-reporting-config";
 import { renderEmailBody } from "@reporting/email/render-email-body";
