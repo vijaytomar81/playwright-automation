@@ -4,13 +4,12 @@ import { defineConfig } from "@playwright/test";
 import { playwrightSettings } from "@config/playwright.config";
 import { discoveryConfig } from "@config/execution/discovery.config";
 import { reportingConfig } from "@config/execution/reporting.config";
-import {
-    overallStatusConfig,
-    validateOverallStatusConfig
-} from "@reporting/config/overall-status.config";
 import { evidenceFields } from "@reporting/schema/evidence.schema";
 import { summarySchema } from "@reporting/schema/summary.schema";
-import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
+import {
+    validateReportingConfiguration,
+    validateReportingSettings
+} from "@reporting/config/validate-reporting-config";
 import { reportingStyles } from "@reporting/style/reporting.style";
 import { validateReportingStyles } from "@reporting/style/apply-reporting-style";
 import { FrameworkError } from "../errors/framework-error";
@@ -51,8 +50,8 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
         fields: evidenceFields,
         summary: summarySchema
     });
+    validateReportingSettings(reportingConfig);
     validateReportingStyles(reportingStyles, evidenceFields, summarySchema);
-    validateOverallStatusConfig(overallStatusConfig);
     const preliminaryConfiguration = initializeConfiguration({
         operationScope,
         requirements:

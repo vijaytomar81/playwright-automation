@@ -1,10 +1,10 @@
 # Phase 4 Delivery Plan — Reporting and Evidence Factory
 
-| Item           | Plan                                                                             |
-| -------------- | -------------------------------------------------------------------------------- |
-| Version        | v0.4.0                                                                           |
-| Planned branch | `feature/phase-04-reporting`                                                     |
-| Prerequisite   | Phase 3 accepted                                                                 |
+| Item           | Plan                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Version        | v0.4.0                                                                                                                    |
+| Planned branch | `feature/phase-04-reporting`                                                                                              |
+| Prerequisite   | Phase 3 accepted                                                                                                          |
 | Status         | Phase 4 baseline remains closed; post-closure email body extension is implemented and Mac-verified; Windows check pending |
 
 ## Objective
@@ -76,6 +76,9 @@ Reporting Layer extension without reopening the accepted Phase 4 baseline.
 - Make brand/status colors configurable in Reporting Layer configuration.
 - Make failed and flaky scenario list limits independently configurable as a
   maximum count or `all`; show the visible and total counts when limited.
+- Keep report destinations and behavior defaults together in
+  `configLayer/execution/reporting.config.ts`; validate settings before
+  execution.
 - Leave email delivery, Jenkins integration and business-specific endpoint
   links outside this extension. Optional report links are supplied by callers.
 
@@ -177,8 +180,9 @@ resource isolation is Phase 5.
 
 ### Duration display configuration
 
-Set `format` in `reportingLayer/config/duration.config.ts` to choose the
-elapsed duration display in Summary and execution worksheets.
+Set `duration.format` in `configLayer/execution/reporting.config.ts` to choose
+the elapsed duration display in Summary and execution worksheets. Supported
+choices use editor-completable values such as `duration.mm.ss.SSS`.
 
 | Format         | Example for 3,661,123 ms |
 | -------------- | ------------------------ |

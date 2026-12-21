@@ -1,12 +1,13 @@
-import { validateOverallStatusConfig } from "@reporting/config/overall-status.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { validateOverallStatusConfig } from "@reporting/config/validate-reporting-config";
 
-import type { OverallStatusConfiguration } from "@reporting/config/overall-status.config";
+import type { OverallStatusConfiguration } from "@config/execution/execution.types";
 import type { ExecutionRecord } from "./native-results";
 
 /** Flaky tests have a successful final outcome after at least one retry. */
 export function summarizeOutcomes(
     records: readonly ExecutionRecord[],
-    config: OverallStatusConfiguration
+    config: OverallStatusConfiguration = reportingConfig.overallStatus
 ) {
     validateOverallStatusConfig(config);
     const flaky = records.filter(

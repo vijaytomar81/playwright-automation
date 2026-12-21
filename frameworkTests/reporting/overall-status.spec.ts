@@ -5,10 +5,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { Workbook } from "exceljs";
 
-import {
-    overallStatusConfig,
-    validateOverallStatusConfig
-} from "@reporting/config/overall-status.config";
+import { overallPassBasis, reportingConfig } from "@config/execution/reporting.config";
+import { validateOverallStatusConfig } from "@reporting/config/validate-reporting-config";
 import { generateWorkbook } from "@reporting/excel/generate-workbook";
 import { summarizeOutcomes } from "@reporting/ingestion/execution-outcomes";
 
@@ -40,7 +38,7 @@ test("evaluates first-attempt and final-outcome thresholds without double counti
         ...Array.from({ length: 3 }, () => record("failed")),
         record("skipped")
     ];
-    expect(summarizeOutcomes(records, overallStatusConfig)).toEqual({
+    expect(summarizeOutcomes(records, reportingConfig.overallStatus)).toEqual({
         totalTests: 101,
         passed: 90,
         flaky: 7,
@@ -62,9 +60,9 @@ test("evaluates first-attempt and final-outcome thresholds without double counti
             .overallStatus
     ).toBe("Unstable");
     expect(
-        summarizeOutcomes([record("skipped")], overallStatusConfig).overallStatus
+        summarizeOutcomes([record("skipped")], reportingConfig.overallStatus).overallStatus
     ).toBeUndefined();
-    expect(summarizeOutcomes([], overallStatusConfig).overallStatus).toBeUndefined();
+    expect(summarizeOutcomes([], reportingConfig.overallStatus).overallStatus).toBeUndefined();
 });
 
 test("writes flaky counts and the configured overall status into the workbook", async () => {
@@ -123,7 +121,7 @@ test("rejects invalid status thresholds", () => {
     for (const threshold of [-1, 101, NaN, Infinity]) {
         expect(() =>
             validateOverallStatusConfig({
-                passBasis: "firstAttempt",
+                passBasis: overallPassBasis.firstAttempt,
                 stableThresholdPercent: threshold
             })
         ).toThrow(/Overall status requires/);

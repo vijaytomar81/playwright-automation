@@ -2962,3 +2962,17 @@ dynamic HTML content and accept only HTTP or HTTPS report links.
 This adds a report body only. Email transport, Jenkins wiring and
 business-specific link resolution remain outside the approved scope. Phase 4
 remains closed; this is a separately tracked post-closure reporting extension.
+
+## AD-128 - Central reporting configuration
+
+**Date:** 2026-12-21
+
+**Status:** Approved by the project owner; implemented on the Phase 5 branch.
+
+Keep report destinations and reporting behavior defaults together in
+`configLayer/execution/reporting.config.ts`. This includes duration display,
+overall status, workbook diagnostic sheets, and email palette and scenario
+limits. Expose finite choices such as duration format and pass basis through
+typed object properties for editor completion. Validate the complete settings
+before execution. Keep validation logic in the Reporting Layer rather than
+placing validation behavior in the configuration file.

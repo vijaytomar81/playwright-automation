@@ -3244,7 +3244,7 @@ column overrides. Status and hyperlink styles supply the corresponding cell
 appearance before worksheet and field overrides are applied.
 
 Overall Status is calculated from the configured pass basis and threshold in
-`reportingLayer/config/overall-status.config.ts`. The default first-attempt
+`configLayer/execution/reporting.config.ts`. The default first-attempt
 basis divides first-attempt passes by executed tests. Flaky tests passed after
 a retry and are excluded from the numerator. The optional final-outcome basis
 includes them. Skipped tests are excluded from the denominator. The unrounded
@@ -3279,9 +3279,12 @@ flaky records are listed according to their independent numeric-or-`all`
 limits. When a list is shortened, its shown and total counts are stated;
 optional report links are accepted only as HTTP or HTTPS URLs.
 
-`reportingLayer/config/email-template.config.ts` owns the default palette and
-scenario limits. All colors are validated six-digit hexadecimal values and
-are inserted into inline styles so the email template remains self-contained.
+`configLayer/execution/reporting.config.ts` owns the reporting destinations,
+duration format, overall status, workbook diagnostic visibility and email
+palette and scenario limits. `reportingLayer/config/validate-reporting-config.ts`
+validates settings before execution. Email colors must be six-digit
+hexadecimal values and are inserted into inline styles so the template remains
+self-contained.
 This is a Phase 4 post-closure extension; email sending and Jenkins-specific
 link resolution remain outside its scope.
 

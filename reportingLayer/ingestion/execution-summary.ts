@@ -1,8 +1,6 @@
-import {
-    overallStatusConfig,
-    validateOverallStatusConfig
-} from "@reporting/config/overall-status.config";
-import type { OverallStatusConfiguration } from "@reporting/config/overall-status.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import { validateOverallStatusConfig } from "@reporting/config/validate-reporting-config";
+import type { OverallStatusConfiguration } from "@config/execution/execution.types";
 import { summarizeOutcomes } from "./execution-outcomes";
 import type { ExecutionRecord } from "./native-results";
 
@@ -36,7 +34,7 @@ function percentage(value: number, total: number): number {
 /** Build the single outcome summary shared by the workbook and email body. */
 export function summarizeExecution(
     records: readonly ExecutionRecord[],
-    config: OverallStatusConfiguration = overallStatusConfig
+    config: OverallStatusConfiguration = reportingConfig.overallStatus
 ): ExecutionOutcomeSummary {
     validateOverallStatusConfig(config);
     const outcomes = summarizeOutcomes(records, config);

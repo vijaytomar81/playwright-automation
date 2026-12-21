@@ -122,7 +122,7 @@ path after execution; reused files are not copied back.
 
 Each execution also stores an email-ready HTML body in `email-body.html`.
 Its palette and failed/flaky scenario limits are configurable in
-`reportingLayer/config/email-template.config.ts`. Set each limit to a positive
+`configLayer/execution/reporting.config.ts`. Set each limit to a positive
 number or `"all"`. The generated body is not sent automatically.
 
 For default Playwright last-run paths, each run starts with a private copy of

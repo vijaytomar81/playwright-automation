@@ -1,11 +1,11 @@
-import { durationConfig } from "@reporting/config/duration.config";
+import { reportingConfig } from "@config/execution/reporting.config";
 
-import type { DurationFormat } from "@reporting/config/duration.config";
+import type { DurationFormat } from "@config/execution/execution.types";
 
 /** Format elapsed milliseconds. The largest displayed unit includes elapsed time beyond 59. */
 export function formatDuration(
     milliseconds: number,
-    format: DurationFormat = durationConfig.format
+    format: DurationFormat = reportingConfig.duration.format
 ): string {
     const elapsed = Math.max(0, Math.round(milliseconds));
     const pad = (value: number, width = 2): string => String(value).padStart(width, "0");

@@ -78,6 +78,57 @@ export interface ReportingConfiguration {
     readonly destinations: ReportingDestinations;
 }
 
+export type DurationFormat =
+    "hh:mm:ss.SSS" | "hh:mm:ss" | "mm:ss.SSS" | "mm:ss" | "hh:mm" | "ss.SSS" | "ss";
+
+export interface DurationConfiguration {
+    readonly format: DurationFormat;
+}
+
+export type OverallPassBasis = "firstAttempt" | "finalOutcome";
+
+export interface OverallStatusConfiguration {
+    /** firstAttempt excludes flaky passes from the numerator. */
+    readonly passBasis: OverallPassBasis;
+    /** Percentage from 0 to 100, compared before display rounding. */
+    readonly stableThresholdPercent: number;
+}
+
+export interface WorkbookDiagnosticsConfiguration {
+    readonly includeDataGenerationLogs: boolean;
+    readonly includeFrameworkLogs: boolean;
+}
+
+export type ScenarioListLimit = number | "all";
+
+export interface EmailTemplateColors {
+    readonly brand: string;
+    readonly headerText: string;
+    readonly pageBackground: string;
+    readonly surface: string;
+    readonly text: string;
+    readonly mutedText: string;
+    readonly border: string;
+    readonly link: string;
+    readonly passed: string;
+    readonly failed: string;
+    readonly flaky: string;
+    readonly skipped: string;
+}
+
+export interface EmailTemplateConfiguration {
+    readonly failedScenarioLimit: ScenarioListLimit;
+    readonly flakyScenarioLimit: ScenarioListLimit;
+    readonly colors: EmailTemplateColors;
+}
+
+export interface ReportingSettings {
+    readonly duration: DurationConfiguration;
+    readonly overallStatus: OverallStatusConfiguration;
+    readonly workbookDiagnostics: WorkbookDiagnosticsConfiguration;
+    readonly emailTemplate: EmailTemplateConfiguration;
+}
+
 /**
  * Optional hierarchy defaults. Defaults do not satisfy
  * mandatory levels when hierarchy validation is enabled.

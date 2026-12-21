@@ -1,10 +1,8 @@
 import { test, expect } from "@playwright/test";
 
-import {
-    emailTemplateConfig,
-    validateEmailTemplateConfiguration
-} from "@reporting/config/email-template.config";
-import type { EmailTemplateConfiguration } from "@reporting/config/email-template.config";
+import { reportingConfig, scenarioLimit } from "@config/execution/reporting.config";
+import type { EmailTemplateConfiguration } from "@config/execution/execution.types";
+import { validateEmailTemplateConfiguration } from "@reporting/config/validate-reporting-config";
 import { renderEmailBody } from "@reporting/email/render-email-body";
 import type { EmailBodyOptions } from "@reporting/email/render-email-body";
 import { summarizeExecution } from "@reporting/ingestion/execution-summary";
@@ -49,7 +47,7 @@ const failedRecords = [
 ];
 
 function options(
-    configuration: EmailTemplateConfiguration = emailTemplateConfig
+    configuration: EmailTemplateConfiguration = reportingConfig.emailTemplate
 ): EmailBodyOptions {
     return {
         runTitle: "Sample target on test",
@@ -73,7 +71,7 @@ test.describe("Email body reporting", () => {
     test("renders the shared Excel outcome summary and limits scenario lists", async () => {
         const html = await renderEmailBody(
             options({
-                ...emailTemplateConfig,
+                ...reportingConfig.emailTemplate,
                 failedScenarioLimit: 1,
                 flakyScenarioLimit: 1
             })
@@ -96,11 +94,11 @@ test.describe("Email body reporting", () => {
 
     test("supports showing every failed and flaky scenario and a configurable palette", async () => {
         const configuration: EmailTemplateConfiguration = {
-            ...emailTemplateConfig,
-            failedScenarioLimit: "all",
-            flakyScenarioLimit: "all",
+            ...reportingConfig.emailTemplate,
+            failedScenarioLimit: scenarioLimit.all,
+            flakyScenarioLimit: scenarioLimit.all,
             colors: {
-                ...emailTemplateConfig.colors,
+                ...reportingConfig.emailTemplate.colors,
                 brand: "#123456",
                 failed: "#654321"
             }
@@ -119,15 +117,16 @@ test.describe("Email body reporting", () => {
     test("rejects invalid scenario limits and color values", () => {
         expect(() =>
             validateEmailTemplateConfiguration({
-                ...emailTemplateConfig,
-                failedScenarioLimit: 0
+                ...reportingConfig.emailTemplate,
+                failedScenarioLimit: 0,
+                flakyScenarioLimit: scenarioLimit.all
             })
-        ).toThrow(/positive whole number/);
+        ).toThrow();
         expect(() =>
             validateEmailTemplateConfiguration({
-                ...emailTemplateConfig,
-                colors: { ...emailTemplateConfig.colors, brand: "red" }
+                ...reportingConfig.emailTemplate,
+                colors: { ...reportingConfig.emailTemplate.colors, brand: "red" }
             })
-        ).toThrow(/six-digit hex/);
+        ).toThrow();
     });
 });

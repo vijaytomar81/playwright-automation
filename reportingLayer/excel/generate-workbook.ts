@@ -4,10 +4,9 @@ import { hostname, userInfo } from "node:os";
 
 import { Workbook } from "exceljs";
 
+import { reportingConfig } from "@config/execution/reporting.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { evidenceFields } from "@reporting/schema/evidence.schema";
-import { overallStatusConfig } from "@reporting/config/overall-status.config";
-import { workbookDiagnosticsConfig } from "@reporting/config/workbook-diagnostics.config";
 import { summarizeExecution } from "@reporting/ingestion/execution-summary";
 import { formatDuration } from "@reporting/utils/format-duration";
 import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
@@ -19,7 +18,7 @@ import {
 } from "@reporting/style/apply-reporting-style";
 
 import type { DataDiagnosticsReport } from "@data/utils/data-diagnostics-output";
-import type { OverallStatusConfiguration } from "@reporting/config/overall-status.config";
+import type { OverallStatusConfiguration } from "@config/execution/execution.types";
 import type { FrameworkErrorRecord } from "@framework/execution/errors/error-reporter";
 import type { ScreenshotCollection } from "@reporting/evidence/collect-screenshots";
 import type { IngestedExecution, ExecutionRecord } from "@reporting/ingestion/native-results";
@@ -283,7 +282,7 @@ function writeSummary(
         options.executionSummary ??
         summarizeExecution(
             options.execution?.records ?? [],
-            options.overallStatus ?? overallStatusConfig
+            options.overallStatus ?? reportingConfig.overallStatus
         );
     const values = summaryValues(options, outcomeSummary);
     const executed = (options.execution?.records ?? []).filter(
@@ -532,9 +531,10 @@ function writeDiagnostics(
         );
     }
     const includeDataGenerationLogs =
-        options.includeDataGenerationLogs ?? workbookDiagnosticsConfig.includeDataGenerationLogs;
+        options.includeDataGenerationLogs ??
+        reportingConfig.workbookDiagnostics.includeDataGenerationLogs;
     const includeFrameworkLogs =
-        options.includeFrameworkLogs ?? workbookDiagnosticsConfig.includeFrameworkLogs;
+        options.includeFrameworkLogs ?? reportingConfig.workbookDiagnostics.includeFrameworkLogs;
     const preparation = includeDataGenerationLogs ? options.diagnostics?.preparation : undefined;
     const generation = includeDataGenerationLogs ? options.diagnostics?.generation : undefined;
     if (preparation) {

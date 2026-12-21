@@ -2,11 +2,9 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 import type { FullResult } from "@playwright/test/reporter";
-import {
-    emailTemplateConfig,
-    validateEmailTemplateConfiguration
-} from "@reporting/config/email-template.config";
-import type { EmailTemplateConfiguration } from "@reporting/config/email-template.config";
+import { reportingConfig } from "@config/execution/reporting.config";
+import type { EmailTemplateConfiguration } from "@config/execution/execution.types";
+import { validateEmailTemplateConfiguration } from "@reporting/config/validate-reporting-config";
 import type { ExecutionOutcomeSummary } from "@reporting/ingestion/execution-summary";
 import type { ExecutionRecord } from "@reporting/ingestion/native-results";
 import { formatDuration } from "@reporting/utils/format-duration";
@@ -193,7 +191,7 @@ function renderLinks(
 }
 
 export async function renderEmailBody(options: EmailBodyOptions): Promise<string> {
-    const configuration = options.configuration ?? emailTemplateConfig;
+    const configuration = options.configuration ?? reportingConfig.emailTemplate;
     validateEmailTemplateConfiguration(configuration);
     const template = await readFile(TEMPLATE_PATH, "utf8");
     const failed = options.summary.failedRecords;
