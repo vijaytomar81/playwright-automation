@@ -8,7 +8,7 @@ import { validateReportingSettings } from "@reporting/config/validate-reporting-
 
 test.describe("Central reporting settings", () => {
     test("exposes editor-completable choices and validates the defaults", () => {
-        expect(reportingConfig.duration.format).toBe(duration.mm.ss.SSS);
+        expect(reportingConfig.duration.format).toBe(duration.mmssSSS);
         expect(reportingConfig.overallStatus.passBasis).toBe(overallPassBasis.firstAttempt);
         expect(reportingConfig.emailTemplate.failedScenarioLimit).toBe(scenarioLimit.top10);
         expect(() => validateReportingSettings(reportingConfig)).not.toThrow();

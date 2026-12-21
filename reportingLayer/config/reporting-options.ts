@@ -1,34 +1,22 @@
 /** Reporting-specific choices available to the central configuration. */
 export const duration = Object.freeze({
-    hh: Object.freeze({
-        mm: Object.freeze({
-            ss: Object.freeze({
-                SSS: "hh:mm:ss.SSS",
-                plain: "hh:mm:ss"
-            }),
-            plain: "hh:mm"
-        })
-    }),
-    mm: Object.freeze({
-        ss: Object.freeze({
-            SSS: "mm:ss.SSS",
-            plain: "mm:ss"
-        })
-    }),
-    ss: Object.freeze({
-        SSS: "ss.SSS",
-        plain: "ss"
-    })
+    hhmmssSSS: "hh:mm:ss.SSS",
+    hhmmss: "hh:mm:ss",
+    hhmm: "hh:mm",
+    mmssSSS: "mm:ss.SSS",
+    mmss: "mm:ss",
+    ssSSS: "ss.SSS",
+    ss: "ss"
 } as const);
 
 export const durationFormats = Object.freeze([
-    duration.hh.mm.ss.SSS,
-    duration.hh.mm.ss.plain,
-    duration.hh.mm.plain,
-    duration.mm.ss.SSS,
-    duration.mm.ss.plain,
-    duration.ss.SSS,
-    duration.ss.plain
+    duration.hhmmssSSS,
+    duration.hhmmss,
+    duration.hhmm,
+    duration.mmssSSS,
+    duration.mmss,
+    duration.ssSSS,
+    duration.ss
 ]);
 
 export type DurationFormat = (typeof durationFormats)[number];

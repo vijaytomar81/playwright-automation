@@ -19,7 +19,7 @@ export const reportingConfig: ReportingConfiguration & ReportingSettings = Objec
         emailBody: Object.freeze({ path: "email-body.html", type: "file" })
     }),
     duration: Object.freeze({
-        format: duration.mm.ss.SSS
+        format: duration.mmssSSS
     }),
     overallStatus: Object.freeze({
         passBasis: overallPassBasis.firstAttempt,
