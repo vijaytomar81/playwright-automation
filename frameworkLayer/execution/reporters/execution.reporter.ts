@@ -278,6 +278,13 @@ export default class ExecutionReporter implements Reporter {
                 status: "failed"
             };
         }
+
+        if (this.finalizationSuccessful) {
+            // Playwright's HTML reporter prints the private RunId path from onExit.
+            // Finalization has already published this report and printed the stable
+            // project-root command, so suppress the duplicate private-path hint.
+            process.stdin.isTTY = false;
+        }
     }
 
     async onExit(): Promise<void> {
