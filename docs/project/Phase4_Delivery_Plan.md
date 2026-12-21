@@ -153,13 +153,16 @@ generation do not produce execution workbooks.
 
 ### M05.1 styling
 
-Edit `reportingLayer/style/reporting.style.ts` to configure colors, font name,
+Edit `reportingLayer/style/reporting.style.ts` to configure workbook colors, font name,
 font size, bold, italic and underline. Colors use six-digit hexadecimal values.
 Summary sections and fields, evidence columns and diagnostic worksheets
 support overrides. Properties are inherited individually. Worksheet column
 overrides take precedence over evidence field overrides. Status colors apply
 to status cells and the Summary overall status. Invalid values and unknown
 schema references are rejected during configuration validation.
+
+Edit `reportingLayer/style/email.style.ts` to configure the generated HTML
+email color palette.
 
 ## Verification and completion gate
 

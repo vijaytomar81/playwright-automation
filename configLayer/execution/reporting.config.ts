@@ -1,5 +1,6 @@
 import type { ReportingConfiguration, ReportingSettings } from "./execution.types";
 import { duration, overallPassBasis, scenarioLimit } from "@reporting/config/reporting-options";
+import { emailStyles } from "@reporting/style/email.style";
 
 /** Report paths, presentation defaults and retention for this consumer. */
 export const reportingConfig: ReportingConfiguration & ReportingSettings = Object.freeze({
@@ -32,19 +33,6 @@ export const reportingConfig: ReportingConfiguration & ReportingSettings = Objec
     emailTemplate: Object.freeze({
         failedScenarioLimit: scenarioLimit.top10,
         flakyScenarioLimit: scenarioLimit.top10,
-        colors: Object.freeze({
-            brand: "#B64A00",
-            headerText: "#FFFFFF",
-            pageBackground: "#F3F4F6",
-            surface: "#FFFFFF",
-            text: "#20242D",
-            mutedText: "#5B6472",
-            border: "#D9DEE7",
-            link: "#1457A6",
-            passed: "#237A3B",
-            failed: "#B42318",
-            flaky: "#B54708",
-            skipped: "#667085"
-        })
+        colors: emailStyles
     })
 });
