@@ -24,6 +24,7 @@ blob-report/
 /results.json.*.tmp
 /results.xml.*.tmp
 /data-generation-logs.json
+/data-preparation-logs.json
 /framework-logs.json
 /.playwright-report.*.tmp/
 /.playwright-report.*.previous/
