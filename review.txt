@@ -1,11 +1,221 @@
-$sourceDir = ".\configLayer\environment\applications"
-$outputFile = ".\endpoint-details.txt"
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\allianzOnline\.env.local.example =====
+AGENT_PORTAL_EMAIL=
+AGENT_PORTAL_PASSWORD=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+ACTIVE_MQ_USERNAME=
+ACTIVE_MQ_PASSWORD=
+TESTING_API_KEY=
+TESTING_API_USER=
+TESTING_API_PASSWORD=
 
-$combinedContent = foreach ($file in Get-ChildItem -LiteralPath $sourceDir -File -Recurse |
-    Sort-Object FullName) {
-    "===== $($file.FullName) ====="
-    Get-Content -LiteralPath $file.FullName
-    ""
-}
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\allianzOnline\.env.local.test =====
+AGENT_PORTAL_EMAIL=
+AGENT_PORTAL_PASSWORD=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+ACTIVE_MQ_USERNAME=
+ACTIVE_MQ_PASSWORD=
 
-$combinedContent | Set-Content -LiteralPath $outputFile -Encoding UTF8
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\allianzOnline\.env.localhost =====
+CUSTOMER_PORTAL=https://lv-customer-portal.alnz.co.uk
+CUSTOMER_PORTAL_PRODUCTS_PAGE=https://lv-customer-portal.alnz.co.uk/products
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://lv-customer-portal.alnz.co.uk/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=
+ALLIANZ_AGENT_PORTAL_URL=
+BACKDATING_TOOL=https://lv-backdating-tool.alnz.co.uk
+AGGREGATOR_TEST_PORTAL_URL=https://lv-aggregator-test-portal.alnz.co.uk
+SUPPORT_PORTAL_URL=https://lv-support-portal.alnz.co.uk
+TESTING_API_URL=http://host.docker.internal:8138/rest
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\allianzOnline\.env.test =====
+CUSTOMER_PORTAL=https://customer-portal-lv-test.athenapaas.com
+CUSTOMER_PORTAL_PRODUCTS_PAGE=https://customer-portal-lv-test.athenapaas.com/products
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://customer-portal-lv-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-support-portal-lv-test.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://support-portal-lv-test.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-test.athenapaas.com/
+AGGREGATOR_TEST_PORTAL_URL=https://aggregator-test-portal-lv-test.athenapaas.com/
+SUPPORT_PORTAL_URL=https://sapiens-kc-support-portal-lv-test.athenapaas.com/
+TESTING_API_URL=https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/testingapi/1.0.0/
+AZO_Home_Gmail = allianz.test.sd
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia\.env.local.test =====
+AGENT_PORTAL_EMAIL=
+AGENT_PORTAL_PASSWORD=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+ACTIVE_MQ_USERNAME=
+ACTIVE_MQ_PASSWORD=
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia\.env.localhost =====
+CUSTOMER_PORTAL=https://bn-customer-portal.alnz.co.uk
+CUSTOMER_PORTAL_PRODUCTS_PAGE=https://bn-customer-portal.alnz.co.uk/products
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://bn-customer-portal.alnz.co.uk/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=
+ALLIANZ_AGENT_PORTAL_URL=
+BACKDATING_TOOL=https://bn-backdating-tool.alnz.co.uk
+AGGREGATOR_TEST_PORTAL_URL=https://bn-aggregator-test-portal.alnz.co.uk
+SUPPORT_PORTAL_URL=https://bn-support-portal.alnz.co.uk
+TESTING_API_URL=http://host.docker.internal:8238/rest
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia\.env.nft =====
+CUSTOMER_PORTAL=https://portal-britannia-nft.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://portal-britannia-nft.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-support-portal-lv-nft-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://agentportal-britannia-nft.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-nft-britannia.athenapaas.com/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia\.env.test =====
+CUSTOMER_PORTAL=https://customer-portal-lv-test-britannia.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://customer-portal-lv-test-britannia.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-kc-support-portal-lv-test-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://support-portal-lv-test-britannia.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-test-britannia.athenapaas.com/
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_PROCESS_QUEUE=https://activemqmonitor-lv-test-britannia.athenapaas.com/send.jsp?JMSDestination=claims.impact.process&JMSDestinationType=queue
+AGGREGATOR_TEST_PORTAL_URL=https://aggregator-test-portal-lv-test-britannia.athenapaas.com/
+SUPPORT_PORTAL_URL=https://sapiens-kc-support-portal-lv-test-britannia.athenapaas.com/
+TESTING_API_URL=https://backoffice-apimangateway-lv-test-britannia.athenapaas.com/apiman-gateway/LvTEST/testingapi/1.0.0/
+BACKOFFICE_API_BASE_URL=https://backoffice-apimangateway-lv-test-britannia.athenapaas.com/apiman-gateway/LvTEST/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia\.env.uat =====
+CUSTOMER_PORTAL=https://customer-portal-lv-uat-britannia.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://customer-portal-lv-uat-britannia.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-support-portal-lv-uat-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://support-portal-lv-uat-britannia.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-uat-britannia.athenapaas.com/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia_Declines\.env.local.example =====
+AGENT_PORTAL_EMAIL=
+AGENT_PORTAL_PASSWORD=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+ACTIVE_MQ_USERNAME=
+ACTIVE_MQ_PASSWORD=
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia_Declines\.env.nft =====
+CUSTOMER_PORTAL=https://portal-britannia-nft.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://portal-britannia-nft.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-support-portal-lv-nft-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://agentportal-britannia-nft.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-nft-britannia.athenapaas.com/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia_Declines\.env.test =====
+CUSTOMER_PORTAL=https://customer-portal-lv-test-britannia.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://customer-portal-lv-test-britannia.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-kc-support-portal-lv-test-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://support-portal-lv-test-britannia.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-test-britannia.athenapaas.com/
+BACKOFFICE_API_BASE_URL=https://backoffice-apimangateway-lv-test-britannia.athenapaas.com/apiman-gateway/LvTEST/
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_PROCESS_QUEUE=https://activemqmonitor-lv-test-britannia.athenapaas.com/send.jsp?JMSDestination=claims.impact.process&JMSDestinationType=queue
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\britannia_Declines\.env.uat =====
+CUSTOMER_PORTAL=https://customer-portal-lv-uat-britannia.athenapaas.com/
+CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL=https://customer-portal-lv-uat-britannia.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AGENT_PORTAL_URL=https://sapiens-support-portal-lv-uat-britannia.athenapaas.com/
+ALLIANZ_AGENT_PORTAL_URL=https://support-portal-lv-uat-britannia.athenapaas.com/
+BACKDATING_PORTAL_URL=https://backdating-tool-lv-uat-britannia.athenapaas.com/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\ferry\.env.dev =====
+VW_ANNUAL_JOURNEY_URL=https://customer-portal-vw-ferry-dev.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+VW_DA_JOURNEY_URL=https://customer-portal-vw-ferry-dev.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+AUDI_ANNUAL_JOURNEY_URL=https://customer-portal-audi-ferry-dev.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AUDI_DA_JOURNEY_URL=https://customer-portal-audi-ferry-dev.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+SKODA_ANNUAL_JOURNEY_URL=https://customer-portal-skoda-ferry-dev.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+SKODA_DA_JOURNEY_URL=https://customer-portal-skoda-ferry-dev.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+SEAT_ANNUAL_JOURNEY_URL=https://customer-portal-seat-ferry-dev.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+SEAT_DA_JOURNEY_URL=https://customer-portal-seat-ferry-dev.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+CUPRA_ANNUAL_JOURNEY_URL=https://customer-portal-cupra-ferry-dev.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+CUPRA_DA_JOURNEY_URL=https://customer-portal-cupra-ferry-dev.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+VW_CUSTOMER_PORTAL_URL=https://customer-portal-vw-ferry-dev.athenapaas.com/
+SEAT_CUSTOMER_PORTAL_URL=https://customer-portal-seat-ferry-dev.athenapaas.com/
+AUDI_CUSTOMER_PORTAL_URL=https://customer-portal-audi-ferry-dev.athenapaas.com/
+CUPRA_CUSTOMER_PORTAL_URL=https://customer-portal-cupra-ferry-dev.athenapaas.com/
+SKODA_CUSTOMER_PORTAL_URL=https://customer-portal-skoda-ferry-dev.athenapaas.com/
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_PROCESS_QUEUE=https://activemqmonitor-ferry-dev.athenapaas.com/send.jsp?JMSDestination=renewal.claim.impact.process&JMSDestinationType=queue
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_TRIGGER_QUEUE=https://activemqmonitor-ferry-dev.athenapaas.com/send.jsp?JMSDestination=renewal.claim.impact.trigger&JMSDestinationType=queue
+ACTIVE_MQ_DIRECT_DEBIT_DELINQUENCY_PROCESS_EVENT_QUEUE=https://activemqmonitor-ferry-dev.athenapaas.com/send.jsp?JMSDestination=direct.debit.delinquency.process.event&JMSDestinationType=queue
+ACTIVE_MQ_DIRECT_DEBIT_MONTHLY_PAYMENT_VALIDATION_INVOICE_QUEUE=https://activemqmonitor-ferry-dev.athenapaas.com/send.jsp?JMSDestination=direct.debit.monthly.payment.validation.invoice&JMSDestinationType=queue
+AGENT_PORTAL_URL=https://sapiens-agent-portal-ferry-dev.athenapaas.com/search
+ALLIANZ_AGENT_PORTAL_URL=https://agent-portal-ferry-dev.athenapaas.com/search
+BACKDATING_PORTAL_URL=https://backdating-tool-ferry-dev.athenapaas.com/
+BACKOFFICE_API_BASE_URL=https://backoffice-apimangateway-ferry-dev.athenapaas.com/apiman-gateway/FerryDEV/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\ferry\.env.local.example =====
+AGENT_PORTAL_EMAIL=
+AGENT_PORTAL_PASSWORD=
+GMAIL_CLIENT_ID=
+GMAIL_CLIENT_SECRET=
+GMAIL_REFRESH_TOKEN=
+CLAIM_API_KEY=
+AGENT_PORTAL_API_KEY=
+ACTIVE_MQ_USERNAME=
+ACTIVE_MQ_PASSWORD=
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\ferry\.env.localhost =====
+VW_ANNUAL_JOURNEY_URL=https://host.docker.internal:4186/journey/show/product/AnnualMotorInsurance/process/nb
+VW_DA_JOURNEY_URL=https://host.docker.internal:4186/journey/show/product/DriveAwayInsurance/process/nb/
+AUDI_ANNUAL_JOURNEY_URL=https://host.docker.internal:4184/journey/show/product/AnnualMotorInsurance/process/nb
+AUDI_DA_JOURNEY_URL=https://host.docker.internal:4184/journey/show/product/DriveAwayInsurance/process/nb/
+SKODA_ANNUAL_JOURNEY_URL=https://host.docker.internal:4188/journey/show/product/AnnualMotorInsurance/process/nb
+SKODA_DA_JOURNEY_URL=https://host.docker.internal:4188/journey/show/product/DriveAwayInsurance/process/nb/
+SEAT_ANNUAL_JOURNEY_URL=https://host.docker.internal:4190/journey/show/product/AnnualMotorInsurance/process/nb
+SEAT_DA_JOURNEY_URL=https://host.docker.internal:4190/journey/show/product/DriveAwayInsurance/process/nb/
+CUPRA_ANNUAL_JOURNEY_URL=https://host.docker.internal:4192/journey/show/product/AnnualMotorInsurance/process/nb
+CUPRA_DA_JOURNEY_URL=https://host.docker.internal:4192/journey/show/product/DriveAwayInsurance/process/nb/
+VW_CUSTOMER_PORTAL_URL=https://host.docker.internal:4186/
+SEAT_CUSTOMER_PORTAL_URL=https://host.docker.internal:4190/
+AUDI_CUSTOMER_PORTAL_URL=https://host.docker.internal:4184
+CUPRA_CUSTOMER_PORTAL_URL=https://host.docker.internal:4192/
+SKODA_CUSTOMER_PORTAL_URL=https://host.docker.internal:4188/
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_PROCESS_QUEUE=http://localhost:9161/send.jsp?JMSDestination=renewal.claim.impact.process&JMSDestinationType=queue
+ACTIVE_MQ_RENEWAL_CLAIM_IMPACT_TRIGGER_QUEUE=http://localhost:9161/send.jsp?JMSDestination=renewal.claim.impact.trigger&JMSDestinationType=queue
+AGENT_PORTAL_URL=https://host.docker.internal/
+ALLIANZ_AGENT_PORTAL_URL=
+BACKDATING_PORTAL_URL=https://host.docker.internal:4985/
+BACKOFFICE_API_BASE_URL=
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\ferry\.env.test =====
+VW_ANNUAL_JOURNEY_URL=https://customer-portal-vw-ferry-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+VW_DA_JOURNEY_URL=https://customer-portal-vw-ferry-test.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+AUDI_ANNUAL_JOURNEY_URL=https://customer-portal-audi-ferry-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb/
+AUDI_DA_JOURNEY_URL=https://customer-portal-audi-ferry-test.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+SKODA_ANNUAL_JOURNEY_URL=https://customer-portal-skoda-ferry-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+SKODA_DA_JOURNEY_URL=https://customer-portal-skoda-ferry-test.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+SEAT_ANNUAL_JOURNEY_URL=https://customer-portal-seat-ferry-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+SEAT_DA_JOURNEY_URL=https://customer-portal-seat-ferry-test.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+CUPRA_ANNUAL_JOURNEY_URL=https://customer-portal-cupra-ferry-test.athenapaas.com/journey/show/product/AnnualMotorInsurance/process/nb
+CUPRA_DA_JOURNEY_URL=https://customer-portal-cupra-ferry-test.athenapaas.com/journey/show/product/DriveAwayInsurance/process/nb/
+VW_CUSTOMER_PORTAL_URL=https://customer-portal-vw-ferry-test.athenapaas.com/
+SEAT_CUSTOMER_PORTAL_URL=https://customer-portal-seat-ferry-test.athenapaas.com/
+AUDI_CUSTOMER_PORTAL_URL=https://customer-portal-audi-ferry-test.athenapaas.com/
+CUPRA_CUSTOMER_PORTAL_URL=https://customer-portal-cupra-ferry-test.athenapaas.com/
+SKODA_CUSTOMER_PORTAL_URL=https://customer-portal-skoda-ferry-test.athenapaas.com/
+AGENT_PORTAL_URL=https://sapiens-agent-portal-ferry-test.athenapaas.com/search
+ALLIANZ_AGENT_PORTAL_URL=https://agent-portal-ferry-test.athenapaas.com/search
+BACKDATING_PORTAL_URL=https://backdating-tool-ferry-test.athenapaas.com/
+BACKOFFICE_API_BASE_URL=https://backoffice-apimangateway-ferry-test.athenapaas.com/apiman-gateway/FerryTEST/
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\PCW\CNF\.env.test =====
+CNF_NB_Url=https://my.confusedpartnertest.co.uk/
+CNF_Britannia_Gmail = bri.test.team
+CNF_Bri_AllianzMailId =abila.soosai
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\PCW\CTM\.env.test =====
+CTM_NB_Url=https://journey-gateway-product.uat.ctmers.io/car/5.0/start
+CTM_Britannia_Gmail = bri.test.team
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\PCW\Goco\.env.test =====
+Goco_NB_Url=https://www.partnertest-gocompare.com/journeys/car/vehicle
+Goco_Britannia_Gmail = bri.test.team
+
+// Set this variable "Goco_Bri_AllianzMailId" with your Allianz Outlook Id without suffix allianz.co.uk in your .env.local.test file
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\configLayer\environments\PCW\MSM\.env.test =====
+MSM_NB_Url=https://pre.moneysupermarket.dev
+MSM_Britannia_Gmail = bri.test.team
+
