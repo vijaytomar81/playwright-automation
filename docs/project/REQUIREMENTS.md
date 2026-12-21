@@ -1665,6 +1665,11 @@ AD-121.
 | PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution.                                                                                                                                                                                                                                                                                                          |
 | PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations.                                                                                                                                                                                                                                                                                |
 | PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run.                                                                                                          |
+| PH4-11 | For each execution, generate an email-ready HTML body from an editable Reporting Layer `.md` template and store it as `email-body.html` in the RunId archive. This produces the body only; sending email is outside this requirement.                                                                                                                                                                                       |
+| PH4-12 | Use one shared execution outcome summary for the Excel workbook and email body. The email consumes the same passed, failed, flaky, skipped, total-passed and pass-rate values instead of maintaining separate outcome-count logic.                                                                                                                                                                                               |
+| PH4-13 | Configure email brand, status, link, surface, border and text colors in the Reporting Layer, validate configured colors, and apply them to the generated HTML body.                                                                                                                                                                                                                                                       |
+| PH4-14 | Configure failed-scenario and flaky-scenario display limits independently. Each limit accepts a positive maximum count or `all`; when limited, the email shows the displayed count and total count.                                                                                                                                                                                                                       |
+| PH4-15 | HTML-escape dynamic run and scenario content. Accept optional report links only with HTTP or HTTPS URLs.                                                                                                                                                                                                                                                                                                                |
 
 AD-124 supersedes the shared project-root Allure HTML staging destination in
 PH4-10. Per-run HTML staging and archive behavior remain; CLI and archive
@@ -1672,6 +1677,10 @@ warnings remain nonfatal and are recorded in the run diagnostics.
 
 Implementation and verification status is maintained in the Phase 4 delivery
 plan, change tracker and verification report.
+
+The Phase 4 baseline remains closed. PH4-11 through PH4-15 are an owner-
+authorized post-closure Reporting Layer extension, tracked separately in the
+Phase 4 delivery plan.
 
 ## Phase 6 - Business environment and service endpoints
 

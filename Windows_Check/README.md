@@ -33,9 +33,11 @@ framework and data-preparation logs (`framework-logs.json` and
 `data-preparation-logs.json`) are stored directly in each RunId folder, along
 with `results.json` and `results.xml`; there is no intermediate
 `playwright-artifacts/` directory. The full framework and reporting suites
-exercise RunId workspaces, artifact preservation, cleanup, and publishing
-Allure HTML to the project root when generation succeeds. Its result is
-included in the timestamped logs and summary.
+exercise RunId workspaces, artifact preservation, cleanup, email-body
+generation, and publishing Allure HTML to the project root when generation
+succeeds. The reporting suite verifies the shared Excel/email outcomes and
+the per-run `email-body.html`. Its result is included in the timestamped logs
+and summary.
 
 For a manual failure/cancellation interaction check, create a temporary
 60-second framework test:

@@ -5,7 +5,7 @@
 | Version        | v0.4.0                                                                           |
 | Planned branch | `feature/phase-04-reporting`                                                     |
 | Prerequisite   | Phase 3 accepted                                                                 |
-| Status         | Phase accepted and closed on 2026-12-16; Windows Allure HTML generation deferred |
+| Status         | Phase 4 baseline remains closed; post-closure email body extension is implemented and Mac-verified; Windows check pending |
 
 ## Objective
 
@@ -62,6 +62,27 @@ failed channels; it does not reopen Phase 4 delivery scope.
 
 Phase closure does not merge the branch or create the v0.4.0 tag. Those remain
 subject to the repository's reviewed pull-request and release process.
+
+## Post-closure reporting extension — 2026-12-18
+
+The Phase 4 baseline remains closed. The project owner authorized this separate
+Reporting Layer extension without reopening the accepted Phase 4 baseline.
+
+- Generate an email-ready HTML body for each execution and retain it as
+  `email-body.html` in that run's `reports/<RunId>/` archive.
+- Keep an editable `.md` source template in `reportingLayer/email/templates/`.
+- Reuse one execution outcome summary for the Excel workbook and email body,
+  including passed, failed, flaky, skipped and pass-rate values.
+- Make brand/status colors configurable in Reporting Layer configuration.
+- Make failed and flaky scenario list limits independently configurable as a
+  maximum count or `all`; show the visible and total counts when limited.
+- Leave email delivery, Jenkins integration and business-specific endpoint
+  links outside this extension. Optional report links are supplied by callers.
+
+The extension's focused Mac verification passed: repository quality gates
+passed and 87 reporting, artifact-path, reporter and parallel-execution tests
+passed. Windows verification is pending. This does not reopen Phase 4 baseline
+acceptance or implement email transport.
 
 ### M04 evidence column selection
 

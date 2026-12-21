@@ -2944,3 +2944,21 @@ AD-126 supersedes AD-124's temporary invocation staging and the associated
 Allure staging portion of AD-123. It updates AD-125's default last-run
 handoff from invocation-private output to the RunId workspace while
 preserving Playwright's ownership of the state file.
+
+## AD-127 - Email-ready execution report body
+
+**Date:** 2026-12-18
+
+**Status:** Approved by the project owner for Reporting Layer implementation.
+
+Generate a ready-to-use HTML email body for each execution and retain it as
+`email-body.html` in the run's `reports/<RunId>/` archive. Maintain the source
+template as an editable `.md` file in the Reporting Layer. Use a single shared
+execution outcome summary for the Excel workbook and email body. Configure
+email colors and independent failed/flaky scenario limits in Reporting
+Layer configuration; each limit accepts a positive maximum or `all`. Escape
+dynamic HTML content and accept only HTTP or HTTPS report links.
+
+This adds a report body only. Email transport, Jenkins wiring and
+business-specific link resolution remain outside the approved scope. Phase 4
+remains closed; this is a separately tracked post-closure reporting extension.

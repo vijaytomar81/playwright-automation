@@ -1,4 +1,4 @@
-import { lstat, readFile, rm, stat } from "node:fs/promises";
+import { lstat, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { publishGeneratedTestData } from "./publish-generated-test-data";
@@ -17,6 +17,9 @@ import {
 } from "@reporting/ingestion/execution-diagnostics";
 import { generateAllureHtml } from "@reporting/ingestion/native-allure";
 import { readNativeResults } from "@reporting/ingestion/native-results";
+import { summarizeExecution } from "@reporting/ingestion/execution-summary";
+import type { ExecutionOutcomeSummary } from "@reporting/ingestion/execution-summary";
+import { renderEmailBody } from "@reporting/email/render-email-body";
 import { formatDuration } from "@reporting/utils/format-duration";
 import { readPreparationState } from "@framework/execution/lifecycle/preparation-state";
 import { publishDefaultReports } from "./publish-default-reports";
@@ -53,6 +56,7 @@ export function reportingOperations(
     const dataGenerationReportPath = context.artifacts.dataGenerationLogs;
     const nativeArtifactsRoot = context.artifacts.testResults;
     let execution: IngestedExecution | undefined;
+    let executionSummary: ExecutionOutcomeSummary | undefined;
     let screenshots: ScreenshotCollection | undefined;
     let allurePreserved = false;
     const allureReportPath = context.artifacts.allureReport;
@@ -193,6 +197,12 @@ export function reportingOperations(
             }
         },
         {
+            name: "summarize-execution-outcomes",
+            execute: () => {
+                executionSummary = summarizeExecution(execution?.records ?? []);
+            }
+        },
+        {
             name: "collect-screenshots",
             execute: async () => {
                 if (execution)
@@ -236,6 +246,7 @@ export function reportingOperations(
                     hierarchyValues,
                     startedAt: context.identity.startedAt,
                     execution,
+                    executionSummary,
                     screenshots,
                     diagnostics: { preparation: data, frameworkErrors },
                     summaryValues: {
@@ -254,6 +265,44 @@ export function reportingOperations(
                             ? context.artifacts.allureReport
                             : undefined
                     }
+                });
+            }
+        },
+        {
+            name: "generate-email-body",
+            execute: async () => {
+                if (!executionSummary) {
+                    executionSummary = summarizeExecution(execution?.records ?? []);
+                }
+                const parameters = context.resolvedParameters;
+                const hierarchyValues =
+                    context.operationScope === "framework"
+                        ? ["Framework"]
+                        : hierarchyConfig.levels.flatMap(({ name }) => {
+                              const value = parameters.hierarchy.parameters[name]?.value;
+                              return value ? [value] : [];
+                          });
+                const target = hierarchyValues.join(" / ") || "Framework";
+                const environment = parameters.environment?.value;
+                const details = [
+                    { label: "Target", value: target },
+                    ...(environment ? [{ label: "Environment", value: environment }] : []),
+                    { label: "Mode", value: process.env.CI ? "CI" : "Local" },
+                    { label: "Approach", value: parameters.approach.value },
+                    { label: "Run ID", value: context.identity.runId },
+                    { label: "Started", value: result.startTime.toISOString() },
+                    { label: "Duration", value: formatDuration(result.duration) }
+                ];
+                const html = await renderEmailBody({
+                    runTitle: `${target}${environment ? ` on ${environment}` : ""}`,
+                    runId: context.identity.runId,
+                    resultStatus: result.status,
+                    details,
+                    summary: executionSummary
+                });
+                await writeFile(context.artifacts.emailBody, html, {
+                    encoding: "utf8",
+                    flag: "wx"
                 });
             }
         }

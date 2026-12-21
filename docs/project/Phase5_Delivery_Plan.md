@@ -5,7 +5,7 @@
 | Version        | v0.5.0                                                         |
 | Planned branch | `feature/phase-05-parallel-execution`                          |
 | Prerequisite   | Phase 4 accepted                                               |
-| Status         | Implementation updated; Mac quality gates and focused verification passed; full cross-browser and Windows checks pending |
+| Status         | Implementation and full Mac cross-browser verification passed; Windows check pending |
 
 ## Objective
 
@@ -109,6 +109,17 @@ overwriting one another's run-specific resources and outputs.
   excepted because Java was unavailable, and full/production npm audits did
   not complete because of corporate TLS certificate verification. Those
   audits are not recorded as passed.
+
+## Full Mac verification — 2026-12-21
+
+- Repository quality gates passed: typecheck, lint, formatting, and dependency
+  boundary checks.
+- The complete framework suite passed: 576/576 tests with four workers,
+  including Chromium, Firefox, WebKit, and overlapping-run isolation checks.
+- The first sandboxed attempt could not launch browsers because macOS denied
+  browser process registration. The same suite passed when rerun with the
+  required browser process permissions.
+- Windows verification remains pending.
 
 ## Boundaries
 

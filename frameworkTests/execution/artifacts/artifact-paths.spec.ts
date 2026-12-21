@@ -67,7 +67,8 @@ test.describe("Execution artifact paths", () => {
             allureResults: "allure-results",
             allureReport: "allure-report",
             testData: "test-data",
-            dataGenerationLogs: reportingConfig.destinations.dataGenerationLogs.path
+            dataGenerationLogs: reportingConfig.destinations.dataGenerationLogs.path,
+            emailBody: reportingConfig.destinations.emailBody.path
         };
 
         for (const [key, name] of Object.entries(expected)) {
@@ -83,6 +84,7 @@ test.describe("Execution artifact paths", () => {
         expect(destinations.junit.path).toBe("results.xml");
         expect(destinations.frameworkErrors.path).toBe("framework-logs.json");
         expect(destinations.dataGenerationLogs.path).toBe("data-preparation-logs.json");
+        expect(destinations.emailBody.path).toBe("email-body.html");
     });
 
     test("Keeps every artifact within its run directory", () => {
@@ -105,7 +107,8 @@ test.describe("Execution artifact paths", () => {
             artifacts.allureResults,
             artifacts.allureReport,
             artifacts.testData,
-            artifacts.dataGenerationLogs
+            artifacts.dataGenerationLogs,
+            artifacts.emailBody
         ];
 
         for (const destination of runDestinations) {

@@ -8,7 +8,7 @@ import { FrameworkError } from "@framework/execution/errors/framework-error";
 import { evidenceFields } from "@reporting/schema/evidence.schema";
 import { overallStatusConfig } from "@reporting/config/overall-status.config";
 import { workbookDiagnosticsConfig } from "@reporting/config/workbook-diagnostics.config";
-import { summarizeOutcomes } from "@reporting/ingestion/execution-outcomes";
+import { summarizeExecution } from "@reporting/ingestion/execution-summary";
 import { formatDuration } from "@reporting/utils/format-duration";
 import { validateReportingConfiguration } from "@reporting/config/validate-reporting-config";
 import { summarySchema } from "@reporting/schema/summary.schema";
@@ -23,6 +23,7 @@ import type { OverallStatusConfiguration } from "@reporting/config/overall-statu
 import type { FrameworkErrorRecord } from "@framework/execution/errors/error-reporter";
 import type { ScreenshotCollection } from "@reporting/evidence/collect-screenshots";
 import type { IngestedExecution, ExecutionRecord } from "@reporting/ingestion/native-results";
+import type { ExecutionOutcomeSummary } from "@reporting/ingestion/execution-summary";
 import type {
     ExecutionReportingField,
     SummaryLayoutConfiguration
@@ -46,6 +47,7 @@ export interface GenerateWorkbookOptions {
     readonly hierarchyValues: readonly string[];
     readonly startedAt: string;
     readonly execution?: IngestedExecution;
+    readonly executionSummary?: ExecutionOutcomeSummary;
     readonly screenshots?: ScreenshotCollection;
     readonly summaryValues?: Readonly<Record<string, unknown>>;
     readonly diagnostics?: WorkbookDiagnostics;
@@ -228,10 +230,12 @@ function summaryDevice(records: readonly ExecutionRecord[]): unknown {
     return commonValue(records, "device");
 }
 
-function summaryValues(options: GenerateWorkbookOptions): Record<string, unknown> {
+function summaryValues(
+    options: GenerateWorkbookOptions,
+    outcomes: ExecutionOutcomeSummary
+): Record<string, unknown> {
     const records = options.execution?.records ?? [];
     const executed = records.filter(({ status }) => status !== "skipped");
-    const outcomes = summarizeOutcomes(records, options.overallStatus ?? overallStatusConfig);
     const start = options.execution?.startedAt ?? options.startedAt;
     const duration = options.execution?.duration;
     if (!Number.isFinite(Date.parse(start)))
@@ -258,8 +262,14 @@ function summaryValues(options: GenerateWorkbookOptions): Record<string, unknown
                   finishedAt: new Date(Date.parse(start) + duration).toISOString()
               }),
         ...options.summaryValues,
-        ...outcomes,
-        totalPassed: outcomes.passed + outcomes.flaky
+        totalTests: outcomes.totalTests,
+        passed: outcomes.passed,
+        flaky: outcomes.flaky,
+        failed: outcomes.failed,
+        skipped: outcomes.skipped,
+        executed: outcomes.executed,
+        overallStatus: outcomes.overallStatus,
+        totalPassed: outcomes.totalPassed
     };
 }
 
@@ -269,7 +279,13 @@ function writeSummary(
     styles: ReportingStyles
 ): void {
     const sheet = workbook.addWorksheet("Summary");
-    const values = summaryValues(options);
+    const outcomeSummary =
+        options.executionSummary ??
+        summarizeExecution(
+            options.execution?.records ?? [],
+            options.overallStatus ?? overallStatusConfig
+        );
+    const values = summaryValues(options, outcomeSummary);
     const executed = (options.execution?.records ?? []).filter(
         ({ status }) => status !== "skipped"
     );
@@ -345,7 +361,10 @@ function writeSummary(
                     if (field === "totalTests") {
                         count.numFmt = "0";
                     } else if (typeof total === "number" && Number.isFinite(total) && total >= 0) {
-                        const percent = total > 0 ? Math.round((value / total) * 100) : 0;
+                        const percent =
+                            outcomeSummary.roundedPercentages[
+                                field as keyof typeof outcomeSummary.roundedPercentages
+                            ] ?? 0;
                         count.numFmt = `0" (${percent}%)"`;
                     }
                 }

@@ -92,6 +92,12 @@ test("isolates two overlapping Playwright runs in the same project", async () =>
         expect(
             await readFile(path.join(runDirectory, reportingConfig.destinations.json.path), "utf8")
         ).toContain(selectedTestTitle);
+        const emailBody = await readFile(
+            path.join(runDirectory, reportingConfig.destinations.emailBody.path),
+            "utf8"
+        );
+        expect(emailBody).toContain("<!doctype html>");
+        expect(emailBody).toContain(path.basename(runDirectory));
     }
 
     expect(await readFile(path.join(projectRoot, "results.json"), "utf8")).toContain(

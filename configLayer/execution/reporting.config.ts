@@ -14,6 +14,7 @@ export const reportingConfig: ReportingConfiguration = Object.freeze({
         allureResults: Object.freeze({ path: "allure-results", type: "directory" }),
         allureReport: Object.freeze({ path: "allure-report", type: "directory" }),
         testData: Object.freeze({ path: "test-data", type: "directory" }),
-        dataGenerationLogs: Object.freeze({ path: "data-preparation-logs.json", type: "file" })
+        dataGenerationLogs: Object.freeze({ path: "data-preparation-logs.json", type: "file" }),
+        emailBody: Object.freeze({ path: "email-body.html", type: "file" })
     })
 });

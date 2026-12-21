@@ -366,6 +366,7 @@ test.describe("Native execution reporter lifecycle", () => {
                 reportingConfig.destinations.artifacts.path,
                 reportingConfig.destinations.json.path,
                 reportingConfig.destinations.junit.path,
+                reportingConfig.destinations.emailBody.path,
                 "screenshots",
                 "framework-active.marker"
             ].sort()

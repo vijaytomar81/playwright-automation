@@ -3264,6 +3264,27 @@ Summary section headings use a common style and ordinary Summary fields use
 a white background. Test Execution Summary retains its status colors. Workbook
 cells have wrapping disabled. Execution Metrics is omitted from Summary.
 
+### Post-closure email body reporting extension
+
+Reporting operations create `email-body.html` under the active RunId archive.
+Its source template is `reportingLayer/email/templates/execution-email.md`;
+the email renderer fills the placeholders with escaped run data and inline
+email-safe table markup. The renderer does not send email or own transport
+configuration.
+
+`reportingLayer/ingestion/execution-summary.ts` builds the outcome summary once
+for both the workbook and email. It retains the workbook's outcome semantics
+and exposes the final-outcome pass rate for the email display. Failed and
+flaky records are listed according to their independent numeric-or-`all`
+limits. When a list is shortened, its shown and total counts are stated;
+optional report links are accepted only as HTTP or HTTPS URLs.
+
+`reportingLayer/config/email-template.config.ts` owns the default palette and
+scenario limits. All colors are validated six-digit hexadecimal values and
+are inserted into inline styles so the email template remains self-contained.
+This is a Phase 4 post-closure extension; email sending and Jenkins-specific
+link resolution remain outside its scope.
+
 The browser fixture captures the native browser version and channel during
 browser registration. An unconfigured channel is reported as Playwright
 bundled, or Custom executable when an executable path is configured. Device

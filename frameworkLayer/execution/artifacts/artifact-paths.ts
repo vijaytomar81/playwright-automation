@@ -27,6 +27,7 @@ export interface ArtifactPaths {
     readonly allureReport: string;
     readonly testData: string;
     readonly dataGenerationLogs: string;
+    readonly emailBody: string;
 }
 
 /**
@@ -202,7 +203,8 @@ export function resolveArtifactPaths(options: ArtifactPathOptions): ArtifactPath
         dataGenerationLogs: resolveArtifact(
             destinations.dataGenerationLogs.path,
             "dataGenerationLogs"
-        )
+        ),
+        emailBody: resolveArtifact(destinations.emailBody.path, "emailBody")
     });
 
     validateArtifactCollisions(artifacts);
