@@ -2976,3 +2976,23 @@ limits. Expose finite choices such as duration format and pass basis through
 typed object properties for editor completion. Validate the complete settings
 before execution. Keep validation logic in the Reporting Layer rather than
 placing validation behavior in the configuration file.
+
+## AD-129 - Phase 5 completion with accepted Windows Allure exception
+
+**Date:** 2026-12-21
+
+**Status:** Phase 5 closed by the project owner with the Windows Allure HTML
+environment exception accepted.
+
+The macOS full cross-browser framework suite and quality gates passed. The
+Windows quality and Phase 5 parallel execution checks passed, including the
+overlapping-run test. Windows Allure HTML could not be generated because Java
+is unavailable. This caused the same Allure-dependent lifecycle assertion to
+fail in each full browser run and in the reporting-only run; the generated
+HTML itself is excepted on this machine. Windows audit commands exited
+successfully but reported 9 moderate findings in the full audit and 8 in the
+production audit. Those findings remain explicitly recorded and are not
+represented as clean audit results.
+
+Phase 5 isolation acceptance is complete. Future Windows verification should
+continue to report the Allure limitation and audit findings accurately.

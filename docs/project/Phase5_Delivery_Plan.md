@@ -5,7 +5,7 @@
 | Version        | v0.5.0                                                         |
 | Planned branch | `feature/phase-05-parallel-execution`                          |
 | Prerequisite   | Phase 4 accepted                                               |
-| Status         | Implementation and full Mac cross-browser verification passed; Windows check pending |
+| Status         | Complete; owner accepted the documented Windows Allure HTML exception    |
 
 ## Objective
 
@@ -119,7 +119,31 @@ overwriting one another's run-specific resources and outputs.
 - The first sandboxed attempt could not launch browsers because macOS denied
   browser process registration. The same suite passed when rerun with the
   required browser process permissions.
-- Windows verification remains pending.
+- Windows verification was completed on 2026-12-21; see the closure record below.
+
+## Phase 5 closure — 2026-12-21
+
+- The owner accepted Phase 5 as complete with the Windows Allure HTML
+  limitation recorded as an environment exception. Java is unavailable on
+  the Windows verification machine, so Allure HTML generation cannot succeed
+  there.
+- Windows quality, Data Layer, discovery, browser foundation and parallel
+  execution checks passed. The Phase 5 overlapping-run test passed (1/1).
+- The full Windows framework run had 577 passed and one failed test per
+  browser. The reporting-only run had 39 passed and one failed test. Each
+  failure is the same Allure-dependent lifecycle assertion at
+  `frameworkTests/reporting/lifecycle-integration.spec.ts:229`: it expects a
+  previously generated staging `index.html` even when Allure generation
+  failed on Windows. The reporting suite also records the expected
+  `ALLURE_HTML_GENERATION_FAILED` warning.
+- The Windows audit commands exited successfully, but their logs reported
+  moderate dependency findings (9 in the full audit, 8 in the production
+  audit). These findings are recorded as accepted Windows audit exceptions;
+  the audits are not described as vulnerability-free.
+- Phase 5 isolation requirements are accepted as complete. The Windows
+  Allure HTML output remains unavailable on that machine; this does not block
+  closure. Phase 6 business journeys and environment/service endpoint
+  configuration remain planned work.
 
 ## Boundaries
 
