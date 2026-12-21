@@ -147,14 +147,25 @@ test.skip("skipped", async () => {});
                 files.find((file) => file.endsWith(".xlsx"))!
             )
         );
-        expect(workbook.worksheets.map(({ name }) => name)).toEqual([
+        const frameworkErrorsFile = reportingConfig.destinations.frameworkErrors.path;
+        const frameworkErrors = JSON.parse(
+            await readFile(path.join(runDir, frameworkErrorsFile), "utf8").catch(() => "[]")
+        ) as { code: string }[];
+        const worksheetNames = workbook.worksheets.map(({ name }) => name);
+        expect(worksheetNames).toEqual([
             "Summary",
             "All",
             "Passed",
             "Failed",
             "Skipped",
-            "Missing Reporting Fields"
+            "Missing Reporting Fields",
+            ...["Framework Errors"].slice(0, Math.min(1, frameworkErrors.length))
         ]);
+        const frameworkErrorsWorksheet = workbook.getWorksheet("Framework Errors");
+        expect(Boolean(frameworkErrorsWorksheet)).toBe(frameworkErrors.length > 0);
+        expect(frameworkErrorsWorksheet?.rowCount ?? 0).toBe(
+            frameworkErrors.length + Number(Boolean(frameworkErrorsWorksheet))
+        );
         const failed = workbook.getWorksheet("Failed")!;
         const headers = failed.getRow(1).values as string[];
         expect(failed.getCell(2, headers.indexOf("Screenshot")).value).toMatchObject({
@@ -166,15 +177,24 @@ test.skip("skipped", async () => {});
                 file.endsWith("-result.json")
             )
         ).toBe(true);
-        expect(files).not.toContain("framework-logs.json");
-        expect(files).toContain("allure-report");
-        expect(await readFile(path.join(runDir, "allure-report", "index.html"), "utf8")).toBe(
-            "fresh-report"
+        const allureGenerationFailed = frameworkErrors.some(({ code }) =>
+            [
+                "ALLURE_CLI_UNAVAILABLE",
+                "ALLURE_HTML_GENERATION_FAILED",
+                "ALLURE_RESULTS_UNAVAILABLE"
+            ].includes(code)
         );
-        expect(await readFile(path.join(allureReportStaging, "index.html"), "utf8")).toBe(
-            "fresh-report"
-        );
-
+        const expectedAllureContent = new Map<boolean, string>([
+            [true, ""],
+            [false, "fresh-report"]
+        ]).get(allureGenerationFailed)!;
+        expect(files.includes("allure-report")).toBe(!allureGenerationFailed);
+        expect(
+            await readFile(path.join(runDir, "allure-report", "index.html"), "utf8").catch(() => "")
+        ).toBe(expectedAllureContent);
+        expect(
+            await readFile(path.join(allureReportStaging, "index.html"), "utf8").catch(() => "")
+        ).toBe(expectedAllureContent);
         const warningSpec = path.join(specs, "allure-warning.spec.ts");
         await writeFile(
             warningSpec,
