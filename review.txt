@@ -1,12 +1,2975 @@
-$sourcePath = "C:\path\to\folder"
-$outputFile = "C:\path\to\all-files.txt"
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\agentPortalUrls.ts =====
+import { getAgentPortalApiConfig } from 'apiIntegration/common/apiConfig';
 
-$sections = Get-ChildItem -LiteralPath $sourcePath -File -Recurse |
-    Sort-Object FullName |
-    ForEach-Object {
-        "===== $($_.FullName) ====="
-        Get-Content -LiteralPath $_.FullName -Raw
-        ""
+export function getPaymentTabInvoiceUrl(userReference: string): string {
+  const { baseUrl, apiKey } = getAgentPortalApiConfig();
+
+  if (!userReference.trim()) {
+    throw new Error('User reference is required to build the payment tab invoice URL');
+  }
+
+  const invoicePath = process.env.PROJECT === 'ferry' ? 'ferryInvoices' : 'falconInvoices';
+  const agentPortalPath =
+    process.env.PROJECT === 'ferry' ? 'sapiens-supportportalapi' : 'supportportalapi';
+
+  const url = new URL(
+    `${baseUrl.replace(/\/+$/, '')}/${agentPortalPath}/1.0.0/parties/${encodeURIComponent(userReference)}/${invoicePath}`
+  );
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+export function getDelinquencyHistoryUrl(policyNumber: string): string {
+  const { baseUrl, apiKey } = getAgentPortalApiConfig();
+
+  if (!policyNumber?.trim()) {
+    throw new Error('Policy number is required to build the URL');
+  }
+
+  const agentPortalPath =
+    process.env.PROJECT === 'ferry' ? 'sapiens-supportportalapi' : 'supportportalapi';
+
+  const url = new URL(
+    `${baseUrl.replace(/\/+$/, '')}/${agentPortalPath}/1.0.0/policies/${encodeURIComponent(policyNumber)}/getDelinquencyHistoryByPolicyNumber`
+  );
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+export function getSearchUserUrl(): string {
+  const { baseUrl, apiKey } = getAgentPortalApiConfig();
+
+  const agentPortalPath =
+    process.env.PROJECT === 'ferry' ? 'sapiens-supportportalapi' : 'supportportalapi';
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/${agentPortalPath}/1.0.0/parties/search`);
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\authTokenHelper.ts =====
+import fs from 'node:fs';
+import path from 'node:path';
+
+export function getSavedAgentPortalBearerToken(): string {
+  const tokenPath = path.resolve(
+    process.cwd(),
+    'automationLayer',
+    'athena',
+    'agentPortalAuth',
+    'bearerToken.json'
+  );
+
+  if (!fs.existsSync(tokenPath)) {
+    throw new Error('Agent Portal Bearer token not found. Run global setup first.');
+  }
+
+  const { authorization } = JSON.parse(fs.readFileSync(tokenPath, 'utf-8'));
+
+  if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) {
+    throw new Error('Saved Agent Portal Bearer token is invalid');
+  }
+
+  return authorization;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\delinquency\delinquencyHistory\delinquencyHistoryClient.ts =====
+import { APIRequestContext } from '@playwright/test';
+import { getDelinquencyHistoryUrl } from 'apiIntegration/agentPortal/agentPortalUrls';
+import { getSavedAgentPortalBearerToken } from 'apiIntegration/agentPortal/authTokenHelper';
+import { DelinquencyHistory } from './delinquencyHistoryTypes';
+
+export async function sendGetDelinquencyHistoryRequest(
+  request: APIRequestContext,
+  policyNumber: string
+): Promise<DelinquencyHistory[]> {
+  const authorization = getSavedAgentPortalBearerToken();
+
+  const url = getDelinquencyHistoryUrl(policyNumber);
+
+  const response = await request.get(url, {
+    headers: {
+      Authorization: authorization,
+    },
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `GET Delinquency History failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response.json();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\delinquency\delinquencyHistory\delinquencyHistoryService.ts =====
+import { DelinquencyHistory, FormatDelinquencyHistoryForActiveMQ } from './delinquencyHistoryTypes';
+
+export function buildDelinquencyRequestBodyForActiveMQ(
+  delinquency: DelinquencyHistory,
+  dateField: 'startDate' | 'nextActionDate' = 'startDate'
+): FormatDelinquencyHistoryForActiveMQ {
+  const date = delinquency[dateField];
+
+  if (!date) {
+    throw new Error(`${dateField} is missing for delinquency ID ${delinquency.id}`);
+  }
+
+  return {
+    delinquencyId: delinquency.id,
+    date: date.replace('Z', '+00:00'),
+  };
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\delinquency\delinquencyHistory\delinquencyHistoryTypes.ts =====
+export interface DelinquencyHistory {
+  id: number;
+  startDate: string;
+  nextActionDate: string | null;
+}
+
+export interface FormatDelinquencyHistoryForActiveMQ {
+  delinquencyId: number;
+  date: string;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\fetchAuthToken.ts =====
+import { Page } from '@playwright/test';
+
+export const captureAuthToken = (page: Page) => {
+  let token = '';
+
+  page.on('request', (req) => {
+    const auth = req.headers().authorization;
+
+    if (auth?.startsWith('Bearer ')) {
+      token = auth.slice(7);
+    }
+  });
+
+  return () => token;
+};
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\fetchUUID.ts =====
+import { APIRequestContext } from '@playwright/test';
+import { getSearchUserUrl } from 'apiIntegration/agentPortal/agentPortalUrls';
+import { getSavedAgentPortalBearerToken } from 'apiIntegration/agentPortal/authTokenHelper';
+
+interface UserReferenceResponse {
+  count: number;
+  results: {
+    id: number;
+    referenceNumber: string;
+    email: string;
+  }[];
+}
+
+export async function getUserReferenceUUID(
+  request: APIRequestContext,
+  email: string
+): Promise<string> {
+  const authorization = getSavedAgentPortalBearerToken();
+  const url = getSearchUserUrl();
+
+  const response = await request.post(url, {
+    headers: {
+      Authorization: authorization,
+    },
+    data: {
+      email,
+      limit: 10,
+      offset: 0,
+    },
+  });
+
+  if (!response.ok()) {
+    throw new Error(`POST User Reference failed: ${response.status()} - ${await response.text()}`);
+  }
+
+  const responseBody: UserReferenceResponse = await response.json();
+
+  const user = responseBody.results.find(
+    (result) => result.email.toLowerCase() === email.toLowerCase()
+  );
+
+  if (!user?.referenceNumber) {
+    throw new Error(`No user reference found for email: ${email}`);
+  }
+
+  return user.referenceNumber;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\payment\invoices\invoiceHelper.ts =====
+import {
+  InvoiceOverrideForMonthlyPayments,
+  InvoiceStatus,
+} from '../../../backdating/backdatingTypes';
+
+type Invoice = {
+  id: string | number;
+  policies: string[];
+  invoiceType: string;
+  statusCode: string;
+};
+
+export function buildInvoiceOverrides(
+  invoices: Invoice[],
+  policyNumber: string,
+  invoiceCount: number,
+  invoiceStatus: InvoiceStatus
+): InvoiceOverrideForMonthlyPayments[] {
+  return invoices
+    .filter(
+      (invoice) =>
+        invoice.policies.includes(policyNumber) && invoice.invoiceType === 'MONTHLY_INSTALMENT'
+    )
+    .sort((a, b) => Number(a.id) - Number(b.id))
+    .slice(0, invoiceCount)
+    .map((invoice) => ({
+      invoiceId: Number(invoice.id),
+      invoiceStatus,
+    }));
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\payment\invoices\invoiceService.ts =====
+import { InvoiceStatus } from 'apiIntegration/backdating/backdatingTypes';
+import { getPaymentTabInvoices } from '../paymentClient';
+import { APIRequestContext } from '@playwright/test';
+import { getSavedAgentPortalBearerToken } from 'apiIntegration/agentPortal/authTokenHelper';
+import { getUserReferenceUUID } from 'apiIntegration/agentPortal/fetchUUID';
+
+export async function getInvoiceOverrides(
+  request: APIRequestContext,
+  userReference: string,
+  policyNumber: string,
+  invoiceStatuses: (InvoiceStatus | '')[],
+  authorization: string
+) {
+  const invoices = await getPaymentTabInvoices(request, userReference, authorization);
+
+  const sortedInvoices = invoices
+    .filter((invoice) => invoice.policies.includes(policyNumber))
+    .sort((a, b) => Number(a.id) - Number(b.id));
+
+  if (sortedInvoices.length === 0) {
+    throw new Error(`No invoices found for policy ${policyNumber}`);
+  }
+
+  const instalmentInvoices = sortedInvoices.slice(1);
+
+  if (instalmentInvoices.length < invoiceStatuses.length) {
+    throw new Error(
+      `Expected ${invoiceStatuses.length} instalment invoices for policy ${policyNumber}, ` +
+        `but found ${instalmentInvoices.length}`
+    );
+  }
+
+  return instalmentInvoices.slice(0, invoiceStatuses.length).flatMap((invoice, index) =>
+    invoiceStatuses[index]
+      ? [
+          {
+            invoiceId: Number(invoice.id),
+            invoiceStatus: invoiceStatuses[index] as InvoiceStatus,
+          },
+        ]
+      : []
+  );
+}
+
+export async function getInFlightInvoiceId(
+  request: APIRequestContext,
+  email: string,
+  policyNumber: string
+): Promise<number> {
+  const userReference = await getUserReferenceUUID(request, email);
+  const authorization = getSavedAgentPortalBearerToken();
+
+  const invoices = await getPaymentTabInvoices(request, userReference, authorization);
+
+  const inFlightInvoice = invoices.find(
+    (invoice) => invoice.policies.includes(policyNumber) && invoice.statusCode === 'IN_FLIGHT'
+  );
+
+  if (!inFlightInvoice) {
+    throw new Error(`No IN_FLIGHT invoice found for policy ${policyNumber}`);
+  }
+
+  return Number(inFlightInvoice.id);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\agentPortal\payment\paymentClient.ts =====
+import { APIRequestContext, expect } from '@playwright/test';
+import { getPaymentTabInvoiceUrl } from 'apiIntegration/agentPortal/agentPortalUrls';
+
+export type Invoice = {
+  id: string | number;
+  policies: string[];
+  invoiceType: string;
+  statusCode: string;
+};
+
+type InvoiceApiResponse = {
+  count: number;
+  results: Invoice[];
+};
+
+export async function getPaymentTabInvoices(
+  request: APIRequestContext,
+  userReference: string,
+  authorization: string
+): Promise<Invoice[]> {
+  const url = getPaymentTabInvoiceUrl(userReference);
+
+  const response = await request.get(url, {
+    headers: {
+      Authorization: authorization,
+    },
+  });
+
+  expect(
+    response.ok(),
+    `Invoice API failed: ${response.status()} - ${await response.text()}`
+  ).toBeTruthy();
+
+  const responseBody = (await response.json()) as InvoiceApiResponse;
+
+  return responseBody.results;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { getBackdatingApiConfig } from 'apiIntegration/common/apiConfig';
+import { getBackdatingUrl } from './backdatingUrls';
+import { BackdatePolicyRequestBody, ChangePaymentDayRequestBody } from './backdatingTypes';
+import { BackdatingPreviewResponse } from 'apiIntegration/directDebitDelinquency/delinquencyTypes';
+import { parseBackdatingPreview } from 'apiIntegration/common/responseParser';
+
+export async function sendBackdateRequest(
+  request: APIRequestContext,
+  userReference: string,
+  daysToMove: number,
+  runType: string,
+  isRenewalInvite: boolean,
+  body: BackdatePolicyRequestBody
+): Promise<APIResponse> {
+  const { apiKey } = getBackdatingApiConfig();
+
+  const url = getBackdatingUrl(userReference, daysToMove, runType, isRenewalInvite, apiKey);
+
+  return request.post(url, {
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+  });
+}
+
+export async function sendChangePaymentDayRequest(
+  request: APIRequestContext,
+  userReference: string,
+  daysToMove: number,
+  runType: string,
+  isRenewalInvite: boolean,
+  body: ChangePaymentDayRequestBody
+): Promise<APIResponse> {
+  const { apiKey } = getBackdatingApiConfig();
+
+  const url = getBackdatingUrl(userReference, daysToMove, runType, isRenewalInvite, apiKey);
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `Change payment day request failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+export async function sendBackdatingPreviewRequest(
+  request: APIRequestContext,
+  userReference: string,
+  daysToMove: number,
+  runType: string,
+  isRenewalInvite: boolean
+): Promise<BackdatingPreviewResponse> {
+  const { apiKey } = getBackdatingApiConfig();
+
+  const url = getBackdatingUrl(userReference, daysToMove, runType, isRenewalInvite, apiKey);
+
+  const response = await request.post(url, {});
+
+  const responseBody = await response.text();
+
+  if (!response.ok()) {
+    throw new Error(`Backdating preview request failed: ${response.status()} - ${responseBody}`);
+  }
+
+  return parseBackdatingPreview(responseBody);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingDateUtils.ts =====
+export type BackdatingTarget = 'T-31' | 'T-33';
+
+export function calculateBackdateDays(
+  target: BackdatingTarget,
+  startDay: number,
+  policyCount: number
+): number {
+  const targetDays: Record<BackdatingTarget, number> = {
+    'T-31': -333,
+    'T-33': -331,
+  };
+
+  const additionalDays = policyCount === 2 ? 5 : 0;
+
+  return targetDays[target] - additionalDays - startDay;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingREADME.md =====
+# Overview
+
+The Backdating API automation allows us to backdate policies through API requests instead of performing the backdating process manually through the UI.
+
+The implementation is designed to be reusable across multiple projects and environments. Environment-specific configuration determines the API endpoint, API key, and Agent Portal URL, while the shared service handles the backdating workflow.
+
+## Setup
+
+1. Backoffice base URL must be defined in each projects environment file, for example:
+
+- `configLayer > environments > ferry > .env.dev` must have variable **BACKOFFICE_API_BASE_URL**
+
+2. Agent Portal API Key must be defined in each projects local environment file, for example:
+
+- `configLayer > environments > ferry > .env.local.dev` must have variable **AGENT_PORTAL_API_KEY**
+
+## Features
+
+1. Backdating one or multiple policies in a single request.
+
+- Almost in all instances when backdating, it will be single policy. Only use-case when **two policies** need to be passed in for the API request is **specific to Ferry DA+Annual policy backdating**.
+- Example:
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber, driveawayCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay)
+);
+```
+
+2. Retrieving a user's reference UUID from Backdating tool.
+
+- As of developing this API solution, policy user ID (UUID) can be found in the URL paths in Agent Portal and in Backdating tool after policy has been purchased. This approach fetches UUID from backdating tool.
+- When policy is created, that policy is opened in backdating tool and UUID is fetched and backdating tool tabs are closed.
+- **For Ferry it has been updated to fetch UUID from Agent Portal API response, eliminating previous solution - going to backdating tool through UI and fetching from URL**
+
+3. Calculating the number of days to backdate a policy.
+
+- There are two ways to provide your wished backdating day input. Either writting manually the count, e.g -150, -249, -350 or by choosing predefined targets `T-31` and `T-33`. `T-31` means -333 days from now, straight to renewal invite window, and `T-33` means -331 days.
+- Policy future start date difference is automatically calculated before passing value into request. Meaning if I purchased policy which starts 10 days from now and I backdate `T-31` those 10 days are added automatically **if Number(tc.CoverStartDay) parameter is passed into request**. So technically for that policy to be in renewal window the daysToMove parameter passed in API request must be -333 - 10 = -343 **which is calculated automatically by adding Number(tc.CoverStartDay) parameter**.
+- If policy start date is today for the same example, request would calculate -333 - 0 = -333
+- Calculation logic can be reffered in `apiIntegration > backdating > backdatingDateUtils.ts`
+- Examples:
+- Backdating example without caring about policies start date. This can be used to get policy from renewal invite window to renewed status
+
+```typescript
+await backdatePolicy(request, pages.page, email, [annualCoverPolicyNumber], -34);
+```
+
+- `T-31` annual policy
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay)
+);
+```
+
+- `T-33` annual policy
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  'T-33',
+  Number(tc.CoverStartDay)
+);
+```
+
+- `T-31` DA+Annual policy
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber, driveawayCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay)
+);
+```
+
+- P.S - When backdating a policy and passing two policies in array (**meaning DA+Annual policy in Ferry**), then another -5 days are calculated automatically, since Driveaway policy starts first. So the automatic calculcation for DA+Annual policy which starts in 10 days would be -333 - 5 - 10 = -348 to correctly backdate policy into renewal invite window.
+
+4. Configurable `runType` and `isRenewalInvite` optional parameters.
+
+- As of developing solution saw only to possible values for `runType` parameter
+- backdate - which is set to default
+- dryRun
+- Currently didn't see any differences between both of them, so just sticked to _backdate_ parameter value.
+- Second parameter is `isRenewalInvite` which is boolean, either true or false. By default it is set to **true**.
+  - There is difference between Ferry and AZ Online/Britannia backdating with this paramater. Ferry has `isRenewalInvite` and AZ Online/Britannia has `isInvite`. That is handled dynamically based on the **project** variable value in runtime command. Logic can be found in `apiIntegration > backdating > backdatingConfig.ts`
+- Code example how those parameters would apply:
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay),
+  {
+    isRenewalInvite: false,
+    runType: 'dryRun',
+  }
+);
+```
+
+5. Optional monthly invoice status overrides.
+
+- When backdating monthly policy, after certain amount of days there is an option to set occuring invoice or invoices to desired status. Those statuses are defined in `apiIntegration > backdating > backdatingTypes.ts`.
+- For that to work, tests need to be ran with **Agent Portal authentication** since invoice ID's are fetched from Agent Portal
+- By default, for example, if you are backdating monthly payment policy to `T-31` then all of the invoices will be set to **PAID**.
+- But if you would want to backdate `T-31` and change first few invoices (or all) to different statuses, then it would be done like this:
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay),
+  {
+    includeInvoiceOverrides: true,
+    invoiceStatuses: ['PENDING_PAYMENT', 'CANCELLED'], //etc if further installments also need to be changed
+  }
+);
+```
+
+- That code would backdate monthly payment policy to renewal invite window, where first installment would be **PENDING_PAYMENT**, second installment **CANCELLED** and rest of the installments **PAID**.
+- If you would want to backdate `T-31` with all of the installments to PENDING_PAYMENT, then in the invoiceStatuses array you would need to write PENDING_PAYMENT 11 times.
+- The order is set chronologically, meaning first position in array would equal to first invoice line.
+- For example if you would want to 5th invoice line to be set to CANCELLED, then you would need to write out first four invoice statuses as empty (since default is PAID) and then change the 5th one.
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  'T-31',
+  Number(tc.CoverStartDay),
+  {
+    includeInvoiceOverrides: true,
+    invoiceStatuses: ['', '', '', '', 'CANCELLED'],
+  }
+);
+```
+
+- Another example would be if you want to backdate monthly payment policy few months into not straight to renewal invite. For example -30 (would have one installment line available to change) -60 (would have two installment lines to change) etc. incrementing by -30 days. Then the code would look like this and this would result in first two installments to PENDING_PAYMENT and CANCELLED and rest of them default installment PAID status since they wouldn't have been processed yet:
+
+```typescript
+await backdatePolicy(
+  request,
+  pages.page,
+  email,
+  [annualCoverPolicyNumber],
+  -60,
+  Number(tc.CoverStartDay),
+  {
+    includeInvoiceOverrides: true,
+    invoiceStatuses: ['PENDING_PAYMENT', 'CANCELLED'],
+  }
+);
+```
+
+- Logic is described in `apiIntegration > agentPortal > payment > invoices > invoiceService.ts`.
+
+6. Authenticating invoice API requests with the Agent Portal Bearer token.
+
+- For the invoice service to work, there was a need for a Bearer token. With this implementation, modified sapiensAgentPortal.ts method to fetch also Bearer token when logged into Agent Portal. That Bearer token is saved into `automationLayer > athena > agentPortalAuth > bearerToken.json`. File is gitignored and that token can be used further. `apiIntegration > agentPortal > authTokenHelper.ts` reads and validates saved token
+
+7. Validating API responses and reloading the page after successful backdating.
+
+- After backdating has been successfull it will reload the page which user is on, to ensure everything gets updated. However there might be situtation where timeout is also added so backend services can update
+
+8. Leap year check
+
+- **This feature is not implemented yet**. This API call happens when manually backdating and pressing Preview button, then leapYearCheck API call is visible.
+
+### 3. File Responsibilities
+
+## Backdating
+
+- `apiIntegration > backdating`
+
+| File                     | Responsibility                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backdatingConfig.ts`    | Reads environment-specific backdating configuration, including the API base URL, API key. and configuration.                                        |
+| `backdatingUrls.ts`      | Builds the backdating endpoint URL using the configured base URL, API version, user reference UUID, query parameters, and API key.                  |
+| `backdatingTypes.ts`     | Defines TypeScript types for the request body, policy requests, invoice overrides, and permitted invoice statuses.                                  |
+| `backdatingClient.ts`    | Sends HTTP requests to the backdating API.                                                                                                          |
+| `backdatingService.ts`   | Orchestrates the backdating workflow, including UUID retrieval, date calculation, optional invoice overrides, response validation, and page reload. |
+| `backdatingDateUtils.ts` | Calculates the number of days to backdate based on numeric input or semantic targets such as `T-31` and `T-33`.                                     |
+
+## Agent Portal and Invoice API
+
+- `apiIntegration > agentPortal`
+
+| File                                             | Responsibility                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `agentPortal/authTokenHelper.ts`                 | Reads and validates the saved Agent Portal Bearer token.                                                                                                                                                                                                                                                                                                                                         |
+| `agentPortal/payment/paymentUrls.ts`             | Builds the invoice API URL using the configured project and environment.                                                                                                                                                                                                                                                                                                                         |
+| `agentPortal/payment/paymentClient.ts`           | Sends invoice API requests with the Bearer authorization header and parses the API response.                                                                                                                                                                                                                                                                                                     |
+| `agentPortal/payment/invoices/invoiceService.ts` | Filters monthly instalment invoices for a policy, sorts them by invoice ID, and maps the requested statuses to invoice overrides.                                                                                                                                                                                                                                                                |
+| `agentPortal/payment/invoices/invoiceHelper.ts`  | Filters invoices by policy number and `MONTHLY_INSTALMENT` type, sorts them by invoice ID in ascending numerical order, selects the requested number of invoices, and assigns the specified status to each selected invoice, if indicated in the API request. The helper returns an array of invoice overrides containing `invoiceId` and `invoiceStatus`. It does not make API requests itself. |
+
+## Fetch UUID
+
+- In each projects utils file
+
+| File                       | Responsibility                                                                        |
+| -------------------------- | ------------------------------------------------------------------------------------- |
+| `utils/backdatingUtils.ts` | Retrieves the user's reference UUID from Agent Portal using the user's email address. |
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts =====
+import { APIRequestContext, expect, Page } from '@playwright/test';
+import { sendBackdateRequest, sendChangePaymentDayRequest } from './backdatingClient';
+import {
+  BackdatePolicyRequestBody,
+  ChangePaymentDayRequestBody,
+  ChangePaymentDayResponse,
+  InvoiceStatus,
+} from './backdatingTypes';
+import { calculateBackdateDays, type BackdatingTarget } from './backdatingDateUtils';
+import { getInvoiceOverrides } from '../agentPortal/payment/invoices/invoiceService';
+import { getSavedAgentPortalBearerToken } from '../agentPortal/authTokenHelper';
+import { MandateDetails } from 'apiIntegration/directDebitDelinquency/delinquencyTypes';
+import { getMandateByPolicyNumber } from 'apiIntegration/directDebitDelinquency/delinquencyService';
+import { calculatePaymentDay } from 'apiIntegration/common/dateHelpers';
+import { getUserReferenceUUID } from 'apiIntegration/agentPortal/fetchUUID';
+
+type BackdatingOptions = {
+  runType?: string;
+  isRenewalInvite?: boolean;
+  includeInvoiceOverrides?: boolean;
+  invoiceStatuses?: (InvoiceStatus | '')[];
+};
+
+export async function backdatePolicy(
+  request: APIRequestContext,
+  page: Page,
+  email: string,
+  policyNumbers: string[],
+  daysToMove: number | BackdatingTarget,
+  startDay?: number,
+  options: BackdatingOptions = {}
+): Promise<void> {
+  const {
+    runType = 'backdate',
+    isRenewalInvite = true,
+    includeInvoiceOverrides = false,
+    invoiceStatuses,
+  } = options;
+
+  const userReference = await getUserReferenceUUID(request, email);
+
+  const calculatedDays =
+    typeof daysToMove === 'number'
+      ? startDay !== undefined
+        ? daysToMove - startDay
+        : daysToMove
+      : calculateBackdateDays(daysToMove, startDay!, policyNumbers.length);
+
+  const policyBackdateRequests: BackdatePolicyRequestBody['policyBackdateRequests'] = [];
+
+  for (const policyNumber of policyNumbers) {
+    if (!includeInvoiceOverrides) {
+      policyBackdateRequests.push({ policyNumber });
+      continue;
     }
 
-$sections | Set-Content -LiteralPath $outputFile -Encoding UTF8
+    if (!invoiceStatuses?.length) {
+      throw new Error('invoiceStatuses must be provided when includeInvoiceOverrides is true');
+    }
+
+    const authorization = getSavedAgentPortalBearerToken();
+
+    const invoiceOverrides = await getInvoiceOverrides(
+      request,
+      userReference,
+      policyNumber,
+      invoiceStatuses,
+      authorization
+    );
+
+    policyBackdateRequests.push({
+      policyNumber,
+      invoiceOverrides,
+    });
+  }
+
+  const body: BackdatePolicyRequestBody = {
+    policyBackdateRequests,
+  };
+
+  const response = await sendBackdateRequest(
+    request,
+    userReference,
+    calculatedDays,
+    runType,
+    isRenewalInvite,
+    body
+  );
+
+  expect(
+    response.ok(),
+    `Backdating API failed: ${response.status()} - ${await response.text()}`
+  ).toBeTruthy();
+
+  await page.reload({ waitUntil: 'load' });
+  await page.waitForTimeout(3000);
+}
+
+export function buildPaymentDayRequestBody(
+  policyNumber: string,
+  mandate: MandateDetails,
+  paymentDay: number
+): ChangePaymentDayRequestBody {
+  return {
+    policyBackdateRequests: [
+      {
+        policyNumber,
+        paymentDay,
+        partyPreview: {
+          mandates: [
+            {
+              id: mandate.id,
+              status: mandate.status,
+              originalStartDate: mandate.startDate,
+              originalEndDate: mandate.endDate,
+              originalRequestedDate: mandate.requestedDate,
+              originalCancelledDate: mandate.cancelledDate,
+              originalSubmissionDate: mandate.submissionDate,
+              backdatedStartDate: mandate.startDate,
+              backdatedEndDate: mandate.endDate,
+              backdatedRequestedDate: mandate.requestedDate,
+              backdatedCancelledDate: mandate.cancelledDate,
+              backdatedSubmissionDate: mandate.submissionDate,
+            },
+          ],
+          paymentRequests: [],
+          delayedInvoices: [],
+          delinquencies: [],
+          bacsResponses: [],
+        },
+      },
+    ],
+  };
+}
+
+export async function changePaymentDay(
+  request: APIRequestContext,
+  policyNumber: string,
+  email: string,
+  workingDays = 5,
+  runType = 'backdate',
+  isRenewalInvite = true,
+  useCurrentDay = false
+): Promise<number> {
+  const mandate = await getMandateByPolicyNumber(request, policyNumber);
+
+  const paymentDay = useCurrentDay
+    ? Math.min(new Date().getDate(), 28)
+    : await calculatePaymentDay(request, workingDays);
+
+  const body = buildPaymentDayRequestBody(policyNumber, mandate, paymentDay);
+
+  const expectedPaymentDay = body.policyBackdateRequests[0].paymentDay;
+
+  const userReference = await getUserReferenceUUID(request, email);
+
+  const response = await sendChangePaymentDayRequest(
+    request,
+    userReference,
+    workingDays,
+    runType,
+    isRenewalInvite,
+    body
+  );
+
+  const responseBody: ChangePaymentDayResponse = await response.json();
+
+  const policy = responseBody.policies.find((item) => item.number === policyNumber);
+
+  if (!policy) {
+    throw new Error(`Policy ${policyNumber} not found in response`);
+  }
+
+  const actualPaymentDay = Number(policy.propertiesAfter.modifiedPaymentDay);
+
+  if (actualPaymentDay !== expectedPaymentDay) {
+    throw new Error(
+      `Payment day update failed. Expected: ${expectedPaymentDay}, Actual: ${actualPaymentDay}`
+    );
+  }
+
+  console.log(`Payment day successfully changed to: ${actualPaymentDay}`);
+
+  return actualPaymentDay;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingTypes.ts =====
+import { DelinquencyPreview } from '../directDebitDelinquency/delinquencyTypes';
+
+export type InvoiceStatus =
+  | 'CANCELLED'
+  | 'PENDING_PAYMENT'
+  | 'PAID'
+  | 'PARTIALY_PAID'
+  | 'WRITTEN_OFF'
+  | 'OBSOLETE'
+  | 'IN_FLIGHT';
+
+export type InvoiceOverrideForMonthlyPayments = {
+  invoiceId: number;
+  invoiceStatus: InvoiceStatus;
+};
+
+export type PolicyBackdateRequest = {
+  policyNumber: string;
+  invoiceOverrides?: InvoiceOverrideForMonthlyPayments[];
+  partyPreview?: PartyPreview;
+};
+
+export type BackdatePolicyRequestBody = {
+  policyBackdateRequests: PolicyBackdateRequest[];
+};
+
+export interface ChangePaymentDayRequestBody {
+  policyBackdateRequests: {
+    policyNumber: string;
+    paymentDay: number;
+    partyPreview: {
+      mandates: {
+        id: number;
+        status: string;
+        originalStartDate: string;
+        originalEndDate: string | null;
+        originalRequestedDate: string;
+        originalCancelledDate: string | null;
+        originalSubmissionDate: string;
+        backdatedStartDate: string;
+        backdatedEndDate: string | null;
+        backdatedRequestedDate: string;
+        backdatedCancelledDate: string | null;
+        backdatedSubmissionDate: string;
+      }[];
+      paymentRequests: unknown[];
+      delayedInvoices: unknown[];
+      delinquencies: unknown[];
+      bacsResponses: unknown[];
+    };
+  }[];
+}
+
+export interface ChangePaymentDayResponse {
+  policies: {
+    number: string;
+    propertiesAfter: {
+      modifiedPaymentDay: string;
+    };
+  }[];
+}
+
+export type PartyPreview = {
+  delinquencies?: DelinquencyPreview[];
+};
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingUrls.ts =====
+import { getBackdatingApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function getBackdatingUrl(
+  userReference: string,
+  daysToMove: number,
+  runType: string,
+  isRenewalInvite: boolean,
+  apiKey: string
+): string {
+  const { baseUrl, renewalInviteParameterName } = getBackdatingApiConfig();
+
+  if (!userReference.trim()) {
+    throw new Error('User reference is required to build the backdating URL');
+  }
+
+  const url = new URL(
+    `${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/backdatingtool/party/${encodeURIComponent(userReference)}`
+  );
+
+  url.searchParams.set('daysToMove', String(daysToMove));
+  url.searchParams.set('runType', runType);
+  url.searchParams.set(renewalInviteParameterName, String(isRenewalInvite));
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\britannia\client\agentPortalClient.ts =====
+import { APIRequestContext } from '@playwright/test';
+
+export async function getPendingRenewalInteraction(
+  request: APIRequestContext,
+  id: string,
+  token: string
+) {
+  const response = await request.get(
+    `https://backoffice-apimangateway-lv-test-britannia.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/interactions/${id}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        apikey: process.env.AGENT_PORTAL_API_KEY,
+      },
+    }
+  );
+
+  return response.json();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\britannia\client\claimClient.ts =====
+import { APIRequestContext } from '@playwright/test';
+
+export async function createClaim(request: APIRequestContext, body: any) {
+  return request.post(
+    'https://exchange-apimangateway-lv-test-common.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/underwriting-updates',
+    {
+      params: {
+        apikey: process.env.CLAIM_API_KEY,
+      },
+      data: body,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\britannia\factory\claim\claimFactory.ts =====
+import { claimTemplate } from './claimTemplate';
+import { randomInt } from 'node:crypto';
+
+type FaultRating = '1' | '2' | '4';
+type NcdImpact = 'Yes' | 'No';
+
+type ClaimOptions = {
+  claimNumber?: string;
+  dob: string;
+  lvFaultRating: FaultRating;
+  ncdImpact?: NcdImpact;
+  policyNumber: string;
+  lossDate?: string;
+  reportedDate?: string;
+  updateTime?: string;
+  lossCause?: { code: string };
+  lossCircumstances?: { code: string };
+  state?: { code: string };
+};
+
+const faultToNcdImpactMap: Record<FaultRating, NcdImpact> = {
+  '1': 'Yes',
+  '2': 'No',
+  '4': 'Yes',
+};
+
+export function createClaimRequestBody(options: ClaimOptions) {
+  const now = new Date().toISOString();
+
+  const resolvedNcdImpact = options.ncdImpact ?? faultToNcdImpactMap[options.lvFaultRating];
+
+  return {
+    claim: {
+      ...claimTemplate.claim,
+
+      claimNumber: options.claimNumber ?? generateClaimNumber(),
+
+      insured: {
+        ...claimTemplate.claim.insured,
+        person: {
+          ...claimTemplate.claim.insured.person,
+          dateOfBirth: options.dob,
+        },
+      },
+
+      lossDate: options.lossDate ?? now,
+      lvFaultRating: options.lvFaultRating,
+      ncdImpact: resolvedNcdImpact,
+
+      lossCause: options.lossCause ?? claimTemplate.claim.lossCause,
+      lossCircumstances: options.lossCircumstances ?? claimTemplate.claim.lossCircumstances,
+
+      policy: {
+        ...claimTemplate.claim.policy,
+        policyNumber: options.policyNumber,
+      },
+
+      reportedDate: options.reportedDate ?? now,
+      state: options.state ?? claimTemplate.claim.state,
+      updateTime: options.updateTime ?? now,
+    },
+  };
+}
+
+function generateClaimNumber(): string {
+  const part1 = randomInt(100, 1000);
+  const part2 = randomInt(10, 100);
+  const part3 = Date.now().toString().slice(-6);
+
+  return `${part1}-${part2}-${part3}`;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\britannia\factory\claim\claimTemplate.ts =====
+export const claimTemplate = {
+  claim: {
+    assignedGroup: { name: 'LV= Claims Management' },
+    assignedUser: { displayName: 'Esther Dinakaran' },
+    claimNumber: '',
+    claimTotalExpenseCosts: { amount: 0 },
+    claimTotalPayments: { amount: 0 },
+    closedOutcome: {},
+    cvWorkbench: { investigationOutcome: {} },
+    driverFatality: 'N',
+    driverInjury: 'N',
+    dualInsurance: false,
+    fraudScore: 'Green',
+    incidentReport: false,
+    incidentReportReason: {},
+    insured: {
+      person: {
+        dateOfBirth: '',
+        firstName: 'Patrick',
+        lastName: 'Test',
+      },
+    },
+    insuredVehicleIncident: {
+      driver: {
+        dateOfBirth: '2025-10-09T16:06:57.885+01:00',
+        firstName: 'Olivia',
+        lastName: 'Spaduta',
+        primaryAddress: {
+          addressLine1: '17 WODEN AVENUE',
+          addressLine2: 'STANWAY',
+          addressLine3: 'COLCHESTER',
+          city: 'COLCHESTER',
+          postalCode: 'CO3 0QY',
+        },
+      },
+    },
+    lossCause: { code: 'InsuredHitTP' },
+    lossCircumstances: { code: 'InsTurnAcrossTP' },
+    lossDate: '',
+    lossOrigin: {},
+    lvFaultRating: '',
+    ncdImpact: '',
+    ncdVehicle: { vehicle: {} },
+    netIncurredTotal: { amount: 4251 },
+    openRecoveryReserves: 0,
+    policy: {
+      policyNumber: '',
+      policySource: 'AZPartnersAthena',
+      selectedVehicle: {
+        vehicle: {
+          licensePlate: 'SA61HFS',
+          make: 'Ford',
+          model: 'FOCUS ZETEC (125)',
+        },
+      },
+      verified: true,
+    },
+    recoveriesAmount: 0,
+    reopenedReason: {},
+    reportedDate: '',
+    repudiatedStatus: false,
+    state: { code: 'open' },
+    tpFatality: 'N',
+    tpInjury: 'N',
+    updateTime: '',
+  },
+};
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\ferry\client\agentPortalClient.ts =====
+import { APIRequestContext } from '@playwright/test';
+
+export async function getPendingRenewalInteraction(
+  request: APIRequestContext,
+  id: string,
+  token: string
+) {
+  const response = await request.get(
+    `https://backoffice-apimangateway-ferry-dev.athenapaas.com/apiman-gateway/FerryDEV/sapiens-supportportalapi/1.0.0/interactions/${id}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        apikey: process.env.AGENT_PORTAL_API_KEY,
+      },
+    }
+  );
+
+  return response.json();
+}
+
+export async function getExternalClaims(request: APIRequestContext, userId: string, token: string) {
+  const response = await request.get(
+    `https://backoffice-apimangateway-ferry-dev.athenapaas.com/apiman-gateway/FerryDEV/sapiens-supportportalapi/1.0.0/parties/${userId}/externalClaims`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+      params: {
+        apikey: process.env.AGENT_PORTAL_API_KEY,
+      },
+    }
+  );
+
+  return response.json();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\ferry\client\claimClient.ts =====
+import { APIRequestContext } from '@playwright/test';
+
+export async function createClaim(request: APIRequestContext, body: any) {
+  return request.post(
+    'https://exchange-apimangateway-ferry-dev.athenapaas.com/apiman-gateway/FerryDEV/claimscenterapi/1.0.0/claims-center/underwriting-updates',
+    {
+      params: {
+        apikey: process.env.CLAIM_API_KEY,
+      },
+      data: body,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    }
+  );
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\ferry\factory\claim\claimFactory.ts =====
+import { claimTemplate } from './claimTemplate';
+import { randomInt } from 'node:crypto';
+
+type FaultRating = '1' | '2' | '4';
+type NcdImpact = 'Yes' | 'No';
+
+type ClaimOptions = {
+  claimNumber?: string;
+  dob: string;
+  lvFaultRating: FaultRating;
+  ncdImpact?: NcdImpact;
+  annualCoverPolicyNumber: string;
+  lossDate?: string;
+  reportedDate?: string;
+  updateTime?: string;
+  lossCause?: { code: string };
+  lossCircumstances?: { code: string };
+  state?: { code: string };
+};
+
+const faultToNcdImpactMap: Record<FaultRating, NcdImpact> = {
+  '1': 'Yes',
+  '2': 'No',
+  '4': 'Yes',
+};
+
+export function createClaimRequestBody(options: ClaimOptions) {
+  const now = new Date().toISOString();
+
+  const resolvedNcdImpact = options.ncdImpact ?? faultToNcdImpactMap[options.lvFaultRating];
+
+  return {
+    claim: {
+      ...claimTemplate.claim,
+
+      claimNumber: options.claimNumber ?? generateClaimNumber(),
+
+      insured: {
+        ...claimTemplate.claim.insured,
+        person: {
+          ...claimTemplate.claim.insured.person,
+          dateOfBirth: options.dob,
+        },
+      },
+
+      lossDate: options.lossDate ?? now,
+      lvFaultRating: options.lvFaultRating,
+      ncdImpact: resolvedNcdImpact,
+
+      lossCause: options.lossCause ?? claimTemplate.claim.lossCause,
+      lossCircumstances: options.lossCircumstances ?? claimTemplate.claim.lossCircumstances,
+
+      policy: {
+        ...claimTemplate.claim.policy,
+        policyNumber: options.annualCoverPolicyNumber,
+      },
+
+      reportedDate: options.reportedDate ?? now,
+      state: options.state ?? claimTemplate.claim.state,
+      updateTime: options.updateTime ?? now,
+    },
+  };
+}
+
+function generateClaimNumber(): string {
+  const part1 = randomInt(100, 1000);
+  const part2 = randomInt(10, 100);
+  const part3 = Date.now().toString().slice(-6);
+
+  return `${part1}-${part2}-${part3}`;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\claims\ferry\factory\claim\claimTemplate.ts =====
+export const claimTemplate = {
+  claim: {
+    assignedGroup: { name: 'LV= Claims Management' },
+    assignedUser: { displayName: 'Esther Dinakaran' },
+    claimNumber: '',
+    claimTotalExpenseCosts: { amount: 0 },
+    claimTotalPayments: { amount: 0 },
+    closedOutcome: {},
+    cvWorkbench: { investigationOutcome: {} },
+    driverFatality: 'N',
+    driverInjury: 'N',
+    dualInsurance: false,
+    fraudScore: 'Green',
+    incidentReport: false,
+    incidentReportReason: {},
+    insured: {
+      person: {
+        dateOfBirth: '',
+        firstName: 'Patrick',
+        lastName: 'Test',
+      },
+    },
+    insuredVehicleIncident: {
+      driver: {
+        dateOfBirth: '2025-10-09T16:06:57.885+01:00',
+        firstName: 'Olivia',
+        lastName: 'Spaduta',
+        primaryAddress: {
+          addressLine1: '17 WODEN AVENUE',
+          addressLine2: 'STANWAY',
+          addressLine3: 'COLCHESTER',
+          city: 'COLCHESTER',
+          postalCode: 'CO3 0QY',
+        },
+      },
+    },
+    lossCause: { code: 'InsuredHitTP' },
+    lossCircumstances: { code: 'InsTurnAcrossTP' },
+    lossDate: '',
+    lossOrigin: {},
+    lvFaultRating: '',
+    ncdImpact: '',
+    ncdVehicle: { vehicle: {} },
+    netIncurredTotal: { amount: 4251 },
+    openRecoveryReserves: 0,
+    policy: {
+      policyNumber: '',
+      policySource: 'AZPartnersAthena',
+      selectedVehicle: {
+        vehicle: {
+          licensePlate: 'SA61HFS',
+          make: 'Ford',
+          model: 'FOCUS ZETEC (125)',
+        },
+      },
+      verified: true,
+    },
+    recoveriesAmount: 0,
+    reopenedReason: {},
+    reportedDate: '',
+    repudiatedStatus: false,
+    state: { code: 'open' },
+    tpFatality: 'N',
+    tpInjury: 'N',
+    updateTime: '',
+  },
+};
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\common\apiConfig.ts =====
+type ApiConfig = {
+  baseUrl: string;
+  apiKey: string;
+};
+
+type BackdatingApiConfig = ApiConfig & {
+  renewalInviteParameterName: 'isRenewalInvite' | 'isInvite';
+};
+
+function getBaseApiConfig(apiKeyName: string): ApiConfig {
+  const baseUrl = process.env.BACKOFFICE_API_BASE_URL;
+  const apiKey = process.env[apiKeyName];
+
+  if (!baseUrl) {
+    throw new Error('BACKOFFICE_API_BASE_URL is not configured');
+  }
+
+  if (!apiKey) {
+    throw new Error(`${apiKeyName} is not configured`);
+  }
+
+  return {
+    baseUrl,
+    apiKey,
+  };
+}
+
+export function getBackdatingApiConfig(): BackdatingApiConfig {
+  return {
+    ...getBaseApiConfig('BACKDATING_API_KEY'),
+    renewalInviteParameterName: process.env.PROJECT === 'ferry' ? 'isRenewalInvite' : 'isInvite',
+  };
+}
+
+export function getDelinquencyApiConfig(): ApiConfig {
+  return getBaseApiConfig('BACKDATING_API_KEY');
+}
+
+export function getAgentPortalApiConfig(): ApiConfig {
+  return getBaseApiConfig('AGENT_PORTAL_API_KEY');
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\common\dateHelpers.ts =====
+import { APIRequestContext } from '@playwright/test';
+import { DelinquencyDateAdjustment } from 'apiIntegration/directDebitDelinquency/delinquencyTypes';
+
+interface UKBankHolidayEvent {
+  date: string;
+}
+
+interface UKBankHolidays {
+  'england-and-wales': { events: UKBankHolidayEvent[] };
+  scotland: { events: UKBankHolidayEvent[] };
+  'northern-ireland': { events: UKBankHolidayEvent[] };
+}
+
+export async function calculateWorkingDate(
+  request: APIRequestContext,
+  workingDays: number,
+  timeZone = 'Europe/London'
+): Promise<Date> {
+  if (!Number.isInteger(workingDays) || workingDays < 1) {
+    throw new Error(`Invalid number of working days: ${workingDays}`);
+  }
+
+  const response = await request.get('https://www.gov.uk/bank-holidays.json');
+
+  if (!response.ok()) {
+    throw new Error(
+      `Failed to retrieve UK bank holidays: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  const bankHolidays = (await response.json()) as UKBankHolidays;
+
+  const bankHolidayDates = new Set([
+    ...bankHolidays['england-and-wales'].events.map((event) => event.date),
+    ...bankHolidays.scotland.events.map((event) => event.date),
+    ...bankHolidays['northern-ireland'].events.map((event) => event.date),
+  ]);
+
+  const today = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date());
+
+  const getPart = (type: string) => Number(today.find((part) => part.type === type)!.value);
+
+  const date = new Date(Date.UTC(getPart('year'), getPart('month') - 1, getPart('day')));
+
+  let daysAdded = 0;
+
+  while (daysAdded < workingDays) {
+    date.setUTCDate(date.getUTCDate() + 1);
+
+    const dayOfWeek = date.getUTCDay();
+    const dateString = date.toISOString().split('T')[0];
+
+    const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+    const isBankHoliday = bankHolidayDates.has(dateString);
+
+    if (!isWeekend && !isBankHoliday) {
+      daysAdded++;
+    }
+  }
+
+  return date;
+}
+
+export async function calculatePaymentDay(
+  request: APIRequestContext,
+  workingDays = 5
+): Promise<number> {
+  const date = await calculateWorkingDate(request, workingDays);
+
+  if (date.getUTCDate() > 28) {
+    date.setUTCDate(date.getUTCDate() + 7);
+  }
+
+  return date.getUTCDate();
+}
+
+export function getLocalTimestamp(date: Date, hour: number, timeZone: string): number {
+  const localDate = new Date(
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hour)
+  );
+
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(localDate);
+
+  const getPart = (type: string) => Number(parts.find((part) => part.type === type)!.value);
+
+  const offset =
+    Date.UTC(
+      getPart('year'),
+      getPart('month') - 1,
+      getPart('day'),
+      getPart('hour'),
+      getPart('minute'),
+      getPart('second')
+    ) - localDate.getTime();
+
+  return localDate.getTime() - offset;
+}
+
+export function getCurrentDate(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+export function calculateAdjustedDate(
+  originalDate: string,
+  dateAdjustment: DelinquencyDateAdjustment,
+  paymentDay?: number
+): string {
+  if (dateAdjustment === 'paymentDayPlusOne' && paymentDay === undefined) {
+    throw new Error('Payment day must be provided for paymentDayPlusOne adjustment');
+  }
+
+  const date = new Date(originalDate);
+
+  switch (dateAdjustment) {
+    case 'minusOneMonth':
+      date.setUTCMonth(date.getUTCMonth() - 1);
+      break;
+
+    case 'nextDay': {
+      const today = new Date();
+      date.setUTCFullYear(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() + 1);
+      break;
+    }
+
+    case 'previousDay':
+      date.setUTCDate(date.getUTCDate() - 1);
+      break;
+
+    case 'today': {
+      const today = new Date();
+      date.setUTCFullYear(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+      break;
+    }
+
+    case 'plusOneMonth':
+      date.setUTCMonth(date.getUTCMonth() + 1);
+      break;
+
+    case 'paymentDayPlusOne': {
+      const today = new Date();
+      date.setTime(Date.UTC(today.getFullYear(), today.getMonth(), paymentDay! + 1));
+      break;
+    }
+
+    case 'minusTenCalendarDays':
+      date.setUTCDate(date.getUTCDate() - 10);
+      break;
+  }
+
+  return date.toISOString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\common\responseParser.ts =====
+import {
+  DelinquencyPreview,
+  BackdatingPreviewResponse,
+} from '../directDebitDelinquency/delinquencyTypes';
+
+export function parseBackdatingPreview(responseBody: string): BackdatingPreviewResponse {
+  const sectionStart = responseBody.indexOf('delinquencies=[');
+
+  if (sectionStart === -1) {
+    throw new Error('Delinquencies section not found in preview response');
+  }
+
+  const start = sectionStart + 'delinquencies=['.length;
+  const records: DelinquencyPreview[] = [];
+
+  let depth = 0;
+  let recordStart = -1;
+
+  for (let i = start; i < responseBody.length; i++) {
+    const char = responseBody[i];
+
+    if (char === '(') {
+      if (depth === 0) recordStart = i - 'DelinquencyPreview'.length;
+      depth++;
+    } else if (char === ')') {
+      depth--;
+
+      if (depth === 0 && recordStart !== -1) {
+        const record = responseBody.slice(recordStart, i + 1);
+        records.push(parseDelinquencyRecord(record));
+        recordStart = -1;
+      }
+    } else if (char === ']' && depth === 0) {
+      break;
+    }
+  }
+
+  return { delinquencies: records };
+}
+
+function parseDelinquencyRecord(record: string): DelinquencyPreview {
+  const content = record.slice('DelinquencyPreview('.length, -1);
+
+  const fields: Record<string, string | number | null> = {};
+
+  const matches = content.matchAll(/(\w+)=([^,]+)(?:,\s*|$)/g);
+
+  for (const match of matches) {
+    const [, key, rawValue] = match;
+    const value = rawValue.trim();
+
+    fields[key] = value === 'null' ? null : /^\d+$/.test(value) ? Number(value) : value;
+  }
+
+  return fields as unknown as DelinquencyPreview;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ADDACS\addacsClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { AddacsSendIntoQueueRequestBody } from './addacsTypes';
+import { buildPostAddacsIntoQueueUrl } from './addacsUrls';
+
+export async function sendPostAddacsIntoQueueRequest(
+  request: APIRequestContext,
+  body: AddacsSendIntoQueueRequestBody
+): Promise<APIResponse> {
+  const url = buildPostAddacsIntoQueueUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `POST AUDDIS enqueue request failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ADDACS\addacsService.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { MandateDetails } from '../delinquencyTypes';
+import { sendPostBacsRequest } from '../delinquencyClient';
+import { AddacsRequestBodyForBacs, AddacsSendIntoQueueRequestBody } from './addacsTypes';
+import { sendPostAddacsIntoQueueRequest } from './addacsClient';
+
+// ========================================
+// SEND BACS EVENT HELPERS
+// ========================================
+
+export function buildAddacsRequestBodyForBacs(
+  mandate: MandateDetails,
+  reasonCode: string
+): AddacsRequestBodyForBacs {
+  return {
+    addacs: {
+      effectiveDate: mandate.startDate,
+      reference: mandate.reference,
+      payerName: mandate.accountName,
+      payerAccountNumber: mandate.accountNumber,
+      payerSortCode: mandate.sortCode,
+      reasonCode,
+    },
+  };
+}
+
+export async function postBacsEvent(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  reasonCode: string
+): Promise<number> {
+  const body = buildAddacsRequestBodyForBacs(mandate, reasonCode);
+  const response = await sendPostBacsRequest(request, body);
+
+  const responseBody: unknown = await response.json();
+
+  if (typeof responseBody !== 'number') {
+    throw new Error('BACS response does not contain a valid ID');
+  }
+
+  return responseBody;
+}
+
+// ========================================
+// SEND INTO QUEUE ADDACS EVENT HELPERS
+// ========================================
+
+export function buildAddacsEnqueueRequestBody(
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): AddacsSendIntoQueueRequestBody {
+  return {
+    date: mandate.startDate,
+    customerName: mandate.accountName,
+    customerAccountNumber: mandate.accountNumber,
+    mandateId: mandate.id,
+    customerSortCode: mandate.sortCode,
+    reasonCode,
+    bacsResponseId,
+  };
+}
+
+export async function postAddacsIntoQueue(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): Promise<APIResponse> {
+  const body = buildAddacsEnqueueRequestBody(mandate, reasonCode, bacsResponseId);
+
+  return sendPostAddacsIntoQueueRequest(request, body);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ADDACS\addacsTypes.ts =====
+export interface AddacsRequestBodyForBacs {
+  addacs: {
+    effectiveDate: string;
+    reference: string;
+    payerName: string;
+    payerAccountNumber: string;
+    payerSortCode: string;
+    reasonCode: string;
+  };
+}
+
+export interface AddacsSendIntoQueueRequestBody {
+  date: string;
+  customerName: string;
+  customerAccountNumber: string;
+  mandateId: number;
+  customerSortCode: string;
+  reasonCode: string;
+  bacsResponseId: number;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ADDACS\addacsUrls.ts =====
+import { getDelinquencyApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function buildPostAddacsIntoQueueUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/activemq/enqueue`);
+
+  url.searchParams.set('queue', 'direct.debit.event.addacs');
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ARUDD\aruddClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { AruddSendIntoQueueRequestBody } from './aruddTypes';
+import { buildPostAruddIntoQueueUrl } from './aruddUrls';
+
+export async function sendPostAruddIntoQueueRequest(
+  request: APIRequestContext,
+  body: AruddSendIntoQueueRequestBody
+): Promise<APIResponse> {
+  const url = buildPostAruddIntoQueueUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `POST ARUDD enqueue request failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ARUDD\aruddService.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { AruddBacsRequestBodyForBacs, AruddSendIntoQueueRequestBody } from './aruddTypes';
+import { sendPostBacsRequest } from '../delinquencyClient';
+import { sendPostAruddIntoQueueRequest } from './aruddClient';
+import { getCurrentDate } from 'apiIntegration/common/dateHelpers';
+
+export function buildAruddBacsRequestBody(
+  mandateReference: string,
+  returnCode: string
+): AruddBacsRequestBodyForBacs {
+  return {
+    arudd: {
+      payerAccountRef: mandateReference,
+      returnCode,
+    },
+  };
+}
+
+export async function postBacsEvent(
+  request: APIRequestContext,
+  mandateReference: string,
+  returnCode: string
+): Promise<number> {
+  const body = buildAruddBacsRequestBody(mandateReference, returnCode);
+  const response = await sendPostBacsRequest(request, body);
+
+  const responseBody: unknown = await response.json();
+
+  if (typeof responseBody !== 'number') {
+    throw new Error('BACS response does not contain a valid ID');
+  }
+
+  return responseBody;
+}
+
+export function buildAruddIntoQueueRequestBody(
+  mandateId: number,
+  reasonCode: string,
+  bacsResponseId: number
+): AruddSendIntoQueueRequestBody {
+  return {
+    date: getCurrentDate(),
+    mandateId,
+    reasonCode,
+    bacsResponseId,
+  };
+}
+
+export async function postAruddIntoQueue(
+  request: APIRequestContext,
+  mandateId: number,
+  reasonCode: string,
+  bacsResponseId: number
+): Promise<APIResponse> {
+  const body = buildAruddIntoQueueRequestBody(mandateId, reasonCode, bacsResponseId);
+
+  return sendPostAruddIntoQueueRequest(request, body);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ARUDD\aruddTypes.ts =====
+export interface AruddPaymentRequestResponse {
+  id: number;
+  mandateId: number;
+  mandateReference: string;
+  invoiceId: number;
+  amount: number;
+  type: string;
+  dueDate: string;
+  collectionDate: string;
+  transactionId: string;
+  submissionDate: string | null;
+  status: string;
+  paymentFileId: number | null;
+  paymentFileSubmissionDate: string | null;
+}
+
+export interface AruddBacsRequestBodyForBacs {
+  arudd: {
+    payerAccountRef: string;
+    returnCode: string;
+  };
+}
+
+export interface AruddSendIntoQueueRequestBody {
+  bacsResponseId: number;
+  date: string;
+  mandateId: number;
+  reasonCode: string;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\ARUDD\aruddUrls.ts =====
+import { getDelinquencyApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function buildPostAruddIntoQueueUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/activemq/enqueue`);
+
+  url.searchParams.set('queue', 'direct.debit.event.arudd');
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\AUDDIS\auddisClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { AuddisSendIntoQueueRequestBody } from './auddisTypes';
+import { buildPostAuddisIntoQueueUrl } from './auddisUrls';
+
+export async function sendPostAuddisIntoQueueRequest(
+  request: APIRequestContext,
+  body: AuddisSendIntoQueueRequestBody
+): Promise<APIResponse> {
+  const url = buildPostAuddisIntoQueueUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `POST AUDDIS enqueue request failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\AUDDIS\auddisService.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { MandateDetails } from '../delinquencyTypes';
+import { sendPostBacsRequest } from '../delinquencyClient';
+import { AuddisRequestBodyForBacs, AuddisSendIntoQueueRequestBody } from './auddisTypes';
+import { sendPostAuddisIntoQueueRequest } from './auddisClient';
+
+// ========================================
+// SEND BACS EVENT HELPERS
+// ========================================
+
+export function buildAuddisRequestBodyForBacs(
+  mandate: MandateDetails,
+  transactionCode: string,
+  reasonCode: string
+): AuddisRequestBodyForBacs {
+  return {
+    auddis: {
+      effectiveDate: mandate.startDate,
+      transactionCode,
+      reference: mandate.reference,
+      payerName: mandate.accountName,
+      payerAccountNumber: mandate.accountNumber,
+      payerSortCode: mandate.sortCode,
+      reasonCode,
+    },
+  };
+}
+
+export async function postBacsEvent(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  transactionCode: string,
+  reasonCode: string
+): Promise<number> {
+  const body = buildAuddisRequestBodyForBacs(mandate, transactionCode, reasonCode);
+  const response = await sendPostBacsRequest(request, body);
+
+  const responseBody: unknown = await response.json();
+
+  if (typeof responseBody !== 'number') {
+    throw new Error('BACS response does not contain a valid ID');
+  }
+
+  return responseBody;
+}
+
+// ========================================
+// SEND INTO QUEUE AUDDIS EVENT HELPERS
+// ========================================
+
+export function buildAuddisEnqueueRequestBody(
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): AuddisSendIntoQueueRequestBody {
+  return {
+    date: mandate.startDate,
+    customerName: mandate.accountName,
+    customerAccountNumber: mandate.accountNumber,
+    mandateId: mandate.id,
+    customerSortCode: mandate.sortCode,
+    reasonCode,
+    bacsResponseId,
+  };
+}
+
+export async function postAuddisIntoQueue(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): Promise<APIResponse> {
+  const body = buildAuddisEnqueueRequestBody(mandate, reasonCode, bacsResponseId);
+
+  return sendPostAuddisIntoQueueRequest(request, body);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\AUDDIS\auddisTypes.ts =====
+export interface AuddisRequestBodyForBacs {
+  auddis: {
+    effectiveDate: string;
+    transactionCode: string;
+    reference: string;
+    payerName: string;
+    payerAccountNumber: string;
+    payerSortCode: string;
+    reasonCode: string;
+  };
+}
+
+export interface AuddisSendIntoQueueRequestBody {
+  date: string;
+  customerName: string;
+  customerAccountNumber: string;
+  mandateId: number;
+  customerSortCode: string;
+  reasonCode: string;
+  bacsResponseId: number;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\AUDDIS\auddisUrls.ts =====
+import { getDelinquencyApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function buildPostAuddisIntoQueueUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/activemq/enqueue`);
+
+  url.searchParams.set('queue', 'direct.debit.event.auddis');
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\DDICA\ddicaClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { DdicaSendIntoQueueRequestBody } from './ddicaTypes';
+import { buildPostDdicaIntoQueueUrl } from './ddicaUrls';
+
+export async function sendPostDdicaIntoQueueRequest(
+  request: APIRequestContext,
+  body: DdicaSendIntoQueueRequestBody
+): Promise<APIResponse> {
+  const url = buildPostDdicaIntoQueueUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `POST AUDDIS enqueue request failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\DDICA\ddicaService.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { MandateDetails } from '../delinquencyTypes';
+import { sendPostBacsRequest } from '../delinquencyClient';
+import {
+  DdicaPaymentDetails,
+  DdicaRequestBodyForBacs,
+  DdicaSendIntoQueueRequestBody,
+} from './ddicaTypes';
+import { sendPostDdicaIntoQueueRequest } from './ddicaClient';
+
+// ========================================
+// SEND BACS EVENT HELPERS
+// ========================================
+
+export function buildDdicaRequestBodyForBacs(
+  mandate: MandateDetails,
+  payment: DdicaPaymentDetails,
+  reasonCode: string
+): DdicaRequestBodyForBacs {
+  const today = new Date();
+  const ddiCancelDate = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  return {
+    ddica: {
+      ddiCancelDate,
+      suReference: payment.mandateReference,
+      payerName: mandate.accountName,
+      payerAccount: mandate.accountNumber,
+      collections: [
+        {
+          dateOfDirectDebit: payment.collectionDate,
+          amount: Number(payment.amount.toFixed(2)),
+        },
+      ],
+      reasonCode,
+    },
+  };
+}
+
+export async function postBacsEvent(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  payment: DdicaPaymentDetails,
+  reasonCode: string
+): Promise<number> {
+  const body = buildDdicaRequestBodyForBacs(mandate, payment, reasonCode);
+  const response = await sendPostBacsRequest(request, body);
+
+  const responseBody: unknown = await response.json();
+
+  if (typeof responseBody !== 'number') {
+    throw new Error('BACS response does not contain a valid ID');
+  }
+
+  return responseBody;
+}
+
+// ========================================
+// SEND INTO QUEUE DDICA EVENT HELPERS
+// ========================================
+
+export function buildDdicaEnqueueRequestBody(
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): DdicaSendIntoQueueRequestBody {
+  const today = new Date();
+
+  const date = [
+    today.getFullYear(),
+    String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0'),
+  ].join('-');
+
+  return {
+    date,
+    mandateId: mandate.id,
+    reasonCode,
+    bacsResponseId,
+  };
+}
+
+export async function postDdicaIntoQueue(
+  request: APIRequestContext,
+  mandate: MandateDetails,
+  reasonCode: string,
+  bacsResponseId: number
+): Promise<APIResponse> {
+  const body = buildDdicaEnqueueRequestBody(mandate, reasonCode, bacsResponseId);
+
+  return sendPostDdicaIntoQueueRequest(request, body);
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\DDICA\ddicaTypes.ts =====
+export interface DdicaRequestBodyForBacs {
+  ddica: {
+    ddiCancelDate: string;
+    suReference: string;
+    payerName: string;
+    payerAccount: string;
+    collections: {
+      dateOfDirectDebit: string;
+      amount: number;
+    }[];
+    reasonCode: string;
+  };
+}
+
+export interface DdicaSendIntoQueueRequestBody {
+  date: string;
+  mandateId: number;
+  reasonCode: string;
+  bacsResponseId: number;
+}
+
+export interface DdicaPaymentDetails {
+  mandateReference: string;
+  collectionDate: string;
+  amount: number;
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\DDICA\ddicaUrls.ts =====
+import { getDelinquencyApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function buildPostDdicaIntoQueueUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/activemq/enqueue`);
+
+  url.searchParams.set('queue', 'direct.debit.event.ddica');
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyClient.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import {
+  buildGetMandatesUrl,
+  buildGetPaymentRequestByPolicyNumberUrl,
+  buildPostBacsUrl,
+  buildValidateMandateUrl,
+} from './delinquencyUrls';
+import {
+  MandateDetails,
+  PaymentRequestResponse,
+  ValidateMandateRequestBody,
+} from './delinquencyTypes';
+import { AuddisRequestBodyForBacs } from './AUDDIS/auddisTypes';
+import { AddacsRequestBodyForBacs } from './ADDACS/addacsTypes';
+import { AruddBacsRequestBodyForBacs } from './ARUDD/aruddTypes';
+import { DdicaRequestBodyForBacs } from './DDICA/ddicaTypes';
+
+export async function sendGetMandatesRequest(
+  request: APIRequestContext,
+  policyNumber: string
+): Promise<MandateDetails[]> {
+  const url = buildGetMandatesUrl(policyNumber);
+
+  const response = await request.get(url);
+
+  if (!response.ok()) {
+    throw new Error(`GET mandates failed: ${response.status()} - ${await response.text()}`);
+  }
+
+  return JSON.parse(await response.text());
+}
+
+export async function sendPostBacsRequest(
+  request: APIRequestContext,
+  body:
+    | AuddisRequestBodyForBacs
+    | AddacsRequestBodyForBacs
+    | AruddBacsRequestBodyForBacs
+    | DdicaRequestBodyForBacs
+): Promise<APIResponse> {
+  const url = buildPostBacsUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(`POST BACS request failed: ${response.status()} - ${await response.text()}`);
+  }
+
+  return response;
+}
+
+export async function sendValidateMandateRequest(
+  request: APIRequestContext,
+  body: ValidateMandateRequestBody
+): Promise<APIResponse> {
+  const url = buildValidateMandateUrl();
+
+  const response = await request.post(url, {
+    data: body,
+  });
+
+  if (!response.ok()) {
+    throw new Error(
+      `POST validate mandate failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return response;
+}
+
+export async function sendGetPaymentRequest(
+  request: APIRequestContext,
+  policyNumber: string
+): Promise<PaymentRequestResponse[]> {
+  const url = buildGetPaymentRequestByPolicyNumberUrl(policyNumber);
+
+  const response = await request.get(url);
+
+  if (!response.ok()) {
+    throw new Error(`Failed to get payment request information: ${response.status()}`);
+  }
+
+  return response.json();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyHelpers.ts =====
+import { APIRequestContext, expect } from '@playwright/test';
+import { getMandateByPolicyNumber } from './delinquencyService';
+import { MandateDetails } from './delinquencyTypes';
+
+export async function waitForMandateStatus(
+  request: APIRequestContext,
+  policyNumber: string,
+  expectedStatus: string,
+  timeout = 60000
+): Promise<MandateDetails> {
+  return expect
+    .poll(
+      async () => {
+        const mandate = await getMandateByPolicyNumber(request, policyNumber);
+
+        console.log(`Mandate status: ${mandate.status}`);
+
+        return mandate;
+      },
+      {
+        intervals: [10000, 10000, 10000, 2000],
+        timeout,
+        message: `Waiting for mandate status ${expectedStatus}`,
+      }
+    )
+    .toMatchObject({ status: expectedStatus })
+    .then(async () => getMandateByPolicyNumber(request, policyNumber));
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyREADME.md =====
+# Delinquency API Integration
+
+## 1. Overview
+
+The Delinquency API Integration automates delinquency-related operations through API requests instead of relying on manual UI interactions.
+
+The integration covers several delinquency processes:
+
+- **ADDACS**
+- **AUDDIS**
+- **ARUDD**
+- **DDICA**
+- **Mandate management** â€“ Retrieving and validating direct debit mandates.
+- **Payment request processing** â€“ Retrieving payment request information and identifying the latest relevant payment records.
+- **Delinquency start date update** â€“ Supporting delinquency-related backdating and date adjustments.
+
+The implementation is designed around reusable API clients, services and shared types to avoid duplicating common functionality across the different delinquency processes.
+
+## 2. Architecture
+
+The integration follows a separation of responsibilities approach:
+
+| Layer   | Responsibility                                                               |
+| ------- | ---------------------------------------------------------------------------- |
+| Config  | Stores API configuration and environment variables.                          |
+| URLs    | Builds API endpoint URLs and query parameters.                               |
+| Types   | Defines TypeScript interfaces for API requests and responses.                |
+| Client  | Handles HTTP requests and responses.                                         |
+| Service | Handles business logic, request-body construction and process orchestration. |
+
+The shared delinquency functionality is implemented in the parent folder, while individual processes contain their own specific business logic.
+
+## 3. Folder and file structure
+
+`apiIntegration > directDebitDelinquency`
+
+- This folder covers core/common functionality which is used in all or some delinquency processess.
+
+`apiIntegration > directDebitDelinquency > delinquencyService.ts`
+
+- `getMandateByPolicyNumber` - Retrieves all mandates from associated policy number and selects latest mandate based on highest ID number and returns its details.
+
+- `buildValidateMandateRequestBody` - Builds request body required to validate a mandate. Takes the mandate ID and generates a date timestamp based on the next working day in the Riga timezone.
+
+- `validateMandate` - Builds request body for validate mandate and sends the request. In the response body there is different ID which is used for further API requests.
+
+- `updateDelinquencyStartDate` - Updates delinquency start date. By default it is set to startDate = minusOneMonth from current timestamp. Additional start date options today, plusOneMonth, etc. can be found in `apiIntegration > directDebitDelinquency > delinquencyTypes.ts > export type DelinquencyDateAdjustment`.
+  In test it would look like this:
+
+```typescript
+await test.step('Change delinquency backdated start date', async () => {
+  await updateDelinquencyStartDate(
+    request,
+    pages.page,
+    email,
+    annualCoverPolicyNumber,
+    'minusTenCalendarDays'
+  );
+});
+```
+
+So to change the start date, replace only 'minusTenCalendarDays' with other defined type. If more predefined types need to be added, then add another case in `apiIntegration > common > dateHelpers.ts > calculateAdjustedDate`.
+
+- `getLatestPaymentArray` - Is used to fetch mandateReference number from last paid installment.
+
+## 4. Shared BACS functionality
+
+The shared delinquency client also handles the POST request for creating a BACS event.
+
+`sendPostBacsRequest()` function is reused by different delinquency processes. This avoids implementing duplicate HTTP POST logic in the individual process folders.
+
+Process-specific request bodies are constructed by their respective services. Example can be found in `apiIntegration > directDebitDelinquency > delinquencyClient.ts > sendPostBacsRequest()`.
+
+If in the future new direct debit service needs to be added, then for the POST BACS handling, add new request body. First, create new type for bacs request body, example for ADDACS from `apiIntegration > directDebitDelinquency > ADDACS > addacsTypes.ts`:
+
+```typescript
+export interface AddacsRequestBodyForBacs {
+  addacs: {
+    effectiveDate: string;
+    reference: string;
+    payerName: string;
+    payerAccountNumber: string;
+    payerSortCode: string;
+    reasonCode: string;
+  };
+}
+```
+
+Then add that body in `apiIntegration > directDebitDelinquency > delinquencyClient.ts > sendPostBacsRequest()`.
+
+```typescript
+export async function sendPostBacsRequest(
+  request: APIRequestContext,
+  body:
+    | AuddisRequestBodyForBacs
+    | AddacsRequestBodyForBacs
+    | AruddBacsRequestBodyForBacs
+    | DdicaRequestBodyForBacs
+  // add new request body interface here
+);
+```
+
+## 5. Polling for mandate statuses
+
+When policy is purchased, it takes approximately 30 seconds for that policy to update its mandate status to _REQUESTED_. To handle that, polling logic has been implemented in `apiIntegration > directDebitDelinquency > delinquencyHelpers.ts`.
+
+If mandate status isn't _REQUESTED_ then further actions to make mandate valid will fail.
+
+## 6. Change payment day through API
+
+Logic can be found in `apiIntegration > backdating > backdatingService.ts`. By default it is set to change payment day +5 working days. If the new calculated date is for example 31st then it will automatically calculate to new value which can be selected from the dropdown - since there only selectable values are 1-28
+
+If you would need to change to different count of working days (e.g. 10), then just override default value like this:
+
+```typescript
+await changePaymentDay(request, pages.page, annualCoverPolicyNumber, email, 10);
+```
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyService.ts =====
+import { APIRequestContext, APIResponse } from '@playwright/test';
+import { sendGetMandatesRequest, sendValidateMandateRequest } from './delinquencyClient';
+import {
+  DelinquencyDateAdjustment,
+  MandateDetails,
+  PaymentRequestResponse,
+  ValidateMandateRequestBody,
+} from './delinquencyTypes';
+import {
+  calculateAdjustedDate,
+  calculateWorkingDate,
+  getLocalTimestamp,
+} from 'apiIntegration/common/dateHelpers';
+import {
+  sendBackdateRequest,
+  sendBackdatingPreviewRequest,
+} from 'apiIntegration/backdating/backdatingClient';
+import { BackdatePolicyRequestBody } from 'apiIntegration/backdating/backdatingTypes';
+import { getUserReferenceUUID } from 'apiIntegration/agentPortal/fetchUUID';
+
+export async function getMandateByPolicyNumber(
+  request: APIRequestContext,
+  annualCoverPolicyNumber: string
+): Promise<MandateDetails> {
+  const mandates = await sendGetMandatesRequest(request, annualCoverPolicyNumber);
+
+  if (!mandates.length) {
+    throw new Error(`No mandates found for policy ${annualCoverPolicyNumber}`);
+  }
+
+  const latestMandate = mandates.reduce((latest, current) =>
+    current.id > latest.id ? current : latest
+  );
+
+  const {
+    id,
+    reference,
+    sortCode,
+    accountNumber,
+    accountName,
+    partyId,
+    policyId,
+    startDate,
+    endDate,
+    requestedDate,
+    cancelledDate,
+    submissionDate,
+    status,
+  } = latestMandate;
+
+  return {
+    id,
+    reference,
+    sortCode,
+    accountNumber,
+    accountName,
+    partyId,
+    policyId,
+    startDate: startDate.split('T')[0],
+    endDate,
+    requestedDate,
+    cancelledDate,
+    submissionDate,
+    status,
+  };
+}
+
+export async function buildValidateMandateRequestBody(
+  request: APIRequestContext,
+  mandate: MandateDetails
+): Promise<ValidateMandateRequestBody> {
+  const date = await calculateWorkingDate(request, 1, 'Europe/Riga');
+
+  return {
+    mandateId: mandate.id,
+    date: getLocalTimestamp(date, 2, 'Europe/Riga'),
+  };
+}
+
+export async function validateMandate(
+  request: APIRequestContext,
+  mandate: MandateDetails
+): Promise<APIResponse> {
+  const body = await buildValidateMandateRequestBody(request, mandate);
+
+  const response = await sendValidateMandateRequest(request, body);
+
+  return response;
+}
+
+export async function updateDelinquencyStartDate(
+  request: APIRequestContext,
+  email: string,
+  policyNumber: string,
+  dateAdjustment: DelinquencyDateAdjustment = 'minusOneMonth',
+  runType = 'Backdate',
+  isRenewalInvite = true,
+  paymentDay?: number
+): Promise<string> {
+  const userReference = await getUserReferenceUUID(request, email);
+
+  const preview = await sendBackdatingPreviewRequest(
+    request,
+    userReference,
+    0,
+    runType,
+    isRenewalInvite
+  );
+
+  const body: BackdatePolicyRequestBody = {
+    policyBackdateRequests: [
+      {
+        policyNumber,
+        partyPreview: {
+          delinquencies: preview.delinquencies.map((delinquency) => {
+            const calculatedDate = calculateAdjustedDate(
+              delinquency.backdatedStartDate,
+              dateAdjustment,
+              paymentDay
+            );
+
+            console.log(`Calculated delinquency start date: ${calculatedDate}`);
+
+            return {
+              ...delinquency,
+              backdatedStartDate: calculatedDate,
+            };
+          }),
+        },
+      },
+    ],
+  };
+
+  const response = await sendBackdateRequest(
+    request,
+    userReference,
+    0,
+    runType,
+    isRenewalInvite,
+    body
+  );
+
+  if (!response.ok()) {
+    throw new Error(
+      `Delinquency backdating failed: ${response.status()} - ${await response.text()}`
+    );
+  }
+
+  return body.policyBackdateRequests[0].partyPreview.delinquencies[0].backdatedStartDate;
+}
+
+export function getLatestPaymentArray(
+  collections: PaymentRequestResponse[]
+): PaymentRequestResponse {
+  if (!collections.length) {
+    throw new Error('No payment request information found');
+  }
+
+  return collections.reduce((latest, current) => (current.id > latest.id ? current : latest));
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyTypes.ts =====
+export interface MandateDetails {
+  id: number;
+  reference: string;
+  sortCode: string;
+  accountNumber: string;
+  accountName: string;
+  partyId: number;
+  policyId: number;
+  startDate: string;
+  endDate: string | null;
+  requestedDate: string;
+  cancelledDate: string | null;
+  submissionDate: string;
+  status: string;
+}
+
+export interface ValidateMandateRequestBody {
+  mandateId: number;
+  date: number;
+}
+
+export interface BackdatingPreviewResponse {
+  delinquencies: DelinquencyPreview[];
+}
+
+export interface DelinquencyPreview {
+  id: number;
+  type: string;
+  status: string;
+  originalInitiatedDate: string;
+  originalStartDate: string;
+  originalEndDate: string | null;
+  originalNextActionDate: string | null;
+  backdatedInitiatedDate: string;
+  backdatedStartDate: string;
+  backdatedEndDate: string | null;
+  backdatedNextActionDate: string | null;
+}
+
+export interface PaymentRequestResponse {
+  id: number;
+  mandateId: number;
+  mandateReference: string;
+  invoiceId: number;
+  amount: number;
+  type: string;
+  dueDate: string;
+  collectionDate: string;
+  transactionId: string | null;
+  submissionDate: string | null;
+  status: string;
+  paymentFileId: number | null;
+  paymentFileSubmissionDate: string | null;
+}
+
+export type DelinquencyDateAdjustment =
+  | 'minusOneMonth'
+  | 'nextDay'
+  | 'previousDay'
+  | 'today'
+  | 'plusOneMonth'
+  | 'paymentDayPlusOne'
+  | 'minusTenCalendarDays';
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyUrls.ts =====
+import { getDelinquencyApiConfig } from 'apiIntegration/common/apiConfig';
+
+export function buildGetMandatesUrl(policyNumber: string): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  if (!policyNumber.trim()) {
+    throw new Error('Policy number is required to build URL');
+  }
+
+  const url = new URL(
+    `${baseUrl.replace(/\/+$/, '')}/supportportalapi/1.0.0/policies/${encodeURIComponent(policyNumber)}/getMandatesByPolicyNumber`
+  );
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+export function buildGetPaymentRequestByPolicyNumberUrl(policyNumber: string): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  if (!policyNumber.trim()) {
+    throw new Error('Policy number is required to build URL');
+  }
+
+  const url = new URL(
+    `${baseUrl.replace(/\/+$/, '')}/supportportalapi/1.0.0/policies/${encodeURIComponent(policyNumber)}/getPaymentRequestsByPolicyNumber`
+  );
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+export function buildPostBacsUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/bacsinboundapi/1.0.0/bacs/event`);
+
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+export function buildValidateMandateUrl(): string {
+  const { baseUrl, apiKey } = getDelinquencyApiConfig();
+
+  const url = new URL(`${baseUrl.replace(/\/+$/, '')}/testingapi/1.0.0/testing/activemq/enqueue`);
+
+  url.searchParams.set('queue', 'direct.debit.mandate.validation.mandate');
+  url.searchParams.set('apiKey', apiKey);
+
+  return url.toString();
+}
+
+
+===== C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\gmail\gmailHelper.ts =====
+import { simpleParser, ParsedMail } from 'mailparser';
+import { google, gmail_v1 } from 'googleapis';
+
+// Created on first use, not at import: the credentials must be in process.env by then, and
+// Jenkins secrets often carry a trailing newline that breaks the OAuth request.
+let gmailClient: gmail_v1.Gmail | undefined;
+
+export interface AccountEmailService {
+  getVerificationCode(recipient: string, timeout?: number): Promise<string>;
+  getAccountActivationLink(recipient: string, timeout?: number): Promise<string>;
+}
+
+export interface GmailCredentials {
+  clientId?: string;
+  clientSecret?: string;
+  refreshToken?: string;
+}
+
+function gmailFor(credentials: GmailCredentials): gmail_v1.Gmail {
+  const clientId = credentials.clientId?.trim();
+  const clientSecret = credentials.clientSecret?.trim();
+  const refreshToken = credentials.refreshToken?.trim();
+  if (!clientId || !clientSecret || !refreshToken) {
+    throw new Error('GMAIL_CLIENT_ID, GMAIL_CLIENT_SECRET and GMAIL_REFRESH_TOKEN must all be set');
+  }
+  const auth = new google.auth.OAuth2(clientId, clientSecret);
+  auth.setCredentials({ refresh_token: refreshToken });
+  return google.gmail({ version: 'v1', auth });
+}
+
+function getGmail(): gmail_v1.Gmail {
+  return (gmailClient ??= gmailFor({
+    clientId: process.env.GMAIL_CLIENT_ID,
+    clientSecret: process.env.GMAIL_CLIENT_SECRET,
+    refreshToken: process.env.GMAIL_REFRESH_TOKEN,
+  }));
+}
+
+/** Worker-owned client with supplied configuration; legacy exports retain their defaults. */
+export function createGmailService(credentials: GmailCredentials): AccountEmailService {
+  const configured = { ...credentials };
+  let client: gmail_v1.Gmail | undefined;
+  const getClient = () => (client ??= gmailFor(configured));
+  return {
+    getVerificationCode: (recipient, timeout) => getVerificationCode(recipient, timeout, getClient),
+    getAccountActivationLink: (recipient, timeout) =>
+      getAccountActivationLink(recipient, timeout, getClient),
+  };
+}
+
+async function getUnreadMessages(recipient: string, subject: string, client: () => gmail_v1.Gmail) {
+  const res = await client().users.messages.list({
+    userId: 'me',
+    q: `to:${recipient} subject:"${subject}" is:unread`,
+    maxResults: 10,
+  });
+
+  return res.data.messages || [];
+}
+
+async function getMessageContent(
+  messageId: string,
+  client: () => gmail_v1.Gmail
+): Promise<ParsedMail> {
+  try {
+    const res = await client().users.messages.get({
+      userId: 'me',
+      id: messageId,
+      format: 'raw',
+    });
+
+    const rawData = res.data.raw;
+
+    if (!rawData) {
+      throw new Error(`Message ${messageId} has no raw content`);
+    }
+
+    const raw = Buffer.from(rawData, 'base64').toString('utf-8');
+
+    return await simpleParser(raw);
+  } catch (err: any) {
+    console.error(`Failed to get content for message ID ${messageId}:`, err.message);
+    throw err;
+  }
+}
+
+async function markAsRead(messageId: string, client: () => gmail_v1.Gmail): Promise<void> {
+  try {
+    await client().users.messages.modify({
+      userId: 'me',
+      id: messageId,
+      requestBody: {
+        removeLabelIds: ['UNREAD'],
+      },
+    });
+  } catch (err: any) {
+    console.error(`Failed to mark message ${messageId} as read:`, err.message);
+    throw err;
+  }
+}
+
+export async function getVerificationCode(
+  recipient: string,
+  timeout = 60000,
+  client: () => gmail_v1.Gmail = getGmail
+): Promise<string> {
+  const start = Date.now();
+  let lastError = '';
+
+  console.log(`Looking for verification email for ${recipient}...`);
+
+  while (Date.now() - start < timeout) {
+    try {
+      const messages = await getUnreadMessages(recipient, 'Please verify your account', client);
+
+      if (messages.length) {
+        const latest = messages[0];
+
+        if (latest?.id) {
+          const parsed = await getMessageContent(latest.id, client);
+
+          const html = parsed.html || '';
+
+          const match = html.match(/<h2[^>]*>\s*(\d{6})\s*<\/h2>/i);
+
+          if (match) {
+            await markAsRead(latest.id, client);
+
+            console.log(`Verification code found: ${match[1]}`);
+
+            return match[1];
+          }
+        }
+      }
+    } catch (err: any) {
+      console.error('Error while checking messages:', err.message);
+      lastError = err.message;
+    }
+
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+
+  throw new Error(
+    `Verification code not received in time${lastError ? ` (last Gmail error: ${lastError})` : ''}`
+  );
+}
+
+export async function markAllUnreadAsRead(): Promise<void> {
+  const gmail = getGmail();
+  const messageIds: string[] = [];
+  let pageToken: string | undefined;
+
+  // Collect every page before changing labels so pagination does not skip messages.
+  do {
+    const response = await gmail.users.messages.list({
+      userId: 'me',
+      q: 'is:unread',
+      maxResults: 500,
+      pageToken,
+    });
+
+    for (const message of response.data.messages ?? []) {
+      if (message.id) messageIds.push(message.id);
+    }
+    pageToken = response.data.nextPageToken || undefined;
+  } while (pageToken);
+
+  for (let offset = 0; offset < messageIds.length; offset += 1000) {
+    await gmail.users.messages.batchModify({
+      userId: 'me',
+      requestBody: {
+        ids: messageIds.slice(offset, offset + 1000),
+        removeLabelIds: ['UNREAD'],
+      },
+    });
+  }
+}
+
+export async function getAccountActivationLink(
+  recipient: string,
+  timeout = 60000,
+  client: () => gmail_v1.Gmail = getGmail
+): Promise<string> {
+  const start = Date.now();
+  let lastError = '';
+  console.log(`Looking for account activation link for ${recipient}...`);
+
+  while (Date.now() - start < timeout) {
+    try {
+      const messages = await getUnreadMessages(recipient, 'Activate your online account', client);
+
+      if (messages.length) {
+        const latest = messages[0];
+
+        if (latest?.id) {
+          const parsed = await getMessageContent(latest.id, client);
+          const link = extractActivationLink(parsed);
+
+          if (link) {
+            await markAsRead(latest.id, client);
+            return link;
+          }
+        }
+      }
+    } catch (err: any) {
+      console.error('Error while checking messages:', err.message);
+      lastError = err.message;
+    }
+
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+
+  throw new Error(
+    `Account activation email not received in time${lastError ? ` (last Gmail error: ${lastError})` : ''}`
+  );
+}
+
+function extractActivationLink(parsedEmail: ParsedMail): string | null {
+  if (!parsedEmail) {
+    return null;
+  }
+
+  const html = parsedEmail.html || '';
+  const text = parsedEmail.text || '';
+
+  const htmlMatch = html.match(/https:\/\/id[^\s"'<>]+/i) || html.match(/http:\/\/host[^\s"'<>]+/i);
+
+  if (htmlMatch) {
+    return htmlMatch[0];
+  }
+
+  const textMatch = text.match(/https:\/\/id\S+/i);
+
+  if (textMatch) {
+    return textMatch[0].replace(/[)>.,]+$/, '');
+  }
+
+  return null;
+}
+
+
