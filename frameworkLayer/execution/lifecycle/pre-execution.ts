@@ -5,6 +5,8 @@ import { validateArtifactDestinations } from "../artifacts/artifact-paths";
 import { removeExpiredFolderDestinations, removeExpiredRunDirectories } from "./artifact-cleanup";
 
 import { FrameworkError } from "../errors/framework-error";
+import { loadEnvironmentDetails } from "../endpoints/environment-details";
+import { loadEnvironmentSecrets } from "../endpoints/environment-secrets";
 
 import { resolveParameters, validateExecutionParameters } from "../parameters/parameter-resolver";
 
@@ -118,6 +120,12 @@ export function preExecution(options: PreExecutionOptions): RunContext {
         });
     } else {
         validateExecutionParameters(context.requestedParameters, requirements);
+    }
+
+    const selectedEnvironment = context.resolvedParameters.environment?.value;
+    if (selectedEnvironment !== undefined) {
+        loadEnvironmentSecrets(projectRoot, selectedEnvironment);
+        loadEnvironmentDetails(selectedEnvironment);
     }
 
     validateArtifactDestinations(

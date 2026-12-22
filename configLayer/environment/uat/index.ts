@@ -1,0 +1,31 @@
+import { customerPortalEndpoints } from "./customer-portal.config";
+import { sapiensSupportPortalEndpoints } from "./sapiens-support-portal.config";
+import { allianzSupportPortalEndpoints } from "./allianz-support-portal.config";
+import { backdatingToolEndpoints } from "./backdating-tool.config";
+import { aggTestToolEndpoints } from "./agg-test-tool.config";
+import { backOfficeApiEndpoints } from "./back-office-api.config";
+import { activeMqPortalEndpoints } from "./active-mq-portal.config";
+import { ctmAggEndpoints } from "./ctm-agg.config";
+import { cnfAggEndpoints } from "./cnf-agg.config";
+import { msmAggEndpoints } from "./msm-agg.config";
+import { gocoAggEndpoints } from "./goco-agg.config";
+import { gmailApiEndpoints } from "./gmail-api.config";
+
+import type { EnvironmentEndpointConfiguration } from "../endpoint.types";
+
+export const uatEndpointConfiguration: EnvironmentEndpointConfiguration = Object.freeze({
+    applications: Object.freeze({
+        CustomerPortal: customerPortalEndpoints,
+        SAPIENS_SUPPORT_PORTAL: sapiensSupportPortalEndpoints,
+        ALLIANZ_SUPPORT_PORTAL: allianzSupportPortalEndpoints,
+        BackdatingTool: backdatingToolEndpoints,
+        AGGTestTool: aggTestToolEndpoints,
+        BackOfficeApi: backOfficeApiEndpoints,
+        ActiveMQPortal: activeMqPortalEndpoints,
+        CTMAgg: ctmAggEndpoints,
+        CNFAgg: cnfAggEndpoints,
+        MSMAgg: msmAggEndpoints,
+        GoCoAgg: gocoAggEndpoints,
+        GmailAPI: gmailApiEndpoints
+    })
+});

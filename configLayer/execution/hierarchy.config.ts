@@ -1,7 +1,7 @@
 import type { HierarchyConfiguration } from "./execution.types";
 
 const directChannels = Object.freeze(["DJ"]);
-const priceComparisonChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
+export const priceComparisonChannels = Object.freeze(["CTM", "CNF", "GoCo", "MSM"]);
 const allChannels = Object.freeze([...directChannels, ...priceComparisonChannels]);
 
 /** Ordered hierarchy levels, also used to derive evidence field identifiers. */
