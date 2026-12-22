@@ -5,12 +5,22 @@
 | Version | v0.6.0 |
 | Planned branch | `feature/phase-06-business-integration` |
 | Prerequisite | Phase 5 accepted |
-| Status | Planned; journeys and endpoint mappings to be confirmed |
+| Status | In progress; Milestone 1 completed, Milestone 2 planned |
 
 ## Objective
 
 Implement approved business-level automation journeys on top of the accepted
 framework, configuration, Data Layer, reporting, and isolation capabilities.
+
+## Milestone tracking
+
+| Milestone | Scope | Status |
+| --- | --- | --- |
+| 1. Environment configuration | Typed environment and application endpoint configuration for `DEV`, `TEST`, `UAT`, `DEMO`, `NFT` and `LOCALHOST`; hierarchy resolution, pre-execution loading and validation, optional sanitized detail logging, endpoint placeholders, and local secret-file loading from a shared template. | Completed |
+| 2. Email and API integration | Gmail email reading and other API request/response support. The Gmail access method and the API systems, operations, data, and expected responses are to be discussed before implementation. | Planned |
+
+Business journeys, expected outcomes, and integration test coverage remain in
+Phase 6 scope and will be defined with the consumer teams before implementation.
 
 ## Delivery sequence
 
@@ -19,9 +29,10 @@ framework, configuration, Data Layer, reporting, and isolation capabilities.
 2. Confirm required test data, expected outcomes, and any external integration
    dependencies; obtain approval for dependency changes.
 3. Define typed, modular endpoint configuration for `DEV`, `TEST`, `UAT`,
-   `DEMO` and `NFT`, organized by named system (for example CustomerPortal,
-   AZSupportPortal, SAPSupportPortal, Backdating, AGGTestTool, ActiveMQPortal,
-   TestingAPI and BackOfficeApi).
+   `DEMO`, `NFT` and `LOCALHOST`, organized by the approved systems:
+   CustomerPortal, SAPIENS_SUPPORT_PORTAL, ALLIANZ_SUPPORT_PORTAL,
+   BackdatingTool, AGGTestTool, BackOfficeApi, ActiveMQPortal, CTMAgg,
+   CNFAgg, MSMAgg, GoCoAgg and GmailAPI.
 4. Resolve each requested system URL using the selected environment and
    Business/Brand/Product hierarchy. Add channel-level overrides only where a
    system has channel-specific URLs; otherwise use the product target for its
