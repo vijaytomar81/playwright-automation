@@ -1,17 +1,12 @@
-Below are for Create Claim:
-TEST : 
-https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/underwriting-updates?apikey=,vSFMzdlQl3BhsHPQ1zN
+$sourcePath = "C:\path\to\folder"
+$outputFile = "C:\path\to\all-files.txt"
 
-DEMO : 
-https://exchange-apimangateway-lv-demo.athenapaas.com/apiman-gateway/LvDEMO/claimscenterapi/1.0.0/claims-center/underwriting-updates?apikey=1qu8NAQ1ZbisOdKMfHf1
- 
-NFT : 
-https://exchange-apimangateway-lv-nft.athenapaas.com/apiman-gateway/LvNFT/claimscenterapi/1.0.0/claims-center/underwriting-updates?apikey=F83qX5mT:i9.3r81zyna
+$sections = Get-ChildItem -LiteralPath $sourcePath -File -Recurse |
+    Sort-Object FullName |
+    ForEach-Object {
+        "===== $($_.FullName) ====="
+        Get-Content -LiteralPath $_.FullName -Raw
+        ""
+    }
 
-
-and below is for Full Policy Lookup:
-TEST:
-https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/policy-details-for-date?policyNumber=FLO971488630950&lossDate=2026-03-19T00%3A00%3A31%2B00%3A00&apikey=,vSFMzdlQl3BhsHPQ1zN
-
-NFT:
-https://exchange-apimangateway-lv-nft.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/policy-details-for-date?policyNumber=FLO057608216461&lossDate=2026-03-26T00%3A00%3A31%2B00%3A00&apikey=F83qX5mT:i9.3r81zyna
+$sections | Set-Content -LiteralPath $outputFile -Encoding UTF8
