@@ -1,26 +1,4 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $hostName = "exchange-apimangateway-lv-nft-common.athenapaas.com"
->> Resolve-DnsName $hostName
-                                                                                                                                                                                                             
-Name                                           Type   TTL   Section    IPAddress                                                                                                                             
-----                                           ----   ---   -------    ---------                                                                                                                             
-exchange-apimangateway-lv-nft-common.athenapaa A      300   Answer     20.39.216.28                                                                                                                          
-s.com                                                                                                                                                                                                        
-                                                                                                                                                                                                             
-                                                                                                                                                                                                             
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> Test-NetConnection $hostName -Port 443
-WARNING: TCP connect to (20.39.216.28 : 443) failed
-WARNING: Ping to 20.39.216.28 failed with status: TimedOut
+netsh winhttp show proxy
 
-
-ComputerName           : exchange-apimangateway-lv-nft-common.athenapaas.com
-RemoteAddress          : 20.39.216.28
-RemotePort             : 443
-InterfaceAlias         : Ethernet
-SourceAddress          : 44.141.201.39
-PingSucceeded          : False
-PingReplyDetails (RTT) : 0 ms
-TcpTestSucceeded       : False
-
-
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" |
+  Select-Object ProxyEnable, ProxyServer, AutoConfigURL
