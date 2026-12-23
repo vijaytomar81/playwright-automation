@@ -1,94 +1,97 @@
-{
-	"Claim": {
-		"AssignedGroup": {
-			"Name": "Building Claims Team"
-		},
-		"AssignedUser": {
-			"DisplayName": "Athena Test Team"
-		},
-		"ClaimNumber": "109-01-020195",
-		"ClaimTotalExpenseCosts": {
-			"Amount": "0.00"
-		},
-		"ClaimTotalPayments": {
-			"Amount": "0.00"
-		},
-		"ClosedOutcome": {},
-		"CVWorkbench_Ext": {
-			"InvestigationOutcome": {}
-		},
-		"DualInsuranceFlag": false,
-		"FeesOnly": false,
-		"FraudScoreRAG_Ext": "Amber",
-		"HomeQuestions_Ext": {
-			"HomeTravelContribution": "false"
-		},
-		"HomeSubsidence_Ext": {},
-		"Exposures": [
-			{
-				"State": "open",
-				"Coverage": {
-					"Type": {
-						"Code": "BLDGS"
-					}
-				}
-			}
-		],
-		"IncidentReport": false,
-		"IncidentReportReason_Ext": {},
-		"Insured": {
-			"entity-Person": {
-				"DateOfBirth": "1967-05-01T00:00:00+01:00",
-				"FirstName": "Tobias",
-				"LastName": "Sugar"
-			}
-		},
-		"InsuredVehicleIncident_Ext": {
-			"Driver": {
-				"PrimaryAddress": {}
-			}
-		},
-		"LossCause": {
-			"Code": "Liability"
-		},
-		"LossCircumstances_Ext": {
-			"Code": "Liability"
-		},
-		"LossOrigin_Ext": {},
-		"LossDate": "2026-12-12T23:59:59+01:00",
-		"LVFaultRatingView": "1",
-		"NCDImpact_Ext": "Yes",
-		"NCDVehicleRU": {
-			"Vehicle": {}
-		},
-		"NetIncurredTotal": {
-			"Amount": "467.00"
-		},
-		"OpenRecoveryReservesAmount": "0.00",
-		"Policy": {
-			"PolicyNumber": "FLH367224441519",
-			"PolicySource": "athena",
-			"SelectedVehicleRU_Ext": {
-				"Vehicle": {}
-			},
-			"SelectedPropertyRU": {
-				"PolicyLocation": {
-					"Address": {}
-				}
-			},
-			"Verified": "true"
-		},
-		"RepudiatedStatus": "false",
-		"SubrogationSummary": {
-			"SubroClosedOutcome": {}
-		},
-		"RecoveriesAmount": "0.00",
-		"ReopenedReason": {},
-		"ReportedDate": "2026-12-23T12:27:51.341+00:00",
-		"State": {
-			"Code": "open",
-			"Description": "Open"
-		},
-		"UpdateTime": "2026-12-23T12:34:15.923+00:00"
-	}
-}
+Loss Cause Code	Loss Circumstance Code
+AttemptedTheftAuto	CarJack
+AttemptedTheftAuto	ForcedEntry
+AutoVandalism	
+FireAttended	Arson
+FireAttended	Electrical
+FireAttended	FireSpread
+FireAttended	Mechanical
+FireUnattended	Arson
+FireUnattended	Electrical
+FireUnattended	FireSpread
+FireUnattended	Mechanical
+InsuredHitTP	InsHitCycPed
+InsuredHitTP	InsChangedLane
+InsuredHitTP	InsHitTPRear
+InsuredHitTP	InsDoorOpenedTP
+InsuredHitTP	InsOutParked
+InsuredHitTP	InsOutSideRoad
+InsuredHitTP	InsOvertakeSlowVeh
+InsuredHitTP	InsOvertakeTPTurnRight
+InsuredHitTP	InsRev
+InsuredHitTP	InsTurnAcrossTP
+InsuredHitTP	InsHitRoundabout
+InsuredHitTP	InsHitTPParked
+InsuredHitTP	InsThruAmber
+InsuredHitTP	InsThruRed
+Keys	AccidentallyDamaged
+Keys	LostKeys
+Keys	StolenKeys
+MechanicalFailure	BrakeFail
+MechanicalFailure	EngineFailure
+MechanicalFailure	HandbrakeFail
+MechanicalFailure	Other
+OtherManoeuvre	BothOncoming
+OtherManoeuvre	BothReversing
+OtherManoeuvre	DamageRecVeh
+OtherManoeuvre	DebrisHitVeh
+OtherManoeuvre	InsHitDomAnimal
+OtherManoeuvre	InsHitFarmAnimal
+OtherManoeuvre	InsHitWildAnimal
+OtherManoeuvre	InsHitKerb
+OtherManoeuvre	InsHitManhole
+OtherManoeuvre	InsHitOwnProperty
+OtherManoeuvre	InsHitPothole
+OtherManoeuvre	HitBYAnimalDomestic
+OtherManoeuvre	HitByAnimalFarm
+OtherManoeuvre	HitByAnimalWild
+OtherManoeuvre	InsHitDeb
+OtherManoeuvre	InsHitTPProp
+OtherManoeuvre	InsAtFront
+OtherManoeuvre	InsAtRear
+OtherManoeuvre	InsInMiddle
+OtherManoeuvre	OilSpill
+OtherManoeuvre	TPHitInsEnter
+OtherManoeuvre	TPHitInsExit
+OtherManoeuvre	LightsNoWork
+OtherVehicleDamage	Explosion
+OtherVehicleDamage	MaliciousDamage
+OtherVehicleDamage	RiotCivil
+OtherVehicleDamage	Suicide
+OtherVehicleDamage	Terrorism
+OtherVehicleDamage	War
+OtherVehicleDamage	WrongFuel
+OtherVehicleDamage	LackofCharge 
+TheftFromAuto	
+TheftOfAuto	Burglary
+TheftOfAuto	CarJack
+TheftOfAuto	KeysLeftIn
+TheftOfAuto	LostStolenKeys
+TheftOfAuto	ByDeception
+TheftOfAuto	Unknown
+TheftOfAuto	Unlocked
+TPHitInsured	InsHitParked
+TPHitInsured	TPHitRoundabout
+TPHitInsured	TPChangedLanes
+TPHitInsured	TPHitRearIns
+TPHitInsured	TPOpenDoorIns
+TPHitInsured	TPOutOfPark
+TPHitInsured	TPOutOfSideRoad
+TPHitInsured	TPOvertakeSlowVeh
+TPHitInsured	TPOvertakeInsTurnRight
+TPHitInsured	TPReverse
+TPHitInsured	TPTurnAcrossInsPath
+TPHitInsured	TPThruAmber
+TPHitInsured	TPThruRed
+Weather	EarthquakeAuto
+Weather	Flood
+Weather	HailAuto
+Weather	HurricaneGales
+Weather	LightningAuto
+Weather	Storm
+Weather	TelegraphPole
+Weather	TilesHitCar
+Weather	Tornado
+Weather	TreesHitCar
+Windscreen	windscreenrepair
+Windscreen	windscreenreplace
