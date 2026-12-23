@@ -1,97 +1,97 @@
-Loss Cause Code	Loss Circumstance Code
-AttemptedTheftAuto	CarJack
-AttemptedTheftAuto	ForcedEntry
-AutoVandalism	
-FireAttended	Arson
-FireAttended	Electrical
-FireAttended	FireSpread
-FireAttended	Mechanical
-FireUnattended	Arson
-FireUnattended	Electrical
-FireUnattended	FireSpread
-FireUnattended	Mechanical
-InsuredHitTP	InsHitCycPed
-InsuredHitTP	InsChangedLane
-InsuredHitTP	InsHitTPRear
-InsuredHitTP	InsDoorOpenedTP
-InsuredHitTP	InsOutParked
-InsuredHitTP	InsOutSideRoad
-InsuredHitTP	InsOvertakeSlowVeh
-InsuredHitTP	InsOvertakeTPTurnRight
-InsuredHitTP	InsRev
-InsuredHitTP	InsTurnAcrossTP
-InsuredHitTP	InsHitRoundabout
-InsuredHitTP	InsHitTPParked
-InsuredHitTP	InsThruAmber
-InsuredHitTP	InsThruRed
-Keys	AccidentallyDamaged
-Keys	LostKeys
-Keys	StolenKeys
-MechanicalFailure	BrakeFail
-MechanicalFailure	EngineFailure
-MechanicalFailure	HandbrakeFail
-MechanicalFailure	Other
-OtherManoeuvre	BothOncoming
-OtherManoeuvre	BothReversing
-OtherManoeuvre	DamageRecVeh
-OtherManoeuvre	DebrisHitVeh
-OtherManoeuvre	InsHitDomAnimal
-OtherManoeuvre	InsHitFarmAnimal
-OtherManoeuvre	InsHitWildAnimal
-OtherManoeuvre	InsHitKerb
-OtherManoeuvre	InsHitManhole
-OtherManoeuvre	InsHitOwnProperty
-OtherManoeuvre	InsHitPothole
-OtherManoeuvre	HitBYAnimalDomestic
-OtherManoeuvre	HitByAnimalFarm
-OtherManoeuvre	HitByAnimalWild
-OtherManoeuvre	InsHitDeb
-OtherManoeuvre	InsHitTPProp
-OtherManoeuvre	InsAtFront
-OtherManoeuvre	InsAtRear
-OtherManoeuvre	InsInMiddle
-OtherManoeuvre	OilSpill
-OtherManoeuvre	TPHitInsEnter
-OtherManoeuvre	TPHitInsExit
-OtherManoeuvre	LightsNoWork
-OtherVehicleDamage	Explosion
-OtherVehicleDamage	MaliciousDamage
-OtherVehicleDamage	RiotCivil
-OtherVehicleDamage	Suicide
-OtherVehicleDamage	Terrorism
-OtherVehicleDamage	War
-OtherVehicleDamage	WrongFuel
-OtherVehicleDamage	LackofCharge 
-TheftFromAuto	
-TheftOfAuto	Burglary
-TheftOfAuto	CarJack
-TheftOfAuto	KeysLeftIn
-TheftOfAuto	LostStolenKeys
-TheftOfAuto	ByDeception
-TheftOfAuto	Unknown
-TheftOfAuto	Unlocked
-TPHitInsured	InsHitParked
-TPHitInsured	TPHitRoundabout
-TPHitInsured	TPChangedLanes
-TPHitInsured	TPHitRearIns
-TPHitInsured	TPOpenDoorIns
-TPHitInsured	TPOutOfPark
-TPHitInsured	TPOutOfSideRoad
-TPHitInsured	TPOvertakeSlowVeh
-TPHitInsured	TPOvertakeInsTurnRight
-TPHitInsured	TPReverse
-TPHitInsured	TPTurnAcrossInsPath
-TPHitInsured	TPThruAmber
-TPHitInsured	TPThruRed
-Weather	EarthquakeAuto
-Weather	Flood
-Weather	HailAuto
-Weather	HurricaneGales
-Weather	LightningAuto
-Weather	Storm
-Weather	TelegraphPole
-Weather	TilesHitCar
-Weather	Tornado
-Weather	TreesHitCar
-Windscreen	windscreenrepair
-Windscreen	windscreenreplace
+Loss Cause Code	Loss Cause Name	Loss Circumstance Code	Loss Circumstance Name
+AttemptedTheftAuto	Attempted Theft	CarJack	By force or threat of violence
+AttemptedTheftAuto	Attempted Theft	ForcedEntry	Forced Entry
+AutoVandalism	Vandalism		
+FireAttended	Fire Attended by Claimant	Arson	Arson
+FireAttended	Fire Attended by Claimant	Electrical	Electrical
+FireAttended	Fire Attended by Claimant	FireSpread	Fire Spread
+FireAttended	Fire Attended by Claimant	Mechanical	Mechanical
+FireUnattended	Fire Unattended by Claimant	Arson	Arson
+FireUnattended	Fire Unattended by Claimant	Electrical	Electrical
+FireUnattended	Fire Unattended by Claimant	FireSpread	Fire Spread
+FireUnattended	Fire Unattended by Claimant	Mechanical	Mechanical
+InsuredHitTP	Insured Hit TP	InsHitCycPed	Cyclist / Pedestrian
+InsuredHitTP	Insured Hit TP	InsChangedLane	Insured Changed Lane
+InsuredHitTP	Insured Hit TP	InsHitTPRear	Insured Into Rear
+InsuredHitTP	Insured Hit TP	InsDoorOpenedTP	Insured Opened Door Into Path
+InsuredHitTP	Insured Hit TP	InsOutParked	Insured Out of Parked Position
+InsuredHitTP	Insured Hit TP	InsOutSideRoad	Insured Out of Side Road
+InsuredHitTP	Insured Hit TP	InsOvertakeSlowVeh	Insured Overtaking
+InsuredHitTP	Insured Hit TP	InsOvertakeTPTurnRight	Insured Overtaking TP Turning Right
+InsuredHitTP	Insured Hit TP	InsRev	Insured Reversing
+InsuredHitTP	Insured Hit TP	InsTurnAcrossTP	Insured Turned Across Path of TP
+InsuredHitTP	Insured Hit TP	InsHitRoundabout	On Roundabout
+InsuredHitTP	Insured Hit TP	InsHitTPParked	TP Parked
+InsuredHitTP	Insured Hit TP	InsThruAmber	Went Through Amber Light & Hit TP
+InsuredHitTP	Insured Hit TP	InsThruRed	Went Through Red Light & Hit TP
+Keys	Keys & Locks	AccidentallyDamaged	Accidentally Damaged
+Keys	Keys & Locks	LostKeys	Lost Keys
+Keys	Keys & Locks	StolenKeys	Stolen Keys
+MechanicalFailure	Mechanical Failure	BrakeFail	Brake
+MechanicalFailure	Mechanical Failure	EngineFailure	Engine
+MechanicalFailure	Mechanical Failure	HandbrakeFail	Handbrake/Bike stand failure (Parked)
+MechanicalFailure	Mechanical Failure	Other	Other
+OtherManoeuvre	Other Manoeuvre	BothOncoming	Both Parties Oncoming
+OtherManoeuvre	Other Manoeuvre	BothReversing	Both Parties Reversing
+OtherManoeuvre	Other Manoeuvre	DamageRecVeh	Damaged by Recovery Vehicle
+OtherManoeuvre	Other Manoeuvre	DebrisHitVeh	Debris Hit Insured Vehicle
+OtherManoeuvre	Other Manoeuvre	InsHitDomAnimal	Hit Animal - Domestic
+OtherManoeuvre	Other Manoeuvre	InsHitFarmAnimal	Hit Animal - Farm
+OtherManoeuvre	Other Manoeuvre	InsHitWildAnimal	Hit Animal - Wild
+OtherManoeuvre	Other Manoeuvre	InsHitKerb	Hit Kerb
+OtherManoeuvre	Other Manoeuvre	InsHitManhole	Hit Manhole Cover
+OtherManoeuvre	Other Manoeuvre	InsHitOwnProperty	Hit Own Property
+OtherManoeuvre	Other Manoeuvre	InsHitPothole	Hit Pothole
+OtherManoeuvre	Other Manoeuvre	HitBYAnimalDomestic	Hit by Animal - Domestic
+OtherManoeuvre	Other Manoeuvre	HitByAnimalFarm	Hit by Animal - Farm
+OtherManoeuvre	Other Manoeuvre	HitByAnimalWild	Hit by Animal - Wild
+OtherManoeuvre	Other Manoeuvre	InsHitDeb	Insured Hit Debris
+OtherManoeuvre	Other Manoeuvre	InsHitTPProp	Insured Hit TP Property
+OtherManoeuvre	Other Manoeuvre	InsAtFront	Multi Vehicle Shunt - Insured at Front
+OtherManoeuvre	Other Manoeuvre	InsAtRear	Multi Vehicle Shunt - Insured at Rear
+OtherManoeuvre	Other Manoeuvre	InsInMiddle	Multi Vehicle Shunt - Insured in Middle
+OtherManoeuvre	Other Manoeuvre	OilSpill	Skidded on Oil Spillage
+OtherManoeuvre	Other Manoeuvre	TPHitInsEnter	TP Hit Person Entering Vehicle
+OtherManoeuvre	Other Manoeuvre	TPHitInsExit	TP Hit Person Exiting Vehicle
+OtherManoeuvre	Other Manoeuvre	LightsNoWork	Traffic Lights Not Working
+OtherVehicleDamage	Other Vehicle Damage	Explosion	Explosion
+OtherVehicleDamage	Other Vehicle Damage	MaliciousDamage	Malicious Damage
+OtherVehicleDamage	Other Vehicle Damage	RiotCivil	Riot / Civil Disturbance
+OtherVehicleDamage	Other Vehicle Damage	Suicide	Suicide
+OtherVehicleDamage	Other Vehicle Damage	Terrorism	Terrorism
+OtherVehicleDamage	Other Vehicle Damage	War	War
+OtherVehicleDamage	Other Vehicle Damage	WrongFuel	Wrong Fuel Input
+OtherVehicleDamage	Other Vehicle Damage	LackofCharge 	Lack of Charge
+TheftFromAuto	Theft From		
+TheftOfAuto	Theft Of	Burglary	Burglary
+TheftOfAuto	Theft Of	CarJack	By force or threat of violence
+TheftOfAuto	Theft Of	KeysLeftIn	Keys Left in Vehicle
+TheftOfAuto	Theft Of	LostStolenKeys	Lost or Stolen Keys
+TheftOfAuto	Theft Of	ByDeception	Theft by Deception
+TheftOfAuto	Theft Of	Unknown	Unknown
+TheftOfAuto	Theft Of	Unlocked	Vehicle Unlocked
+TPHitInsured	TP Hit Insured	InsHitParked	Insured Parked
+TPHitInsured	TP Hit Insured	TPHitRoundabout	On Roundabout
+TPHitInsured	TP Hit Insured	TPChangedLanes	TP Changed Lane
+TPHitInsured	TP Hit Insured	TPHitRearIns	TP Into Rear
+TPHitInsured	TP Hit Insured	TPOpenDoorIns	TP Opened Door Into Path
+TPHitInsured	TP Hit Insured	TPOutOfPark	TP Out of Parked Position
+TPHitInsured	TP Hit Insured	TPOutOfSideRoad	TP Out of Side Road
+TPHitInsured	TP Hit Insured	TPOvertakeSlowVeh	TP Overtaking
+TPHitInsured	TP Hit Insured	TPOvertakeInsTurnRight	TP Overtaking Insured Turning Right
+TPHitInsured	TP Hit Insured	TPReverse	TP Reversing
+TPHitInsured	TP Hit Insured	TPTurnAcrossInsPath	TP Turned Right Across Path of Insured
+TPHitInsured	TP Hit Insured	TPThruAmber	Went Through Amber Light & Hit Insured
+TPHitInsured	TP Hit Insured	TPThruRed	Went Through Red Light & Hit Insured
+Weather	Weather	EarthquakeAuto	Earthquake
+Weather	Weather	Flood	Flood
+Weather	Weather	HailAuto	Hail Storm
+Weather	Weather	HurricaneGales	Hurricane/Gale Force Winds
+Weather	Weather	LightningAuto	Lightning Hit Vehicle
+Weather	Weather	Storm	Storm
+Weather	Weather	TelegraphPole	Telegraph Pole Fell Onto Vehicle
+Weather	Weather	TilesHitCar	Tiles Fell Onto Vehicle
+Weather	Weather	Tornado	Tornado
+Weather	Weather	TreesHitCar	Tree Fell Onto Vehicle
+Windscreen	Windscreen	windscreenrepair	Windscreen Repair
+Windscreen	Windscreen	windscreenreplace	Windscreen Replace
