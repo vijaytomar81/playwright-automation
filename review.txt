@@ -1,4 +1,16 @@
-netsh winhttp show proxy
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> netsh winhttp show proxy
+>> 
+>> Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" |
+>>   Select-Object ProxyEnable, ProxyServer, AutoConfigURL
 
-Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" |
-  Select-Object ProxyEnable, ProxyServer, AutoConfigURL
+Current WinHTTP proxy settings:
+
+    Direct access (no proxy server).
+
+
+ProxyEnable ProxyServer AutoConfigURL              
+----------- ----------- -------------              
+          0             http://lvproxyconfig/lv.pac
+
+
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
