@@ -1,86 +1,94 @@
 {
-	"claim": {
-		"assignedUser": {
-			"displayName": "Athena Test Team"
+	"Claim": {
+		"AssignedGroup": {
+			"Name": "Building Claims Team"
 		},
-		"assignedGroup": {
-			"name": "AD Claims (PA)"
+		"AssignedUser": {
+			"DisplayName": "Athena Test Team"
 		},
-		"claimNumber": "200-01-001006",
-		"claimTotalExpenseCosts": {
-			"amount": 7000
+		"ClaimNumber": "109-01-020195",
+		"ClaimTotalExpenseCosts": {
+			"Amount": "0.00"
 		},
-		"claimTotalPayments": {
-			"amount": 1000
+		"ClaimTotalPayments": {
+			"Amount": "0.00"
 		},
-		"closedOutcome": {
-			"code": "paymentscomplete"
+		"ClosedOutcome": {},
+		"CVWorkbench_Ext": {
+			"InvestigationOutcome": {}
 		},
-		"cvWorkbench": {
-			"investigationOutcome": {}
+		"DualInsuranceFlag": false,
+		"FeesOnly": false,
+		"FraudScoreRAG_Ext": "Amber",
+		"HomeQuestions_Ext": {
+			"HomeTravelContribution": "false"
 		},
-		"driverFatality": "N",
-		"driverInjury": "N",
-		"dualInsurance": false,
-		"fraudScore": "Green",
-		"incidentReport": false,
-		"incidentReportReason": {},
-		"insured": {
-			"person": {
-				"dateOfBirth": "1969-09-23T00:00:00+00:00",
-				"firstName": "Bob",
-				"lastName": "Test"
-			}
-		},
-		"insuredVehicleIncident": {
-			"driver": {
-				"gender": "U",
-				"primaryAddress": {
-					"AddressLine1": "25 HEATHER ROAD",
-					"AddressLine2": null,
-					"City": "BOURNEMOUTH",
-					"PostalCode": "BH105EE"
-				},
-				"dateOfBirth": "1969-09-23T00:00:00+00:00",
-				"firstName": "Bob",
-				"lastName": "Test"
-			}
-		},
-		"lossCause": {
-			"code": "InsuredHitTP"
-		},
-		"lossCircumstances": {
-			"code": "InsTurnAcrossTP"
-		},
-		"lossDate": "2026-04-12T14:15:00+01:00",
-		"lvFaultRating": "1",
-		"ncdImpact": "Yes",
-		"ncdVehicle": {
-			"vehicle": {}
-		},
-		"netIncurredTotal": {
-			"amount": 6000
-		},
-		"openRecoveryReserves": 0,
-		"policy": {
-			"policyNumber": "FLO531111548618",
-			"policySource": "athena",
-			"selectedVehicle": {
-				"vehicle": {
-					"licensePlate": "SJ68OMF",
-					"make": "AUDI",
-					"model": "A6 SPORT 40 TDI 204 MHEV AUTO,"
+		"HomeSubsidence_Ext": {},
+		"Exposures": [
+			{
+				"State": "open",
+				"Coverage": {
+					"Type": {
+						"Code": "BLDGS"
+					}
 				}
 			}
+		],
+		"IncidentReport": false,
+		"IncidentReportReason_Ext": {},
+		"Insured": {
+			"entity-Person": {
+				"DateOfBirth": "1967-05-01T00:00:00+01:00",
+				"FirstName": "Tobias",
+				"LastName": "Sugar"
+			}
 		},
-		"recoveriesAmount": 0,
-		"reopenedReason": {},
-		"reportedDate": "2026-04-18T16:00:26.495+01:00",
-		"state": {
-			"code": "open"
+		"InsuredVehicleIncident_Ext": {
+			"Driver": {
+				"PrimaryAddress": {}
+			}
 		},
-		"tpFatality": "N",
-		"tpInjury": "N",
-		"updateTime": "2026-04-24T02:37:25.295+01:00"
+		"LossCause": {
+			"Code": "Liability"
+		},
+		"LossCircumstances_Ext": {
+			"Code": "Liability"
+		},
+		"LossOrigin_Ext": {},
+		"LossDate": "2026-12-12T23:59:59+01:00",
+		"LVFaultRatingView": "1",
+		"NCDImpact_Ext": "Yes",
+		"NCDVehicleRU": {
+			"Vehicle": {}
+		},
+		"NetIncurredTotal": {
+			"Amount": "467.00"
+		},
+		"OpenRecoveryReservesAmount": "0.00",
+		"Policy": {
+			"PolicyNumber": "FLH367224441519",
+			"PolicySource": "athena",
+			"SelectedVehicleRU_Ext": {
+				"Vehicle": {}
+			},
+			"SelectedPropertyRU": {
+				"PolicyLocation": {
+					"Address": {}
+				}
+			},
+			"Verified": "true"
+		},
+		"RepudiatedStatus": "false",
+		"SubrogationSummary": {
+			"SubroClosedOutcome": {}
+		},
+		"RecoveriesAmount": "0.00",
+		"ReopenedReason": {},
+		"ReportedDate": "2026-12-23T12:27:51.341+00:00",
+		"State": {
+			"Code": "open",
+			"Description": "Open"
+		},
+		"UpdateTime": "2026-12-23T12:34:15.923+00:00"
 	}
 }
