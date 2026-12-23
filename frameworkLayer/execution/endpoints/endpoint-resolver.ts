@@ -43,10 +43,10 @@ function validateHierarchyRequest(
         Object.entries(request.hierarchy).every(([level, value]) => combination[level] === value)
     );
 
-    if (matchingCombinations.length !== 1) {
+    if (matchingCombinations.length === 0) {
         configurationError(
             "INVALID_ENDPOINT_HIERARCHY",
-            "The endpoint request must identify exactly one configured business hierarchy combination.",
+            "The endpoint request must match at least one configured business hierarchy combination.",
             request
         );
     }
