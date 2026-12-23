@@ -1,174 +1,86 @@
-For Motor Claim, below field's value much be update to create claim.
-
-1. claimNumber
-2. lossDate
-3. lvFaultRating
-4. policyNumber
-5. reportedDate
-6. updateTime
-
-====================
-
-Fault Claim - "LVFaultRatingView": "1"
--------------------------------------
-"claimTotalPayments": {"amount": 6209.16},
-"closedOutcome": {"code": "Settled"},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "InsuredHitTP"},
-"lossCircumstances": {"code": "InsTurnAcrossTP"},
-"lvFaultRating": "1",
-"ncdImpact": "Yes",
-"netIncurredTotal": {"amount": 6209.16},
-"state": {"code": "closed"},
-"tpFatality": "N",
-"tpInjury": "Y",
-
-
-Non Fault Claim - "LVFaultRatingView": "2"
--------------------------------------
-"claimTotalPayments": {"amount": 3448.34},
-"closedOutcome": {"code": "Settled"},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "TPHitInsured"},
-"lossCircumstances": {"code": "TPOutOfPark"},
-"lvFaultRating": "2",
-"ncdImpact": "No",
-"netIncurredTotal": {"amount": 0},
-"state": {"code": "closed"},
-
-
-Partial Fault Claim - "LVFaultRatingView": "4"
--------------------------------------
-"claimTotalPayments": {"amount": 3588.94},
-"closedOutcome": {},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "TPHitInsured"},
-"lossCircumstances": {"code": "TPThruRed"},
-"lvFaultRating": "4",
-"ncdImpact": "Yes",
-"netIncurredTotal": {"amount": 6389.94},
-"state": {"code": "open"},
-
-
-Loss Circumstances - InsTurnAcrossTP
--------------------------------------
-"claimTotalPayments": {"amount": 6209.16},
-"closedOutcome": {"code": "Settled"},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "InsuredHitTP"},
-"lossCircumstances": {"code": "InsTurnAcrossTP"},
-"lvFaultRating": "1",
-"ncdImpact": "Yes",
-"netIncurredTotal": {"amount": 6209.16},
-"state": {"code": "closed"},
-"tpFatality": "N",
-"tpInjury": "Y",
-
-
-Loss Circumstances - Windscreen
--------------------------------------
-"claimTotalPayments": {"amount": 505},
-"closedOutcome": {"code": "paymentscomplete"},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "Windscreen"},
-"lossCircumstances": {"code": "windscreenreplace"},
-"lvFaultRating": "1",
-"ncdImpact": "No",
-"netIncurredTotal": {"amount": 505},
-"state": {"code": "closed"},
-
-
-Loss Circumstances - Theft From Auto
--------------------------------------
-"claimTotalPayments": {"amount": 2427.96},
-"closedOutcome": {"code": "Settled"},
-"incidentReport": false,
-"incidentReportReason": {},
-"lossCause": {"code": "TheftFromAuto"},
-"lossCircumstances": {},
-"lvFaultRating": "1",
-"ncdImpact": "Yes",
-"netIncurredTotal": {"amount": 2427.96},
-"state": {"code": "closed"},
-
-
-Loss Circumstances - Keys
--------------------------------------
-"claimTotalPayments": {"amount": 0},
-"closedOutcome": {"code": "incident"},
-"incidentReport": true,
-"incidentReportReason": {"code": "NotificationOnly"},
-"lossCause": {"code": "Keys"},
-"lossCircumstances": {"code": "LostKeys"},
-"lvFaultRating": "2",
-"ncdImpact": "No",
-"netIncurredTotal": {"amount": 0},
-"state": {"code": "closed"},
-
-
-Loss Circumstances - Fire Attended
--------------------------------------
-"claimTotalPayments": {"amount": 9915.66},
-"closedOutcome": {"code": "Settled"},
-"incidentReport": false,
-"incidentReportReason": {},
-"totalLoss": true
-"lossCause": {"code": "FireAttended"},
-"lossCircumstances": {"code": "Mechanical"},
-"lvFaultRating": "1",
-"ncdImpact": "Yes",
-"netIncurredTotal": {"amount": 9915.66},
-"state": {"code": "closed"},
-
-
-Loss Circumstances - Incident Only
--------------------------------------
-"claimTotalPayments": {"amount": 0},
-"closedOutcome": {"code": "incident"},
-"incidentReport": true,
-"incidentReportReason": {"code": "NotificationOnly"},
-"lossCause": {"code": "TPHitInsured"},
-"lossCircumstances": {"code": "TPReverse"},
-"lvFaultRating": "2",
-"ncdImpact": "No",
-"netIncurredTotal": {"amount": 0},
-"state": {"code": "closed"},
-
-======================
-
-Update existing claim to Fault:
-
-Update followig fields in the request body and send the request again :   
-lvFaultRating: 1 (Fault)   
-lossCause: TPHitInsured    
-lossCircumstances:TPThruRed   
-ncdImpact: Yes  
-updateTime: Current date
-
-
-==========================
-
-Update existing claim to Non-Fault:
-
-Update followig fields in the request body and send the request again :   
-lvFaultRating: 2 (Non-Fault)   
-lossCause: TPHitInsured    
-lossCircumstances:TPReverse   
-ncdImpact: No  
-updateTime: Current date
-
-==========================
-
-Update existing claim to Partially-Fault:
-
-Update followig fields in the request body and send the request again :   
-lvFaultRating: 4 (Partially-Fault)   
-lossCause: TPHitInsured    
-lossCircumstances:TPThruRed   
-ncdImpact: Yes  
-updateTime: Current date
+{
+	"claim": {
+		"assignedUser": {
+			"displayName": "Athena Test Team"
+		},
+		"assignedGroup": {
+			"name": "AD Claims (PA)"
+		},
+		"claimNumber": "200-01-001006",
+		"claimTotalExpenseCosts": {
+			"amount": 7000
+		},
+		"claimTotalPayments": {
+			"amount": 1000
+		},
+		"closedOutcome": {
+			"code": "paymentscomplete"
+		},
+		"cvWorkbench": {
+			"investigationOutcome": {}
+		},
+		"driverFatality": "N",
+		"driverInjury": "N",
+		"dualInsurance": false,
+		"fraudScore": "Green",
+		"incidentReport": false,
+		"incidentReportReason": {},
+		"insured": {
+			"person": {
+				"dateOfBirth": "1969-09-23T00:00:00+00:00",
+				"firstName": "Bob",
+				"lastName": "Test"
+			}
+		},
+		"insuredVehicleIncident": {
+			"driver": {
+				"gender": "U",
+				"primaryAddress": {
+					"AddressLine1": "25 HEATHER ROAD",
+					"AddressLine2": null,
+					"City": "BOURNEMOUTH",
+					"PostalCode": "BH105EE"
+				},
+				"dateOfBirth": "1969-09-23T00:00:00+00:00",
+				"firstName": "Bob",
+				"lastName": "Test"
+			}
+		},
+		"lossCause": {
+			"code": "InsuredHitTP"
+		},
+		"lossCircumstances": {
+			"code": "InsTurnAcrossTP"
+		},
+		"lossDate": "2026-04-12T14:15:00+01:00",
+		"lvFaultRating": "1",
+		"ncdImpact": "Yes",
+		"ncdVehicle": {
+			"vehicle": {}
+		},
+		"netIncurredTotal": {
+			"amount": 6000
+		},
+		"openRecoveryReserves": 0,
+		"policy": {
+			"policyNumber": "FLO531111548618",
+			"policySource": "athena",
+			"selectedVehicle": {
+				"vehicle": {
+					"licensePlate": "SJ68OMF",
+					"make": "AUDI",
+					"model": "A6 SPORT 40 TDI 204 MHEV AUTO,"
+				}
+			}
+		},
+		"recoveriesAmount": 0,
+		"reopenedReason": {},
+		"reportedDate": "2026-04-18T16:00:26.495+01:00",
+		"state": {
+			"code": "open"
+		},
+		"tpFatality": "N",
+		"tpInjury": "N",
+		"updateTime": "2026-04-24T02:37:25.295+01:00"
+	}
+}
