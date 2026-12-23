@@ -45,6 +45,13 @@ import { seedLastRunState, usesCustomLastRunFile } from "./last-run-state";
  */
 export function createPlaywrightConfig(projectRoot: string, operationScope: OperationScope) {
     const { execution, browser } = playwrightSettings;
+    const proxyServer =
+        process.env.PLAYWRIGHT_PROXY_SERVER ??
+        process.env.HTTPS_PROXY ??
+        process.env.https_proxy ??
+        process.env.HTTP_PROXY ??
+        process.env.http_proxy;
+    const proxyBypass = process.env.NO_PROXY ?? process.env.no_proxy;
 
     validateReportingConfiguration({
         fields: evidenceFields,
@@ -242,7 +249,15 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
             viewport: browser.viewport,
             screenshot: execution.artifacts.screenshot,
             video: execution.artifacts.video,
-            trace: execution.artifacts.trace
+            trace: execution.artifacts.trace,
+            ...(proxyServer
+                ? {
+                      proxy: {
+                          server: proxyServer,
+                          ...(proxyBypass ? { bypass: proxyBypass } : {})
+                      }
+                  }
+                : {})
         },
 
         projects: [

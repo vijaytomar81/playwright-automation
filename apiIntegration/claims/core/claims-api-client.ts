@@ -2,6 +2,7 @@ import type { APIRequestContext, APIResponse } from "@playwright/test";
 
 import { CLAIMS_API_OPERATIONS } from "@config/environment/claims-operations.config";
 import { resolveEndpoint } from "@framework/execution/endpoints/endpoint-resolver";
+import { redactSecretsInText } from "@api/common";
 
 import type { ApplicationSystem, EndpointTarget } from "@config/environment/endpoint.types";
 import type {
@@ -39,14 +40,9 @@ function resolveApiKey(target: EndpointTarget, environment: NodeJS.ProcessEnv): 
     return apiKey;
 }
 
-function safeRequestError(cause: unknown, apiKey: string): Error {
+function safeRequestError(cause: unknown): Error {
     const message = cause instanceof Error ? cause.message : String(cause);
-    const encodedApiKey = encodeURIComponent(apiKey);
-    const redactedMessage = message
-        .replaceAll(apiKey, "[REDACTED]")
-        .replaceAll(encodedApiKey, "[REDACTED]")
-        .replace(/([?&](?:x-)?(?:api[_-]?key|subscription[_-]?key)=)[^&\s]*/gi, "$1[REDACTED]");
-    const error = new Error(redactedMessage);
+    const error = new Error(redactSecretsInText(message));
     error.name = cause instanceof Error ? cause.name : "ClaimsApiRequestError";
     return error;
 }
@@ -71,7 +67,7 @@ export class ClaimsApiClient {
                 headers: { "Content-Type": "application/json" }
             });
         } catch (cause) {
-            throw safeRequestError(cause, this.apiKey);
+            throw safeRequestError(cause);
         }
     }
 
@@ -87,7 +83,7 @@ export class ClaimsApiClient {
         try {
             return await request.get(url.toString());
         } catch (cause) {
-            throw safeRequestError(cause, this.apiKey);
+            throw safeRequestError(cause);
         }
     }
 }
