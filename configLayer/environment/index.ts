@@ -18,15 +18,16 @@ function freezeMapping(mapping: EndpointMapping): EndpointMapping {
         scope: Object.freeze({ ...mapping.scope }),
         target: Object.freeze({
             ...mapping.target,
+            operations: mapping.target.operations
+                ? Object.freeze({ ...mapping.target.operations })
+                : undefined,
             credentials: mapping.target.credentials
                 ? Object.freeze({ ...mapping.target.credentials })
                 : undefined,
             journeys: mapping.target.journeys
                 ? Object.freeze({ ...mapping.target.journeys })
                 : undefined,
-            queues: mapping.target.queues
-                ? Object.freeze([...mapping.target.queues])
-                : undefined
+            queues: mapping.target.queues ? Object.freeze([...mapping.target.queues]) : undefined
         })
     });
 }

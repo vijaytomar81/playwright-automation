@@ -1,11 +1,11 @@
 # Phase 6 Delivery Plan — Business Integration and Test Journeys
 
-| Item | Plan |
-| --- | --- |
-| Version | v0.6.0 |
-| Planned branch | `feature/phase-06-business-integration` |
-| Prerequisite | Phase 5 accepted |
-| Status | In progress; Milestone 1 completed, Milestone 2 planned |
+| Item           | Plan                                                                       |
+| -------------- | -------------------------------------------------------------------------- |
+| Version        | v0.6.0                                                                     |
+| Planned branch | `feature/phase-06-business-integration`                                    |
+| Prerequisite   | Phase 5 accepted                                                           |
+| Status         | In progress; Milestone 1 completed, Milestone 2 implementation in progress |
 
 ## Objective
 
@@ -14,10 +14,10 @@ framework, configuration, Data Layer, reporting, and isolation capabilities.
 
 ## Milestone tracking
 
-| Milestone | Scope | Status |
-| --- | --- | --- |
-| 1. Environment configuration | Typed environment and application endpoint configuration for `DEV`, `TEST`, `UAT`, `DEMO`, `NFT` and `LOCALHOST`; hierarchy resolution, pre-execution loading and validation, optional sanitized detail logging, endpoint placeholders, and local secret-file loading from a shared template. | Completed |
-| 2. Email and API integration | Gmail email reading and other API request/response support. The Gmail access method and the API systems, operations, data, and expected responses are to be discussed before implementation. | Planned |
+| Milestone                    | Scope                                                                                                                                                                                                                                                                                                                                                               | Status                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| 1. Environment configuration | Typed environment and application endpoint configuration for `DEV`, `TEST`, `UAT`, `DEMO`, `NFT` and `LOCALHOST`; hierarchy resolution, pre-execution loading and validation, optional sanitized detail logging, endpoint placeholders, and local secret-file loading from a shared template.                                                                       | Completed                                     |
+| 2. Email and API integration | Gmail OAuth message matching and six-digit verification-code extraction; Claims Create Claim (`POST`) and Full Policy Lookup (`GET`) request/response support using selected environment and hierarchy configuration. Product-specific Motor and Home request templates use test-supplied customer and policy data. Further integrations remain pending discussion. | Initial implementation ready for owner review |
 
 Business journeys, expected outcomes, and integration test coverage remain in
 Phase 6 scope and will be defined with the consumer teams before implementation.
@@ -32,7 +32,7 @@ Phase 6 scope and will be defined with the consumer teams before implementation.
    `DEMO`, `NFT` and `LOCALHOST`, organized by the approved systems:
    CustomerPortal, SAPIENS_SUPPORT_PORTAL, ALLIANZ_SUPPORT_PORTAL,
    BackdatingTool, AGGTestTool, BackOfficeApi, ActiveMQPortal, CTMAgg,
-   CNFAgg, MSMAgg, GoCoAgg and GmailAPI.
+   CNFAgg, MSMAgg, GoCoAgg, GmailAPI and Claims.
 4. Resolve each requested system URL using the selected environment and
    Business/Brand/Product hierarchy. Add channel-level overrides only where a
    system has channel-specific URLs; otherwise use the product target for its
@@ -41,8 +41,13 @@ Phase 6 scope and will be defined with the consumer teams before implementation.
 5. Associate credentials with endpoint or credential profiles. Load secret
    values from ignored local environment files or an approved secrets store;
    never commit or log secret values. Provide sanitized templates where useful.
-6. Implement journeys in the consumer automation layer using the reusable
-   framework, resolved endpoints, credentials and configured hierarchy.
+6. Implement approved journeys and integrations in the consumer automation
+   layer using the reusable framework, resolved endpoints, credentials and
+   configured hierarchy. Current Milestone 2 work is limited to Gmail message
+   matching/verification-code extraction and the two approved Claims operations.
+   Motor and Home payload construction is product-specific and shared across
+   currently configured business/brand combinations; future business or brand
+   schema variants can add their own templates and builders.
 7. Verify applicable data and configuration combinations, expected outcomes,
    and failure diagnostics. Verify native Playwright selection, execution,
    reporting and parallel-run isolation compatibility.

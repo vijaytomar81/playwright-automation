@@ -10,6 +10,8 @@ export interface CredentialProfileReference {
 export interface EndpointTarget {
     readonly url: string;
     readonly credentials?: CredentialProfileReference;
+    /** Named API operation paths configured for this application target. */
+    readonly operations?: Readonly<Record<string, string>>;
     /** Journey paths relative to url, beginning with a single slash. */
     readonly journeys?: Readonly<Record<string, string>>;
     /** ActiveMQ destinations available through this environment and hierarchy. */
@@ -43,7 +45,8 @@ export const APPLICATION_SYSTEMS = Object.freeze([
     "CNFAgg",
     "MSMAgg",
     "GoCoAgg",
-    "GmailAPI"
+    "GmailAPI",
+    "Claims"
 ] as const);
 
 export type ApplicationSystem = (typeof APPLICATION_SYSTEMS)[number];

@@ -10,6 +10,7 @@ import { cnfAggEndpoints } from "./cnf-agg.config";
 import { msmAggEndpoints } from "./msm-agg.config";
 import { gocoAggEndpoints } from "./goco-agg.config";
 import { gmailApiEndpoints } from "./gmail-api.config";
+import { claimsEndpoints } from "./claims.config";
 
 import type { EnvironmentEndpointConfiguration } from "../endpoint.types";
 
@@ -26,6 +27,7 @@ export const testEndpointConfiguration: EnvironmentEndpointConfiguration = Objec
         CNFAgg: cnfAggEndpoints,
         MSMAgg: msmAggEndpoints,
         GoCoAgg: gocoAggEndpoints,
-        GmailAPI: gmailApiEndpoints
+        GmailAPI: gmailApiEndpoints,
+        Claims: claimsEndpoints
     })
 });
