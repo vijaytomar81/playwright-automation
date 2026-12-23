@@ -39,6 +39,18 @@ function resolveApiKey(target: EndpointTarget, environment: NodeJS.ProcessEnv): 
     return apiKey;
 }
 
+function safeRequestError(cause: unknown, apiKey: string): Error {
+    const message = cause instanceof Error ? cause.message : String(cause);
+    const encodedApiKey = encodeURIComponent(apiKey);
+    const redactedMessage = message
+        .replaceAll(apiKey, "[REDACTED]")
+        .replaceAll(encodedApiKey, "[REDACTED]")
+        .replace(/([?&](?:x-)?(?:api[_-]?key|subscription[_-]?key)=)[^&\s]*/gi, "$1[REDACTED]");
+    const error = new Error(redactedMessage);
+    error.name = cause instanceof Error ? cause.name : "ClaimsApiRequestError";
+    return error;
+}
+
 /** Claims client; callers own business payload creation and response assertions. */
 export class ClaimsApiClient {
     private readonly target: EndpointTarget;
@@ -49,25 +61,33 @@ export class ClaimsApiClient {
         this.apiKey = resolveApiKey(this.target, environment);
     }
 
-    createClaim(request: APIRequestContext, body: ClaimsRequestBody): Promise<APIResponse> {
+    async createClaim(request: APIRequestContext, body: ClaimsRequestBody): Promise<APIResponse> {
         const url = resolveOperationUrl(this.target, CLAIMS_API_OPERATIONS.createClaim);
         url.searchParams.set("apikey", this.apiKey);
 
-        return request.post(url.toString(), {
-            data: body,
-            headers: { "Content-Type": "application/json" }
-        });
+        try {
+            return await request.post(url.toString(), {
+                data: body,
+                headers: { "Content-Type": "application/json" }
+            });
+        } catch (cause) {
+            throw safeRequestError(cause, this.apiKey);
+        }
     }
 
-    fullPolicyLookup(
+    async fullPolicyLookup(
         request: APIRequestContext,
         parameters: FullPolicyLookupParameters
     ): Promise<APIResponse> {
         const url = resolveOperationUrl(this.target, CLAIMS_API_OPERATIONS.fullPolicyLookup);
-        url.searchParams.set("policyNumber", parameters.policyNumber);
-        url.searchParams.set("lossDate", parameters.lossDate);
+        url.searchParams.set("policynumber", parameters.policyNumber);
+        url.searchParams.set("lossdate", parameters.lossDate);
         url.searchParams.set("apikey", this.apiKey);
 
-        return request.get(url.toString());
+        try {
+            return await request.get(url.toString());
+        } catch (cause) {
+            throw safeRequestError(cause, this.apiKey);
+        }
     }
 }

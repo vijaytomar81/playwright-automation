@@ -9,8 +9,14 @@ import { createPlaywrightConfig } from "@framework/execution/lifecycle/create-pl
 process.env.CUSTOM_PLAYWRIGHT_ANY_LOCATION = "true";
 
 const frameworkConfig = createPlaywrightConfig(__dirname, "framework");
+const proxyServer = process.env.HTTPS_PROXY ?? process.env.HTTP_PROXY;
 
 export default defineConfig({
     ...frameworkConfig,
-    testMatch: ["**/*.spec.ts"]
+    testMatch: ["**/*.spec.ts"],
+    use: {
+        ...frameworkConfig.use,
+        trace: "off",
+        ...(proxyServer ? { proxy: { server: proxyServer } } : {})
+    }
 });
