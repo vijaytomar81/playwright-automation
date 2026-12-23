@@ -51,13 +51,20 @@ export const test = executionTest.extend<ClaimsFixtures>({
             .split(path.sep)
             .join("/");
         const directory = findDiscoveryDirectory(relativeFile, directories);
-        if (!directory) {
-            throw new Error("Could not resolve the Claims test hierarchy from its discovery path.");
+        const hierarchy = directory?.hierarchy ?? Object.fromEntries(
+            Object.entries(runContext.resolvedParameters.hierarchy.parameters).flatMap(
+                ([level, parameter]) => (parameter ? [[level, parameter.value]] : [])
+            )
+        );
+        if (!hierarchy.business || !hierarchy.brand) {
+            throw new Error(
+                "Claims tests outside automationLayer require BUSINESS and BRAND execution parameters."
+            );
         }
 
         await use({
             environment: environmentValue as EnvironmentName,
-            hierarchy: directory.hierarchy
+            hierarchy
         });
     },
     createClaim: async ({ request, claimsEnvironment }, use) => {
