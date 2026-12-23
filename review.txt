@@ -1,29 +1,22 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> netsh winhttp show proxy
->> 
->> Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" |
->>   Select-Object ProxyEnable, ProxyServer, AutoConfigURL
+FrameworkError: Mandatory hierarchy parameter 'business' is missing.
 
-Current WinHTTP proxy settings:
+(alias) new FrameworkError(options: {
+ readonly category: FrameworkErrorCategory;
+ readonly code: string;
+ readonly message: string;
+ readonly details?: FrameworkErrorDetails;
+ readonly cause?: unknown;
+}): {
+ readonly category: FrameworkErrorCategory;
+ readonly code: string;
+ readonly details: FrameworkErrorDetails;
+ name: string;
+ message: string;
+ stack?: string;
+ cause?: unknown;
+}
+import FrameworkError
 
-    Direct access (no proxy server).
+Standard framework-level error.
 
-
-ProxyEnable ProxyServer AutoConfigURL              
------------ ----------- -------------              
-          0             http://lvproxyconfig/lv.pac
-
-
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
-
-
-=====================
-I have already executed below before running the test:
-
-$env:HTTPS_PROXY="http://internet-proxy-a.group.net:81"
-$env:HTTP_PROXY="http://internet-proxy-a.group.net:81"
-
-Write-Host $env:HTTPS_PROXY
-Write-Host $env:HTTP_PROXY
-$env:NODE_OPTIONS="--use-system-ca"
-
-$env:Path += ";$env:APPDATA\npm"
+Preserves native Error behaviour while providing structured information for framework diagnostics and reporting.
