@@ -14,3 +14,16 @@ ProxyEnable ProxyServer AutoConfigURL
 
 
 PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
+
+
+=====================
+I have already executed below before running the test:
+
+$env:HTTPS_PROXY="http://internet-proxy-a.group.net:81"
+$env:HTTP_PROXY="http://internet-proxy-a.group.net:81"
+
+Write-Host $env:HTTPS_PROXY
+Write-Host $env:HTTP_PROXY
+$env:NODE_OPTIONS="--use-system-ca"
+
+$env:Path += ";$env:APPDATA\npm"
