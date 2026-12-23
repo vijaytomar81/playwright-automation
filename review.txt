@@ -1,4 +1,4 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $env:ENVIRONMENT = "TEST"                   
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> $env:ENVIRONMENT = "NFT"
 >> $env:BUSINESS = "Allianz"
 >> $env:BRAND = "AZO"
 >> $env:PRODUCT = "Motor"
@@ -7,48 +7,50 @@ PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation
 
 Running 1 test using 1 worker
 
-Loading TEST environment details...
-TEST environment details loaded...
-  ✘  1 [execution] › apiIntegration\claims\example tests\motor-full-policy-lookup.example.spec.ts:6:5 › example: look up a Motor full policy (51ms)
+Loading NFT environment details...
+NFT environment details loaded...
+  ✘  1 [execution] › apiIntegration\claims\example tests\motor-full-policy-lookup.example.spec.ts:6:5 › example: look up a Motor full policy (21.1s)
 
 
   1) [execution] › apiIntegration\claims\example tests\motor-full-policy-lookup.example.spec.ts:6:5 › example: look up a Motor full policy 
 
-    FrameworkError: The endpoint request must identify exactly one configured business hierarchy combination.
+    Error: apiRequestContext.get: connect ETIMEDOUT 20.39.216.28:443
+    Call log:
+      - → GET https://exchange-apimangateway-lv-nft.athenapaas.com/apiman-gateway/LvNFT/claimscenterapi/1.0.0/claims-center/policy-details-for-date?policyNumber=FLO937832355262&lossDate=2026-07-10T09%3A25%3A00%2B01%3A00&apikey=F83qX5mT%3Ai9.3r81zyna
+        - user-agent: Playwright/1.62.1 (x64; windows 10.0) node/24.22
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
 
-       at frameworkLayer\execution\endpoints\endpoint-resolver.ts:19
 
-      17 |
-      18 | function configurationError(code: string, message: string, request: EndpointRequest): never {
-    > 19 |     throw new FrameworkError({
-         |           ^
-      20 |         category: "configuration",
-      21 |         code,
-      22 |         message,
-        at configurationError (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\frameworkLayer\execution\endpoints\endpoint-resolver.ts:19:11)
-        at validateHierarchyRequest (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\frameworkLayer\execution\endpoints\endpoint-resolver.ts:47:9)
-        at resolveEndpoint (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\frameworkLayer\execution\endpoints\endpoint-resolver.ts:120:5)
-        at resolveClaimsTarget (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\core\claims-api-client.ts:16:27)
-        at ClaimsApiClient (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\core\claims-api-client.ts:48:23)
-        at fullPolicyLookup (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\helpers\full-policy-lookup.helper.ts:16:20)
+       at apiIntegration\claims\core\claims-api-client.ts:71
+
+      69 |         url.searchParams.set("apikey", this.apiKey);
+      70 |
+    > 71 |         return request.get(url.toString());
+         |                        ^
+      72 |     }
+      73 | }
+      74 |
+        at ClaimsApiClient.fullPolicyLookup (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\core\claims-api-client.ts:71:24)
+        at fullPolicyLookup (C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\helpers\full-policy-lookup.helper.ts:21:19)
         at C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation\apiIntegration\claims\example tests\motor-full-policy-lookup.example.spec.ts:10:44
 
-    Error Context: reports\Framework_20261223_182558_305\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\error-context.md
+    Error Context: reports\Allianz_AZO_Motor_AllChannels_20261223_183553_359\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\error-context.md
 
     attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
-    reports\Framework_20261223_182558_305\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\trace.zip
+    reports\Allianz_AZO_Motor_AllChannels_20261223_183553_359\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\trace.zip
     Usage:
 
-        npx playwright show-trace reports\Framework_20261223_182558_305\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\trace.zip
+        npx playwright show-trace reports\Allianz_AZO_Motor_AllChannels_20261223_183553_359\test-results\apiIntegration-claims-exam-244a6-look-up-a-Motor-full-policy-execution\trace.zip
 
     ────────────────────────────────────────────────────────────────────────────────────────────────
 
   1 failed
     [execution] › apiIntegration\claims\example tests\motor-full-policy-lookup.example.spec.ts:6:5 › example: look up a Motor full policy 
-[FrameworkWarning] {"runId":"Framework_20261223_182558_305","createdAt":"2026-12-23T17:26:01.942Z","category":"reporting","code":"ALLURE_HTML_GENERATION_FAILED","message":"The installed Allure CLI could not generate allure-report.","details":{"originalErrorCode":"ALLURE_HTML_GENERATION_FAILED"},"severity":"warning"}
+[FrameworkWarning] {"runId":"Allianz_AZO_Motor_AllChannels_20261223_183553_359","createdAt":"2026-12-23T17:36:18.083Z","category":"reporting","code":"ALLURE_HTML_GENERATION_FAILED","message":"The installed Allure CLI could not generate allure-report.","details":{"originalErrorCode":"ALLURE_HTML_GENERATION_FAILED"},"severity":"warning"}
 
 To open last HTML report run:
 
 npx playwright show-report playwright-report
 
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation>
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\playwright-automation> 
