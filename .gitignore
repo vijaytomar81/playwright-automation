@@ -76,6 +76,7 @@ Desktop.ini
 
 # Local project review and diagnostic files
 /projectReview/
+/apiIntegration/claims/example tests/
 
 # Local Windows verification logs and reports
 /Windows_Check/verification/*
