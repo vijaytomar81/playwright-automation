@@ -77,7 +77,7 @@ export function buildMotorClaimUpdateRequestBody(
         claimNumber: options.claimNumber,
         policyNumber: options.policyNumber,
         updateTime
-    });
+    }, "Motor claim update");
     assertClaimUpdateHasValues(options.updates, "Motor");
     if (options.existingBody.claim.claimNumber !== options.claimNumber) {
         throw new Error("Update claim number must match the existing request body.");

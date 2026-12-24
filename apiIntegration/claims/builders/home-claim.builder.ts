@@ -81,7 +81,7 @@ export function buildHomeClaimUpdateRequestBody(
         claimNumber: options.claimNumber,
         policyNumber: options.policyNumber,
         updateTime
-    });
+    }, "Home claim update");
     assertClaimUpdateHasValues(options.updates, "Home");
     if (options.existingBody.Claim.ClaimNumber !== options.claimNumber) {
         throw new Error("Update claim number must match the existing request body.");

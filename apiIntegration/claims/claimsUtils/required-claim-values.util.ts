@@ -1,10 +1,13 @@
-export function assertRequiredClaimValues(values: Readonly<Record<string, string>>): void {
+export function assertRequiredClaimValues(
+    values: Readonly<Record<string, string | undefined>>,
+    operation = "Claim creation"
+): void {
     const missing = Object.entries(values)
-        .filter(([, value]) => !value.trim())
+        .filter(([, value]) => typeof value !== "string" || !value.trim())
         .map(([field]) => field);
 
     if (missing.length > 0) {
-        throw new Error(`Claim creation requires values for: ${missing.join(", ")}.`);
+        throw new Error(`${operation} requires values for: ${missing.join(", ")}.`);
     }
 }
 
