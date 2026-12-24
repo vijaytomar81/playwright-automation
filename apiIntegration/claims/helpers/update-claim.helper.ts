@@ -7,7 +7,7 @@ import { ClaimsApiClient } from "../core/claims-api-client";
 
 import type { ClaimsEnvironment, ClaimsUpdateRequestData } from "../core/claims.types";
 
-/** Build the product-specific updated body and send it through the shared POST operation. */
+/** Build the selected full or partial update body and send it with the requested HTTP method. */
 export function updateClaim(
     request: APIRequestContext,
     context: ClaimsEnvironment,
@@ -21,5 +21,5 @@ export function updateClaim(
     return new ClaimsApiClient(
         withClaimsProduct(context, requestData.product),
         environment
-    ).updateClaim(request, updatedBody);
+    ).updateClaim(request, updatedBody, requestData.httpMethod);
 }

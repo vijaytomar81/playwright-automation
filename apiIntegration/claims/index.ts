@@ -38,6 +38,7 @@ export type {
     MotorClaimUpdateFields,
     MotorClaimUpdateRequestData,
     ClaimsUpdateRequestData,
+    ClaimsUpdateHttpMethod,
     MotorClaimVehicle,
     MotorFaultRating,
     MotorNcdImpact

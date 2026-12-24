@@ -1,5 +1,8 @@
 import type {
     ClaimsDeepPartial,
+    ClaimsJsonValue,
+    ClaimsRequestBody,
+    MaterializedClaimsTemplate,
     HomeClaimRequestBody,
     HomeClaimUpdateRequestData,
     MotorFaultRating
@@ -14,10 +17,7 @@ import {
     resolveClaimDescription
 } from "../claimsUtils/claim-code-resolver.util";
 import { generateClaimNumber } from "../claimsUtils/claim-number.helper";
-import {
-    resolveClaimDateTimes,
-    resolveClaimUpdateTime
-} from "../claimsUtils/claim-date-time.util";
+import { resolveClaimDateTimes, resolveClaimUpdateTime } from "../claimsUtils/claim-date-time.util";
 import {
     assertAllowedClaimUpdateFields,
     getClaimTemplatePaths,
@@ -56,7 +56,10 @@ export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaim
         UpdateTime: dateTimes.updateTime
     });
 
-    const body = mergeClaimTemplate(homeClaimTemplate, options.overrides) as HomeClaimRequestBody;
+    const body = mergeClaimTemplate(
+        homeClaimTemplate,
+        options.overrides as ClaimsDeepPartial<MaterializedClaimsTemplate<typeof homeClaimTemplate>>
+    ) as unknown as HomeClaimRequestBody;
     const codes = resolveClaimCodes(
         homeClaimCodeMapping,
         options.lossCauseCode,
@@ -85,19 +88,26 @@ export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaim
 /** Apply Home claim updates, preserve untouched fields, and resolve mapped code descriptions. */
 export function buildHomeClaimUpdateRequestBody(
     options: HomeClaimUpdateRequestData
-): HomeClaimRequestBody {
+): ClaimsRequestBody {
     const updateTime = resolveClaimUpdateTime(options.updateTime);
-    assertRequiredClaimValues({
-        claimNumber: options.claimNumber,
-        policyNumber: options.policyNumber,
-        updateTime
-    }, "Home claim update");
+    assertRequiredClaimValues(
+        {
+            claimNumber: options.claimNumber,
+            policyNumber: options.policyNumber,
+            updateTime
+        },
+        "Home claim update"
+    );
     assertAllowedClaimUpdateFields(
         options.updates,
         getClaimTemplatePaths(homeClaimTemplate.Claim, "updateable"),
         "Home"
     );
     assertClaimUpdateHasValues(options.updates, "Home");
+    if (options.httpMethod === "PATCH") {
+        return buildHomePartialUpdateBody(options, updateTime);
+    }
+
     if (options.existingBody.Claim.ClaimNumber !== options.claimNumber) {
         throw new Error("Update claim number must match the existing request body.");
     }
@@ -105,7 +115,9 @@ export function buildHomeClaimUpdateRequestBody(
         throw new Error("Update policy number must match the existing request body.");
     }
 
-    const updatedBody = mergeClaimRequestBody(options.existingBody, { Claim: options.updates });
+    const updatedBody = mergeClaimRequestBody(options.existingBody, {
+        Claim: options.updates as ClaimsDeepPartial<HomeClaimRequestBody["Claim"]>
+    });
     const requestedCauseCode = options.updates.LossCause?.Code?.trim();
     const requestedCircumstanceCode = options.updates.LossCircumstances_Ext?.Code?.trim();
     const causeChanged = Boolean(requestedCauseCode);
@@ -138,9 +150,67 @@ export function buildHomeClaimUpdateRequestBody(
         options.updates.OpenRecoveryReservesAmount !== undefined ||
         options.updates.RecoveriesAmount !== undefined
     ) {
-        updatedBody.Claim.ClaimTotalExpenseCosts.Amount = calculateHomeClaimExpenseTotal(updatedBody);
+        updatedBody.Claim.ClaimTotalExpenseCosts.Amount =
+            calculateHomeClaimExpenseTotal(updatedBody);
     }
     return updatedBody;
+}
+
+function buildHomePartialUpdateBody(
+    options: Extract<HomeClaimUpdateRequestData, { httpMethod: "PATCH" }>,
+    updateTime: string
+): ClaimsRequestBody {
+    const partialClaim: Record<string, ClaimsJsonValue> = {
+        ClaimNumber: options.claimNumber,
+        Policy: { PolicyNumber: options.policyNumber },
+        UpdateTime: updateTime
+    };
+    const { LossCause, LossCircumstances_Ext, ...otherUpdates } = options.updates;
+    for (const [key, value] of Object.entries(otherUpdates)) {
+        if (value !== undefined) partialClaim[key] = structuredClone(value);
+    }
+
+    const causeCode = LossCause?.Code?.trim();
+    const circumstanceCode = LossCircumstances_Ext?.Code?.trim();
+    if (causeCode) {
+        const codes = resolveClaimCodes(homeClaimCodeMapping, causeCode, circumstanceCode);
+        partialClaim.LossCause = {
+            Code: codes.lossCause.code,
+            Description: resolveClaimDescription(
+                LossCause?.Description,
+                codes.lossCause.description
+            )
+        };
+        partialClaim.LossCircumstances_Ext = {
+            Code: codes.lossCircumstance.code,
+            Description: resolveClaimDescription(
+                LossCircumstances_Ext?.Description,
+                codes.lossCircumstance.description
+            )
+        };
+    } else {
+        if (LossCause?.Description?.trim()) {
+            partialClaim.LossCause = { Description: LossCause.Description };
+        }
+        if (circumstanceCode) {
+            throw new Error(
+                "A PATCH loss circumstance code requires LossCause.Code so its mapping can be validated."
+            );
+        }
+        if (LossCircumstances_Ext?.Description?.trim()) {
+            partialClaim.LossCircumstances_Ext = {
+                Description: LossCircumstances_Ext.Description
+            };
+        }
+    }
+    if (LossCircumstances_Ext?.Description?.trim() && causeCode) {
+        partialClaim.LossCircumstances_Ext = {
+            ...(partialClaim.LossCircumstances_Ext as Record<string, ClaimsJsonValue>),
+            Description: LossCircumstances_Ext.Description
+        };
+    }
+
+    return { Claim: partialClaim };
 }
 
 function calculateHomeClaimExpenseTotal(body: HomeClaimRequestBody): string {
@@ -152,7 +222,9 @@ function calculateHomeClaimExpenseTotal(body: HomeClaimRequestBody): string {
     ].map((value) => Number(value));
 
     if (amounts.some((amount) => !Number.isFinite(amount))) {
-        throw new Error("Home claim expense total requires numeric payment, incurred, reserve, and recovery amounts.");
+        throw new Error(
+            "Home claim expense total requires numeric payment, incurred, reserve, and recovery amounts."
+        );
     }
     return amounts.reduce((total, amount) => total + amount, 0).toFixed(2);
 }

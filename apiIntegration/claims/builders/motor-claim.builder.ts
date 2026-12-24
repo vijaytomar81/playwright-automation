@@ -1,5 +1,8 @@
 import type {
     ClaimsDeepPartial,
+    ClaimsJsonValue,
+    ClaimsRequestBody,
+    MaterializedClaimsTemplate,
     MotorClaimRequestBody,
     MotorClaimUpdateRequestData,
     MotorFaultRating
@@ -14,10 +17,7 @@ import {
     resolveClaimDescription
 } from "../claimsUtils/claim-code-resolver.util";
 import { generateClaimNumber } from "../claimsUtils/claim-number.helper";
-import {
-    resolveClaimDateTimes,
-    resolveClaimUpdateTime
-} from "../claimsUtils/claim-date-time.util";
+import { resolveClaimDateTimes, resolveClaimUpdateTime } from "../claimsUtils/claim-date-time.util";
 import {
     assertAllowedClaimUpdateFields,
     getClaimTemplatePaths,
@@ -56,7 +56,12 @@ export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorCl
         updateTime: dateTimes.updateTime
     });
 
-    const body = mergeClaimTemplate(motorClaimTemplate, options.overrides) as MotorClaimRequestBody;
+    const body = mergeClaimTemplate(
+        motorClaimTemplate,
+        options.overrides as ClaimsDeepPartial<
+            MaterializedClaimsTemplate<typeof motorClaimTemplate>
+        >
+    ) as unknown as MotorClaimRequestBody;
     const codes = resolveClaimCodes(
         motorClaimCodeMapping,
         options.lossCauseCode,
@@ -80,19 +85,26 @@ export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorCl
 /** Apply approved changes while preserving all other existing Motor claim fields. */
 export function buildMotorClaimUpdateRequestBody(
     options: MotorClaimUpdateRequestData
-): MotorClaimRequestBody {
+): ClaimsRequestBody {
     const updateTime = resolveClaimUpdateTime(options.updateTime);
-    assertRequiredClaimValues({
-        claimNumber: options.claimNumber,
-        policyNumber: options.policyNumber,
-        updateTime
-    }, "Motor claim update");
+    assertRequiredClaimValues(
+        {
+            claimNumber: options.claimNumber,
+            policyNumber: options.policyNumber,
+            updateTime
+        },
+        "Motor claim update"
+    );
     assertAllowedClaimUpdateFields(
         options.updates,
         getClaimTemplatePaths(motorClaimTemplate.claim, "updateable"),
         "Motor"
     );
     assertClaimUpdateHasValues(options.updates, "Motor");
+    if (options.httpMethod === "PATCH") {
+        return buildMotorPartialUpdateBody(options, updateTime);
+    }
+
     if (options.existingBody.claim.claimNumber !== options.claimNumber) {
         throw new Error("Update claim number must match the existing request body.");
     }
@@ -100,7 +112,9 @@ export function buildMotorClaimUpdateRequestBody(
         throw new Error("Update policy number must match the existing request body.");
     }
 
-    const updatedBody = mergeClaimRequestBody(options.existingBody, { claim: options.updates });
+    const updatedBody = mergeClaimRequestBody(options.existingBody, {
+        claim: options.updates as ClaimsDeepPartial<MotorClaimRequestBody["claim"]>
+    });
     const requestedCauseCode = options.updates.lossCause?.code?.trim();
     const requestedCircumstanceCode = options.updates.lossCircumstances?.code?.trim();
     const causeChanged = Boolean(requestedCauseCode);
@@ -135,4 +149,53 @@ export function buildMotorClaimUpdateRequestBody(
             updatedBody.claim.claimTotalPayments.amount + updatedBody.claim.netIncurredTotal.amount;
     }
     return updatedBody;
+}
+
+function buildMotorPartialUpdateBody(
+    options: Extract<MotorClaimUpdateRequestData, { httpMethod: "PATCH" }>,
+    updateTime: string
+): ClaimsRequestBody {
+    const partialClaim: Record<string, ClaimsJsonValue> = {
+        claimNumber: options.claimNumber,
+        policy: { policyNumber: options.policyNumber },
+        updateTime
+    };
+    const { lossCause, lossCircumstances, ...otherUpdates } = options.updates;
+    for (const [key, value] of Object.entries(otherUpdates)) {
+        if (value !== undefined) partialClaim[key] = structuredClone(value);
+    }
+
+    const causeCode = lossCause?.code?.trim();
+    const circumstanceCode = lossCircumstances?.code?.trim();
+    if (causeCode) {
+        const codes = resolveClaimCodes(motorClaimCodeMapping, causeCode, circumstanceCode);
+        partialClaim.lossCause = {
+            code: codes.lossCause.code,
+            description: resolveClaimDescription(
+                lossCause?.description,
+                codes.lossCause.description
+            )
+        };
+        partialClaim.lossCircumstances = {
+            code: codes.lossCircumstance.code,
+            description: resolveClaimDescription(
+                lossCircumstances?.description,
+                codes.lossCircumstance.description
+            )
+        };
+    } else {
+        if (lossCause?.description?.trim()) {
+            partialClaim.lossCause = { description: lossCause.description };
+        }
+        if (circumstanceCode) {
+            throw new Error(
+                "A PATCH loss circumstance code requires lossCause.code so its mapping can be validated."
+            );
+        }
+        if (lossCircumstances?.description?.trim()) {
+            partialClaim.lossCircumstances = { description: lossCircumstances.description };
+        }
+    }
+
+    return { claim: partialClaim };
 }

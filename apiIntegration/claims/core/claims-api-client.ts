@@ -12,6 +12,7 @@ import type {
 import type {
     ClaimsEnvironment,
     ClaimsRequestBody,
+    ClaimsUpdateHttpMethod,
     FullPolicyLookupParameters
 } from "./claims.types";
 
@@ -75,8 +76,32 @@ export class ClaimsApiClient {
         return this.submitClaim(request, body, CLAIMS_API_OPERATIONS.createClaim);
     }
 
-    async updateClaim(request: APIRequestContext, body: ClaimsRequestBody): Promise<APIResponse> {
-        return this.submitClaim(request, body, CLAIMS_API_OPERATIONS.updateClaim);
+    async updateClaim(
+        request: APIRequestContext,
+        body: ClaimsRequestBody,
+        httpMethod: ClaimsUpdateHttpMethod
+    ): Promise<APIResponse> {
+        const operationTarget = resolveOperationTarget(
+            this.target,
+            CLAIMS_API_OPERATIONS.updateClaim
+        );
+        const url = resolveOperationUrl(operationTarget);
+        url.searchParams.set("apikey", resolveApiKey(operationTarget, this.environment));
+
+        try {
+            const options = {
+                data: body,
+                headers: {
+                    "Content-Type":
+                        httpMethod === "PATCH" ? "application/merge-patch+json" : "application/json"
+                }
+            };
+            return httpMethod === "PATCH"
+                ? await request.patch(url.toString(), options)
+                : await request.post(url.toString(), options);
+        } catch (cause) {
+            throw safeRequestError(cause);
+        }
     }
 
     private async submitClaim(

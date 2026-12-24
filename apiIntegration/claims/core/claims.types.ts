@@ -19,16 +19,16 @@ export interface ClaimsTemplateField<T = unknown> {
 }
 
 export type ClaimsTemplateNode =
-    | ClaimsTemplateField
-    | { readonly [key: string]: ClaimsTemplateNode };
+    ClaimsTemplateField | { readonly [key: string]: ClaimsTemplateNode };
 
-export type MaterializedClaimsTemplate<T> = T extends ClaimsTemplateField<infer Value>
-    ? Value
-    : T extends readonly (infer Item)[]
-      ? MaterializedClaimsTemplate<Item>[]
-      : T extends object
-        ? { [Key in keyof T]: MaterializedClaimsTemplate<T[Key]> }
-        : T;
+export type MaterializedClaimsTemplate<T> =
+    T extends ClaimsTemplateField<infer Value>
+        ? Value
+        : T extends readonly (infer Item)[]
+          ? MaterializedClaimsTemplate<Item>[]
+          : T extends object
+            ? { [Key in keyof T]: MaterializedClaimsTemplate<T[Key]> }
+            : T;
 
 export type ClaimsDeepPartial<T> = T extends readonly (infer Item)[]
     ? ClaimsDeepPartial<Item>[]
@@ -100,6 +100,8 @@ export interface MotorClaimUpdateFields {
     };
 }
 
+export type ClaimsUpdateHttpMethod = "POST" | "PATCH";
+
 export interface HomeClaimUpdateFields {
     readonly LossDate?: string;
     readonly LVFaultRatingView?: MotorFaultRating;
@@ -113,23 +115,34 @@ export interface HomeClaimUpdateFields {
     readonly State?: { readonly Code?: string };
 }
 
-/** Update requires an existing claim and policy number plus at least one changed field. */
-export interface MotorClaimUpdateRequestData {
-    readonly existingBody: MotorClaimRequestBody;
+/** Common required identifiers and the requested product-specific changes. */
+interface MotorClaimUpdateRequestBase {
     readonly claimNumber: string;
     readonly policyNumber: string;
     readonly updateTime?: string;
     readonly updates: MotorClaimUpdateFields;
 }
 
-/** Home update requires an existing claim and policy number plus at least one changed field. */
-export interface HomeClaimUpdateRequestData {
-    readonly existingBody: HomeClaimRequestBody;
+/** POST sends the existing full body; PATCH sends a sparse body without existingBody. */
+export type MotorClaimUpdateRequestData = MotorClaimUpdateRequestBase &
+    (
+        | { readonly httpMethod: "POST"; readonly existingBody: MotorClaimRequestBody }
+        | { readonly httpMethod: "PATCH"; readonly existingBody?: never }
+    );
+
+interface HomeClaimUpdateRequestBase {
     readonly claimNumber: string;
     readonly policyNumber: string;
     readonly updateTime?: string;
     readonly updates: HomeClaimUpdateFields;
 }
+
+/** POST sends the existing full body; PATCH sends a sparse body without existingBody. */
+export type HomeClaimUpdateRequestData = HomeClaimUpdateRequestBase &
+    (
+        | { readonly httpMethod: "POST"; readonly existingBody: HomeClaimRequestBody }
+        | { readonly httpMethod: "PATCH"; readonly existingBody?: never }
+    );
 
 export type ClaimsUpdateRequestData =
     | ({ readonly product: "Motor" } & MotorClaimUpdateRequestData)
