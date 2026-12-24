@@ -1704,6 +1704,36 @@ Associate credentials with the applicable endpoint or credential profile.
 Load secret values from ignored local environment files or an approved
 secrets store. Never commit credentials or expose them in console output,
 framework logs, reports or test artifacts. Provide sanitized examples or
-templates without secret values when needed. Phase 7 shall inject credentials
-into Jenkins securely, and Phase 8 shall verify integrated security and
-cross-platform behavior.
+templates without secret values when needed. Phase 8 shall inject credentials
+into Jenkins securely, and Phase 9 shall verify integrated security and
+cross-platform behavior. Phase 7 owns hierarchy-aware Playwright Test Explorer
+selection.
+
+## Phase 7 - Playwright Test Explorer hierarchy selection
+
+**PH7-01 — Configuration-driven hierarchy projects.** The framework shall
+expose configured Business/Brand/Product/Channel combinations as selectable
+native Playwright projects in VS Code Playwright Test Explorer. Available
+levels and values shall come from the authoritative hierarchy configuration;
+reusable framework or IDE integration code shall not hardcode consumer
+businesses or hierarchy values. The project set shall adapt when supported
+required hierarchy levels or configured combinations change.
+
+**PH7-02 — Discovery without execution inputs.** VS Code test discovery and
+refresh shall be able to load the main `playwright.config.ts` before a user
+selects an execution project. Discovery shall not require pre-set hierarchy
+environment variables, silently select a hierarchy, or start test execution.
+
+**PH7-03 — Selected hierarchy and validation.** Selecting a project shall
+provide its hierarchy values to the test run. Existing fail-fast validation
+shall reject unsupported, missing, or ambiguous execution configuration before
+tests run, without falling back to another environment or hierarchy.
+
+**PH7-04 — Execution compatibility.** Command-line execution and custom test
+location execution shall continue to support the same configured hierarchy
+values and validation rules. Project discovery and selection shall use native
+Playwright capabilities and shall not require an unapproved dependency or
+path alias.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).

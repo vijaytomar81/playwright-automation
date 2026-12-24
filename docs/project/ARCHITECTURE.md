@@ -290,9 +290,10 @@ isolation and worker resource management.
 
 Phase 6 will integrate business automation.
 
-Phase 7 will integrate Jenkins.
+Phase 7 will deliver Playwright Test Explorer hierarchy selection.
 
-Phase 8 will complete final cross-platform validation.
+Phase 8 will integrate Jenkins; Phase 9 will complete final cross-platform
+validation.
 
 ### Proposed Phase 2 source organization
 
@@ -2324,8 +2325,9 @@ a genuine implementation blocker.
 | Phase 4 | Reporting Layer, Allure and Evidence Factory                |
 | Phase 5 | Simultaneous independent-run and resource isolation         |
 | Phase 6 | Actual business test and journey implementation             |
-| Phase 7 | Jenkins integration                                         |
-| Phase 8 | Final integrated validation                                 |
+| Phase 7 | Playwright Test Explorer hierarchy selection                |
+| Phase 8 | Jenkins integration                                         |
+| Phase 9 | Final integrated validation                                 |
 
 No additional dependency, path alias, replacement
 Playwright runner or business-specific execution

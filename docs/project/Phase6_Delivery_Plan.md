@@ -71,5 +71,5 @@ Phase 6 scope and will be defined with the consumer teams before implementation.
 
 Only approved business journeys and integrations are included. Jenkins
 pipeline work, including secure injection of endpoint credentials, belongs to
-Phase 7; final integrated security and cross-platform validation belongs to
-Phase 8.
+Phase 8; final integrated security and cross-platform validation belongs to
+Phase 9. Playwright Test Explorer hierarchy selection is planned for Phase 7.

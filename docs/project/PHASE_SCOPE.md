@@ -14,8 +14,9 @@ linked project documents.
 | 4 | v0.4.0 | Reporting and Evidence Factory | Ready for implementation |
 | 5 | v0.5.0 | Parallel execution and resource isolation | Planned |
 | 6 | v0.6.0 | Business integration and test journeys | Planned |
-| 7 | v0.7.0 | Jenkins integration | Planned |
-| 8 | v1.0.0 | Final validation and delivery | Planned |
+| 7 | v0.7.0 | Playwright Test Explorer hierarchy selection | Planned |
+| 8 | v0.8.0 | Jenkins integration | Planned |
+| 9 | v1.0.0 | Final validation and delivery | Planned |
 
 ## Phase 1 — Framework foundation
 
@@ -64,12 +65,25 @@ and outputs so concurrent work does not interfere across runs.
 Implement business-level automation journeys using the reusable framework,
 consumer configuration, and data capabilities delivered by earlier phases.
 
-## Phase 7 — Jenkins integration
+## Phase 7 — Playwright Test Explorer hierarchy selection
+
+Make configured Business/Brand/Product/Channel hierarchy combinations
+available as selectable Playwright projects in the VS Code Playwright Test
+Explorer. Generate the selectable projects from the authoritative hierarchy
+configuration and its required levels; do not hardcode business or hierarchy
+values in the reusable framework. Loading the main Playwright configuration
+for discovery must not fail merely because execution parameters have not yet
+been selected. A selected project must provide its hierarchy parameters to
+normal execution and retain the existing early validation for missing,
+ambiguous or unsupported combinations. Keep CLI selection and custom test
+location execution compatible.
+
+## Phase 8 — Jenkins integration
 
 Integrate framework execution into Jenkins and verify the configured pipeline
 workflow.
 
-## Phase 8 — Final validation and delivery
+## Phase 9 — Final validation and delivery
 
 Run final integrated validation across supported platforms, complete the
 security and regression checks, and prepare the v1.0.0 delivery and acceptance.
@@ -80,8 +94,9 @@ security and regression checks, and prepare the v1.0.0 delivery and acceptance.
   to Phase 4.
 - Phase 5 owns simultaneous-run and resource isolation; business journeys
   belong to Phase 6.
-- Phase 7 owns Jenkins integration; final cross-platform and security
-  validation belongs to Phase 8.
+- Phase 7 owns Playwright Test Explorer hierarchy selection; Phase 8 owns
+  Jenkins integration; final cross-platform and security validation belongs
+  to Phase 9.
 - Later phase work does not change the native Playwright execution ownership
   established in Phase 2.
 

@@ -8,8 +8,9 @@
 | 4     | v0.4.0  | Reporting and EvidenceFactory         |
 | 5     | v0.5.0  | Parallel execution                    |
 | 6     | v0.6.0  | Business integration                  |
-| 7     | v0.7.0  | Jenkins integration                   |
-| 8     | v1.0.0  | Final validation and delivery         |
+| 7     | v0.7.0  | Playwright Test Explorer hierarchy selection |
+| 8     | v0.8.0  | Jenkins integration                   |
+| 9     | v1.0.0  | Final validation and delivery         |
 
 For an easier phase-by-phase summary, see the
 [Phase Scope Overview](PHASE_SCOPE.md). This delivery plan retains the detailed
@@ -35,7 +36,8 @@ sequence and completion gates for each phase.
 
 ## Phase 1 Security Milestone
 
-The approved eight-phase delivery roadmap remains unchanged.
+The approved delivery roadmap is extended with Phase 7 hierarchy selection;
+Jenkins and final validation move to Phases 8 and 9.
 
 | Batch       | Scope                                     | Status    |
 | ----------- | ----------------------------------------- | --------- |
@@ -60,8 +62,9 @@ The approved eight-phase delivery roadmap remains unchanged.
 | Phase 3 | Reassess ExcelJS and validate Data Layer compatibility.       |
 | Phase 4 | Reassess ExcelJS and validate Evidence Factory compatibility. |
 | Phase 6 | Verify business-level integration dependencies.               |
-| Phase 7 | Verify Jenkins installation and execution.                    |
-| Phase 8 | Complete final cross-platform and security validation.        |
+| Phase 7 | Deliver hierarchy-aware Playwright Test Explorer selection.  |
+| Phase 8 | Verify Jenkins installation and execution.                    |
+| Phase 9 | Complete final cross-platform and security validation.        |
 
 Dependency changes remain subject to explicit approval.
 
@@ -82,8 +85,9 @@ mechanism.
 | 4     | Reporting Layer        | v0.4.0      |
 | 5     | Parallel Execution     | v0.5.0      |
 | 6     | Business Integration   | v0.6.0      |
-| 7     | Jenkins Integration    | v0.7.0      |
-| 8     | Final Validation       | v1.0.0      |
+| 7     | Playwright Test Explorer hierarchy selection | v0.7.0 |
+| 8     | Jenkins Integration    | v0.8.0      |
+| 9     | Final Validation       | v1.0.0      |
 
 ### Standard delivery workflow
 
@@ -183,9 +187,11 @@ worker resource isolation.
 
 Phase 6: Business automation integration.
 
-Phase 7: Jenkins integration.
+Phase 7: Playwright Test Explorer hierarchy selection.
 
-Phase 8: Final validation.
+Phase 8: Jenkins integration.
+
+Phase 9: Final validation.
 
 The proposed implementation batches require approval.
 
@@ -333,7 +339,8 @@ approved dependencies. Temporary experiment files must not become
 unreviewed permanent framework implementation.
 
 Phase 3 data, Phase 4 reporting, Phase 5 simultaneous-run isolation,
-Phase 6 business integration, Phase 7 Jenkins and Phase 8 final
+Phase 6 business integration, Phase 7 Test Explorer hierarchy selection,
+Phase 8 Jenkins and Phase 9 final
 validation retain their existing delivery boundaries.
 
 The accepted v0.1.0 baseline remains unchanged.
@@ -1197,8 +1204,9 @@ C02 or C03 before consolidated verification.
 | Phase 4 | Reporting Layer, Allure and Evidence Factory        |
 | Phase 5 | Simultaneous independent-run and resource isolation |
 | Phase 6 | Business test and journey implementation            |
-| Phase 7 | Jenkins integration                                 |
-| Phase 8 | Final integrated validation                         |
+| Phase 7 | Playwright Test Explorer hierarchy selection        |
+| Phase 8 | Jenkins integration                                 |
+| Phase 9 | Final integrated validation                         |
 
 These delivery boundaries remain unchanged.
 
@@ -1222,9 +1230,10 @@ shall not silently use a URL from another environment or hierarchy.
 Credentials shall be referenced by endpoint or credential profile and loaded
 from ignored local environment files or an approved secrets store. Do not
 commit secret values or write them to logs or reports. Commit sanitized
-examples and configuration shape where useful. Phase 7 shall supply the
-required values to Jenkins securely; Phase 8 shall verify the integrated
-cross-platform and security behavior.
+examples and configuration shape where useful. Phase 8 shall supply the
+required values to Jenkins securely; Phase 9 shall verify the integrated
+cross-platform and security behavior. Phase 7 owns the hierarchy-aware
+Playwright Test Explorer selection described in the Phase Scope.
 
 No additional dependency, path alias or unapproved
 functional scope is introduced.
@@ -1402,8 +1411,8 @@ Phase 2 shall complete the Execution Layer before
 Phase 3 Data Layer implementation begins.
 
 Phase 4 reporting, Phase 5 resource isolation,
-Phase 6 business implementation, Phase 7 Jenkins
-integration and Phase 8 final validation remain unchanged.
+Phase 6 business implementation, Phase 7 Test Explorer hierarchy selection,
+Phase 8 Jenkins integration and Phase 9 final validation remain unchanged.
 
 AD-103 and AD-104 refine implementation responsibilities
 without introducing additional delivery phases.

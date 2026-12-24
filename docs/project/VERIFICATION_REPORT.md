@@ -867,7 +867,7 @@ Technical implementation verification: Not yet executed.
 - macOS and Windows implementation verification.
 - Fresh-clone repository structure verification.
 
-Actual Jenkins execution remains a future Phase 7 verification activity.
+Actual Jenkins execution remains a future Phase 8 verification activity.
 Full independent simultaneous-run verification remains in Phase 5.
 
 The completed AD-077 and AD-078 verification records remain unchanged.
@@ -1002,7 +1002,7 @@ applicable implementation milestones.
 
 ### Verification limitations
 
-- Actual Jenkins execution was not performed and remains in Phase 7.
+- Actual Jenkins execution was not performed and remains in Phase 8.
 - Full independent simultaneous-run isolation remains in Phase 5.
 - Complete business hierarchy and data initialization remain pending.
 - Permanent execution context and lifecycle implementation remain pending.

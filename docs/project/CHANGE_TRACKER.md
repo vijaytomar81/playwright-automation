@@ -1292,6 +1292,16 @@ use the same selected columns across execution worksheets.
 | Secure Jenkins credential injection | Planned for Phase 7 |
 | Integrated cross-platform and security verification | Planned for Phase 8 |
 
+## Phase 7 requirement — Playwright Test Explorer hierarchy selection
+
+| Activity | Status |
+| --- | --- |
+| Derive selectable Playwright projects from configured hierarchy combinations | Planned for Phase 7 |
+| Allow VS Code discovery without preselected execution hierarchy values | Planned for Phase 7 |
+| Preserve fail-fast configuration checks and CLI/custom-location compatibility | Planned for Phase 7 |
+| Jenkins credential injection | Planned for Phase 8 |
+| Final integrated cross-platform and security verification | Planned for Phase 9 |
+
 ## Phase 3 partial-preparation Windows follow-up — 2026-12-17
 
 | Activity | Status |
