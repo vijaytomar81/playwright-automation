@@ -1,6 +1,6 @@
 import type { MotorClaimRequestBody } from "../core/claims.types";
 
-/** Motor Create Claim baseline from review.txt; six required values are supplied by each test. */
+/** Motor Create Claim baseline from review.txt; required fields are filled by the builder. */
 export const motorClaimTemplate: MotorClaimRequestBody = {
     claim: {
         assignedUser: { displayName: "Athena Test Team" },

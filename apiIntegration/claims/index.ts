@@ -6,7 +6,9 @@ export { fullPolicyLookup } from "./helpers/full-policy-lookup.helper";
 export {
     formatClaimUpdateTime,
     formatClaimUpdateTimeLocal,
-    formatClaimUpdateTimeWithOffset
+    formatClaimUpdateTimeWithOffset,
+    resolveClaimUpdateTime,
+    resolveClaimDateTimes
 } from "./claimsUtils/claim-date-time.util";
 export {
     buildHomeClaimUpdateRequestBody,

@@ -10,6 +10,10 @@ import {
     type HomeLossCircumstanceCode
 } from "../loss-code-mappings/home-claim-code.mapping";
 import { resolveClaimCodes } from "../claimsUtils/claim-code-resolver.util";
+import {
+    resolveClaimDateTimes,
+    resolveClaimUpdateTime
+} from "../claimsUtils/claim-date-time.util";
 import { mergeClaimTemplate } from "../claimsUtils/claim-template.util";
 import {
     assertClaimUpdateHasValues,
@@ -19,11 +23,11 @@ import { homeClaimTemplate } from "../templates/home-claim.template";
 
 export interface HomeClaimOptions {
     readonly claimNumber: string;
-    readonly lossDate: string;
+    readonly lossDate?: string;
     readonly lvFaultRating: MotorFaultRating;
     readonly policyNumber: string;
-    readonly reportedDate: string;
-    readonly updateTime: string;
+    readonly reportedDate?: string;
+    readonly updateTime?: string;
     readonly lossCauseCode?: HomeLossCauseCode;
     readonly lossCircumstanceCode?: HomeLossCircumstanceCode;
     /** Optional request fields override the corresponding Home template values. */
@@ -32,13 +36,14 @@ export interface HomeClaimOptions {
 
 /** Build the Home request from its template and test-provided required values. */
 export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaimRequestBody {
+    const dateTimes = resolveClaimDateTimes(options);
     assertRequiredClaimValues({
         ClaimNumber: options.claimNumber,
-        LossDate: options.lossDate,
+        LossDate: dateTimes.lossDate,
         LVFaultRatingView: options.lvFaultRating,
         PolicyNumber: options.policyNumber,
-        ReportedDate: options.reportedDate,
-        UpdateTime: options.updateTime
+        ReportedDate: dateTimes.reportedDate,
+        UpdateTime: dateTimes.updateTime
     });
 
     const body = mergeClaimTemplate(homeClaimTemplate, options.overrides);
@@ -49,11 +54,11 @@ export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaim
     );
 
     body.Claim.ClaimNumber = options.claimNumber;
-    body.Claim.LossDate = options.lossDate;
+    body.Claim.LossDate = dateTimes.lossDate;
     body.Claim.LVFaultRatingView = options.lvFaultRating;
     body.Claim.Policy.PolicyNumber = options.policyNumber;
-    body.Claim.ReportedDate = options.reportedDate;
-    body.Claim.UpdateTime = options.updateTime;
+    body.Claim.ReportedDate = dateTimes.reportedDate;
+    body.Claim.UpdateTime = dateTimes.updateTime;
     body.Claim.LossCause = {
         Code: codes.lossCause.code,
         Description: codes.lossCause.description
@@ -70,10 +75,11 @@ export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaim
 export function buildHomeClaimUpdateRequestBody(
     options: HomeClaimUpdateRequestData
 ): HomeClaimRequestBody {
+    const updateTime = resolveClaimUpdateTime(options.updateTime);
     assertRequiredClaimValues({
         claimNumber: options.claimNumber,
         policyNumber: options.policyNumber,
-        updateTime: options.updateTime
+        updateTime
     });
     assertClaimUpdateHasValues(options.updates, "Home");
     if (options.existingBody.Claim.ClaimNumber !== options.claimNumber) {
@@ -101,6 +107,6 @@ export function buildHomeClaimUpdateRequestBody(
     };
     updatedBody.Claim.ClaimNumber = options.claimNumber;
     updatedBody.Claim.Policy.PolicyNumber = options.policyNumber;
-    updatedBody.Claim.UpdateTime = options.updateTime;
+    updatedBody.Claim.UpdateTime = updateTime;
     return updatedBody;
 }

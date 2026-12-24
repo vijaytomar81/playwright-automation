@@ -64,7 +64,7 @@ export interface MotorClaimUpdateRequestData {
     readonly existingBody: MotorClaimRequestBody;
     readonly claimNumber: string;
     readonly policyNumber: string;
-    readonly updateTime: string;
+    readonly updateTime?: string;
     readonly updates: ClaimsDeepPartial<MotorClaimRequestBody["claim"]>;
 }
 
@@ -72,7 +72,7 @@ export interface HomeClaimUpdateRequestData {
     readonly existingBody: HomeClaimRequestBody;
     readonly claimNumber: string;
     readonly policyNumber: string;
-    readonly updateTime: string;
+    readonly updateTime?: string;
     readonly updates: ClaimsDeepPartial<HomeClaimRequestBody["Claim"]>;
 }
 

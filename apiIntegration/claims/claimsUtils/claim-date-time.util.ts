@@ -3,6 +3,35 @@ export function formatClaimUpdateTime(date: Date = new Date()): string {
     return date.toISOString();
 }
 
+export interface ClaimDateTimeOverrides {
+    readonly lossDate?: string;
+    readonly reportedDate?: string;
+    readonly updateTime?: string;
+}
+
+export interface ClaimDateTimeValues {
+    readonly lossDate: string;
+    readonly reportedDate: string;
+    readonly updateTime: string;
+}
+
+/** Use the supplied update timestamp, or current UTC time when it is omitted or blank. */
+export function resolveClaimUpdateTime(value?: string, now: Date = new Date()): string {
+    return value?.trim() ? value : formatClaimUpdateTime(now);
+}
+
+/** Use one current UTC timestamp for omitted create-claim dates; provided values take precedence. */
+export function resolveClaimDateTimes(
+    overrides: ClaimDateTimeOverrides,
+    now: Date = new Date()
+): ClaimDateTimeValues {
+    return {
+        lossDate: resolveClaimUpdateTime(overrides.lossDate, now),
+        reportedDate: resolveClaimUpdateTime(overrides.reportedDate, now),
+        updateTime: resolveClaimUpdateTime(overrides.updateTime, now)
+    };
+}
+
 /** Format a claim update time with an explicit UTC offset in minutes (for example, 60 for +01:00). */
 export function formatClaimUpdateTimeWithOffset(
     offsetMinutes: number,
