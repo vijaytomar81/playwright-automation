@@ -1,14 +1,33 @@
-https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/interactions/${interactionId}
+$projectRoot = "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests"
+$outputFile = Join-Path $PWD "other-project-api-auth-review.txt"
 
+$files = @(
+    "apiIntegration\agentPortal\fetchAuthToken.ts",
+    "apiIntegration\agentPortal\authTokenHelper.ts",
+    "apiIntegration\agentPortal\fetchUUID.ts",
+    "apiIntegration\agentPortal\payment\paymentClient.ts",
+    "apiIntegration\agentPortal\delinquency\delinquencyHistory\delinquencyHistoryClient.ts",
+    "apiIntegration\claims\britannia\client\agentPortalClient.ts",
+    "apiIntegration\claims\ferry\client\agentPortalClient.ts",
+    "apiIntegration\backdating\backdatingClient.ts",
+    "apiIntegration\backdating\backdatingUrls.ts",
+    "apiIntegration\common\apiConfig.ts",
+    "apiIntegration\backdating\backdatingREADME.md",
+    "automationLayer\athena\sapiensAgentPortal.ts"
+)
 
-https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/parties/${encodeURIComponent(userReferenceId)}/${invoiceType}
+$sections = foreach ($relativePath in $files) {
+    $fullPath = Join-Path $projectRoot $relativePath
 
-below are 2 possible values for "invoicePath":
-ferryInvoices if business is Partnership
-falconInvoices if business is Allianz
+    if (Test-Path -LiteralPath $fullPath) {
+        "===== $relativePath =====`r`n"
+        Get-Content -LiteralPath $fullPath -Raw
+        "`r`n"
+    }
+    else {
+        "===== NOT FOUND: $relativePath =====`r`n"
+    }
+}
 
-
-https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/policies/${encodeURIComponent(policyNumber)}/getDelinquencyHistoryByPolicyNumber
-
-
-https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/testingapi/1.0.0/testing/backdatingtool/party/${encodeURIComponent(userReferenceId)}
+$sections | Set-Content -LiteralPath $outputFile -Encoding utf8
+Write-Host "Wrote source contents to $outputFile"
