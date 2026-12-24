@@ -1,22 +1,47 @@
-FrameworkError: Mandatory hierarchy parameter 'business' is missing.
+Motor Possible fields to use in Update Claim:
 
-(alias) new FrameworkError(options: {
- readonly category: FrameworkErrorCategory;
- readonly code: string;
- readonly message: string;
- readonly details?: FrameworkErrorDetails;
- readonly cause?: unknown;
-}): {
- readonly category: FrameworkErrorCategory;
- readonly code: string;
- readonly details: FrameworkErrorDetails;
- name: string;
- message: string;
- stack?: string;
- cause?: unknown;
-}
-import FrameworkError
+lossDate
+lvFaultRating
+ncdImpact
 
-Standard framework-level error.
+lossCause.code
+lossCause.description
 
-Preserves native Error behaviour while providing structured information for framework diagnostics and reporting.
+lossCircumstances.code
+lossCircumstances.description
+
+claimTotalExpenseCosts.amount = [claimTotalPayments.amount + netIncurredTotal.amount]
+claimTotalPayments.amount
+netIncurredTotal.amount
+
+state.code
+
+insuredVehicleIncident.driver.dateOfBirth
+insuredVehicleIncident.driver.firstName
+insuredVehicleIncident.driver.lastName
+
+=======================
+
+Home Possible fields to use in Update Claim:
+
+LossDate
+LVFaultRatingView
+
+lossCause.code
+lossCause.description
+
+LossCircumstances_Ext.code
+LossCircumstances_Ext.description
+
+LossOrigin_Ext.code
+LossOrigin_Ext.description
+
+ClaimTotalExpenseCosts.amount = [total of all below]
+ClaimTotalPayments.amount
+NetIncurredTotal.amount
+OpenRecoveryReservesAmount
+RecoveriesAmount
+
+state.code
+
+=======================
