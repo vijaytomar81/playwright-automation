@@ -4,6 +4,15 @@ export const backOfficeApiEndpoints: readonly EndpointMapping[] = Object.freeze(
     {
         scope: {
             business: "Allianz",
+            brand: "AZO"
+        },
+        target: {
+            url: "https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/"
+        }
+    },
+    {
+        scope: {
+            business: "Allianz",
             brand: "BRI"
         },
         target: {
