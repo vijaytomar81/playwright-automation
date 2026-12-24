@@ -10,6 +10,7 @@ import {
     type MotorLossCircumstanceCode
 } from "../loss-code-mappings/motor-claim-code.mapping";
 import { resolveClaimCodes } from "../claimsUtils/claim-code-resolver.util";
+import { generateClaimNumber } from "../claimsUtils/claim-number.helper";
 import {
     resolveClaimDateTimes,
     resolveClaimUpdateTime
@@ -22,7 +23,6 @@ import {
 import { motorClaimTemplate } from "../templates/motor-claim.template";
 
 export interface MotorClaimOptions {
-    readonly claimNumber: string;
     readonly lossDate?: string;
     readonly lvFaultRating: MotorFaultRating;
     readonly policyNumber: string;
@@ -38,9 +38,10 @@ export type MotorClaimUpdateFields = ClaimsDeepPartial<MotorClaimRequestBody["cl
 
 /** Build the Motor request from the reference template and test-provided required values. */
 export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorClaimRequestBody {
+    const claimNumber = generateClaimNumber();
     const dateTimes = resolveClaimDateTimes(options);
     assertRequiredClaimValues({
-        claimNumber: options.claimNumber,
+        claimNumber,
         lossDate: dateTimes.lossDate,
         lvFaultRating: options.lvFaultRating,
         policyNumber: options.policyNumber,
@@ -55,7 +56,7 @@ export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorCl
         options.lossCircumstanceCode
     );
 
-    body.claim.claimNumber = options.claimNumber;
+    body.claim.claimNumber = claimNumber;
     body.claim.lossDate = dateTimes.lossDate;
     body.claim.lvFaultRating = options.lvFaultRating;
     body.claim.policy.policyNumber = options.policyNumber;

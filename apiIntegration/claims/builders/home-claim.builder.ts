@@ -10,6 +10,7 @@ import {
     type HomeLossCircumstanceCode
 } from "../loss-code-mappings/home-claim-code.mapping";
 import { resolveClaimCodes } from "../claimsUtils/claim-code-resolver.util";
+import { generateClaimNumber } from "../claimsUtils/claim-number.helper";
 import {
     resolveClaimDateTimes,
     resolveClaimUpdateTime
@@ -22,7 +23,6 @@ import {
 import { homeClaimTemplate } from "../templates/home-claim.template";
 
 export interface HomeClaimOptions {
-    readonly claimNumber: string;
     readonly lossDate?: string;
     readonly lvFaultRating: MotorFaultRating;
     readonly policyNumber: string;
@@ -36,9 +36,10 @@ export interface HomeClaimOptions {
 
 /** Build the Home request from its template and test-provided required values. */
 export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaimRequestBody {
+    const claimNumber = generateClaimNumber();
     const dateTimes = resolveClaimDateTimes(options);
     assertRequiredClaimValues({
-        ClaimNumber: options.claimNumber,
+        ClaimNumber: claimNumber,
         LossDate: dateTimes.lossDate,
         LVFaultRatingView: options.lvFaultRating,
         PolicyNumber: options.policyNumber,
@@ -53,7 +54,7 @@ export function createHomeClaimRequestBody(options: HomeClaimOptions): HomeClaim
         options.lossCircumstanceCode
     );
 
-    body.Claim.ClaimNumber = options.claimNumber;
+    body.Claim.ClaimNumber = claimNumber;
     body.Claim.LossDate = dateTimes.lossDate;
     body.Claim.LVFaultRatingView = options.lvFaultRating;
     body.Claim.Policy.PolicyNumber = options.policyNumber;
