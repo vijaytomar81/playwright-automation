@@ -1,47 +1,14 @@
-Motor Possible fields to use in Update Claim:
+https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/interactions/${interactionId}
 
-lossDate
-lvFaultRating
-ncdImpact
 
-lossCause.code
-lossCause.description
+https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/parties/${encodeURIComponent(userReferenceId)}/${invoiceType}
 
-lossCircumstances.code
-lossCircumstances.description
+below are 2 possible values for "invoicePath":
+ferryInvoices if business is Partnership
+falconInvoices if business is Allianz
 
-claimTotalExpenseCosts.amount = [claimTotalPayments.amount + netIncurredTotal.amount]
-claimTotalPayments.amount
-netIncurredTotal.amount
 
-state.code
+https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/supportportalapi/1.0.0/policies/${encodeURIComponent(policyNumber)}/getDelinquencyHistoryByPolicyNumber
 
-insuredVehicleIncident.driver.dateOfBirth
-insuredVehicleIncident.driver.firstName
-insuredVehicleIncident.driver.lastName
 
-=======================
-
-Home Possible fields to use in Update Claim:
-
-LossDate
-LVFaultRatingView
-
-lossCause.code
-lossCause.description
-
-LossCircumstances_Ext.code
-LossCircumstances_Ext.description
-
-LossOrigin_Ext.code
-LossOrigin_Ext.description
-
-ClaimTotalExpenseCosts.amount = [total of all below]
-ClaimTotalPayments.amount
-NetIncurredTotal.amount
-OpenRecoveryReservesAmount
-RecoveriesAmount
-
-state.code
-
-=======================
+https://backoffice-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/testingapi/1.0.0/testing/backdatingtool/party/${encodeURIComponent(userReferenceId)}
