@@ -11,6 +11,25 @@ export interface ClaimsJsonObject {
     [key: string]: ClaimsJsonValue;
 }
 
+export interface ClaimsTemplateField<T = unknown> {
+    readonly value: T;
+    readonly updateable?: true;
+    readonly generated?: true;
+    readonly derivedFrom?: readonly string[];
+}
+
+export type ClaimsTemplateNode =
+    | ClaimsTemplateField
+    | { readonly [key: string]: ClaimsTemplateNode };
+
+export type MaterializedClaimsTemplate<T> = T extends ClaimsTemplateField<infer Value>
+    ? Value
+    : T extends readonly (infer Item)[]
+      ? MaterializedClaimsTemplate<Item>[]
+      : T extends object
+        ? { [Key in keyof T]: MaterializedClaimsTemplate<T[Key]> }
+        : T;
+
 export type ClaimsDeepPartial<T> = T extends readonly (infer Item)[]
     ? ClaimsDeepPartial<Item>[]
     : T extends object
@@ -42,6 +61,8 @@ export interface MotorClaimRequestBody extends ClaimsRequestBody {
         assignedGroup: { name: string };
         assignedUser: { displayName: string };
         claimNumber: string;
+        claimTotalExpenseCosts: { amount: number };
+        claimTotalPayments: { amount: number };
         insured: { person: MotorClaimPerson };
         insuredVehicleIncident: { driver: MotorClaimDriver };
         lossCause: { code: string; description: string };
@@ -49,6 +70,7 @@ export interface MotorClaimRequestBody extends ClaimsRequestBody {
         lossDate: string;
         lvFaultRating: MotorFaultRating | "";
         ncdImpact: MotorNcdImpact;
+        netIncurredTotal: { amount: number };
         policy: {
             policyNumber: string;
             policySource: string;
@@ -60,20 +82,53 @@ export interface MotorClaimRequestBody extends ClaimsRequestBody {
     };
 }
 
+export interface MotorClaimUpdateFields {
+    readonly lossDate?: string;
+    readonly lvFaultRating?: MotorFaultRating;
+    readonly ncdImpact?: MotorNcdImpact;
+    readonly lossCause?: { readonly code?: string; readonly description?: string };
+    readonly lossCircumstances?: { readonly code?: string; readonly description?: string };
+    readonly claimTotalPayments?: { readonly amount?: number };
+    readonly netIncurredTotal?: { readonly amount?: number };
+    readonly state?: { readonly code?: string };
+    readonly insuredVehicleIncident?: {
+        readonly driver?: {
+            readonly dateOfBirth?: string;
+            readonly firstName?: string;
+            readonly lastName?: string;
+        };
+    };
+}
+
+export interface HomeClaimUpdateFields {
+    readonly LossDate?: string;
+    readonly LVFaultRatingView?: MotorFaultRating;
+    readonly LossCause?: { readonly Code?: string; readonly Description?: string };
+    readonly LossCircumstances_Ext?: { readonly Code?: string; readonly Description?: string };
+    readonly LossOrigin_Ext?: { readonly Code?: string; readonly Description?: string };
+    readonly ClaimTotalPayments?: { readonly Amount?: string };
+    readonly NetIncurredTotal?: { readonly Amount?: string };
+    readonly OpenRecoveryReservesAmount?: string;
+    readonly RecoveriesAmount?: string;
+    readonly State?: { readonly Code?: string };
+}
+
+/** Update requires an existing claim and policy number plus at least one changed field. */
 export interface MotorClaimUpdateRequestData {
     readonly existingBody: MotorClaimRequestBody;
     readonly claimNumber: string;
     readonly policyNumber: string;
     readonly updateTime?: string;
-    readonly updates: ClaimsDeepPartial<MotorClaimRequestBody["claim"]>;
+    readonly updates: MotorClaimUpdateFields;
 }
 
+/** Home update requires an existing claim and policy number plus at least one changed field. */
 export interface HomeClaimUpdateRequestData {
     readonly existingBody: HomeClaimRequestBody;
     readonly claimNumber: string;
     readonly policyNumber: string;
     readonly updateTime?: string;
-    readonly updates: ClaimsDeepPartial<HomeClaimRequestBody["Claim"]>;
+    readonly updates: HomeClaimUpdateFields;
 }
 
 export type ClaimsUpdateRequestData =

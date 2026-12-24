@@ -30,10 +30,12 @@ export type {
     FullPolicyLookupParameters,
     HomeClaimPerson,
     HomeClaimRequestBody,
+    HomeClaimUpdateFields,
     HomeClaimUpdateRequestData,
     MotorClaimDriver,
     MotorClaimPerson,
     MotorClaimRequestBody,
+    MotorClaimUpdateFields,
     MotorClaimUpdateRequestData,
     ClaimsUpdateRequestData,
     MotorClaimVehicle,
@@ -51,4 +53,4 @@ export type {
 export type { ClaimsCreateRequestData } from "./helpers/create-claim.helper";
 export type { FullPolicyLookupRequestData } from "./core/claims.types";
 export type { HomeClaimOptions } from "./builders/home-claim.builder";
-export type { MotorClaimOptions, MotorClaimUpdateFields } from "./builders/motor-claim.builder";
+export type { MotorClaimOptions } from "./builders/motor-claim.builder";

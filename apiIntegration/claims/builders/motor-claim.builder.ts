@@ -9,13 +9,21 @@ import {
     type MotorLossCauseCode,
     type MotorLossCircumstanceCode
 } from "../loss-code-mappings/motor-claim-code.mapping";
-import { resolveClaimCodes } from "../claimsUtils/claim-code-resolver.util";
+import {
+    resolveClaimCodes,
+    resolveClaimDescription
+} from "../claimsUtils/claim-code-resolver.util";
 import { generateClaimNumber } from "../claimsUtils/claim-number.helper";
 import {
     resolveClaimDateTimes,
     resolveClaimUpdateTime
 } from "../claimsUtils/claim-date-time.util";
-import { mergeClaimTemplate } from "../claimsUtils/claim-template.util";
+import {
+    assertAllowedClaimUpdateFields,
+    getClaimTemplatePaths,
+    mergeClaimRequestBody,
+    mergeClaimTemplate
+} from "../claimsUtils/claim-template.util";
 import {
     assertClaimUpdateHasValues,
     assertRequiredClaimValues
@@ -24,7 +32,7 @@ import { motorClaimTemplate } from "../templates/motor-claim.template";
 
 export interface MotorClaimOptions {
     readonly lossDate?: string;
-    readonly lvFaultRating: MotorFaultRating;
+    readonly lvFaultRating?: MotorFaultRating;
     readonly policyNumber: string;
     readonly reportedDate?: string;
     readonly updateTime?: string;
@@ -34,22 +42,21 @@ export interface MotorClaimOptions {
     readonly overrides?: ClaimsDeepPartial<MotorClaimRequestBody>;
 }
 
-export type MotorClaimUpdateFields = ClaimsDeepPartial<MotorClaimRequestBody["claim"]>;
-
-/** Build the Motor request from the reference template and test-provided required values. */
+/** Build the Motor request; policy is required and optional values receive defaults. */
 export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorClaimRequestBody {
     const claimNumber = generateClaimNumber();
+    const lvFaultRating = options.lvFaultRating || "1";
     const dateTimes = resolveClaimDateTimes(options);
     assertRequiredClaimValues({
         claimNumber,
         lossDate: dateTimes.lossDate,
-        lvFaultRating: options.lvFaultRating,
+        lvFaultRating,
         policyNumber: options.policyNumber,
         reportedDate: dateTimes.reportedDate,
         updateTime: dateTimes.updateTime
     });
 
-    const body = mergeClaimTemplate(motorClaimTemplate, options.overrides);
+    const body = mergeClaimTemplate(motorClaimTemplate, options.overrides) as MotorClaimRequestBody;
     const codes = resolveClaimCodes(
         motorClaimCodeMapping,
         options.lossCauseCode,
@@ -58,12 +65,14 @@ export function createMotorClaimRequestBody(options: MotorClaimOptions): MotorCl
 
     body.claim.claimNumber = claimNumber;
     body.claim.lossDate = dateTimes.lossDate;
-    body.claim.lvFaultRating = options.lvFaultRating;
+    body.claim.lvFaultRating = lvFaultRating;
     body.claim.policy.policyNumber = options.policyNumber;
     body.claim.reportedDate = dateTimes.reportedDate;
     body.claim.updateTime = dateTimes.updateTime;
     body.claim.lossCause = codes.lossCause;
     body.claim.lossCircumstances = codes.lossCircumstance;
+    body.claim.claimTotalExpenseCosts.amount =
+        body.claim.claimTotalPayments.amount + body.claim.netIncurredTotal.amount;
 
     return body;
 }
@@ -78,6 +87,11 @@ export function buildMotorClaimUpdateRequestBody(
         policyNumber: options.policyNumber,
         updateTime
     }, "Motor claim update");
+    assertAllowedClaimUpdateFields(
+        options.updates,
+        getClaimTemplatePaths(motorClaimTemplate.claim, "updateable"),
+        "Motor"
+    );
     assertClaimUpdateHasValues(options.updates, "Motor");
     if (options.existingBody.claim.claimNumber !== options.claimNumber) {
         throw new Error("Update claim number must match the existing request body.");
@@ -86,18 +100,39 @@ export function buildMotorClaimUpdateRequestBody(
         throw new Error("Update policy number must match the existing request body.");
     }
 
-    const updatedBody = mergeClaimTemplate(options.existingBody, { claim: options.updates });
-    const causeChanged = options.updates.lossCause?.code !== undefined;
+    const updatedBody = mergeClaimRequestBody(options.existingBody, { claim: options.updates });
+    const requestedCauseCode = options.updates.lossCause?.code?.trim();
+    const requestedCircumstanceCode = options.updates.lossCircumstances?.code?.trim();
+    const causeChanged = Boolean(requestedCauseCode);
     const codes = resolveClaimCodes(
         motorClaimCodeMapping,
-        options.updates.lossCause?.code ?? options.existingBody.claim.lossCause.code,
-        options.updates.lossCircumstances?.code ??
+        requestedCauseCode || options.existingBody.claim.lossCause.code,
+        requestedCircumstanceCode ||
             (causeChanged ? undefined : options.existingBody.claim.lossCircumstances.code)
     );
-    updatedBody.claim.lossCause = codes.lossCause;
-    updatedBody.claim.lossCircumstances = codes.lossCircumstance;
+    updatedBody.claim.lossCause = {
+        code: codes.lossCause.code,
+        description: resolveClaimDescription(
+            options.updates.lossCause?.description,
+            codes.lossCause.description
+        )
+    };
+    updatedBody.claim.lossCircumstances = {
+        code: codes.lossCircumstance.code,
+        description: resolveClaimDescription(
+            options.updates.lossCircumstances?.description,
+            codes.lossCircumstance.description
+        )
+    };
     updatedBody.claim.claimNumber = options.claimNumber;
     updatedBody.claim.policy.policyNumber = options.policyNumber;
     updatedBody.claim.updateTime = updateTime;
+    if (
+        options.updates.claimTotalPayments !== undefined ||
+        options.updates.netIncurredTotal !== undefined
+    ) {
+        updatedBody.claim.claimTotalExpenseCosts.amount =
+            updatedBody.claim.claimTotalPayments.amount + updatedBody.claim.netIncurredTotal.amount;
+    }
     return updatedBody;
 }

@@ -1,63 +1,94 @@
-import type { MotorClaimRequestBody } from "../core/claims.types";
+import type { ClaimsTemplateNode } from "../core/claims.types";
 
-/** Motor Create Claim baseline from review.txt; required fields are filled by the builder. */
-export const motorClaimTemplate: MotorClaimRequestBody = {
+/** Motor request defaults and field-level update metadata. */
+export const motorClaimTemplate = {
     claim: {
-        assignedUser: { displayName: "Athena Test Team" },
-        assignedGroup: { name: "AD Claims (PA)" },
-        claimNumber: "",
-        claimTotalExpenseCosts: { amount: 7000 },
-        claimTotalPayments: { amount: 1000 },
-        closedOutcome: { code: "paymentscomplete" },
-        cvWorkbench: { investigationOutcome: {} },
-        driverFatality: "N",
-        driverInjury: "N",
-        dualInsurance: false,
-        fraudScore: "Green",
-        incidentReport: false,
-        incidentReportReason: {},
+        assignedUser: {
+            displayName: { value: "Athena Test Team" }
+        },
+        assignedGroup: {
+            name: { value: "AD Claims (PA)" }
+        },
+        claimNumber: { value: "", generated: true },
+        claimTotalExpenseCosts: {
+            amount: {
+                value: 7000,
+                derivedFrom: ["claimTotalPayments.amount", "netIncurredTotal.amount"]
+            }
+        },
+        claimTotalPayments: {
+            amount: { value: 1000, updateable: true }
+        },
+        closedOutcome: {
+            code: { value: "paymentscomplete" }
+        },
+        cvWorkbench: {
+            investigationOutcome: { value: {} }
+        },
+        driverFatality: { value: "N" },
+        driverInjury: { value: "N" },
+        dualInsurance: { value: false },
+        fraudScore: { value: "Green" },
+        incidentReport: { value: false },
+        incidentReportReason: { value: {} },
         insured: {
-            person: { dateOfBirth: "1969-09-23T00:00:00+00:00", firstName: "Bob", lastName: "Test" }
+            person: {
+                dateOfBirth: { value: "1969-09-23T00:00:00+00:00" },
+                firstName: { value: "Bob" },
+                lastName: { value: "Test" }
+            }
         },
         insuredVehicleIncident: {
             driver: {
-                gender: "U",
-                dateOfBirth: "1969-09-23T00:00:00+00:00",
-                firstName: "Bob",
-                lastName: "Test",
+                gender: { value: "U" },
+                dateOfBirth: { value: "1969-09-23T00:00:00+00:00", updateable: true },
+                firstName: { value: "Bob", updateable: true },
+                lastName: { value: "Test", updateable: true },
                 primaryAddress: {
-                    AddressLine1: "25 HEATHER ROAD",
-                    AddressLine2: null,
-                    City: "BOURNEMOUTH",
-                    PostalCode: "BH105EE"
+                    AddressLine1: { value: "25 HEATHER ROAD" },
+                    AddressLine2: { value: null },
+                    City: { value: "BOURNEMOUTH" },
+                    PostalCode: { value: "BH105EE" }
                 }
             }
         },
-        lossCause: { code: "", description: "" },
-        lossCircumstances: { code: "", description: "" },
-        lossDate: "",
-        lvFaultRating: "",
-        ncdImpact: "Yes",
-        ncdVehicle: { vehicle: {} },
-        netIncurredTotal: { amount: 6000 },
-        openRecoveryReserves: 0,
+        lossCause: {
+            code: { value: "", updateable: true },
+            description: { value: "", updateable: true }
+        },
+        lossCircumstances: {
+            code: { value: "", updateable: true },
+            description: { value: "", updateable: true }
+        },
+        lossDate: { value: "", updateable: true },
+        lvFaultRating: { value: "1", updateable: true },
+        ncdImpact: { value: "Yes", updateable: true },
+        ncdVehicle: {
+            vehicle: { value: {} }
+        },
+        netIncurredTotal: {
+            amount: { value: 6000, updateable: true }
+        },
+        openRecoveryReserves: { value: 0 },
         policy: {
-            policyNumber: "",
-            policySource: "athena",
+            policyNumber: { value: "" },
+            policySource: { value: "athena" },
             selectedVehicle: {
                 vehicle: {
-                    licensePlate: "SJ68OMF",
-                    make: "AUDI",
-                    model: "A6 SPORT 40 TDI 204 MHEV AUTO,"
+                    licensePlate: { value: "SJ68OMF" },
+                    make: { value: "AUDI" },
+                    model: { value: "A6 SPORT 40 TDI 204 MHEV AUTO," }
                 }
             }
         },
-        recoveriesAmount: 0,
-        reopenedReason: {},
-        reportedDate: "",
-        state: { code: "open" },
-        tpFatality: "N",
-        tpInjury: "N",
-        updateTime: ""
+        recoveriesAmount: { value: 0 },
+        reopenedReason: { value: {} },
+        reportedDate: { value: "" },
+        state: {
+            code: { value: "open", updateable: true }
+        },
+        tpFatality: { value: "N" },
+        tpInjury: { value: "N" },
+        updateTime: { value: "", generated: true }
     }
-};
+} as const satisfies ClaimsTemplateNode;

@@ -26,6 +26,11 @@ export interface ResolvedClaimCodes {
     readonly lossCircumstance: { readonly code: string; readonly description: string };
 }
 
+/** Use supplied nonblank free text, otherwise keep the code-mapped description. */
+export function resolveClaimDescription(description: string | undefined, mappedDescription: string): string {
+    return description?.trim() ? description : mappedDescription;
+}
+
 export function resolveClaimCodes(
     mapping: ClaimCodeMapping,
     lossCauseCode?: string,
