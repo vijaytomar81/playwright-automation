@@ -19,7 +19,19 @@ function freezeMapping(mapping: EndpointMapping): EndpointMapping {
         target: Object.freeze({
             ...mapping.target,
             operations: mapping.target.operations
-                ? Object.freeze({ ...mapping.target.operations })
+                ? Object.freeze(
+                      Object.fromEntries(
+                          Object.entries(mapping.target.operations).map(([name, operation]) => [
+                              name,
+                              Object.freeze({
+                                  ...operation,
+                                  credentials: operation.credentials
+                                      ? Object.freeze({ ...operation.credentials })
+                                      : undefined
+                              })
+                          ])
+                      )
+                  )
                 : undefined,
             credentials: mapping.target.credentials
                 ? Object.freeze({ ...mapping.target.credentials })

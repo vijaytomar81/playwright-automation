@@ -92,6 +92,23 @@ function validateMapping(
         );
     }
 
+    for (const [operationName, operationTarget] of Object.entries(
+        mapping.target.operations ?? {}
+    )) {
+        try {
+            const operationUrl = new URL(operationTarget.url);
+            if (operationUrl.username || operationUrl.password) {
+                throw new Error("Operation URLs cannot contain credentials.");
+            }
+        } catch {
+            configurationError(
+                "INVALID_ENDPOINT_OPERATION_URL",
+                `The configured URL for endpoint operation '${operationName}' must be an absolute URL without embedded credentials.`,
+                request
+            );
+        }
+    }
+
     for (const journeyPath of Object.values(mapping.target.journeys ?? {})) {
         try {
             if (!journeyPath.startsWith("/") || journeyPath.startsWith("//")) {
@@ -179,7 +196,8 @@ export function resolveActiveMqQueueUrl(target: EndpointTarget, queue: ActiveMqQ
         throw new FrameworkError({
             category: "configuration",
             code: "MISSING_ACTIVE_MQ_QUEUE_MAPPING",
-            message: "The requested ActiveMQ queue is not configured for this endpoint and hierarchy.",
+            message:
+                "The requested ActiveMQ queue is not configured for this endpoint and hierarchy.",
             details: { queue }
         });
     }

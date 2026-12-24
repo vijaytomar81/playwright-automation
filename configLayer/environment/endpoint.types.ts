@@ -6,12 +6,18 @@ export interface CredentialProfileReference {
     readonly profile: string;
 }
 
+/** Independently configured URL and credentials for one API operation. */
+export interface EndpointOperationTarget {
+    readonly url: string;
+    readonly credentials?: CredentialProfileReference;
+}
+
 /** Resolved application target and its optional credential-profile reference. */
 export interface EndpointTarget {
     readonly url: string;
     readonly credentials?: CredentialProfileReference;
-    /** Named API operation paths configured for this application target. */
-    readonly operations?: Readonly<Record<string, string>>;
+    /** Named API operations with independently configured URLs and credentials. */
+    readonly operations?: Readonly<Record<string, EndpointOperationTarget>>;
     /** Journey paths relative to url, beginning with a single slash. */
     readonly journeys?: Readonly<Record<string, string>>;
     /** ActiveMQ destinations available through this environment and hierarchy. */

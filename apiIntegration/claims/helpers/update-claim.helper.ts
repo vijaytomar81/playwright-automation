@@ -21,5 +21,5 @@ export function updateClaim(
     return new ClaimsApiClient(
         withClaimsProduct(context, requestData.product),
         environment
-    ).createClaim(request, updatedBody);
+    ).updateClaim(request, updatedBody);
 }

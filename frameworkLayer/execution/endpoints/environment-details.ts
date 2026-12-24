@@ -18,6 +18,17 @@ function formatEnvironmentDetails(environment: EnvironmentName): string {
             (systems[system] ?? []).map(({ scope, target }) => ({
                 scope,
                 url: safeUrl(target.url),
+                operations: target.operations
+                    ? Object.fromEntries(
+                          Object.entries(target.operations).map(([name, operation]) => [
+                              name,
+                              {
+                                  url: safeUrl(operation.url),
+                                  credentialProfile: operation.credentials?.profile
+                              }
+                          ])
+                      )
+                    : undefined,
                 journeys: target.journeys,
                 queues: target.queues,
                 credentialProfile: target.credentials?.profile

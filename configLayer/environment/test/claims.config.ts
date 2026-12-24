@@ -7,10 +7,19 @@ export const claimsEndpoints: readonly EndpointMapping[] = Object.freeze([
         scope: { business: "Allianz", brand: "AZO" },
         target: {
             url: "https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/",
-            credentials: { profile: "CLAIMS_API_KEY" },
             operations: {
-                [CLAIMS_API_OPERATIONS.createClaim]: "underwriting-updates",
-                [CLAIMS_API_OPERATIONS.fullPolicyLookup]: "policy-details-for-date"
+                [CLAIMS_API_OPERATIONS.createClaim]: {
+                    url: "https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/underwriting-updates",
+                    credentials: { profile: "CLAIMS_CREATE_API_KEY" }
+                },
+                [CLAIMS_API_OPERATIONS.updateClaim]: {
+                    url: "https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/underwriting-updates",
+                    credentials: { profile: "CLAIMS_UPDATE_API_KEY" }
+                },
+                [CLAIMS_API_OPERATIONS.fullPolicyLookup]: {
+                    url: "https://exchange-apimangateway-lv-test.athenapaas.com/apiman-gateway/LvTEST/claimscenterapi/1.0.0/claims-center/policy-details-for-date",
+                    credentials: { profile: "CLAIMS_FULL_POLICY_LOOKUP_API_KEY" }
+                }
             }
         }
     }

@@ -4,7 +4,11 @@ import { CLAIMS_API_OPERATIONS } from "@config/environment/claims-operations.con
 import { resolveEndpoint } from "@framework/execution/endpoints/endpoint-resolver";
 import { redactSecretsInText } from "@api/common";
 
-import type { ApplicationSystem, EndpointTarget } from "@config/environment/endpoint.types";
+import type {
+    ApplicationSystem,
+    EndpointOperationTarget,
+    EndpointTarget
+} from "@config/environment/endpoint.types";
 import type {
     ClaimsEnvironment,
     ClaimsRequestBody,
@@ -21,17 +25,27 @@ function resolveClaimsTarget(context: ClaimsEnvironment): EndpointTarget {
     });
 }
 
-function resolveOperationUrl(target: EndpointTarget, operation: string): URL {
-    const operationPath = target.operations?.[operation];
-    if (operationPath === undefined) {
+function resolveOperationTarget(
+    target: EndpointTarget,
+    operation: string
+): EndpointOperationTarget {
+    const operationTarget = target.operations?.[operation];
+    if (operationTarget === undefined) {
         throw new Error(`Claims operation is not configured: ${operation}`);
     }
 
-    return new URL(operationPath, target.url);
+    return operationTarget;
 }
 
-function resolveApiKey(target: EndpointTarget, environment: NodeJS.ProcessEnv): string {
-    const profile = target.credentials?.profile;
+function resolveOperationUrl(operationTarget: EndpointOperationTarget): URL {
+    return new URL(operationTarget.url);
+}
+
+function resolveApiKey(
+    operationTarget: EndpointOperationTarget,
+    environment: NodeJS.ProcessEnv
+): string {
+    const profile = operationTarget.credentials?.profile;
     const apiKey = profile ? environment[profile] : undefined;
     if (!apiKey) {
         throw new Error("Claims API key is missing from the selected environment secrets.");
@@ -50,16 +64,29 @@ function safeRequestError(cause: unknown): Error {
 /** Claims client; callers own business payload creation and response assertions. */
 export class ClaimsApiClient {
     private readonly target: EndpointTarget;
-    private readonly apiKey: string;
+    private readonly environment: NodeJS.ProcessEnv;
 
     constructor(context: ClaimsEnvironment, environment: NodeJS.ProcessEnv = process.env) {
         this.target = resolveClaimsTarget(context);
-        this.apiKey = resolveApiKey(this.target, environment);
+        this.environment = environment;
     }
 
     async createClaim(request: APIRequestContext, body: ClaimsRequestBody): Promise<APIResponse> {
-        const url = resolveOperationUrl(this.target, CLAIMS_API_OPERATIONS.createClaim);
-        url.searchParams.set("apikey", this.apiKey);
+        return this.submitClaim(request, body, CLAIMS_API_OPERATIONS.createClaim);
+    }
+
+    async updateClaim(request: APIRequestContext, body: ClaimsRequestBody): Promise<APIResponse> {
+        return this.submitClaim(request, body, CLAIMS_API_OPERATIONS.updateClaim);
+    }
+
+    private async submitClaim(
+        request: APIRequestContext,
+        body: ClaimsRequestBody,
+        operation: string
+    ): Promise<APIResponse> {
+        const operationTarget = resolveOperationTarget(this.target, operation);
+        const url = resolveOperationUrl(operationTarget);
+        url.searchParams.set("apikey", resolveApiKey(operationTarget, this.environment));
 
         try {
             return await request.post(url.toString(), {
@@ -75,10 +102,14 @@ export class ClaimsApiClient {
         request: APIRequestContext,
         parameters: FullPolicyLookupParameters
     ): Promise<APIResponse> {
-        const url = resolveOperationUrl(this.target, CLAIMS_API_OPERATIONS.fullPolicyLookup);
+        const operationTarget = resolveOperationTarget(
+            this.target,
+            CLAIMS_API_OPERATIONS.fullPolicyLookup
+        );
+        const url = resolveOperationUrl(operationTarget);
         url.searchParams.set("policynumber", parameters.policyNumber);
         url.searchParams.set("lossdate", parameters.lossDate);
-        url.searchParams.set("apikey", this.apiKey);
+        url.searchParams.set("apikey", resolveApiKey(operationTarget, this.environment));
 
         try {
             return await request.get(url.toString());
