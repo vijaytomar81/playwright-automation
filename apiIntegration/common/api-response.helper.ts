@@ -41,9 +41,7 @@ export async function processApiResponse(
         const label = options.label?.trim() || "API response";
         const safeBody = redactSecretsInValue(body);
         console.log(`${label} (${result.status} ${result.statusText}):`);
-        console.log(
-            typeof safeBody === "string" ? safeBody : JSON.stringify(safeBody, null, 2)
-        );
+        console.log(typeof safeBody === "string" ? safeBody : JSON.stringify(safeBody, null, 2));
     }
 
     return result;

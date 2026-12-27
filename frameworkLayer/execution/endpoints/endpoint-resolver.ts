@@ -11,8 +11,7 @@ import type {
     EndpointRegistry,
     EndpointRequest,
     EndpointTarget
-} from "@config/environment/endpoint.types";
-import type { ActiveMqQueueKey } from "@config/environment/active-mq-queues.config";
+} from "@config/environment/endpoint-registry.types";
 import type { HierarchyConfiguration } from "@config/execution/execution.types";
 
 function configurationError(code: string, message: string, request: EndpointRequest): never {
@@ -73,37 +72,41 @@ function validateMapping(
         );
     }
 
-    let parsedUrl: URL;
-    try {
-        parsedUrl = new URL(mapping.target.url);
-    } catch {
+    const configuredUrls = [
+        ...(mapping.target.url ? [mapping.target.url] : []),
+        ...Object.values(mapping.target.urls ?? {})
+    ];
+    if (configuredUrls.length === 0) {
         configurationError(
             "INVALID_ENDPOINT_URL",
-            "A configured endpoint URL must be an absolute URL.",
+            "An endpoint mapping must define at least one gateway URL.",
             request
         );
     }
-
-    if (parsedUrl.username || parsedUrl.password) {
-        configurationError(
-            "INVALID_ENDPOINT_URL",
-            "Credentials must be referenced through a credential profile, not embedded in an endpoint URL.",
-            request
-        );
-    }
-
-    for (const [operationName, operationTarget] of Object.entries(
-        mapping.target.operations ?? {}
-    )) {
+    for (const configuredUrl of configuredUrls) {
         try {
-            const operationUrl = new URL(operationTarget.url);
-            if (operationUrl.username || operationUrl.password) {
-                throw new Error("Operation URLs cannot contain credentials.");
-            }
+            const parsedUrl = new URL(configuredUrl);
+            if (parsedUrl.username || parsedUrl.password) throw new Error("Embedded credentials.");
         } catch {
             configurationError(
-                "INVALID_ENDPOINT_OPERATION_URL",
-                `The configured URL for endpoint operation '${operationName}' must be an absolute URL without embedded credentials.`,
+                "INVALID_ENDPOINT_URL",
+                "Configured endpoint URLs must be absolute and cannot contain credentials.",
+                request
+            );
+        }
+    }
+
+    const profileSets = [
+        ...(mapping.target.credentials ? [mapping.target.credentials] : []),
+        ...Object.values(mapping.target.credentialProfiles ?? {}).map((profile) => ({
+            apiKeyProfile: profile
+        }))
+    ];
+    for (const profiles of profileSets) {
+        if (Object.values(profiles).some((profile) => profile !== undefined && !profile.trim())) {
+            configurationError(
+                "INVALID_ENDPOINT_CREDENTIAL_PROFILE",
+                "Endpoint credential profile names must not be empty.",
                 request
             );
         }
@@ -114,6 +117,7 @@ function validateMapping(
             if (!journeyPath.startsWith("/") || journeyPath.startsWith("//")) {
                 throw new Error("Journey paths must be root-relative paths.");
             }
+            if (!mapping.target.url) throw new Error("Journey base URL is missing.");
             const parsedJourneyUrl = new URL(journeyPath, mapping.target.url);
             if (parsedJourneyUrl.search || parsedJourneyUrl.hash) {
                 throw new Error("Journey paths must not contain query strings or fragments.");
@@ -186,26 +190,14 @@ export function resolveEndpointJourney(target: EndpointTarget, journey: string):
         });
     }
 
-    return new URL(journeyPath, target.url).toString();
-}
-
-/** Resolve a configured queue to its ActiveMQ send endpoint. */
-export function resolveActiveMqQueueUrl(target: EndpointTarget, queue: ActiveMqQueueKey): string {
-    const destination = target.queues?.find(({ key }) => key === queue);
-    if (destination === undefined) {
+    if (!target.url) {
         throw new FrameworkError({
             category: "configuration",
-            code: "MISSING_ACTIVE_MQ_QUEUE_MAPPING",
-            message:
-                "The requested ActiveMQ queue is not configured for this endpoint and hierarchy.",
-            details: { queue }
+            code: "MISSING_ENDPOINT_URL_MAPPING",
+            message: "The endpoint does not have a base URL for resolving journeys."
         });
     }
-
-    const url = new URL("/send.jsp", target.url);
-    url.searchParams.set("JMSDestination", destination.name);
-    url.searchParams.set("JMSDestinationType", destination.type);
-    return url.toString();
+    return new URL(journeyPath, target.url).toString();
 }
 
 /** Validate every configured endpoint mapping for one selected environment. */

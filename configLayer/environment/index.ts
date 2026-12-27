@@ -11,35 +11,29 @@ import type {
     EndpointMapping,
     EndpointRegistry,
     EnvironmentEndpointConfiguration
-} from "./endpoint.types";
+} from "./endpoint-registry.types";
 
 function freezeMapping(mapping: EndpointMapping): EndpointMapping {
     return Object.freeze({
         scope: Object.freeze({ ...mapping.scope }),
         target: Object.freeze({
             ...mapping.target,
-            operations: mapping.target.operations
-                ? Object.freeze(
-                      Object.fromEntries(
-                          Object.entries(mapping.target.operations).map(([name, operation]) => [
-                              name,
-                              Object.freeze({
-                                  ...operation,
-                                  credentials: operation.credentials
-                                      ? Object.freeze({ ...operation.credentials })
-                                      : undefined
-                              })
-                          ])
-                      )
-                  )
-                : undefined,
+            urls: mapping.target.urls ? Object.freeze({ ...mapping.target.urls }) : undefined,
             credentials: mapping.target.credentials
                 ? Object.freeze({ ...mapping.target.credentials })
                 : undefined,
+            credentialProfiles: mapping.target.credentialProfiles
+                ? Object.freeze(
+                      Object.fromEntries(
+                          Object.entries(mapping.target.credentialProfiles).map(
+                              ([name, profile]) => [name, profile]
+                          )
+                      )
+                  )
+                : undefined,
             journeys: mapping.target.journeys
                 ? Object.freeze({ ...mapping.target.journeys })
-                : undefined,
-            queues: mapping.target.queues ? Object.freeze([...mapping.target.queues]) : undefined
+                : undefined
         })
     });
 }

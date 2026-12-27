@@ -1,4 +1,10 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
-/** No approved endpoint mapping was supplied for this system in this environment. */
-export const activeMqPortalEndpoints: readonly EndpointMapping[] = Object.freeze([]);
+export const activeMqPortalEndpoints: readonly EndpointMapping[] = Object.freeze([
+    {
+        scope: { business: "Allianz", brand: "BRI" },
+        target: {
+            url: "https://activemqmonitor-lv-test-britannia.athenapaas.com"
+        }
+    }
+] satisfies readonly EndpointMapping[]);

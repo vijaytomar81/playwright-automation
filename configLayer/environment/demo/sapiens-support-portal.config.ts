@@ -1,4 +1,30 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
-/** No approved endpoint mapping was supplied for this system in this environment. */
-export const sapiensSupportPortalEndpoints: readonly EndpointMapping[] = Object.freeze([]);
+export const sapiensSupportPortalEndpoints: readonly EndpointMapping[] = Object.freeze([
+    {
+        scope: {
+            business: "Allianz",
+            brand: "AZO"
+        },
+        target: {
+            url: "https://sapiens-kc-support-portal-lv-test.athenapaas.com/"
+        }
+    },
+    {
+        scope: {
+            business: "Allianz",
+            brand: "BRI"
+        },
+        target: {
+            url: "https://sapiens-kc-support-portal-lv-test-britannia.athenapaas.com/"
+        }
+    },
+    {
+        scope: {
+            business: "Partnership"
+        },
+        target: {
+            url: "https://sapiens-agent-portal-ferry-test.athenapaas.com/search"
+        }
+    }
+] satisfies readonly EndpointMapping[]);

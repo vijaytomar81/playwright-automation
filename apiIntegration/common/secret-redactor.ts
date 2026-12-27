@@ -1,4 +1,5 @@
-const SENSITIVE_FIELD_PATTERN = /(?:api[_-]?key|subscription[_-]?key|password|secret|token|authorization|cookie)/i;
+const SENSITIVE_FIELD_PATTERN =
+    /(?:api[_-]?key|subscription[_-]?key|password|secret|token|authorization|cookie)/i;
 const SENSITIVE_QUERY_PARAMETER_PATTERN =
     /([?&](?:x-)?(?:api[_-]?key|subscription[_-]?key|password|secret|token)=)[^&\s]*/gi;
 

@@ -1,15 +1,10 @@
-import type { EndpointMapping } from "../endpoint.types";
-import { activeMqQueueDestinations } from "../active-mq-queues.config";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
 export const activeMqPortalEndpoints: readonly EndpointMapping[] = Object.freeze([
     {
-        scope: {
-            business: "Allianz",
-            brand: "BRI"
-        },
+        scope: { business: "Allianz", brand: "BRI" },
         target: {
-            url: "https://activemqmonitor-lv-test-britannia.athenapaas.com",
-            queues: [activeMqQueueDestinations.claimsImpactProcess]
+            url: "https://activemqmonitor-lv-test-britannia.athenapaas.com"
         }
     }
 ] satisfies readonly EndpointMapping[]);

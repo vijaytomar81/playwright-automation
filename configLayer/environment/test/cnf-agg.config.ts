@@ -1,4 +1,4 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
 export const cnfAggEndpoints: readonly EndpointMapping[] = Object.freeze([
     {

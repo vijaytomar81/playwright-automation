@@ -1,6 +1,6 @@
 import { ENVIRONMENT_NAMES, type EnvironmentName } from "@config/execution/environment.config";
 import { endpointRegistry, environmentLoggingConfig } from "@config/environment";
-import { APPLICATION_SYSTEMS } from "@config/environment/endpoint.types";
+import { APPLICATION_SYSTEMS } from "@config/environment/endpoint-registry.types";
 
 import { FrameworkError } from "../errors/framework-error";
 import { validateEnvironmentEndpoints } from "./endpoint-resolver";
@@ -17,21 +17,15 @@ function formatEnvironmentDetails(environment: EnvironmentName): string {
             system,
             (systems[system] ?? []).map(({ scope, target }) => ({
                 scope,
-                url: safeUrl(target.url),
-                operations: target.operations
+                url: target.url ? safeUrl(target.url) : undefined,
+                urls: target.urls
                     ? Object.fromEntries(
-                          Object.entries(target.operations).map(([name, operation]) => [
-                              name,
-                              {
-                                  url: safeUrl(operation.url),
-                                  credentialProfile: operation.credentials?.profile
-                              }
-                          ])
+                          Object.entries(target.urls).map(([name, url]) => [name, safeUrl(url)])
                       )
                     : undefined,
                 journeys: target.journeys,
-                queues: target.queues,
-                credentialProfile: target.credentials?.profile
+                credentials: target.credentials,
+                credentialProfiles: target.credentialProfiles
             }))
         ])
     );

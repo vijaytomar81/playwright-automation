@@ -1665,11 +1665,11 @@ AD-121.
 | PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution.                                                                                                                                                                                                                                                                                                          |
 | PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations.                                                                                                                                                                                                                                                                                |
 | PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run.                                                                                                          |
-| PH4-11 | For each execution, generate an email-ready HTML body from an editable Reporting Layer `.md` template and store it as `email-body.html` in the RunId archive. This produces the body only; sending email is outside this requirement.                                                                                                                                                                                       |
-| PH4-12 | Use one shared execution outcome summary for the Excel workbook and email body. The email consumes the same passed, failed, flaky, skipped, total-passed and pass-rate values instead of maintaining separate outcome-count logic.                                                                                                                                                                                               |
-| PH4-13 | Configure email brand, status, link, surface, border and text colors in the Reporting Layer, validate configured colors, and apply them to the generated HTML body.                                                                                                                                                                                                                                                       |
-| PH4-14 | Configure failed-scenario and flaky-scenario display limits independently. Each limit accepts a positive maximum count or `all`; when limited, the email shows the displayed count and total count.                                                                                                                                                                                                                       |
-| PH4-15 | HTML-escape dynamic run and scenario content. Accept optional report links only with HTTP or HTTPS URLs.                                                                                                                                                                                                                                                                                                                |
+| PH4-11 | For each execution, generate an email-ready HTML body from an editable Reporting Layer `.md` template and store it as `email-body.html` in the RunId archive. This produces the body only; sending email is outside this requirement.                                                                                                                                                                                  |
+| PH4-12 | Use one shared execution outcome summary for the Excel workbook and email body. The email consumes the same passed, failed, flaky, skipped, total-passed and pass-rate values instead of maintaining separate outcome-count logic.                                                                                                                                                                                     |
+| PH4-13 | Configure email brand, status, link, surface, border and text colors in the Reporting Layer, validate configured colors, and apply them to the generated HTML body.                                                                                                                                                                                                                                                    |
+| PH4-14 | Configure failed-scenario and flaky-scenario display limits independently. Each limit accepts a positive maximum count or `all`; when limited, the email shows the displayed count and total count.                                                                                                                                                                                                                    |
+| PH4-15 | HTML-escape dynamic run and scenario content. Accept optional report links only with HTTP or HTTPS URLs.                                                                                                                                                                                                                                                                                                               |
 
 AD-124 supersedes the shared project-root Allure HTML staging destination in
 PH4-10. Per-run HTML staging and archive behavior remain; CLI and archive
@@ -1708,6 +1708,18 @@ templates without secret values when needed. Phase 8 shall inject credentials
 into Jenkins securely, and Phase 9 shall verify integrated security and
 cross-platform behavior. Phase 7 owns hierarchy-aware Playwright Test Explorer
 selection.
+
+Each API operation file shall export its stable operation identifier. Each API
+integration shall maintain one operation-auth configuration that imports
+those identifiers and assigns an authentication pattern and API-key transport
+to each operation. Environment endpoint files shall contain hierarchy-scoped
+base URLs and credential profile names only. Shared API request code shall
+support Basic Auth, Bearer tokens, API keys in headers or query parameters,
+and Basic/Bearer plus API-key combinations. BackOffice API and Testing API
+shall have separate environment credential profiles even when they share a
+gateway base URL. API integrations shall own operation identifiers, routes,
+methods, and request construction. Unconfirmed request body schemas remain out
+of scope until the consumer journeys define them.
 
 ## Phase 7 - Playwright Test Explorer hierarchy selection
 

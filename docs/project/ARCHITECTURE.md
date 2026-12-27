@@ -3296,3 +3296,64 @@ bundled, or Custom executable when an executable path is configured. Device
 reports the Playwright mobile emulation setting as Desktop or Mobile. It does
 not identify a physical device model. Browser fixture registration launches
 the native browser to obtain its actual version.
+
+## Phase 6 API integration architecture
+
+API integrations are grouped under `apiIntegration` by service: Gmail under
+`apiIntegration/gmail-api`, Claims under `apiIntegration/claims-api`, Support
+Portal API under `apiIntegration/backoffice-api`, Testing API under
+`apiIntegration/testing-api`, and ActiveMQ under
+`apiIntegration/active-mq-portal`. Shared API authentication handling lives
+under `apiIntegration/auth`.
+
+Each environment owns separate `backoffice-api.config.ts` and
+`testing-api.config.ts` files. Those files hold hierarchy-scoped gateway base
+URLs and credential profile names. HTTP methods, query construction, and
+request bodies live in the operation files under their API integration
+folders. Operation identifiers are exported next to their operation
+implementations; there are no separate operation-name registries. Each of the
+Claims, BackOffice API, and Testing API integrations has an
+`operation-auth.config.ts` file that imports those identifiers and assigns an
+authentication scheme to each operation. Shared routes used by multiple
+operations remain in the owning integration's shared route configuration.
+Authentication types and shared request authentication live under
+`apiIntegration/auth`; environment registry types remain under
+`configLayer/environment`. `apiIntegration/index.ts` is the public barrel for
+the integrations; tests can import operations from that boundary. ActiveMQ
+destination names live with their owning API integration.
+
+Claims environment mappings can expose separate named gateway roots when an
+API uses more than one gateway. Create Claim and Update Claim select
+`claimsWriteGateway`; Full Policy Lookup selects `claimsCommonGateway`. The
+TEST mapping uses the approved TEST write and TEST common gateways. Each
+environment keeps its own URL values and secret profile names.
+
+Implemented Claims operations include Motor and Home Create Claim and Update
+Claim, plus Full Policy Lookup. Create and update bodies are built from the
+product template and loss-code mapping. Update supports POST with the full
+request and PATCH with the requested update fields. Gmail supports OAuth
+message reading, matching by recipient/date/subject and optional body text,
+and verification-code extraction. The BackOffice API exposes Get Interaction,
+Search Party, Get Party Invoices, Get Policy Delinquency History and Get
+External Claims. Testing API exposes Send Backdate Request, Preview Backdating
+and Change Payment Day; the last operation is grouped under `payment-day`,
+while the other two are grouped under `backdating`. These Testing API calls
+share the Backdating Tool route. ActiveMQ destination definitions are
+centralized under `apiIntegration/active-mq-portal`.
+
+Operation authentication can select Basic Auth, Bearer token, API key in a
+header or query parameter, or Basic/Bearer combined with an API key. Shared
+request code applies the configured scheme and resolves secret profile names
+from the selected environment's ignored secret file. It does not expose
+secret values in environment diagnostics or request errors.
+
+BackOffice and Testing API use separate secret profiles even when their
+operations share a gateway base URL. Their central operation auth configs
+currently select Basic Auth plus query API key, based on the supplied URL
+pattern. Confirm whether the username and password authenticate each request
+or obtain a Bearer token. Request bodies remain caller supplied until the
+consumer journey schemas are approved.
+
+Known TEST gateway URLs are used as temporary placeholders in environment
+configs without confirmed URLs. These mappings are explicit and visible for
+replacement; they do not cause runtime fallback between environments.

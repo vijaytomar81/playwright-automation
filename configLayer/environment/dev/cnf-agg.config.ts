@@ -1,4 +1,12 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
-/** No approved endpoint mapping was supplied for this system in this environment. */
-export const cnfAggEndpoints: readonly EndpointMapping[] = Object.freeze([]);
+export const cnfAggEndpoints: readonly EndpointMapping[] = Object.freeze([
+    {
+        scope: {
+            channel: "CNF"
+        },
+        target: {
+            url: "https://my.confusedpartnertest.co.uk/"
+        }
+    }
+] satisfies readonly EndpointMapping[]);

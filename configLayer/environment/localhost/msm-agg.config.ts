@@ -1,4 +1,12 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
-/** No local endpoint values were supplied for this system. */
-export const msmAggEndpoints: readonly EndpointMapping[] = Object.freeze([]);
+export const msmAggEndpoints: readonly EndpointMapping[] = Object.freeze([
+    {
+        scope: {
+            channel: "MSM"
+        },
+        target: {
+            url: "https://pre.moneysupermarket.dev"
+        }
+    }
+] satisfies readonly EndpointMapping[]);

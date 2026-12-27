@@ -3,10 +3,7 @@ import path from "node:path";
 import dotenv from "dotenv";
 
 /** Load the selected environment's local secrets without overriding injected process values. */
-export function loadEnvironmentSecrets(
-    projectRoot: string,
-    environment: string
-): void {
+export function loadEnvironmentSecrets(projectRoot: string, environment: string): void {
     const secretsPath = path.join(
         projectRoot,
         "configLayer",

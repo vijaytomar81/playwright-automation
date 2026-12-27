@@ -1,4 +1,4 @@
-import type { EndpointMapping } from "../endpoint.types";
+import type { EndpointMapping } from "../endpoint-registry.types";
 
 export const customerPortalEndpoints: readonly EndpointMapping[] = Object.freeze([
     {
@@ -64,6 +64,26 @@ export const customerPortalEndpoints: readonly EndpointMapping[] = Object.freeze
                 annualMotor: "/journey/show/product/AnnualMotorInsurance/process/nb",
                 driveAway: "/journey/show/product/DriveAwayInsurance/process/nb/"
             }
+        }
+    },
+    // TEST-derived placeholder for an unconfigured hierarchy mapping.
+    {
+        scope: {
+            business: "Allianz",
+            brand: "AZO"
+        },
+        target: {
+            url: "https://customer-portal-lv-test.athenapaas.com"
+        }
+    },
+    // TEST-derived placeholder for an unconfigured hierarchy mapping.
+    {
+        scope: {
+            business: "Allianz",
+            brand: "BRI"
+        },
+        target: {
+            url: "https://customer-portal-lv-test-britannia.athenapaas.com/"
         }
     }
 ] satisfies readonly EndpointMapping[]);
