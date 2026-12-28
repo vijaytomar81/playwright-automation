@@ -1,140 +1,142 @@
-import { test } from '@playwright/test';
-import { Pages } from 'automationLayer/athena/carInsurance/az_motor/pages/Pages';
-import { attachValueInTestReport } from '../../../../../../reportingLayer/reporterHelper';
-import {
-  getInteractionId,
-  getPolicyNumber,
-  fetchAndAttach,
-  selectNextAvailableDate,
-  getCurrentTimestamp,
-} from '../../utils/pageUtils.js';
-import smokeTestData from '../../data/SmokeTests_MotorAnnual.json';
+import { Locator, Page } from '@playwright/test';
+import { BasePage } from '../../../../../../common/basePage';
 
-test('AnnualPayment_SmokeTest @Annual_Payment_Smoke_Test', async ({ page }) => {
-  const pages = new Pages(page);
-  const email = `bri.test.team+${Date.now()}@gmail.com`;
-  const tc = smokeTestData['Smoke_TC01_Annual_Essentials_Wihout_add_ons'];
+export class CarDetailsPage extends BasePage {
+  readonly financialServicesCustomerQuestion: Locator;
+  readonly registrationNumberCarQuestion: Locator;
+  readonly registationNumberTextBox: Locator;
+  readonly VehicleMake: Locator;
+  readonly CarModel: Locator;
+  readonly ManufacturerYear: Locator;
+  readonly DateOfPurchaseMonth: Locator;
+  readonly DateOfPurchaseYear: Locator;
+  readonly TransmissionAutomatic: Locator;
+  readonly TransmissionManual: Locator;
+  readonly FuelTypeDiesel: Locator;
+  readonly FuelTypePetrol: Locator;
+  readonly VehicleDoors: Locator;
+  readonly VehicleModel: Locator;
+  readonly FindMyCarButton: Locator;
+  readonly ClickOutsideElement: Locator;
+  readonly PassatFullModelName: Locator;
+  readonly KodiaqFullModelName: Locator;
+  readonly OctaviaFullModelName: Locator;
 
-  await fetchAndAttach(getCurrentTimestamp, page, 'NBStartTime');
+  constructor(page: Page) {
+    super(page);
 
-  await test.step('User skips the login or registration page', async () => {
-    await pages.base.goto(process.env.CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL);
-    await pages.base.acceptCookies();
-  });
-
-  await test.step('User navigates through car details page', async () => {
-    await pages.nbJourney.carDetails.searchCar(tc.VRN);
-    attachValueInTestReport({ VRN: tc.VRN });
-    await fetchAndAttach(getInteractionId, page, 'InteractionID');
-  });
-
-  await test.step('User navigates through car details modification page', async () => {
-    await pages.nbJourney.carDetailsModification.modificationDetails(
-      tc.AboveDetailsCorrect,
-      tc.DoesCarHaveModifications
+    this.financialServicesCustomerQuestion = page.locator(
+      'label[for^="financialServicesCustomerPolarQuestion"]'
     );
-  });
-
-  await test.step('User navigates through driving licence details page', async () => {
-    await pages.nbJourney.drivingLicence.enterPolicyholderDetailsWithoutDLN(
-      tc.HaveDrivingLicenceHandy,
-      tc.Title,
-      tc.Firstname,
-      tc.Lastname,
-      tc.DOBDay,
-      tc.DOBMonth,
-      tc.DOBYear,
-      tc.HouseNo,
-      tc.Postcode,
-      tc.LicenceType,
-      tc.LicenceHeldYears,
-      tc.HaveMotoringConvictions
+    this.registrationNumberCarQuestion = page.getByLabel('Do you know the registration');
+    this.registationNumberTextBox = page.locator('#registrationNumber');
+    this.VehicleMake = page.locator('#vehicle-make');
+    this.CarModel = page.locator('#vehicle-shortened-model');
+    this.ManufacturerYear = page.locator('#vehicle-manufacture-year');
+    this.DateOfPurchaseMonth = page.locator('#purchase-date-month');
+    this.DateOfPurchaseYear = page.locator('#purchase-date-year');
+    this.TransmissionAutomatic = page.getByText('Automatic', { exact: true });
+    this.TransmissionManual = page.getByText('Manual', { exact: true });
+    this.FuelTypeDiesel = page.getByText('Diesel');
+    this.FuelTypePetrol = page.getByText('Petrol');
+    this.VehicleDoors = page.locator('#vehicle-doors');
+    this.VehicleModel = page.locator('#vehicle-model');
+    this.FindMyCarButton = page.getByRole('button', { name: 'Find my car' });
+    this.ClickOutsideElement = page.getByText('Date of purchase');
+    this.PassatFullModelName = page.getByText('PASSAT ELEGANCE MHEV AUTO - 1.5 (1498 cc) Estate');
+    this.KodiaqFullModelName = page.getByText('KODIAQ SE L TSI AUTO - 2.0 (1984 cc) Saloon');
+    this.OctaviaFullModelName = page.getByText(
+      'OCTAVIA FIRST EDITION TSI E-TEC MHEV AUTO - 1.5 (1498 cc) Saloon (2024 - ...)'
     );
-    await pages.nbJourney.drivingLicence.clickNextButton();
-  });
+  }
 
-  await test.step('User enters his personal details', async () => {
-    await pages.nbJourney.personalDetails.enterPersonalDetailsWithValidWorkPlace(
-      tc.DriverEmploymentStatus,
-      tc.Occupation,
-      tc.Industry,
-      tc.HaveSecondaryOccupation,
-      tc.DriverMaritalStatus,
-      email,
-      tc.Phone,
-      tc.DoYouOwnYourHome,
-      tc.UKRresidentForMoreThan3Years
-    );
-    attachValueInTestReport({ Email: email });
-  });
+  getVehicleModelByName(modelName: string) {
+    return this.page.getByText(modelName, { exact: true });
+  }
 
-  await test.step('User enters his claims and conviction details', async () => {
-    await pages.nbJourney.claimsAndConvictions.claimsQuestion('No');
-    await pages.nbJourney.claimsAndConvictions.unspentConvictionsQuestion(
-      tc.UnspentCriminalConvictions
-    );
-  });
+  async clickCar(make: string) {
+    await this.page.getByText(make, { exact: true }).click();
+  }
 
-  await test.step('User enters his NCD details', async () => {
-    await pages.nbJourney.ncdDetails.ncdYearsQuestion(tc.NCDYears);
-    await pages.nbJourney.ncdDetails.clickNextButton();
-  });
+  async clickCarModel(model: string) {
+    const maxRetries = 5;
+    const retryDelay = 200;
 
-  await test.step('User enters add additional driver page', async () => {
-    await pages.nbJourney.addAdditionalDriver.addAdditionalDriverQuestion(
-      tc.AddAnotherDriverToPolicy
-    );
-  });
+    for (let i = 0; i < maxRetries; i++) {
+      const carOption = this.page.getByText(model, { exact: true });
+      await carOption.scrollIntoViewIfNeeded();
+      await carOption.click({ force: true });
+      await this.page.waitForTimeout(100);
 
-  await test.step('User enters details in car usage page', async () => {
-    await pages.nbJourney.carUsage.enterCarUsageDetails(
-      tc.RegKeeper,
-      tc.LegalOwner,
-      tc.Mileage,
-      tc.IsVehicleStoredAtHomeAddress,
-      tc.CarStoredPlace,
-      tc.NoOfCarsAtHome,
-      tc.CarUsageType
-    );
-  });
+      const value = await this.CarModel.inputValue();
+      if (value === model) return;
 
-  await test.step('User lands on start date page', async () => {
-    const selectedDay = await selectNextAvailableDate(page);
-    attachValueInTestReport({ AnnualCoverStartDate: selectedDay });
-  });
+      if (i === maxRetries - 1) {
+        throw new Error(`Failed to select car model "${model}"`);
+      }
 
-  await test.step('User lands on quote page', async () => {
-    await pages.nbJourney.quote.selectAllianzBronzeCover();
-    await pages.common.yourQuote.dontSelectAllOptionalExtras();
-    await pages.common.yourQuote.clickNextButton();
-  });
+      await this.page.waitForTimeout(retryDelay);
+    }
+  }
 
-  await test.step('User lands on quote summary page', async () => {
-    await pages.common.quoteSummary.acceptTermsAndConditions();
-  });
+  async financialServicesCustomer(option: string) {
+    await this.financialServicesCustomerQuestion.getByText(option).click();
+  }
 
-  await test.step('User enters password and creates account', async () => {
-    await pages.globalPages.createAccount.enterPasswordAndCreateAccount();
-  });
+  async searchCar(regNo: string) {
+    await this.registrationNumberCarQuestion.getByText('Yes').click();
+    await this.registationNumberTextBox.fill(regNo);
+    await this.FindMyCarButton.click();
+  }
 
-  await test.step('User enters verification code and continues', async () => {
-    await pages.nbJourney.verifyAccount.verifyUserEmail(email);
-  });
+  async searchCarManually(
+    make: string,
+    model: string,
+    year: string,
+    purchaseMonth: string,
+    purchaseYear: string,
+    doors: string,
+    fullModelName: string
+  ) {
+    await this.registrationNumberCarQuestion.getByText('No').click();
+    await this.VehicleMake.fill(make);
+    await this.clickCar(make);
+    await this.CarModel.click();
+    await this.clickCarModel(model);
+    await this.ManufacturerYear.selectOption(year);
+    await this.DateOfPurchaseMonth.fill(purchaseMonth);
+    await this.DateOfPurchaseYear.fill(purchaseYear);
+    await this.ClickOutsideElement.click();
+    await this.TransmissionAutomatic.click();
+    await this.FuelTypePetrol.click();
+    await this.VehicleDoors.selectOption(doors);
+    await this.VehicleModel.click();
+    await this.getVehicleModelByName(fullModelName).click();
+    await this.clickNextButton();
+  }
 
-  await test.step('User lands on payment page', async () => {
-    await pages.globalPages.payment.fillPaymentDetailsForCustomerPortal(
-      tc.CardName,
-      tc.CardNumber,
-      tc.ExpiryMM,
-      tc.ExpiryYYYY,
-      tc.SecurityCode
-    );
-  });
-
-  await test.step('User lands on Dashboard', async () => {
-    await pages.common.dashBoard.getStartedButton();
-    await pages.dashboard.landing.userSkipsAllianzAdvantages();
-    await pages.common.dashBoard.skipTour();
-    await fetchAndAttach(getPolicyNumber, page, 'AnnualCoverPolicyNumber');
-  });
-});
+  async searchCarManuallyIfDetailsCantBeFound(
+    make: string,
+    model: string,
+    year: string,
+    purchaseMonth: string,
+    purchaseYear: string,
+    doors: string,
+    fullModelName: string
+  ) {
+    await this.VehicleMake.fill(make);
+    await this.clickCar(make);
+    await this.CarModel.click();
+    await this.clickCarModel(model);
+    await this.ManufacturerYear.selectOption(year);
+    await this.DateOfPurchaseMonth.fill(purchaseMonth);
+    await this.DateOfPurchaseYear.fill(purchaseYear);
+    await this.ClickOutsideElement.click();
+    await this.TransmissionAutomatic.click();
+    await this.FuelTypePetrol.click();
+    await this.VehicleDoors.selectOption(doors);
+    await this.VehicleModel.click();
+    await this.getVehicleModelByName(fullModelName).click();
+    await this.clickNextButton();
+  }
+}
