@@ -1033,7 +1033,7 @@ configured actual channel members.
 No separate PCW business test directory is required.
 
 Actual business test directories and business
-implementation remain assigned to Phase 6.
+implementation remain assigned to Phase 7.
 
 Actual Data Layer integration remains assigned
 to Phase 3.
@@ -1682,7 +1682,7 @@ The Phase 4 baseline remains closed. PH4-11 through PH4-15 are an owner-
 authorized post-closure Reporting Layer extension, tracked separately in the
 Phase 4 delivery plan.
 
-## Phase 6 - Business environment and service endpoints
+## Phase 6 - Environment setup and API integration
 
 Business integration shall support the configured environments `DEV`,
 `TEST`, `UAT`, `DEMO` and `NFT`, and a registry of named application and API
@@ -1704,10 +1704,10 @@ Associate credentials with the applicable endpoint or credential profile.
 Load secret values from ignored local environment files or an approved
 secrets store. Never commit credentials or expose them in console output,
 framework logs, reports or test artifacts. Provide sanitized examples or
-templates without secret values when needed. Phase 8 shall inject credentials
-into Jenkins securely, and Phase 9 shall verify integrated security and
-cross-platform behavior. Phase 7 owns hierarchy-aware Playwright Test Explorer
-selection.
+templates without secret values when needed. Phase 7 owns business-level test
+journeys, Phase 8 owns hierarchy-aware Playwright Test Explorer selection,
+Phase 9 owns secure Jenkins credential injection, and Phase 10 owns integrated
+security and cross-platform verification.
 
 Each API operation file shall export its stable operation identifier. Each API
 integration shall maintain one operation-auth configuration that imports
@@ -1721,9 +1721,31 @@ gateway base URL. API integrations shall own operation identifiers, routes,
 methods, and request construction. Unconfirmed request body schemas remain out
 of scope until the consumer journeys define them.
 
-## Phase 7 - Playwright Test Explorer hierarchy selection
+## Phase 7 - Business-level tests and journeys
 
-**PH7-01 — Configuration-driven hierarchy projects.** The framework shall
+**PH7-01 — Owner-approved journey scope.** Each business-level test shall
+trace to an owner-approved journey and identify its Business, Brand, Product,
+Channel and Environment scope.
+
+**PH7-02 — Test assets and actions.** Each approved UI journey shall identify
+its POMs, page actions and test cases. API-only journeys shall identify their
+API operations and request data. Implement only assets and actions supported
+by supplied or owner-approved source details.
+
+**PH7-03 — Data and expected results.** Each approved test shall define its
+required test data or data source and the expected outcome to verify. Do not
+invent business rules, test values or success criteria.
+
+**PH7-04 — Integration and execution.** Business tests shall use the Phase 6
+environment and API integration capabilities and remain compatible with native
+Playwright selection, reporting and Phase 5 parallel-run isolation.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).
+
+## Phase 8 - Playwright Test Explorer hierarchy selection
+
+**PH8-01 — Configuration-driven hierarchy projects.** The framework shall
 expose configured Business/Brand/Product/Channel combinations as selectable
 native Playwright projects in VS Code Playwright Test Explorer. Available
 levels and values shall come from the authoritative hierarchy configuration;
@@ -1731,21 +1753,21 @@ reusable framework or IDE integration code shall not hardcode consumer
 businesses or hierarchy values. The project set shall adapt when supported
 required hierarchy levels or configured combinations change.
 
-**PH7-02 — Discovery without execution inputs.** VS Code test discovery and
+**PH8-02 — Discovery without execution inputs.** VS Code test discovery and
 refresh shall be able to load the main `playwright.config.ts` before a user
 selects an execution project. Discovery shall not require pre-set hierarchy
 environment variables, silently select a hierarchy, or start test execution.
 
-**PH7-03 — Selected hierarchy and validation.** Selecting a project shall
+**PH8-03 — Selected hierarchy and validation.** Selecting a project shall
 provide its hierarchy values to the test run. Existing fail-fast validation
 shall reject unsupported, missing, or ambiguous execution configuration before
 tests run, without falling back to another environment or hierarchy.
 
-**PH7-04 — Execution compatibility.** Command-line execution and custom test
+**PH8-04 — Execution compatibility.** Command-line execution and custom test
 location execution shall continue to support the same configured hierarchy
 values and validation rules. Project discovery and selection shall use native
 Playwright capabilities and shall not require an unapproved dependency or
 path alias.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).
+[Phase 8 Delivery Plan](Phase8_Delivery_Plan.md).

@@ -1,59 +1,54 @@
-# Phase 7 Delivery Plan — Playwright Test Explorer Hierarchy Selection
+# Phase 7 Delivery Plan — Business-Level Tests and Journeys
 
 | Item | Plan |
 | --- | --- |
-| Version | v0.7.0 (planned) |
-| Planned branch | To be confirmed |
+| Version | v0.7.0 |
 | Prerequisite | Phase 6 accepted |
-| Status | Planned; implementation choices to be confirmed at phase start |
+| Status | Planned; business journey scope and source test details to be confirmed |
 
 ## Objective
 
-Make the consumer's configured hierarchy combinations selectable in the VS
-Code Playwright Test Explorer while preserving native Playwright execution and
-the framework's configuration validation.
+Implement approved business-level tests using the accepted framework,
+environment configuration, API integrations, Data Layer, reporting and
+isolation capabilities.
+
+## Scope definition
+
+Before implementing each journey, record the approved Business, Brand,
+Product, Channel and Environment scope; source test case and action details;
+POMs and UI actions when UI automation applies; API operations when the
+journey is API-only or includes API steps; required test data and its source;
+external dependencies; and expected outcomes.
+
+Do not infer business rules, hierarchy values, journey steps, test data or
+expected outcomes. Keep environment URLs, credentials and API keys in the
+Phase 6 environment configuration and secret profiles.
 
 ## Delivery sequence
 
-1. Confirm supported hierarchy configuration shapes, required levels,
-   applicable combinations, and the expected Test Explorer selection flow.
-2. Derive Playwright projects or an equivalent native Playwright selection
-   mechanism from the authoritative hierarchy configuration. Do not hardcode
-   business, brand, product, or channel values in framework or IDE integration
-   code.
-3. Ensure VS Code test discovery can load the main `playwright.config.ts`
-   without requiring an execution selection to already exist. Discovery must
-   not start tests or silently choose a business or hierarchy combination.
-4. Pass the selected hierarchy values into execution and retain fail-fast
-   validation for missing, ambiguous, or unsupported endpoint/configuration
-   mappings.
-5. Keep command-line runs and custom test-location runs compatible with the
-   same hierarchy configuration and selection rules.
-6. Document how consumers add or change hierarchy values and how users select
-   a configured combination in Test Explorer.
-7. Verify project discovery, selection, execution parameter resolution,
-   invalid-selection diagnostics, and behavior when the hierarchy
-   configuration changes.
-8. Update architecture, operational guidance, verification records, and
-   release notes; obtain owner acceptance before closing the phase.
+1. Review the supplied source tests, POMs, action details and business test
+   cases with the owner.
+2. Record the approved hierarchy combinations and journey scope.
+3. Identify test data, expected outcomes and external dependencies for each
+   approved journey.
+4. Implement reusable POMs and UI actions for approved UI journeys, and use
+   the Phase 6 API integrations for approved API steps.
+5. Add and run the approved test cases using native Playwright selection,
+   reporting and Phase 5 isolation capabilities.
+6. Record verification evidence, update traceability and obtain owner
+   acceptance.
 
 ## Verification and completion gate
 
-- Test Explorer lists supported hierarchy combinations sourced from the
-  authoritative configuration.
-- Adding or changing configured hierarchy values updates the selectable
-  projects without editing reusable framework or IDE integration logic.
-- Opening or refreshing test discovery does not fail because execution
-  parameters have not yet been selected, and discovery does not run tests.
-- Selecting a project passes its hierarchy values to the run; invalid or
-  ambiguous combinations fail with a clear diagnostic before test execution.
-- CLI and custom test-location execution continue to resolve hierarchy
-  parameters using the documented rules.
-- Evidence and owner acceptance are recorded before the next phase.
+- Every implemented journey traces to an owner-approved test case.
+- Required POMs, actions, API operations, test data and expected outcomes are
+  documented and match the approved source material.
+- Applicable tests pass with expected diagnostics and reporting.
+- Parallel-run isolation remains compatible with these business tests.
+- Verification evidence and owner acceptance are recorded.
 
 ## Boundaries
 
-This phase covers hierarchy-aware Playwright project discovery and selection.
-It does not add business journeys, new hierarchy values, or an IDE-specific
-framework dependency. Jenkins credential injection belongs to Phase 8; final
-integrated cross-platform and security validation belongs to Phase 9.
+Phase 7 owns business-level test cases and journeys. Playwright Test Explorer
+hierarchy selection belongs to Phase 8, Jenkins credential injection to Phase
+9, and final integrated cross-platform and security validation to Phase 10.
