@@ -1,46 +1,13 @@
-import { chromium, Browser, BrowserContext, Page } from '@playwright/test';
+$patterns = @(
+    'sendBackdateRequest',
+    'sendChangePaymentDayRequest',
+    'sendBackdatingPreviewRequest',
+    'changePaymentDay',
+    'sendBackdatingPreviewRequest'
+)
 
-async function allianzAgentPortalAuth(): Promise<void> {
-  const browser: Browser = await chromium.launch({ headless: true });
-
-  const portalUrl = process.env.ALLIANZ_AGENT_PORTAL_URL;
-  const email = process.env.AGENT_PORTAL_EMAIL;
-  const password = process.env.AGENT_PORTAL_PASSWORD;
-
-  const context: BrowserContext = await browser.newContext({
-    httpCredentials: {
-      username: email,
-      password: password,
-    },
-  });
-
-  const page: Page = await context.newPage();
-
-  await page.goto(portalUrl, {
-    timeout: 50000,
-  });
-
-  const emailInput = page.getByRole('textbox', { name: 'Enter your email, phone, or' });
-  await emailInput.waitFor({ state: 'visible' });
-  await emailInput.fill(email);
-
-  await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Active Directory' }).click();
-  if (
-    await page
-      .getByRole('button', { name: 'First name' })
-      .isVisible({ timeout: 200000 })
-      .catch(() => false)
-  ) {
-    console.log(
-      'Final login Screen not encountered: Try manually logging in to agent portal from local machine in case 2FA is being requested'
-    );
-  }
-
-  await context.storageState({ path: 'automationLayer/agentPortalAuth/auth.json' });
-
-  await browser.close();
-  console.log('Browser closed, authentication complete');
-}
-
-export default allianzAgentPortalAuth;
+Get-ChildItem -Path . -Recurse -File -Include *.ts,*.js |
+    Where-Object { $_.FullName -notmatch '[\\/](node_modules|\.git|reports|test-results)[\\/]' } |
+    Select-String -Pattern $patterns |
+    Select-Object Path, LineNumber, Line |
+    Export-Csv -Path .\api-operation-test-usage.csv -NoTypeInformation -Encoding utf8
