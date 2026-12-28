@@ -3,7 +3,7 @@
 | Item           | Plan                                                                       |
 | -------------- | -------------------------------------------------------------------------- |
 | Version        | v0.6.0                                                                     |
-| Planned branch | `feature/phase-06-business-integration`                                    |
+| Planned branch | `feature/phase-06-environment-api-integration`                             |
 | Prerequisite   | Phase 5 accepted                                                           |
 | Status         | In progress; Milestone 1 completed, Milestone 2 integration foundations implemented; API environment details and verification remain open |
 

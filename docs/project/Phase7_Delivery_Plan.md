@@ -3,6 +3,7 @@
 | Item | Plan |
 | --- | --- |
 | Version | v0.7.0 |
+| Planned branch | `feature/phase-07-business-test-journeys` |
 | Prerequisite | Phase 6 accepted |
 | Status | Planned; business journey scope and source test details to be confirmed |
 
