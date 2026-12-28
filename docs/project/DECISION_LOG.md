@@ -3027,3 +3027,57 @@ from Phase 8 to Phase 9, and final integrated cross-platform and security
 validation from Phase 9 to Phase 10. This decision supersedes AD-130's future
 phase assignments. Historical delivery and verification records remain
 historical.
+
+## AD-132 - Automation test root under automationLayer/tests
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 delivery.
+
+Place business test directories under `automationLayer/tests/` while
+preserving the AD109 hierarchy-first ordering:
+
+```text
+automationLayer/tests/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
+```
+
+This supersedes only AD109's root location. Hierarchy values remain derived
+from the authoritative hierarchy configuration, and the selected approach
+remains the final directory. POMs remain under `automationLayer/pages/`.
+
+## AD-133 - Business test Data Layer case consumption
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 implementation.
+
+Both `specDriven` and `dataDriven` business tests consume the same prepared
+channel JSON selected by Business, Brand, Product, Channel and data mode.
+Reuse the preparation handoff's resolved paths and run-specific copies; do
+not rebuild paths or repeat Data Layer validation in fixtures.
+
+- A spec-driven test selects exactly one case using `testCaseId` metadata.
+  Missing and unknown IDs are clear errors.
+- Data-driven discovery registers one native Playwright test per eligible
+  case, using `testCaseId` to connect each test and its data.
+- `executionFlag` defaults to true. False cases are excluded from data-driven
+  registration; a spec-driven test selecting a false case is visibly skipped.
+- For both approaches, case `executionCount` controls repetition unless the
+  user supplies native Playwright `--repeat-each`, which overrides the case
+  count. Never multiply the counts. Remove the framework `REPEAT` parameter.
+- For both approaches, an explicit browser execution input overrides case
+  `testInfo.browser`; if the case has no browser value, use `browserConfig`'s
+  configured default.
+- Expose product data with schema-backed TypeScript properties and completion
+  so field-name mistakes are caught at compile time. Runtime validation
+  remains in the Data Layer.
+- Export composed native Playwright fixtures through the existing
+  `frameworkLayer/execution/fixtures/index.ts`. Use the shared execution error
+  layer for framework diagnostics and retain Data Layer diagnostics in the
+  Data Layer.
+
+Add `frameworkLayer/execution/discovery/data-case-registration.ts` and
+`frameworkLayer/execution/fixtures/data-case.fixture.ts`. Update existing
+preparation handoff, schemas/types, execution parameters, fixture exports,
+and documentation as required. Do not introduce a custom test runner or a
+duplicate data path resolver.

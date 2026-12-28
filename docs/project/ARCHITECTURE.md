@@ -2422,8 +2422,9 @@ owns business test metadata validation and resolution.
 Business hierarchy shall originate from the approved
 execution directory registry.
 
-TestCaseId is optional for spec-driven tests and
-mandatory for data-driven tests.
+TestCaseId is mandatory for data-consuming spec-driven tests and
+data-driven tests. Spec-driven metadata selects one exact prepared case;
+data-driven registration creates one native test for each eligible case.
 
 Data-driven TestCaseId values originate from test data.
 
@@ -2520,21 +2521,12 @@ execution engine.
 The Execution Layer owns execution-level Repeat configuration,
 parameter resolution and validation.
 
-Repeat resolution follows the fixed precedence:
-
-1. Test data value for data-driven test cases.
-2. Execution parameter value.
-3. Global default value of 1.
-
-Repeat values must be positive integers.
-
-The Data Layer supplies the applicable per-case Repeat value
-during data-driven test registration.
-
-Spec-driven tests use the execution-level Repeat value or
-the configured default.
-
-Repeat values from different sources must not be multiplied.
+For both spec-driven and data-driven tests, the selected Data Layer case's
+`testInfo.executionCount` determines the Repeat value. A user-supplied native
+Playwright `--repeat-each` value overrides the case value. The values must
+never be multiplied. Remove the framework-specific `REPEAT` parameter.
+Case counts remain positive integers; the Data Layer's blank workbook default
+is 1.
 
 ### Native execution integration
 
@@ -2543,8 +2535,8 @@ Repeat resolution determines the required execution frequency.
 Native Playwright registration and execution mechanisms shall
 be used to achieve the resolved execution frequency.
 
-The implementation must support mixed spec-driven and
-data-driven execution without multiplying repeat values.
+The implementation must apply the same case-level Repeat policy in either
+selected approach without multiplying repeat values.
 
 Repeated executions preserve the business TestCaseId,
 when supplied, and the resolved browser.
@@ -2555,6 +2547,28 @@ The existing global Playwright retries configuration remains
 the single source of truth for retry behaviour.
 
 The existing default value of 0 is retained.
+
+### Data Layer case and browser consumption
+
+Both approaches consume the channel JSON already prepared for the selected
+Business, Brand, Product, Channel and data mode. Reuse the preparation
+handoff's resolved paths and run-specific copies; do not reconstruct paths or
+duplicate Data Layer validation in registration or fixtures.
+
+Spec-driven metadata selects one exact `testCaseId`; missing and unknown IDs
+are errors. Data-driven discovery registers one native Playwright test per
+eligible case. `executionFlag: false` excludes a data-driven case and visibly
+skips a spec-driven test that selects it.
+
+For browser selection, an explicit execution browser input wins over the
+selected case's `testInfo.browser`; the configured default applies when the
+case has no browser value. Product data exposed to tests must be
+schema-backed and provide TypeScript completion and spelling checks.
+
+Business tests use the composed native fixtures exported by
+`frameworkLayer/execution/fixtures/index.ts`. Structured execution warnings
+and errors use `frameworkLayer/execution/errors`; Data Layer validation
+diagnostics remain owned by the Data Layer.
 
 No framework-specific retry parameter, test data override
 or spec-level retry override is supported.
@@ -3054,7 +3068,7 @@ Directory resolution follows this sequence:
 
 The canonical directory convention is:
 
-automationLayer/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
+automationLayer/tests/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
 
 The execution directory resolver shall consume resolved hierarchy
 combinations rather than a separately maintained directory registry.

@@ -4,7 +4,7 @@
 | --- | --- |
 | Version | v0.7.0 |
 | Planned branch | `feature/phase-07-business-test-journeys` |
-| Prerequisite | Phase 6 accepted |
+| Prerequisite | Accepted Phase 6 baseline; operation-specific open items apply to journeys that use them |
 | Status | Planned; business journey scope and source test details to be confirmed |
 
 ## Objective
@@ -25,6 +25,105 @@ Do not infer business rules, hierarchy values, journey steps, test data or
 expected outcomes. Keep environment URLs, credentials and API keys in the
 Phase 6 environment configuration and secret profiles.
 
+## Native Data Layer case consumption
+
+Both `specDriven` and `dataDriven` tests consume the prepared channel JSON
+selected by Business, Brand, Product, Channel and data mode. Reuse the paths
+resolved during Data Layer preparation, including run-specific copies. Test
+registration and fixtures must not independently reconstruct those paths or
+repeat Data Layer validation.
+
+- A `specDriven` test selects exactly one case with its existing `testCaseId`
+  metadata. Missing or unknown IDs fail with a clear framework diagnostic.
+- A `dataDriven` journey is authored once. During native Playwright discovery,
+  register one native test for each eligible case and use `testCaseId` to
+  connect registration to its data.
+- Cases default to `executionFlag: true`; false cases are omitted from
+  `dataDriven` registration. A `specDriven` test selecting a false case is
+  visibly skipped.
+- For both approaches, the selected case's `executionCount` determines the
+  repeat count. When the user supplies Playwright's native `--repeat-each`,
+  that value overrides each case count. Never multiply the two counts.
+  Remove the framework-specific `REPEAT` parameter.
+- For both approaches, an explicit browser execution input overrides the
+  selected case's `testInfo.browser`; when the case has no browser value, use
+  the configured default browser.
+- Expose schema-backed, product-specific data properties to test authors so
+  editor completion and TypeScript catch misspelled field names. Keep runtime
+  validation in the Data Layer.
+
+Business tests import the final composed Playwright `test` and `expect` from
+`frameworkLayer/execution/fixtures/index.ts`. The data-case fixture composes
+with the existing browser and application-endpoint fixtures. Use the existing
+execution error layer for structured framework warnings and errors; keep Data
+Layer validation diagnostics in the Data Layer.
+
+The focused additions are:
+
+```text
+frameworkLayer/execution/
+├── discovery/data-case-registration.ts
+└── fixtures/data-case.fixture.ts
+```
+
+Existing preparation, schema, parameter, fixture-export and documentation
+files may be updated to support the agreed interfaces and execution policy.
+
+## POM organization and reuse
+
+For UI automation, organize each page object as two files:
+
+- `<page-name>.locators.ts` defines the page's native Playwright `Locator`
+  instances using its `Page`.
+- `<page-name>.actions.ts` defines page actions using those locators and
+  native Playwright APIs.
+
+Keep POMs outside individual spec files. Reuse a POM at the narrowest approved
+scope where the same page and interactions apply: cross-business shared,
+business shared, brand shared, or product specific. Place journey specs under
+their registered hierarchy and execution-approach directories; shared POMs
+remain independently importable from those specs. Do not copy a POM into each
+brand or product when the approved UI behavior is shared. Keep genuinely
+different page behavior in its owning scope.
+
+Illustrative organization (scope names are placeholders):
+
+```text
+automationLayer/
+  pages/
+    shared/<page-name>/
+      <page-name>.locators.ts
+      <page-name>.actions.ts
+    <Business>/
+      shared/<page-name>/
+        <page-name>.locators.ts
+        <page-name>.actions.ts
+      products/<Product>/<page-name>/
+        <page-name>.locators.ts
+        <page-name>.actions.ts
+      <Brand>/
+        shared/<page-name>/
+          <page-name>.locators.ts
+          <page-name>.actions.ts
+        <Product>/<page-name>/
+          <page-name>.locators.ts
+          <page-name>.actions.ts
+  tests/
+    <Business>/<Brand>/<Product>/<Channel>/
+      specDriven/
+        *.spec.ts
+      dataDriven/
+        *.spec.ts
+```
+
+Use the shared locations only when the page implementation is actually common
+at that scope. Business-product POMs under `products/<Product>` are reusable
+across brands only when their UI behavior is the same. Brand-shared POMs apply
+across products of that brand. Keep browser interaction on Playwright's native
+`Page`, `Locator`, and locator APIs. Do not add a custom locator abstraction or
+duplicate page objects to represent hierarchy combinations. Create only the
+POMs needed by approved journeys; a POM is not required for API-only journeys.
+
 ## Delivery sequence
 
 1. Review the supplied source tests, POMs, action details and business test
@@ -32,9 +131,12 @@ Phase 6 environment configuration and secret profiles.
 2. Record the approved hierarchy combinations and journey scope.
 3. Identify test data, expected outcomes and external dependencies for each
    approved journey.
-4. Implement reusable POMs and UI actions for approved UI journeys, and use
-   the Phase 6 API integrations for approved API steps.
-5. Add and run the approved test cases using native Playwright selection,
+4. Implement reusable locator and action files for pages required by approved
+   UI journeys, and use the Phase 6 API integrations for approved API steps.
+   Open Phase 6 contracts or environment checks are prerequisites only for
+   journeys that depend on those specific operations or targets.
+5. Add and run the approved test cases after their POMs, API operations, test
+   data and expected outcomes are ready, using native Playwright selection,
    reporting and Phase 5 isolation capabilities.
 6. Record verification evidence, update traceability and obtain owner
    acceptance.

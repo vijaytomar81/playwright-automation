@@ -42,9 +42,8 @@ Detailed component requirements will be expanded during their delivery phases.
   Brand, and Product.
 - Each test case has a `Test Info.Browser` value. Blank means no case-level
   override; nonblank values must match a browser configured in
-  `browserConfig`. A valid case browser overrides execution browser input;
-  otherwise browser resolution follows explicit parameter, environment, then
-  configured default precedence.
+  `browserConfig`. An explicit browser execution input overrides a valid case
+  browser; when the case browser is blank, use the configured default.
 - The common `testInfo` product-schema mapping is defined once in
   `dataLayer/schemas/common/groups.ts` and shared by every product schema.
 - Schema-driven validation and template generation.
@@ -1240,20 +1239,14 @@ cross-platform verification.
 
 ### Repeat execution
 
-- The framework shall support Repeat as an execution parameter.
-- The global default Repeat value shall be 1.
-- Repeat shall be validated as a positive integer.
-- Invalid supplied Repeat values shall be rejected.
-- Repeat shall determine the number of scheduled executions
-  of an applicable logical test case.
-- Repeat resolution shall follow this fixed precedence:
-    1. Test data value for data-driven test cases.
-    2. Execution parameter value.
-    3. Global default value.
-- An omitted Repeat value shall fall back to the next
-  precedence level.
-- Repeat values from different sources shall not be multiplied.
-- Spec-level Repeat overrides shall not be supported.
+- The selected Data Layer case's `executionCount` shall determine the repeat
+  count for both spec-driven and data-driven tests.
+- A user-supplied native Playwright `--repeat-each` value shall override the
+  case count for every selected test.
+- The two values shall never be multiplied.
+- Remove the framework-specific `REPEAT` execution parameter.
+- Case repeat counts shall be positive integers; blank workbook values map to
+  the Data Layer default of 1.
 - Repeated executions shall preserve the business TestCaseId,
   when supplied, and the resolved browser.
 - Legitimate repeated executions shall not be rejected as
