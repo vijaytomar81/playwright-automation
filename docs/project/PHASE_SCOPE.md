@@ -13,7 +13,7 @@ linked project documents.
 | 3 | v0.3.0 | Data Layer | Accepted; completed |
 | 4 | v0.4.0 | Reporting and Evidence Factory | Ready for implementation |
 | 5 | v0.5.0 | Parallel execution and resource isolation | Completed and owner accepted with documented Windows Allure exception |
-| 6 | v0.6.0 | Environment setup and API integration | In progress |
+| 6 | v0.6.0 | Environment setup and API integration | Partially closed; API contracts and verification remain open |
 | 7 | v0.7.0 | Business-level tests and journeys | Planned |
 | 8 | v0.8.0 | Playwright Test Explorer hierarchy selection | Planned |
 | 9 | v0.9.0 | Jenkins integration | Planned |

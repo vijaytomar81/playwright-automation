@@ -1221,8 +1221,8 @@ These delivery boundaries remain unchanged.
 
 ### Phase 6 planned requirement — environment setup and API integration
 
-Phase 6 shall implement environment setup and reusable API integrations for
-supported environments `DEV`, `TEST`, `UAT`, `DEMO` and `NFT`. It shall support
+Phase 6 implements environment setup and reusable API integration foundations
+for supported environments `DEV`, `TEST`, `UAT`, `DEMO` and `NFT`. It shall support
 multiple named systems, including CustomerPortal, AZSupportPortal,
 SAPSupportPortal, Backdating, AGGTestTool, ActiveMQPortal, TestingAPI and
 BackOfficeApi. Each system's URL shall resolve using the selected environment
@@ -1244,8 +1244,16 @@ test journeys. Phase 8 owns the hierarchy-aware Playwright Test Explorer
 selection. Phase 9 shall supply the required values to Jenkins securely;
 Phase 10 shall verify integrated cross-platform and security behavior.
 
-No additional dependency, path alias or unapproved
-functional scope is introduced.
+No additional dependency, path alias or unapproved functional scope is
+introduced.
+
+**Current disposition:** Phase 6 is partially closed. Environment setup and
+integration foundations are implemented, but owner-approved request contracts
+for applicable BackOffice and Testing API write operations, remaining
+environment and credential details, and operation verification remain open.
+Legacy-project request examples are references and are not authoritative until
+confirmed against the current APIs. See the [Phase 6 Delivery Plan](Phase6_Delivery_Plan.md)
+for the remaining items and closure gate.
 
 Phase 2 remains in progress.
 

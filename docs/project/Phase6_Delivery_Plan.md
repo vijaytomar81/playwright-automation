@@ -5,7 +5,7 @@
 | Version        | v0.6.0                                                                     |
 | Planned branch | `feature/phase-06-environment-api-integration`                             |
 | Prerequisite   | Phase 5 accepted                                                           |
-| Status         | In progress; Milestone 1 completed, Milestone 2 integration foundations implemented; API environment details and verification remain open |
+| Status         | Partially closed; environment setup and reusable integration foundations are implemented; owner-confirmed API contracts, environment details and verification remain open |
 
 ## Objective
 
@@ -19,7 +19,7 @@ to Phase 7.
 | Milestone                    | Scope                                                                                                                                                                                                                                                                                                                             | Status                                                                                      |
 | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | 1. Environment configuration | Typed environment and application endpoint configuration for `DEV`, `TEST`, `UAT`, `DEMO`, `NFT` and `LOCALHOST`; hierarchy resolution, pre-execution loading and validation, optional sanitized detail logging, endpoint placeholders, and local secret-file loading from a shared template.                                     | Completed                                                                                   |
-| 2. Email and API integration | Gmail OAuth message matching and six-digit verification-code extraction; Claims Create/Update and Full Policy Lookup; modular Allianz/Sapiens Support Portal operations; and Testing API operations. Operation IDs come from operation files; per-integration auth configs assign their schemes; environment hierarchy mappings provide base URLs and credential profiles. | Integration code foundations implemented and static checks pass. Journey scope, confirmed non-TEST URLs, credential provisioning, API auth details and request schemas remain open |
+| 2. Email and API integration | Gmail OAuth message matching and six-digit verification-code extraction; Claims Create/Update and Full Policy Lookup; modular Allianz/Sapiens Support Portal operations; and Testing API operations. Operation IDs come from operation files; per-integration auth configs assign their schemes; environment hierarchy mappings provide base URLs and credential profiles. | Partially closed: integration foundations are implemented. Owner-confirmed request contracts for applicable operations, remaining environment and credential details, and live verification remain open |
 
 Business journeys, POMs, test cases, business test data and expected outcomes
 are outside Phase 6 and are planned for Phase 7.
@@ -31,7 +31,7 @@ are outside Phase 6 and are planned for Phase 7.
 | Authentication       | Shared auth mechanisms support Basic Auth, Bearer tokens, API keys in headers or query parameters, and Basic/Bearer plus API-key combinations. Claims, BackOffice API and Testing API each have an `operation-auth.config.ts` keyed by operation IDs exported from operation files. Environment mappings provide secret profile names. | BackOffice API and Testing API currently select Basic Auth plus query API key from the supplied URL examples. Confirm whether usernames/passwords authenticate each request or obtain a Bearer token. |
 | Endpoint URLs        | Every environment has BackOffice API and Testing API mappings. Known TEST gateways are configured; unconfirmed environment or hierarchy targets are explicit placeholders copied from known configuration, with no runtime environment fallback. Claims uses separate write and common gateway roots. | Confirm DEV, UAT, DEMO, NFT and LOCALHOST URLs and any Business/Brand/Product scope differences. Validate endpoint accuracy against each target gateway. |
 | API key transport    | Central operation auth configs set query or header placement and the parameter/header name. Claims uses the `apikey` query parameter; BackOffice API and Testing API use `apiKey` based on supplied examples. | Confirm key name and transport against each target gateway when credentials are exercised. |
-| Request-body schemas | Claims builds Motor and Home Create/Update bodies from templates and validated mappings. BackOffice party search and Testing API backdating/payment-day operations accept caller-supplied JSON bodies. | Confirm BackOffice search and Testing API body fields and types for approved consumer journeys. |
+| Request-body schemas | Claims builds Motor and Home Create/Update bodies from templates and validated mappings. BackOffice party search and Testing API backdating/payment-day operations have request plumbing, but the owner has not confirmed their API body contracts. Legacy-project source is available but is not yet confirmed as authoritative for this implementation. | Obtain an authoritative sanitized request example or API contract for each applicable BackOffice and Testing API write operation. Confirm required/optional fields, types, allowed values, defaults, and which values are derived by helpers versus supplied by tests. Confirm whether the legacy Testing API builders and shapes still match the target API. Do not treat legacy examples as approved contracts or infer missing schemas. |
 | Gmail OAuth         | Gmail integration supports matching by recipient, current date, subject patterns and optional body text, plus verification-code extraction with polling. | Provision OAuth credentials locally for each selected account and verify the accepted personal-account reauthorization cycle. The current external-app testing setup requires reauthorization after the refresh token's seven-day lifetime. |
 
 ## Implemented integration areas
@@ -47,6 +47,36 @@ are outside Phase 6 and are planned for Phase 7.
   folder; all use the Testing API Backdating Tool route.
 - **ActiveMQ Portal:** Environment base URL configuration and centralized JMS
   destination definitions.
+
+## Partial closure disposition
+
+Phase 6 is partially closed at the current checkpoint. The environment and
+integration architecture, operation exports, authentication mechanisms,
+credential-profile wiring, and the documented Claims and Gmail capabilities
+are implemented. This checkpoint does not represent final Phase 6 acceptance
+or release readiness.
+
+The following work remains before Phase 6 can be fully closed:
+
+1. Obtain owner-approved request contracts for BackOffice API operations that
+   send a body and Testing API write operations, especially Send Backdate
+   Request and Change Payment Day. Preview Backdating currently sends an empty
+   body in the legacy reference; confirm that contract before treating it as
+   authoritative.
+2. For each confirmed body, record required and optional fields, types,
+   allowed values, defaults, and whether values come from the test, a template,
+   or a helper/API lookup. Add or refine typed request builders only after
+   those details are supplied.
+3. Confirm remaining non-TEST environment URLs and hierarchy scopes, credential
+   provisioning, and per-operation authentication/key transport against the
+   target services.
+4. Verify approved configurations and operations against accessible target
+   environments and record the results. Final integrated cross-platform and
+   security validation remains in Phase 10.
+
+The legacy project file is a reference only. Its request shapes and helper
+behavior are not considered approved for this repository until the owner
+confirms they match the current services.
 
 Quality checks run for the current integration refactor: TypeScript typecheck,
 ESLint, Prettier, dependency-cruiser and `git diff --check` all pass. Live API

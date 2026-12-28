@@ -1718,8 +1718,15 @@ support Basic Auth, Bearer tokens, API keys in headers or query parameters,
 and Basic/Bearer plus API-key combinations. BackOffice API and Testing API
 shall have separate environment credential profiles even when they share a
 gateway base URL. API integrations shall own operation identifiers, routes,
-methods, and request construction. Unconfirmed request body schemas remain out
-of scope until the consumer journeys define them.
+methods, and request construction. Claims request templates and mappings are
+implemented from the approved details supplied for Claims. For other write
+operations, request plumbing exists where applicable, but body schemas are not
+approved merely because a legacy project contains examples. Confirm each
+contract with the owner or an authoritative current API source before adding
+or changing typed request schemas and builders. Record required/optional
+fields, types, allowed values, defaults, and the source of derived values.
+Until then, these contracts and their live verification remain open Phase 6
+work.
 
 ## Phase 7 - Business-level tests and journeys
 
