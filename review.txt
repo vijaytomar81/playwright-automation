@@ -1,6 +1,75 @@
-$path = 'paste one full failed folder path here'
-
-whoami
-Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
-Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
-Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,AccessToString
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> $path = 'C:\Users\tp70707\OneDrive - Allianz\My 
+>> Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1'
+>> 
+>> whoami
+>> Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
+>> Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
+>> Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,AccessToString
+group\tp70707
+Get-Item : Illegal characters in path.
+At line:5 char:1
++ Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (C:\Users\tp7070...ditionalDriver1:String) [Get-Item], ArgumentException
+    + FullyQualifiedErrorId : ItemExistsArgumentError,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Item : Cannot find path 'C:\Users\tp70707\OneDrive - Allianz\My 
+Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1' because it does not exist.
+At line:5 char:1
++ Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\tp7070...ditionalDriver1:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Acl : Illegal characters in path.
+At line:6 char:1
++ Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-Acl], ArgumentException
+    + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.GetAclCommand
+ 
+Get-Acl : Illegal characters in path.
+At line:7 char:1
++ Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,A ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-Acl], ArgumentException
+    + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.GetAclCommand
+ 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> $path = "C:\Users\tp70707\OneDrive - Allianz\My 
+>> Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1"
+>> 
+>> whoami
+>> Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
+>> Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
+>> Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,AccessToString
+group\tp70707
+Get-Item : Illegal characters in path.
+At line:5 char:1
++ Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidArgument: (C:\Users\tp7070...ditionalDriver1:String) [Get-Item], ArgumentException
+    + FullyQualifiedErrorId : ItemExistsArgumentError,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Item : Cannot find path 'C:\Users\tp70707\OneDrive - Allianz\My 
+Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1' because it does not exist.
+At line:5 char:1
++ Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\tp7070...ditionalDriver1:String) [Get-Item], ItemNotFoundException
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetItemCommand
+ 
+Get-Acl : Illegal characters in path.
+At line:6 char:1
++ Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-Acl], ArgumentException
+    + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.GetAclCommand
+ 
+Get-Acl : Illegal characters in path.
+At line:7 char:1
++ Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,A ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [Get-Acl], ArgumentException
+    + FullyQualifiedErrorId : System.ArgumentException,Microsoft.PowerShell.Commands.GetAclCommand
+ 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
