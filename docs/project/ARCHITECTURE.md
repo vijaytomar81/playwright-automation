@@ -2318,17 +2318,17 @@ a genuine implementation blocker.
 
 ### Phase boundaries
 
-| Phase   | Applicable scope                                            |
-| ------- | ----------------------------------------------------------- |
-| Phase 2 | Execution architecture and sequential artifact preservation |
-| Phase 3 | Data Layer integration                                      |
-| Phase 4 | Reporting Layer, Allure and Evidence Factory                |
-| Phase 5 | Simultaneous independent-run and resource isolation         |
-| Phase 6 | Environment setup and API integration                       |
-| Phase 7 | Business-level tests and journeys                           |
-| Phase 8 | Playwright Test Explorer hierarchy selection                |
-| Phase 9 | Jenkins integration                                         |
-| Phase 10 | Final integrated validation                                |
+| Phase    | Applicable scope                                            |
+| -------- | ----------------------------------------------------------- |
+| Phase 2  | Execution architecture and sequential artifact preservation |
+| Phase 3  | Data Layer integration                                      |
+| Phase 4  | Reporting Layer, Allure and Evidence Factory                |
+| Phase 5  | Simultaneous independent-run and resource isolation         |
+| Phase 6  | Environment setup and API integration                       |
+| Phase 7  | Business-level tests and journeys                           |
+| Phase 8  | Playwright Test Explorer hierarchy selection                |
+| Phase 9  | Jenkins integration                                         |
+| Phase 10 | Final integrated validation                                 |
 
 No additional dependency, path alias, replacement
 Playwright runner or business-specific execution
@@ -2518,8 +2518,8 @@ execution engine.
 
 ### Repeat configuration and resolution
 
-The Execution Layer owns execution-level Repeat configuration,
-parameter resolution and validation.
+Case registration derives repetition from the selected Data Layer case.
+The framework has no separate `REPEAT` execution parameter.
 
 For both spec-driven and data-driven tests, the selected Data Layer case's
 `testInfo.executionCount` determines the Repeat value. A user-supplied native
@@ -2530,7 +2530,9 @@ is 1.
 
 ### Native execution integration
 
-Repeat resolution determines the required execution frequency.
+Each case registers the required number of native Playwright tests. If the
+user supplies `--repeat-each`, case registration uses one native test and
+Playwright applies the requested repeat count.
 
 Native Playwright registration and execution mechanisms shall
 be used to achieve the resolved execution frequency.
@@ -2557,8 +2559,8 @@ duplicate Data Layer validation in registration or fixtures.
 
 Spec-driven metadata selects one exact `testCaseId`; missing and unknown IDs
 are errors. Data-driven discovery registers one native Playwright test per
-eligible case. `executionFlag: false` excludes a data-driven case and visibly
-skips a spec-driven test that selects it.
+case. For both approaches, a case with `executionFlag: false` is registered
+and visibly skipped by its data fixture.
 
 For browser selection, an explicit execution browser input wins over the
 selected case's `testInfo.browser`; the configured default applies when the
@@ -2569,6 +2571,33 @@ Business tests use the composed native fixtures exported by
 `frameworkLayer/execution/fixtures/index.ts`. Structured execution warnings
 and errors use `frameworkLayer/execution/errors`; Data Layer validation
 diagnostics remain owned by the Data Layer.
+
+The fixture barrel exposes `getTestData(sourceFile, testCaseId?)` for
+discovery-time loading. Supplying an ID returns one case; omitting it returns
+the ID-keyed case collection. Business specs use native `test.describe()`,
+`test.use({ testCaseId, browserName })`, and `test()` calls. The runtime
+fixture provides the complete channel case map as `testData` and the selected
+`testCaseId`. It skips a selected case when its effective `executionFlag` is
+false. An ESLint rule checks this structure in every spec under
+`automationLayer/tests/`.
+
+The fields `executionFlag`, `executionCount`, and case `browser` may be
+omitted by a user-defined schema. The framework applies defaults of true, 1,
+and the configured default browser. An explicit execution browser input
+overrides the case browser.
+
+Business specs add schema-approved reporting fields through
+`attachReportingField(testInfo, field, value)` for one field or
+`attachInTestReport(testInfo, values)` for a group. Field names use the
+`EvidenceField` type from the reporting schema. Each input value is converted
+to a string before attachment; dates use ISO text, while objects and arrays
+use JSON text. The helpers write native Playwright attachments in the format
+consumed by the native-results reader. Direct Playwright `attach()` calls are
+rejected by ESLint outside the helper and low-level reporting reader tests.
+
+`npx tsc --noEmit` checks TypeScript validity and schema-defined field names.
+ESLint enforces the business spec structure and use of the reporting helper;
+TypeScript does not enforce those source patterns.
 
 No framework-specific retry parameter, test data override
 or spec-level retry override is supported.

@@ -23,7 +23,7 @@ import type {
 
 import { FrameworkError } from "../errors/framework-error";
 import type { ConfigurationContext } from "../context/context.types";
-import type { FailedPreparationChannel } from "./preparation-state";
+import type { FailedPreparationChannel, PreparedDataFile } from "./preparation-state";
 import {
     collectFailedChannels,
     copySharedDataForRun,
@@ -38,6 +38,7 @@ export interface ExecutionDataPreparationResult {
     readonly reportPath: string;
     readonly failed: boolean;
     readonly failedChannels: readonly FailedPreparationChannel[];
+    readonly preparedDataFiles: readonly PreparedDataFile[];
 }
 
 /** Prepare and validate hierarchy data before Playwright loads test files. */
@@ -292,6 +293,22 @@ export function prepareExecutionData(
 
     const counts = summarizeDiagnostics(issues);
     const failedChannels = collectFailedChannels(selectedChannels, preparedFiles, issues);
+    const preparedDataFiles: PreparedDataFile[] = [];
+    for (const selected of selectedChannels.values()) {
+        for (const filePath of selected.outputPaths) {
+            if (!preparedFiles.has(filePath)) continue;
+            preparedDataFiles.push(
+                Object.freeze({
+                    business: selected.business,
+                    brand: selected.brand,
+                    product: selected.product,
+                    channel: selected.channel,
+                    dataMode: selected.dataMode,
+                    path: filePath
+                })
+            );
+        }
+    }
     const status: DataDiagnosticsStatus =
         counts.errorCount > 0 || (executionMode && failedChannels.length > 0)
             ? "failed"
@@ -346,6 +363,7 @@ export function prepareExecutionData(
     return {
         reportPath: diagnosticsPath,
         failed: selectedChannels.size > 0 && failedChannels.length === selectedChannels.size,
-        failedChannels
+        failedChannels,
+        preparedDataFiles: Object.freeze(preparedDataFiles)
     };
 }

@@ -1,11 +1,11 @@
 # Phase 7 Delivery Plan — Business-Level Tests and Journeys
 
-| Item | Plan |
-| --- | --- |
-| Version | v0.7.0 |
-| Planned branch | `feature/phase-07-business-test-journeys` |
-| Prerequisite | Accepted Phase 6 baseline; operation-specific open items apply to journeys that use them |
-| Status | Planned; business journey scope and source test details to be confirmed |
+| Item           | Plan                                                                                     |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| Version        | v0.7.0                                                                                   |
+| Planned branch | `feature/phase-07-business-test-journeys`                                                |
+| Prerequisite   | Accepted Phase 6 baseline; operation-specific open items apply to journeys that use them |
+| Status         | Planned; business journey scope and source test details to be confirmed                  |
 
 ## Objective
 
@@ -33,14 +33,14 @@ resolved during Data Layer preparation, including run-specific copies. Test
 registration and fixtures must not independently reconstruct those paths or
 repeat Data Layer validation.
 
-- A `specDriven` test selects exactly one case with its existing `testCaseId`
-  metadata. Missing or unknown IDs fail with a clear framework diagnostic.
+- A `specDriven` test selects exactly one case with `test.use({ testCaseId })`.
+  Missing or unknown IDs fail with a clear framework diagnostic.
 - A `dataDriven` journey is authored once. During native Playwright discovery,
-  register one native test for each eligible case and use `testCaseId` to
+  register one native test for each case and use `testCaseId` to
   connect registration to its data.
-- Cases default to `executionFlag: true`; false cases are omitted from
-  `dataDriven` registration. A `specDriven` test selecting a false case is
-  visibly skipped.
+- Cases default to `executionFlag: true`. Register cases with either flag
+  value; visibly skip a test when its selected case has
+  `executionFlag: false`, for both approaches.
 - For both approaches, the selected case's `executionCount` determines the
   repeat count. When the user supplies Playwright's native `--repeat-each`,
   that value overrides each case count. Never multiply the two counts.
@@ -57,6 +57,31 @@ Business tests import the final composed Playwright `test` and `expect` from
 with the existing browser and application-endpoint fixtures. Use the existing
 execution error layer for structured framework warnings and errors; keep Data
 Layer validation diagnostics in the Data Layer.
+
+The fixture barrel exports `getTestData(sourceFile, testCaseId?)` for
+discovery-time loading. Supplying an ID returns one case; omitting it returns
+the ID-keyed case collection. Business tests use native `test.describe()`,
+`test.use({ testCaseId, browserName })`, and `test()` calls. The runtime
+fixture provides the complete channel case map as `testData` and the selected
+`testCaseId`; it skips a selected case when its effective `executionFlag` is
+false. An ESLint rule checks this structure in every spec under
+`automationLayer/tests/`.
+
+Optional execution-control fields are normalized by the framework: missing
+`executionFlag` defaults to true, missing `executionCount` to 1, and missing
+case browser to the configured default. A user-supplied execution browser
+overrides the case browser.
+
+Business specs add schema-approved report fields through the fixture API:
+`attachReportingField(testInfo, field, value)` for one field and
+`attachInTestReport(testInfo, values)` for a group. The field name is typed
+from the reporting evidence schema, and all input values are converted to
+strings before native Playwright attachment. Dates are written as ISO text;
+objects and arrays are written as JSON text. ESLint rejects direct Playwright
+`attach()` calls across TypeScript source except inside the helper and
+low-level reporting reader tests. `npx tsc --noEmit` checks types but does
+not enforce source patterns such as `test.describe()`, `test.use()`, or use
+of these helpers.
 
 The focused additions are:
 

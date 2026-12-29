@@ -109,11 +109,12 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
                 "testDataRun"
             )
         });
-        if (preparation && resolvedParameters.mode.value === "execution") {
+        if (preparation) {
             publishPreparationState({
                 reportPath: preparation.reportPath,
                 failed: preparation.failed,
-                failedChannels: preparation.failedChannels
+                failedChannels: preparation.failedChannels,
+                preparedDataFiles: preparation.preparedDataFiles
             });
         }
     } catch (cause) {
@@ -185,7 +186,7 @@ export function createPlaywrightConfig(projectRoot: string, operationScope: Oper
         forbidOnly: Boolean(process.env.CI),
         workers: execution.workers,
         retries: execution.retries,
-        repeatEach: resolvedParameters.repeat.value,
+        repeatEach: 1,
         timeout: execution.timeout,
 
         expect: {

@@ -38,7 +38,7 @@ function validateConfiguration(configuration: HierarchyConfiguration): void {
         invalidConfiguration("Hierarchy levels and groups must be configured as records.");
     }
     const names = configuration.levels.map(({ name }) => name);
-    const reserved = new Set(["environment", "browser", "mode", "approach", "repeat"]);
+    const reserved = new Set(["environment", "browser", "mode", "approach"]);
     if (
         new Set(names).size !== names.length ||
         names.some((name) => !/^[A-Za-z][A-Za-z0-9_]*$/.test(name) || reserved.has(name))

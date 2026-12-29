@@ -190,7 +190,7 @@ async function createBusinessSpecs(root: string, channels: readonly string[]): P
     for (const channel of channels) {
         const directory = path.join(
             root,
-            "automationLayer/Allianz/AZO/Motor",
+            "automationLayer/tests/Allianz/AZO/Motor",
             channel,
             "specDriven"
         );

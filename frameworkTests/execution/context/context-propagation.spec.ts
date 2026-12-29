@@ -31,12 +31,10 @@ function createVerificationContext() {
                 brand: "AZO",
                 environment: "TEST",
                 browser: "firefox",
-                repeat: "3",
                 approach: "dataDriven"
             },
             environment: {
                 browser: "webkit",
-                repeat: "5",
                 approach: "specDriven"
             }
         },
@@ -79,12 +77,6 @@ test.describe("Run context serialization", () => {
         const restored = deserializeRunContext(serializeRunContext(context));
         expect(restored.requestedParameters).toEqual(context.requestedParameters);
         expect(restored.resolvedParameters).toEqual(context.resolvedParameters);
-        expect(restored.requestedParameters.explicit.repeat).toBe("3");
-        expect(restored.requestedParameters.environment.repeat).toBe("5");
-        expect(restored.resolvedParameters.repeat).toEqual({
-            value: 3,
-            source: "explicit"
-        });
 
         expect(restored.requestedParameters.explicit.approach).toBe("dataDriven");
         expect(restored.requestedParameters.environment.approach).toBe("specDriven");
@@ -106,7 +98,6 @@ test.describe("Run context serialization", () => {
             restored.resolvedParameters,
             restored.resolvedParameters.browser,
             restored.resolvedParameters.mode,
-            restored.resolvedParameters.repeat,
             restored.resolvedParameters.approach,
             restored.resolvedParameters.environment,
             restored.resolvedParameters.hierarchy,
@@ -298,7 +289,7 @@ test.describe("Configuration context propagation", () => {
         return createConfigurationContext({
             operationScope: "framework",
             inputs: {
-                explicit: { browser: "firefox", repeat: "3", approach: "dataDriven" },
+                explicit: { browser: "firefox", approach: "dataDriven" },
                 environment: {}
             },
             requirements: {
@@ -412,50 +403,6 @@ test.describe("Propagated context consistency", () => {
                 nativeJson: path.resolve("unexpected.json")
             }
         };
-        expect(() => deserializeRunContext(JSON.stringify(modified))).toThrow(
-            expect.objectContaining({
-                code: "INVALID_PROPAGATED_RUN_CONTEXT"
-            })
-        );
-    });
-});
-
-test.describe("Repeat context consistency", () => {
-    test("Rejects inconsistent resolved Repeat values", () => {
-        const context = createVerificationContext();
-
-        const modified = {
-            ...context,
-            resolvedParameters: {
-                ...context.resolvedParameters,
-                repeat: {
-                    value: 5,
-                    source: "explicit"
-                }
-            }
-        };
-
-        expect(() => deserializeRunContext(JSON.stringify(modified))).toThrow(
-            expect.objectContaining({
-                code: "INVALID_PROPAGATED_RUN_CONTEXT"
-            })
-        );
-    });
-
-    test("Rejects inconsistent resolved Repeat sources", () => {
-        const context = createVerificationContext();
-
-        const modified = {
-            ...context,
-            resolvedParameters: {
-                ...context.resolvedParameters,
-                repeat: {
-                    value: 3,
-                    source: "environment"
-                }
-            }
-        };
-
         expect(() => deserializeRunContext(JSON.stringify(modified))).toThrow(
             expect.objectContaining({
                 code: "INVALID_PROPAGATED_RUN_CONTEXT"

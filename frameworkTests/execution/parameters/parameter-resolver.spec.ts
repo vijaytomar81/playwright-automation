@@ -50,7 +50,6 @@ test.describe("Consolidated parameter resolution", () => {
         const result = resolve(validInputs);
 
         expect(result.hierarchy.combinations).toHaveLength(10);
-        expect(result.repeat).toEqual({ value: 1, source: "default" });
 
         expect(result.environment).toEqual({
             value: "UAT",
@@ -306,7 +305,6 @@ test.describe("Consolidated parameter resolution", () => {
                     ...browserConfig,
                     defaultBrowser: "firefox"
                 },
-                defaultRepeat: 4,
                 execution: {
                     ...executionConfig,
                     defaultMode: "discovery",
@@ -320,7 +318,6 @@ test.describe("Consolidated parameter resolution", () => {
 
         expect(result.browser.value).toBe("firefox");
         expect(result.mode.value).toBe("discovery");
-        expect(result.repeat).toEqual({ value: 4, source: "default" });
 
         expect(result.hierarchy.parameters.product).toEqual({
             value: "Motor",
@@ -340,7 +337,6 @@ test.describe("Consolidated parameter resolution", () => {
         expect(Object.isFrozen(result.environment)).toBe(true);
         expect(Object.isFrozen(result.browser)).toBe(true);
         expect(Object.isFrozen(result.mode)).toBe(true);
-        expect(Object.isFrozen(result.repeat)).toBe(true);
     });
 
     test("preserves authoritative execution configuration", () => {
@@ -382,135 +378,6 @@ test.describe("Consolidated parameter resolution", () => {
 
         expect(error.details.parameter).toBe("browser");
         expect(Object.isFrozen(error.details)).toBe(true);
-    });
-});
-
-test.describe("Repeat parameter resolution", () => {
-    test("Resolves explicit Repeat", () => {
-        const result = resolve({
-            ...validInputs,
-            repeat: "3"
-        });
-
-        expect(result.repeat).toEqual({
-            value: 3,
-            source: "explicit"
-        });
-    });
-
-    test("Resolves Repeat from environment input", () => {
-        const result = resolve(validInputs, {
-            inputs: {
-                explicit: validInputs,
-                environment: {
-                    repeat: "5"
-                }
-            }
-        });
-
-        expect(result.repeat).toEqual({
-            value: 5,
-            source: "environment"
-        });
-    });
-
-    test("Gives explicit Repeat precedence over environment", () => {
-        const result = resolve(validInputs, {
-            inputs: {
-                explicit: {
-                    ...validInputs,
-                    repeat: "2"
-                },
-                environment: {
-                    repeat: "5"
-                }
-            }
-        });
-
-        expect(result.repeat).toEqual({
-            value: 2,
-            source: "explicit"
-        });
-    });
-
-    test("Normalizes surrounding whitespace", () => {
-        const result = resolve({
-            ...validInputs,
-            repeat: " 3 "
-        });
-
-        expect(result.repeat.value).toBe(3);
-    });
-
-    const invalidValues = [
-        { label: "zero", value: "0" },
-        { label: "negative", value: "-2" },
-        { label: "decimal", value: "1.5" },
-        { label: "empty", value: "" },
-        { label: "whitespace", value: " " },
-        { label: "non-numeric", value: "abc" },
-        { label: "multiple values", value: "2,3" },
-        { label: "scientific notation", value: "1e3" },
-        { label: "unsafe integer", value: "9007199254740992" }
-    ] as const;
-
-    for (const invalid of invalidValues) {
-        test(`Rejects invalid Repeat: ${invalid.label}`, () => {
-            expect(() =>
-                resolve({
-                    ...validInputs,
-                    repeat: invalid.value
-                })
-            ).toThrow(
-                expect.objectContaining({
-                    category: "validation",
-                    code: "INVALID_REPEAT"
-                })
-            );
-        });
-    }
-
-    test("Rejects invalid explicit Repeat without silent fallback", () => {
-        expect(() =>
-            resolve(validInputs, {
-                inputs: {
-                    explicit: {
-                        ...validInputs,
-                        repeat: "0"
-                    },
-                    environment: {
-                        repeat: "3"
-                    }
-                }
-            })
-        ).toThrow(
-            expect.objectContaining({
-                code: "INVALID_REPEAT",
-                details: {
-                    source: "explicit"
-                }
-            })
-        );
-    });
-
-    test("Rejects invalid environment Repeat", () => {
-        expect(() =>
-            resolve(validInputs, {
-                inputs: {
-                    explicit: validInputs,
-                    environment: {
-                        repeat: "-1"
-                    }
-                }
-            })
-        ).toThrow(
-            expect.objectContaining({
-                code: "INVALID_REPEAT",
-                details: {
-                    source: "environment"
-                }
-            })
-        );
     });
 });
 
@@ -705,7 +572,6 @@ test.describe("Custom approach configuration", () => {
                     ...executionConfig,
                     defaultApproach: "dataDriven"
                 },
-                defaultRepeat: 1
             }
         });
 
@@ -731,7 +597,6 @@ test.describe("Custom approach configuration", () => {
                         ...executionConfig,
                         defaultApproach: "invalid" as never
                     },
-                    defaultRepeat: 1
                 }
             })
         ).toThrow(
@@ -816,7 +681,6 @@ test.describe("GENERATE_DATA parameter resolution", () => {
                     environment: environmentConfig,
                     browser: browserConfig,
                     execution: { ...executionConfig, defaultGenerateData: "invalid" as never },
-                    defaultRepeat: 1
                 }
             })
         ).toThrow(expect.objectContaining({ code: "INVALID_DEFAULT_GENERATE_DATA_POLICY" }));

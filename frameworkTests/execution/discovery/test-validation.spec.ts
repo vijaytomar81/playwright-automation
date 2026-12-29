@@ -32,7 +32,7 @@ const directory: DiscoveryDirectory = {
     directory: "Allianz/AZO/Motor/DJ/specDriven"
 };
 
-const businessFile = `automationLayer/${directory.directory}/quote.spec.ts`;
+const businessFile = `automationLayer/tests/${directory.directory}/quote.spec.ts`;
 
 const frameworkFile = "frameworkTests/execution/example.spec.ts";
 
@@ -211,7 +211,7 @@ test.describe("Direct native test validation", () => {
                     location: {
                         file: path.join(
                             projectRoot,
-                            "automationLayer/Unregistered/specDriven/quote.spec.ts"
+                            "automationLayer/tests/Unregistered/specDriven/quote.spec.ts"
                         ),
                         line: 10,
                         column: 5
@@ -323,7 +323,7 @@ test.describe("Direct native test validation", () => {
                         location: {
                             file: path.join(
                                 projectRoot,
-                                "automationLayer",
+                                "automationLayer/tests",
                                 dataDirectory.directory,
                                 "quote.spec.ts"
                             ),

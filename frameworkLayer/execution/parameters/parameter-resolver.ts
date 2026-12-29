@@ -3,7 +3,6 @@ import { DATA_MODE_VALUES } from "@config/execution/data.config";
 import { environmentConfig } from "@config/execution/environment.config";
 import { executionConfig } from "@config/execution/execution.config";
 import { hierarchyConfig } from "@config/execution/hierarchy.config";
-import { playwrightSettings } from "@config/playwright.config";
 import type { DataMode } from "@data/types/dataLayer.types";
 
 import { EXECUTION_MODES, TEST_APPROACHES } from "@config/execution/execution.types";
@@ -41,7 +40,6 @@ export interface ParameterResolverConfiguration {
     readonly environment: EnvironmentConfiguration;
     readonly browser: BrowserConfiguration;
     readonly execution: ExecutionConfiguration;
-    readonly defaultRepeat: number;
 }
 
 /**
@@ -69,8 +67,7 @@ const defaultConfiguration: ParameterResolverConfiguration = Object.freeze({
     hierarchy: hierarchyConfig,
     environment: environmentConfig,
     browser: browserConfig,
-    execution: executionConfig,
-    defaultRepeat: playwrightSettings.execution.repeatEach
+    execution: executionConfig
 });
 
 /**
@@ -210,8 +207,6 @@ export function resolveParameters(
         configuration.execution.defaultDataMode
     );
 
-    const repeat = resolveRepeat(explicit.repeat, environment.repeat, configuration.defaultRepeat);
-
     return Object.freeze({
         hierarchy,
         environment: resolvedEnvironment,
@@ -219,8 +214,7 @@ export function resolveParameters(
         mode,
         approach,
         generateData,
-        dataMode,
-        repeat
+        dataMode
     });
 }
 
@@ -343,39 +337,6 @@ export function validateExecutionParameters(
         inputs,
         requirements,
         allowDiscoveryBrowserFallback: false
-    });
-}
-
-/**
- * Resolve the execution-level repeat frequency.
- *
- * Explicit input takes precedence over environment input,
- * followed by the configured default.
- */
-function resolveRepeat(
-    explicit: string | undefined,
-    environment: string | undefined,
-    defaultRepeat: number
-): ResolvedParameter<number> {
-    const input = resolveParameterInput(explicit, environment, String(defaultRepeat));
-
-    const value = input?.value.trim() ?? "";
-    const repeat = Number(value);
-
-    if (!/^[0-9]+$/.test(value) || !Number.isSafeInteger(repeat) || repeat < 1) {
-        throw new FrameworkError({
-            category: "validation",
-            code: "INVALID_REPEAT",
-            message: "Repeat must be a positive integer.",
-            details: {
-                source: input?.source ?? "default"
-            }
-        });
-    }
-
-    return Object.freeze({
-        value: repeat,
-        source: input?.source ?? "default"
     });
 }
 

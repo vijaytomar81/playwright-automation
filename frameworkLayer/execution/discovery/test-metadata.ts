@@ -35,13 +35,7 @@ export function validateTestMetadata(
         });
     }
 
-    if (approach === "dataDriven" && testCaseId === undefined) {
-        throw new FrameworkError({
-            category: "validation",
-            code: "MISSING_TEST_CASE_ID",
-            message: "Data-driven tests require an explicit TestCaseId."
-        });
-    }
+    void approach;
 
     return Object.freeze({
         ...(testCaseId === undefined ? {} : { testCaseId: testCaseId.trim() }),

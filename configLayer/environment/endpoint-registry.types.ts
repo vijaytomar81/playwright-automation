@@ -24,24 +24,28 @@ export interface EnvironmentEndpointConfiguration {
     readonly applications: Readonly<Record<ApplicationSystem, readonly EndpointMapping[]>>;
 }
 
-export const APPLICATION_SYSTEMS = Object.freeze([
-    "CustomerPortal",
-    "SAPIENS_SUPPORT_PORTAL",
-    "ALLIANZ_SUPPORT_PORTAL",
-    "BackdatingTool",
-    "AGGTestTool",
-    "BackOfficeApi",
-    "TestingAPI",
-    "ActiveMQPortal",
-    "CTMAgg",
-    "CNFAgg",
-    "MSMAgg",
-    "GoCoAgg",
-    "GmailAPI",
-    "Claims"
-] as const);
+export const application = Object.freeze({
+    CustomerPortal: "CustomerPortal",
+    SAPIENS_SUPPORT_PORTAL: "SAPIENS_SUPPORT_PORTAL",
+    ALLIANZ_SUPPORT_PORTAL: "ALLIANZ_SUPPORT_PORTAL",
+    BackdatingTool: "BackdatingTool",
+    AGGTestTool: "AGGTestTool",
+    BackOfficeApi: "BackOfficeApi",
+    TestingAPI: "TestingAPI",
+    ActiveMQPortal: "ActiveMQPortal",
+    CTMAgg: "CTMAgg",
+    CNFAgg: "CNFAgg",
+    MSMAgg: "MSMAgg",
+    GoCoAgg: "GoCoAgg",
+    GmailAPI: "GmailAPI",
+    Claims: "Claims"
+} as const);
 
-export type ApplicationSystem = (typeof APPLICATION_SYSTEMS)[number];
+export type ApplicationSystem = (typeof application)[keyof typeof application];
+
+export const APPLICATION_SYSTEMS: readonly ApplicationSystem[] = Object.freeze(
+    Object.values(application)
+);
 export type EndpointRegistry = Readonly<Record<EnvironmentName, EnvironmentEndpointConfiguration>>;
 
 export interface EndpointRequest {

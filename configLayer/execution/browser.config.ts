@@ -18,6 +18,6 @@ export const browserConfig: BrowserConfiguration = Object.freeze({
 
     defaultBrowser: "chromium",
 
-    // Browser selection priority, highest to lowest.
-    selectionPriority: Object.freeze(["testCase", "execution", "default"] as const)
+    // Explicit execution input, selected case data, then configured default.
+    selectionPriority: Object.freeze(["execution", "testCase", "default"] as const)
 });

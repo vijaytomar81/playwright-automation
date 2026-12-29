@@ -3056,12 +3056,13 @@ channel JSON selected by Business, Brand, Product, Channel and data mode.
 Reuse the preparation handoff's resolved paths and run-specific copies; do
 not rebuild paths or repeat Data Layer validation in fixtures.
 
-- A spec-driven test selects exactly one case using `testCaseId` metadata.
-  Missing and unknown IDs are clear errors.
-- Data-driven discovery registers one native Playwright test per eligible
-  case, using `testCaseId` to connect each test and its data.
-- `executionFlag` defaults to true. False cases are excluded from data-driven
-  registration; a spec-driven test selecting a false case is visibly skipped.
+- A spec-driven test selects exactly one case using the case ID set in its
+  `test.use()` scope. Missing and unknown IDs are clear errors.
+- Data-driven discovery registers one native Playwright test per case, using
+  `testCaseId` to connect each test and its data.
+- `executionFlag` defaults to true. Cases with either flag value are
+  registered; the data fixture visibly skips a selected false case for both
+  approaches.
 - For both approaches, case `executionCount` controls repetition unless the
   user supplies native Playwright `--repeat-each`, which overrides the case
   count. Never multiply the counts. Remove the framework `REPEAT` parameter.
@@ -3076,8 +3077,39 @@ not rebuild paths or repeat Data Layer validation in fixtures.
   layer for framework diagnostics and retain Data Layer diagnostics in the
   Data Layer.
 
+Business specs use native `test.describe()`, `test.use()`, and `test()` calls
+without source-level annotations. The composed fixture receives `testCaseId`
+through a typed Playwright option. ESLint enforces the approved structure in
+all `automationLayer/tests/**/*.spec.ts` files.
+
 Add `frameworkLayer/execution/discovery/data-case-registration.ts` and
-`frameworkLayer/execution/fixtures/data-case.fixture.ts`. Update existing
-preparation handoff, schemas/types, execution parameters, fixture exports,
-and documentation as required. Do not introduce a custom test runner or a
-duplicate data path resolver.
+`frameworkLayer/execution/fixtures/data-case.fixture.ts`. Specs load cases
+with `getTestData(sourceFile, testCaseId?)`, then use native
+`test.describe()`, `test.use({ testCaseId, browserName })`, and `test()`.
+The data fixture exposes the full ID-keyed channel data as `testData`.
+An ESLint rule enforces this structure for every `automationLayer/tests/`
+spec. Do not introduce a custom test runner or a duplicate data path resolver.
+
+Execution-control fields are optional because product schemas are user
+defined. Missing values normalize to `executionFlag: true`,
+`executionCount: 1`, and the configured default browser. Explicit execution
+browser input overrides the case browser.
+
+## AD-134 - Spec-facing reporting field helpers
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 implementation.
+
+Expose `attachReportingField(testInfo, field, value)` and
+`attachInTestReport(testInfo, values)` from
+`frameworkLayer/execution/fixtures/index.ts`. Field names are constrained by
+the reporting evidence schema. Helpers convert all values to strings before
+creating native Playwright attachments; dates use ISO text and object or array
+values use JSON text. Keep report ingestion and report generation in the
+Reporting Layer.
+
+ESLint rejects direct Playwright `attach()` calls across TypeScript source,
+except inside the helper and low-level reporting reader tests that deliberately
+construct raw native attachments. ESLint also enforces business test structure;
+`npx tsc --noEmit` checks TypeScript types but does not enforce source patterns.

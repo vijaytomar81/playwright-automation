@@ -101,24 +101,22 @@ function validateBusinessTest(
         });
     }
 
-    const metadata = resolveTestMetadata(
-        readTestMetadata(test.annotations),
-        directory,
-        test.id,
-        inputs
-    );
-
+    const metadata = resolveTestMetadata(readTestMetadata(test.annotations), directory, test.id, inputs);
     const registeredBrowser = readResolvedBrowserAnnotation(test.annotations);
+    const projectBrowser = test.parent.project()?.use.browserName;
 
-    if (registeredBrowser !== metadata.browserName) {
+    if (
+        (registeredBrowser !== undefined && registeredBrowser !== projectBrowser) ||
+        (projectBrowser !== undefined && typeof projectBrowser !== "string")
+    ) {
         throw new FrameworkError({
             category: "discovery",
             code: "REGISTERED_BROWSER_MISMATCH",
-            message: "Native browser registration does not match the resolved test browser.",
+            message: "Native browser registration does not match the browser selected for the test.",
             details: {
                 nativeTestId: test.id,
                 sourceFile: relativeFile,
-                expectedBrowser: metadata.browserName,
+                projectBrowser: projectBrowser ?? null,
                 registeredBrowser: registeredBrowser ?? null
             }
         });

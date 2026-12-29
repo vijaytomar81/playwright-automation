@@ -11,11 +11,22 @@ export interface FailedPreparationChannel {
     readonly reason: string;
 }
 
+/** Resolved JSON output prepared for one hierarchy, channel and data mode. */
+export interface PreparedDataFile {
+    readonly business: string;
+    readonly brand: string;
+    readonly product: string;
+    readonly channel: string;
+    readonly dataMode: string;
+    readonly path: string;
+}
+
 export interface PreparationState {
     readonly reportPath?: string;
     readonly failureCode?: string;
     readonly failed: boolean;
     readonly failedChannels?: readonly FailedPreparationChannel[];
+    readonly preparedDataFiles?: readonly PreparedDataFile[];
 }
 
 /** Publish only the diagnostics produced by this execution configuration. */
@@ -44,6 +55,9 @@ export function readPreparationState(
             typeof value.failed === "boolean" &&
             (!("reportPath" in value) || typeof value.reportPath === "string") &&
             (!("failureCode" in value) || typeof value.failureCode === "string") &&
+            (!("preparedDataFiles" in value) ||
+                (Array.isArray(value.preparedDataFiles) &&
+                    value.preparedDataFiles.every(isPreparedDataFile))) &&
             (!("failedChannels" in value) ||
                 (Array.isArray(value.failedChannels) &&
                     value.failedChannels.every(isFailedPreparationChannel))) &&
@@ -76,6 +90,24 @@ function isFailedPreparationChannel(value: unknown): value is FailedPreparationC
         typeof value.dataMode === "string" &&
         "reason" in value &&
         typeof value.reason === "string"
+    );
+}
+
+function isPreparedDataFile(value: unknown): value is PreparedDataFile {
+    if (typeof value !== "object" || value === null) return false;
+    return (
+        "business" in value &&
+        typeof value.business === "string" &&
+        "brand" in value &&
+        typeof value.brand === "string" &&
+        "product" in value &&
+        typeof value.product === "string" &&
+        "channel" in value &&
+        typeof value.channel === "string" &&
+        "dataMode" in value &&
+        typeof value.dataMode === "string" &&
+        "path" in value &&
+        typeof value.path === "string"
     );
 }
 
