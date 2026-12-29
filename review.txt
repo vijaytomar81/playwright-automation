@@ -1,2 +1,18 @@
-$path = Join-Path (Get-Location).Path 'automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1'
-Remove-Item -LiteralPath $path -Force
+$root = (Get-Location).Path
+
+Get-ChildItem -LiteralPath $root -Directory -Force -Recurse |
+  Where-Object { $_.FullName -notmatch '[\\/](?:\.git|node_modules)(?:[\\/]|$)' } |
+  Sort-Object { $_.FullName.Length } -Descending |
+  ForEach-Object {
+    $folder = $_.FullName
+    if ((Test-Path -LiteralPath $folder) -and
+        @(Get-ChildItem -LiteralPath $folder -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+      try {
+        Remove-Item -LiteralPath $folder -Force -ErrorAction Stop
+        Write-Output "Deleted: $folder"
+      }
+      catch {
+        Write-Warning "Could not delete: $folder"
+      }
+    }
+  }
