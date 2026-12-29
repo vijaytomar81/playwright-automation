@@ -1,140 +1,50 @@
 import { test } from '@playwright/test';
-import { Pages } from 'automationLayer/athena/carInsurance/az_motor/pages/Pages';
-import { attachValueInTestReport } from '../../../../../../reportingLayer/reporterHelper';
-import {
-  getInteractionId,
-  getPolicyNumber,
-  fetchAndAttach,
-  selectNextAvailableDate,
-  getCurrentTimestamp,
-} from '../../utils/pageUtils.js';
-import smokeTestData from '../../data/SmokeTests_MotorAnnual.json';
+import { Pages } from '../../pages/Pages';
+import { getPolicyNumber } from '../../utils/pageUtils.js';
+import HomeNBData from '../../data/AZO_NB.json';
+import { GlobalPages } from 'automationLayer/athena/commonPages/GlobalPages';
 
-test('AnnualPayment_SmokeTest @Annual_Payment_Smoke_Test', async ({ page }) => {
-  const pages = new Pages(page);
-  const email = `bri.test.team+${Date.now()}@gmail.com`;
-  const tc = smokeTestData['Smoke_TC01_Annual_Essentials_Wihout_add_ons'];
+const Home_testData = Object.entries(HomeNBData);
+const testName = 'AZO_Home_DJ';
 
-  await fetchAndAttach(getCurrentTimestamp, page, 'NBStartTime');
+for (const [testCaseName, testData] of Home_testData) {
+  test(`AllianzOnline_Home_NB - ${testCaseName} @AZO_HomeNB`, async ({ page }) => {
+    const globalPages = new GlobalPages(page);
 
-  await test.step('User skips the login or registration page', async () => {
-    await pages.base.goto(process.env.CUSTOMER_PORTAL_ANNUAL_MOTOR_JOURNEY_URL);
-    await pages.base.acceptCookies();
+    const pages = new Pages(page);
+    const email =
+      process.env.AZO_Home_Gmail + `+${testName}_${testCaseName}_${Date.now()}@gmail.com`;
+    console.log('AZO Home mail id -->' + email);
+
+    await test.step('Allianz Online Home Direct journey', async () => {
+      await pages.base.goto(process.env.CUSTOMER_PORTAL_PRODUCTS_PAGE);
+      await pages.base.acceptCookies();
+      await pages.nbJourney.productsPage.selectHomeProduct();
+      await pages.nbJourney.propertyDetailsPage.propertyDetails(testData);
+      await pages.nbJourney.propertyUsePage.propertyUseDetails(testData);
+      await pages.nbJourney.policyholderDetailsPage.policyHolderDetails({ testData, email: email });
+      await pages.nbJourney.quote.yourQuoteDetails(testData);
+      await pages.nbJourney.quoteSummary.summaryPageDataRetreival();
+      await pages.base.acceptCookies();
+      await globalPages.createAccount.enterPasswordAndCreateAccount();
+      await pages.nbJourney.verifyAccount.verifyUserEmail(email);
+
+      if (testData.PaymentMode === 'Monthly') {
+        await globalPages.directDebit.fillDirectDebitDataCustomerPortal(
+          testData.AccountNumber,
+          testData.PaymentDate
+        );
+      }
+      await globalPages.payment.fillPaymentDetailsForCustomerPortal(
+        testData.CardName,
+        testData.CardNumber,
+        testData.ExpiryMM,
+        testData.ExpiryYYYY,
+        testData.SecurityCode
+      );
+      await pages.dashboard.landing.getStartedButton();
+      await pages.dashboard.landing.userSkipsAllianzAdvantages();
+      console.log('AZO Home Policy Number: ' + (await getPolicyNumber(page)));
+    });
   });
-
-  await test.step('User navigates through car details page', async () => {
-    await pages.nbJourney.carDetails.searchCar(tc.VRN);
-    attachValueInTestReport({ VRN: tc.VRN });
-    await fetchAndAttach(getInteractionId, page, 'InteractionID');
-  });
-
-  await test.step('User navigates through car details modification page', async () => {
-    await pages.nbJourney.carDetailsModification.modificationDetails(
-      tc.AboveDetailsCorrect,
-      tc.DoesCarHaveModifications
-    );
-  });
-
-  await test.step('User navigates through driving licence details page', async () => {
-    await pages.nbJourney.drivingLicence.enterPolicyholderDetailsWithoutDLN(
-      tc.HaveDrivingLicenceHandy,
-      tc.Title,
-      tc.Firstname,
-      tc.Lastname,
-      tc.DOBDay,
-      tc.DOBMonth,
-      tc.DOBYear,
-      tc.HouseNo,
-      tc.Postcode,
-      tc.LicenceType,
-      tc.LicenceHeldYears,
-      tc.HaveMotoringConvictions
-    );
-    await pages.nbJourney.drivingLicence.clickNextButton();
-  });
-
-  await test.step('User enters his personal details', async () => {
-    await pages.nbJourney.personalDetails.enterPersonalDetailsWithValidWorkPlace(
-      tc.DriverEmploymentStatus,
-      tc.Occupation,
-      tc.Industry,
-      tc.HaveSecondaryOccupation,
-      tc.DriverMaritalStatus,
-      email,
-      tc.Phone,
-      tc.DoYouOwnYourHome,
-      tc.UKRresidentForMoreThan3Years
-    );
-    attachValueInTestReport({ Email: email });
-  });
-
-  await test.step('User enters his claims and conviction details', async () => {
-    await pages.nbJourney.claimsAndConvictions.claimsQuestion('No');
-    await pages.nbJourney.claimsAndConvictions.unspentConvictionsQuestion(
-      tc.UnspentCriminalConvictions
-    );
-  });
-
-  await test.step('User enters his NCD details', async () => {
-    await pages.nbJourney.ncdDetails.ncdYearsQuestion(tc.NCDYears);
-    await pages.nbJourney.ncdDetails.clickNextButton();
-  });
-
-  await test.step('User enters add additional driver page', async () => {
-    await pages.nbJourney.addAdditionalDriver.addAdditionalDriverQuestion(
-      tc.AddAnotherDriverToPolicy
-    );
-  });
-
-  await test.step('User enters details in car usage page', async () => {
-    await pages.nbJourney.carUsage.enterCarUsageDetails(
-      tc.RegKeeper,
-      tc.LegalOwner,
-      tc.Mileage,
-      tc.IsVehicleStoredAtHomeAddress,
-      tc.CarStoredPlace,
-      tc.NoOfCarsAtHome,
-      tc.CarUsageType
-    );
-  });
-
-  await test.step('User lands on start date page', async () => {
-    const selectedDay = await selectNextAvailableDate(page);
-    attachValueInTestReport({ AnnualCoverStartDate: selectedDay });
-  });
-
-  await test.step('User lands on quote page', async () => {
-    await pages.nbJourney.quote.selectAllianzBronzeCover();
-    await pages.common.yourQuote.dontSelectAllOptionalExtras();
-    await pages.common.yourQuote.clickNextButton();
-  });
-
-  await test.step('User lands on quote summary page', async () => {
-    await pages.common.quoteSummary.acceptTermsAndConditions();
-  });
-
-  await test.step('User enters password and creates account', async () => {
-    await pages.globalPages.createAccount.enterPasswordAndCreateAccount();
-  });
-
-  await test.step('User enters verification code and continues', async () => {
-    await pages.nbJourney.verifyAccount.verifyUserEmail(email);
-  });
-
-  await test.step('User lands on payment page', async () => {
-    await pages.globalPages.payment.fillPaymentDetailsForCustomerPortal(
-      tc.CardName,
-      tc.CardNumber,
-      tc.ExpiryMM,
-      tc.ExpiryYYYY,
-      tc.SecurityCode
-    );
-  });
-
-  await test.step('User lands on Dashboard', async () => {
-    await pages.common.dashBoard.getStartedButton();
-    await pages.dashboard.landing.userSkipsAllianzAdvantages();
-    await pages.common.dashBoard.skipTour();
-    await fetchAndAttach(getPolicyNumber, page, 'AnnualCoverPolicyNumber');
-  });
-});
+}
