@@ -1,50 +1,13 @@
-import { test } from '@playwright/test';
-import { Pages } from '../../pages/Pages';
-import { getPolicyNumber } from '../../utils/pageUtils.js';
-import HomeNBData from '../../data/AZO_NB.json';
-import { GlobalPages } from 'automationLayer/athena/commonPages/GlobalPages';
-
-const Home_testData = Object.entries(HomeNBData);
-const testName = 'AZO_Home_DJ';
-
-for (const [testCaseName, testData] of Home_testData) {
-  test(`AllianzOnline_Home_NB - ${testCaseName} @AZO_HomeNB`, async ({ page }) => {
-    const globalPages = new GlobalPages(page);
-
-    const pages = new Pages(page);
-    const email =
-      process.env.AZO_Home_Gmail + `+${testName}_${testCaseName}_${Date.now()}@gmail.com`;
-    console.log('AZO Home mail id -->' + email);
-
-    await test.step('Allianz Online Home Direct journey', async () => {
-      await pages.base.goto(process.env.CUSTOMER_PORTAL_PRODUCTS_PAGE);
-      await pages.base.acceptCookies();
-      await pages.nbJourney.productsPage.selectHomeProduct();
-      await pages.nbJourney.propertyDetailsPage.propertyDetails(testData);
-      await pages.nbJourney.propertyUsePage.propertyUseDetails(testData);
-      await pages.nbJourney.policyholderDetailsPage.policyHolderDetails({ testData, email: email });
-      await pages.nbJourney.quote.yourQuoteDetails(testData);
-      await pages.nbJourney.quoteSummary.summaryPageDataRetreival();
-      await pages.base.acceptCookies();
-      await globalPages.createAccount.enterPasswordAndCreateAccount();
-      await pages.nbJourney.verifyAccount.verifyUserEmail(email);
-
-      if (testData.PaymentMode === 'Monthly') {
-        await globalPages.directDebit.fillDirectDebitDataCustomerPortal(
-          testData.AccountNumber,
-          testData.PaymentDate
-        );
-      }
-      await globalPages.payment.fillPaymentDetailsForCustomerPortal(
-        testData.CardName,
-        testData.CardNumber,
-        testData.ExpiryMM,
-        testData.ExpiryYYYY,
-        testData.SecurityCode
-      );
-      await pages.dashboard.landing.getStartedButton();
-      await pages.dashboard.landing.userSkipsAllianzAdvantages();
-      console.log('AZO Home Policy Number: ' + (await getPolicyNumber(page)));
-    });
-  });
-}
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/confused' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/gocompare' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/msm' failed. Should I try again? (y/n) nn
+Sorry, I did not understand your answer. Please type 'y' or 'n'
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/msm' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/comparethemarket' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/confused' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/gocompare' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/moneysupermarket' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/home/nb' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/mta' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/mtc' failed. Should I try again? (y/n) n
+Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/nb' failed. Should I try again? (y/n) 
