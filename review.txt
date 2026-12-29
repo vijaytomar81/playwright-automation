@@ -1,42 +1,17 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> $root = (Get-Location).Path
->> 
->> Get-ChildItem -LiteralPath $root -Directory -Force -Recurse |
->>   Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' } |
->>   Sort-Object { $_.FullName.Length } -Descending |
->>   ForEach-Object {
->>     if (@(Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue).Count -eq 0) {
->>       Remove-Item -LiteralPath $_.FullName -WhatIf
->>     }
->>   }
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver2".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver3".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\PolicySummary\MTARemoveAdditionalDriver".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\YourCarMakeChanges\MTAAddAnotherDriver".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\PolicySummary\MTAEditAdditionalDriver".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\YourCarMakeChanges\MTAEditCarDetails".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\PolicySummary\MTAEditPolicyHolder".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\YourCarMakeChanges\MTAReplaceCar".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\AccountDetails".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\CancelPolicy".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTAMakeGoodwillOrRefund".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTAEditOptionalExtras".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\MyQuotes".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\CustomerPortal\Dashboard\Payment".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTCCancelPolicy".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTARemoveDriver".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTAReplaceCar".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\AgentPortal\MTAAddDriver".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\az_motor\pages\ActiveMQ".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\@isaacs\cliui\node_modules".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\lint-staged\node_modules".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\utf7\node_modules\.bin".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\node_modules\imap\node_modules".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\writer\console".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\writer\excel".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\writer\json".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\writer\csv".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\writer\xml".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\reportingLayer\archiving".
-What if: Performing the operation "Remove Directory" on target "C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\custom-test-reports".
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+$root = (Get-Location).Path
+
+Get-ChildItem -LiteralPath $root -Directory -Force -Recurse |
+  Where-Object { $_.FullName -notmatch '[\\/](?:\.git|node_modules)(?:[\\/]|$)' } |
+  Sort-Object { $_.FullName.Length } -Descending |
+  ForEach-Object {
+    $path = $_.FullName
+    if (@(Get-ChildItem -LiteralPath $path -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+      try {
+        Remove-Item -LiteralPath $path -ErrorAction Stop
+        Write-Output $path
+      }
+      catch {
+        Write-Warning "Could not delete: $path — $($_.Exception.Message)"
+      }
+    }
+  }
