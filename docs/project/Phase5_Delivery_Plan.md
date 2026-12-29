@@ -143,10 +143,12 @@ overwriting one another's run-specific resources and outputs.
 - Phase 5 isolation requirements are accepted as complete. The Windows
   Allure HTML output remains unavailable on that machine; this does not block
   closure. Phase 6 environment setup and API integration remain planned work;
-  business-level test journeys are assigned to Phase 7.
+  fixture integrations are assigned to Phase 7 and business-level journeys to
+  Phase 8.
 
 ## Boundaries
 
 This phase owns simultaneous-run and resource isolation. Phase 6 owns
-environment setup and API integration; business journeys belong to Phase 7.
-Jenkins integration belongs to Phase 9; final validation belongs to Phase 10.
+environment setup and API integration; Phase 7 owns fixture integrations and
+Phase 8 owns business journeys. Jenkins integration belongs to Phase 10; final
+validation belongs to Phase 11.

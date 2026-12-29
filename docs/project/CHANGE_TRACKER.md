@@ -1290,29 +1290,38 @@ use the same selected columns across execution worksheets.
 | Support channel-specific endpoint overrides where required | Implemented in endpoint model; apply only for systems with approved channel URLs |
 | Gmail, Claims, BackOffice API, Testing API and ActiveMQ integration foundations | Implemented; live endpoint and journey verification remains open |
 | Keep credential values out of Git and generated artifacts | Required for Phase 6 |
-| Business-level tests and journeys | Planned for Phase 7 |
-| Playwright Test Explorer hierarchy selection | Planned for Phase 8 |
-| Secure Jenkins credential injection | Planned for Phase 9 |
-| Integrated cross-platform and security verification | Planned for Phase 10 |
+| Fixture integrations | In progress in Phase 7 |
+| Business-level tests and journeys | Planned for Phase 8 |
+| Playwright Test Explorer hierarchy selection | Planned for Phase 9 |
+| Secure Jenkins credential injection | Planned for Phase 10 |
+| Integrated cross-platform and security verification | Planned for Phase 11 |
 
-## Phase 8 requirement — Playwright Test Explorer hierarchy selection
+## Phase 7 requirement — fixture integrations
 
 | Activity | Status |
 | --- | --- |
-| Derive selectable Playwright projects from configured hierarchy combinations | Planned for Phase 8 |
-| Allow VS Code discovery without preselected execution hierarchy values | Planned for Phase 8 |
-| Preserve fail-fast configuration checks and CLI/custom-location compatibility | Planned for Phase 8 |
-| Jenkins credential injection | Planned for Phase 9 |
-| Final integrated cross-platform and security verification | Planned for Phase 10 |
+| Prepared data and application endpoint fixture APIs | Implemented |
+| Schema-typed reporting field helpers and string conversion | Implemented |
+| ESLint checks for business spec signatures and reporting attachments | Implemented |
 
-## Phase 7 requirement — business-level tests and journeys
+## Phase 8 requirement — business-level tests and journeys
 
 | Activity | Status |
 | --- | --- |
 | Confirm owner-approved journeys, hierarchy scope, test cases and expected outcomes | Awaiting business test source details |
-| Identify required POMs/actions for UI journeys and API operations for API journeys | Planned for Phase 7 |
+| Identify required POMs/actions for UI journeys and API operations for API journeys | Planned for Phase 8 |
 | Confirm test data and data sources per journey | Awaiting owner details |
-| Implement and verify approved business-level tests | Planned for Phase 7 |
+| Implement and verify approved business-level tests | Planned for Phase 8 |
+
+## Phase 9 requirement — Playwright Test Explorer hierarchy selection
+
+| Activity | Status |
+| --- | --- |
+| Derive selectable Playwright projects from configured hierarchy combinations | Planned for Phase 9 |
+| Allow VS Code discovery without preselected execution hierarchy values | Planned for Phase 9 |
+| Preserve fail-fast configuration checks and CLI/custom-location compatibility | Planned for Phase 9 |
+| Jenkins credential injection | Planned for Phase 10 |
+| Final integrated cross-platform and security verification | Planned for Phase 11 |
 
 ## Phase 3 partial-preparation Windows follow-up — 2026-12-17
 

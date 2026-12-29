@@ -3113,3 +3113,18 @@ ESLint rejects direct Playwright `attach()` calls across TypeScript source,
 except inside the helper and low-level reporting reader tests that deliberately
 construct raw native attachments. ESLint also enforces business test structure;
 `npx tsc --noEmit` checks TypeScript types but does not enforce source patterns.
+
+## AD-135 - Phase 7 fixture integrations and roadmap renumbering
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner.
+
+Phase 7 is Fixture Integrations and uses branch
+`feature/phase-07-fixture-integrations`. It covers the shared test data,
+application endpoint, browser and reporting fixture APIs and their source
+checks. Move Business-Level Tests and Journeys to Phase 8 and branch
+`feature/phase-08-business-test-journeys`. Move Playwright Test Explorer
+Hierarchy Selection to Phase 9, Jenkins Integration to Phase 10, and Final
+Validation and Delivery to Phase 11. This supersedes future phase assignments
+in AD-131 and updates the active roadmap. Historical records remain historical.

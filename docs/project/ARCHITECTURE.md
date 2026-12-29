@@ -290,10 +290,10 @@ isolation and worker resource management.
 
 Phase 6 will complete environment setup and API integration.
 
-Phase 7 will implement approved business-level tests and journeys.
-
-Phase 8 will deliver Playwright Test Explorer hierarchy selection. Phase 9
-will integrate Jenkins; Phase 10 will complete final cross-platform validation.
+Phase 7 delivers shared fixture integrations. Phase 8 implements approved
+business-level tests and journeys. Phase 9 delivers Playwright Test Explorer
+hierarchy selection. Phase 10 integrates Jenkins; Phase 11 completes final
+cross-platform validation.
 
 ### Proposed Phase 2 source organization
 
@@ -1636,7 +1636,7 @@ Their detailed organization remains within
 the approved business integration phase.
 
 Actual business test directories and business
-implementation are introduced during Phase 7.
+implementation are introduced during Phase 8.
 
 Do not create unnecessary empty business directories
 during Phase 2.
@@ -2325,10 +2325,11 @@ a genuine implementation blocker.
 | Phase 4  | Reporting Layer, Allure and Evidence Factory                |
 | Phase 5  | Simultaneous independent-run and resource isolation         |
 | Phase 6  | Environment setup and API integration                       |
-| Phase 7  | Business-level tests and journeys                           |
-| Phase 8  | Playwright Test Explorer hierarchy selection                |
-| Phase 9  | Jenkins integration                                         |
-| Phase 10 | Final integrated validation                                 |
+| Phase 7  | Fixture integrations                                        |
+| Phase 8  | Business-level tests and journeys                           |
+| Phase 9  | Playwright Test Explorer hierarchy selection                |
+| Phase 10 | Jenkins integration                                         |
+| Phase 11 | Final integrated validation                                 |
 
 No additional dependency, path alias, replacement
 Playwright runner or business-specific execution
@@ -2829,8 +2830,8 @@ Phase 4 implements applicable evidence reporting.
 Phase 5 addresses simultaneous execution and
 worker-specific resource isolation.
 
-Phase 6 implements environment setup and API integrations. Phase 7 implements
-actual business test journeys.
+Phase 6 implements environment setup and API integrations. Phase 7 completes
+shared fixture integrations; Phase 8 implements business test journeys.
 
 Detailed Data Layer implementation decisions remain
 within the approved Phase 3 delivery scope.

@@ -37,11 +37,10 @@ sequence and completion gates for each phase.
 
 ## Phase 1 Security Milestone
 
-The current roadmap assigns business-level tests and journeys to Phase 7.
-The former Phase 7 hierarchy selection, Phase 8 Jenkins integration, and
-Phase 9 final validation move to Phases 8, 9, and 10 respectively. This
-supersedes earlier future-phase tables below; their implementation records
-remain historical.
+The current roadmap assigns shared fixture integrations to Phase 7 and
+business-level tests and journeys to Phase 8. The former Phase 8 hierarchy
+selection, Phase 9 Jenkins integration, and Phase 10 final validation move to
+Phases 9, 10, and 11. Earlier implementation records remain historical.
 
 | Batch       | Scope                                     | Status    |
 | ----------- | ----------------------------------------- | --------- |
@@ -66,10 +65,11 @@ remain historical.
 | Phase 3 | Reassess ExcelJS and validate Data Layer compatibility.       |
 | Phase 4 | Reassess ExcelJS and validate Evidence Factory compatibility. |
 | Phase 6 | Complete environment setup and API integration.               |
-| Phase 7 | Deliver business-level tests and journeys.                    |
-| Phase 8 | Deliver hierarchy-aware Playwright Test Explorer selection.  |
-| Phase 9 | Verify Jenkins installation and execution.                    |
-| Phase 10 | Complete final cross-platform and security validation.       |
+| Phase 7 | Complete shared fixture integrations.                         |
+| Phase 8 | Deliver business-level tests and journeys.                    |
+| Phase 9 | Deliver hierarchy-aware Playwright Test Explorer selection.  |
+| Phase 10 | Verify Jenkins installation and execution.                   |
+| Phase 11 | Complete final cross-platform and security validation.       |
 
 Dependency changes remain subject to explicit approval.
 
@@ -193,13 +193,15 @@ worker resource isolation.
 
 Phase 6: Environment setup and API integration.
 
-Phase 7: Business-level tests and journeys.
+Phase 7: Fixture integrations.
 
-Phase 8: Playwright Test Explorer hierarchy selection.
+Phase 8: Business-level tests and journeys.
 
-Phase 9: Jenkins integration.
+Phase 9: Playwright Test Explorer hierarchy selection.
 
-Phase 10: Final validation.
+Phase 10: Jenkins integration.
+
+Phase 11: Final validation.
 
 The proposed implementation batches require approval.
 
@@ -348,8 +350,9 @@ unreviewed permanent framework implementation.
 
 Phase 3 data, Phase 4 reporting and Phase 5 simultaneous-run isolation retain
 their existing delivery boundaries. The current future sequence is Phase 6
-environment setup and API integration, Phase 7 business tests, Phase 8 Test
-Explorer hierarchy selection, Phase 9 Jenkins and Phase 10 final validation.
+environment setup and API integration, Phase 7 fixture integrations, Phase 8
+business tests, Phase 9 Test Explorer hierarchy selection, Phase 10 Jenkins
+and Phase 11 final validation.
 
 The accepted v0.1.0 baseline remains unchanged.
 
@@ -364,7 +367,7 @@ Closure approved: 7 December 2026.
 - Temporary POC implementation is not permanent framework code.
 - Remaining implementation acceptance criteria are carried forward
   into their applicable implementation milestones.
-- Actual Jenkins execution remains within Phase 7.
+- Actual Jenkins execution remains within Phase 10.
 - Full simultaneous-run isolation remains within Phase 5.
 
 Milestone 2.0.2 is closed within the verified technical scope.
@@ -1212,10 +1215,11 @@ C02 or C03 before consolidated verification.
 | Phase 4 | Reporting Layer, Allure and Evidence Factory        |
 | Phase 5 | Simultaneous independent-run and resource isolation |
 | Phase 6 | Environment setup and API integration               |
-| Phase 7 | Business-level tests and journeys                   |
-| Phase 8 | Playwright Test Explorer hierarchy selection        |
-| Phase 9 | Jenkins integration                                 |
-| Phase 10 | Final integrated validation                        |
+| Phase 7 | Fixture integrations                               |
+| Phase 8 | Business-level tests and journeys                   |
+| Phase 9 | Playwright Test Explorer hierarchy selection        |
+| Phase 10 | Jenkins integration                                |
+| Phase 11 | Final integrated validation                        |
 
 These delivery boundaries remain unchanged.
 
@@ -1239,10 +1243,11 @@ shall not silently use a URL from another environment or hierarchy.
 Credentials shall be referenced by endpoint or credential profile and loaded
 from ignored local environment files or an approved secrets store. Do not
 commit secret values or write them to logs or reports. Commit sanitized
-examples and configuration shape where useful. Phase 7 owns business-level
-test journeys. Phase 8 owns the hierarchy-aware Playwright Test Explorer
-selection. Phase 9 shall supply the required values to Jenkins securely;
-Phase 10 shall verify integrated cross-platform and security behavior.
+examples and configuration shape where useful. Phase 7 owns shared fixture
+integrations. Phase 8 owns business-level test journeys. Phase 9 owns the
+hierarchy-aware Playwright Test Explorer selection. Phase 10 shall supply the
+required values to Jenkins securely; Phase 11 shall verify integrated
+cross-platform and security behavior.
 
 No additional dependency, path alias or unapproved functional scope is
 introduced.
@@ -1391,9 +1396,9 @@ applicable validation behavior.
 - Reporting and Evidence Factory work (Phase 4).
 - Concurrent-run and worker resource isolation (Phase 5).
 - Environment setup and API integration (Phase 6).
-- Actual business test journeys (Phase 7).
-- Jenkins integration (Phase 9).
-- Final cross-platform/security validation (Phase 10).
+- Actual business test journeys (Phase 8).
+- Jenkins integration (Phase 10).
+- Final cross-platform/security validation (Phase 11).
 - A custom runner or replacement for native Playwright discovery/execution.
 - Unapproved dependency changes. Reassess ExcelJS compatibility and security
   within Phase 3 before implementation relies on it.
@@ -1430,8 +1435,9 @@ Phase 3 Data Layer implementation begins.
 
 Phase 4 reporting and Phase 5 resource isolation retain their accepted scope.
 Current remaining phases are Phase 6 environment setup and API integration,
-Phase 7 business test journeys, Phase 8 Test Explorer hierarchy selection,
-Phase 9 Jenkins integration and Phase 10 final validation.
+Phase 7 fixture integrations, Phase 8 business test journeys, Phase 9 Test
+Explorer hierarchy selection, Phase 10 Jenkins integration and Phase 11 final
+validation.
 
 AD-103 and AD-104 refine implementation responsibilities
 without introducing additional delivery phases.
@@ -1493,7 +1499,7 @@ Verification must cover:
 - VS Code discovery, execution and debugging compatibility.
 - Equivalent behavior on macOS and Windows.
 
-Actual business test implementations are assigned to Phase 7. Phase 2
+Actual business test implementations are assigned to Phase 8. Phase 2
 isolation verification may use controlled
 verification scenarios without introducing permanent business logic.
 
