@@ -1,13 +1,10 @@
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/confused' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/gocompare' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/msm' failed. Should I try again? (y/n) nn
-Sorry, I did not understand your answer. Please type 'y' or 'n'
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/home/msm' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/comparethemarket' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/confused' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/gocompare' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/businessDomain/testData/aggregators/motor/moneysupermarket' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/home/nb' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/mta' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/mtc' failed. Should I try again? (y/n) n
-Deletion of directory 'automationLayer/insurance/lv/navigation/journeyEntries/motor/nb' failed. Should I try again? (y/n) 
+$root = (Get-Location).Path
+
+Get-ChildItem -LiteralPath $root -Directory -Force -Recurse |
+  Where-Object { $_.FullName -notmatch '[\\/]\.git([\\/]|$)' } |
+  Sort-Object { $_.FullName.Length } -Descending |
+  ForEach-Object {
+    if (@(Get-ChildItem -LiteralPath $_.FullName -Force -ErrorAction SilentlyContinue).Count -eq 0) {
+      Remove-Item -LiteralPath $_.FullName -WhatIf
+    }
+  }
