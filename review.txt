@@ -1,17 +1,6 @@
-$root = (Get-Location).Path
+$path = 'paste one full failed folder path here'
 
-Get-ChildItem -LiteralPath $root -Directory -Force -Recurse |
-  Where-Object { $_.FullName -notmatch '[\\/](?:\.git|node_modules)(?:[\\/]|$)' } |
-  Sort-Object { $_.FullName.Length } -Descending |
-  ForEach-Object {
-    $path = $_.FullName
-    if (@(Get-ChildItem -LiteralPath $path -Force -ErrorAction SilentlyContinue).Count -eq 0) {
-      try {
-        Remove-Item -LiteralPath $path -ErrorAction Stop
-        Write-Output $path
-      }
-      catch {
-        Write-Warning "Could not delete: $path — $($_.Exception.Message)"
-      }
-    }
-  }
+whoami
+Get-Item -LiteralPath $path -Force | Format-List FullName,Attributes
+Get-Acl -LiteralPath $path | Format-List Owner,AccessToString
+Get-Acl -LiteralPath (Split-Path -Parent $path) | Format-List Owner,AccessToString
