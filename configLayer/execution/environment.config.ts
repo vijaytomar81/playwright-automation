@@ -9,10 +9,15 @@ import type { EnvironmentConfiguration } from "./execution.types";
  * Environment resolution and validation are handled by
  * the execution parameter resolver components.
  */
-export const environmentConfig: EnvironmentConfiguration = Object.freeze({
+export const environmentConfig = Object.freeze({
     DEV: Object.freeze({}),
     TEST: Object.freeze({}),
     UAT: Object.freeze({}),
     DEMO: Object.freeze({}),
-    NFT: Object.freeze({})
-});
+    NFT: Object.freeze({}),
+    LOCALHOST: Object.freeze({})
+} satisfies EnvironmentConfiguration);
+
+/** Supported environment identifiers shared by endpoint configuration. */
+export type EnvironmentName = keyof typeof environmentConfig;
+export const ENVIRONMENT_NAMES = Object.freeze(Object.keys(environmentConfig) as EnvironmentName[]);

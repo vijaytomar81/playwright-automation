@@ -97,8 +97,9 @@ export function createRunIdentity(
         ({ runIdentity }) => runIdentity !== "fallback" && runIdentity !== "exclude"
     );
     const fallbackLevels = hierarchy.levels.filter(({ runIdentity }) => runIdentity === "fallback");
+    const customPlaywrightRun = process.env.CUSTOM_PLAYWRIGHT_ANY_LOCATION === "true";
     const scope =
-        configuration.operationScope === "framework"
+        configuration.operationScope === "framework" && !customPlaywrightRun
             ? "Framework"
             : identityLevels
                   .map(({ name }, index) => {

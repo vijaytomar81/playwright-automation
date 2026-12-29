@@ -12,10 +12,12 @@ linked project documents.
 | 2 | v0.2.0 | Execution architecture | Accepted and merged; release tag pending |
 | 3 | v0.3.0 | Data Layer | Accepted; completed |
 | 4 | v0.4.0 | Reporting and Evidence Factory | Ready for implementation |
-| 5 | v0.5.0 | Parallel execution and resource isolation | Planned |
-| 6 | v0.6.0 | Business integration and test journeys | Planned |
-| 7 | v0.7.0 | Jenkins integration | Planned |
-| 8 | v1.0.0 | Final validation and delivery | Planned |
+| 5 | v0.5.0 | Parallel execution and resource isolation | Completed and owner accepted with documented Windows Allure exception |
+| 6 | v0.6.0 | Environment setup and API integration | Partially closed; API contracts and verification remain open |
+| 7 | v0.7.0 | Business-level tests and journeys | Planned |
+| 8 | v0.8.0 | Playwright Test Explorer hierarchy selection | Planned |
+| 9 | v0.9.0 | Jenkins integration | Planned |
+| 10 | v1.0.0 | Final validation and delivery | Planned |
 
 ## Phase 1 — Framework foundation
 
@@ -59,17 +61,40 @@ replace native Playwright execution.
 Support independent simultaneous runs and isolate their execution resources
 and outputs so concurrent work does not interfere across runs.
 
-## Phase 6 — Business integration and test journeys
+## Phase 6 — Environment setup and API integration
 
-Implement business-level automation journeys using the reusable framework,
-consumer configuration, and data capabilities delivered by earlier phases.
+Complete environment and service endpoint configuration, secrets profiles,
+and reusable API integrations, including Gmail API, Claims API, BackOffice API,
+Testing API, and ActiveMQ. Business-level UI and API test journeys are assigned
+to Phase 7.
 
-## Phase 7 — Jenkins integration
+## Phase 7 — Business-level tests and journeys
+
+Implement owner-approved business tests using the integrations and framework
+from earlier phases. Define the journey actions, POMs where UI automation
+applies, test cases, test data, dependencies, and expected outcomes before
+implementing each journey. API-only journeys use API operations and do not
+require POMs unless a UI interaction is part of the approved flow.
+
+## Phase 8 — Playwright Test Explorer hierarchy selection
+
+Make configured Business/Brand/Product/Channel hierarchy combinations
+available as selectable Playwright projects in the VS Code Playwright Test
+Explorer. Generate the selectable projects from the authoritative hierarchy
+configuration and its required levels; do not hardcode business or hierarchy
+values in the reusable framework. Loading the main Playwright configuration
+for discovery must not fail merely because execution parameters have not yet
+been selected. A selected project must provide its hierarchy parameters to
+normal execution and retain the existing early validation for missing,
+ambiguous or unsupported combinations. Keep CLI selection and custom test
+location execution compatible.
+
+## Phase 9 — Jenkins integration
 
 Integrate framework execution into Jenkins and verify the configured pipeline
 workflow.
 
-## Phase 8 — Final validation and delivery
+## Phase 10 — Final validation and delivery
 
 Run final integrated validation across supported platforms, complete the
 security and regression checks, and prepare the v1.0.0 delivery and acceptance.
@@ -78,10 +103,12 @@ security and regression checks, and prepare the v1.0.0 delivery and acceptance.
 
 - Phase 3 owns data preparation and data-driven registration; reporting belongs
   to Phase 4.
-- Phase 5 owns simultaneous-run and resource isolation; business journeys
-  belong to Phase 6.
-- Phase 7 owns Jenkins integration; final cross-platform and security
-  validation belongs to Phase 8.
+- Phase 5 owns simultaneous-run and resource isolation. Phase 6 owns
+  environment setup and API integration; business-level tests and journeys
+  belong to Phase 7.
+- Phase 8 owns Playwright Test Explorer hierarchy selection; Phase 9 owns
+  Jenkins integration; final cross-platform and security validation belongs
+  to Phase 10.
 - Later phase work does not change the native Playwright execution ownership
   established in Phase 2.
 

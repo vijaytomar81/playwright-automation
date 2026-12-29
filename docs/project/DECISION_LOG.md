@@ -2507,7 +2507,8 @@ Layer responsibilities: configured workbook processing, `GENERATE_DATA`,
 existing JSON reuse or explicit fresh generation, schema/hierarchy
 validation, discovery-time data availability and native data-driven test
 registration. Phase 4 reporting, Phase 5 resource isolation, Phase 6 business
-journeys, Phase 7 Jenkins and Phase 8 final validation remain outside Phase 3.
+journeys, Phase 7 Test Explorer hierarchy selection, Phase 8 Jenkins and
+Phase 9 final validation remain outside Phase 3.
 
 ## Phase 3 and Phase 4 ExcelJS security exception
 
@@ -2996,3 +2997,33 @@ represented as clean audit results.
 
 Phase 5 isolation acceptance is complete. Future Windows verification should
 continue to report the Allure limitation and audit findings accurately.
+
+## AD-130 - Phase 7 hierarchy selection and phase renumbering
+
+**Date:** 2026-12-24
+
+**Status:** Approved by the project owner for Phase 7 planning.
+
+Add configuration-driven hierarchy selection in the VS Code Playwright Test
+Explorer as Phase 7 scope. Selectable Playwright projects shall come from the
+authoritative hierarchy configuration and pass the selected values into
+execution, while allowing test discovery before execution inputs are selected.
+Keep normal validation and CLI/custom-location compatibility. Move the
+existing Jenkins integration plan to Phase 8 and final integrated validation
+to Phase 9. This supersedes earlier eight-phase roadmap statements for future
+planning; historical delivery records remain historical.
+
+## AD-131 - Phase 6 scope and future phase renumbering
+
+**Date:** 2026-12-24
+
+**Status:** Approved by the project owner; reflected in current phase plans.
+
+Phase 6 owns environment setup and reusable API integrations. Business-level
+tests and journeys, including POMs and UI actions where applicable, test cases,
+test data and expected outcomes, move to Phase 7. Shift the former Phase 7
+Playwright Test Explorer hierarchy selection to Phase 8, Jenkins integration
+from Phase 8 to Phase 9, and final integrated cross-platform and security
+validation from Phase 9 to Phase 10. This decision supersedes AD-130's future
+phase assignments. Historical delivery and verification records remain
+historical.

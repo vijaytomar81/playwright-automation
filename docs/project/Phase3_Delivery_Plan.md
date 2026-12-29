@@ -54,8 +54,10 @@ registration.
 ## Boundaries
 
 Reporting and Evidence Factory work belongs to Phase 4; concurrent-run
-isolation to Phase 5; business journeys to Phase 6; Jenkins to Phase 7; and
-final cross-platform/security validation to Phase 8. Do not silently
+isolation to Phase 5; environment setup and API integration to Phase 6;
+business journeys to Phase 7; Test Explorer hierarchy selection to Phase 8;
+Jenkins to Phase 9; and final cross-platform/security validation to Phase 10.
+Do not silently
 regenerate data or fall back to older JSON after requested generation fails.
 
 See the [approved Phase 3 scope baseline](DELIVERY_PLAN.md#phase-3---data-layer-scope-baseline-v030)

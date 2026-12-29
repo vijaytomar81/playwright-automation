@@ -1,50 +1,59 @@
-# Phase 8 Delivery Plan — Final Validation and Delivery
+# Phase 8 Delivery Plan — Playwright Test Explorer Hierarchy Selection
 
 | Item | Plan |
 | --- | --- |
-| Version | v1.0.0 |
-| Planned branch | `feature/phase-08-final-validation` |
+| Version | v0.8.0 (planned) |
+| Planned branch | To be confirmed |
 | Prerequisite | Phase 7 accepted |
-| Status | Planned |
+| Status | Planned; implementation choices to be confirmed at phase start |
 
 ## Objective
 
-Validate the integrated framework and approved business workflows across
-supported platforms, complete final security and release-readiness checks, and
-deliver the v1.0.0 baseline.
+Make the consumer's configured hierarchy combinations selectable in the VS
+Code Playwright Test Explorer while preserving native Playwright execution and
+the framework's configuration validation.
 
 ## Delivery sequence
 
-1. Confirm the final requirements traceability and the supported platform,
-   runtime, browser, and execution matrix.
-2. Run integrated regression across the accepted phases and resolve approved
-   release blockers.
-3. Complete the planned dependency/security review and verify the accepted
-   dependency baseline.
-4. Verify installation, configuration, execution, reporting, data handling,
-   parallel isolation, and Jenkins integration in the agreed release matrix.
-   Include endpoint resolution across supported environments and configured
-   Business/Brand/Product combinations, channel overrides where configured,
-   and missing-target failures before test execution.
-5. Verify credential secrecy across configuration loading, console output,
-   framework logs, reports and generated artifacts, including Jenkins secret
-   injection. Do not treat skipped or blocked security checks as passed.
-6. Review documentation, operational guidance, release notes, and known
-   limitations for completeness.
-7. Record final verification evidence and obtain explicit owner acceptance.
-8. Merge to `main` and publish the approved v1.0.0 release/tag.
+1. Confirm supported hierarchy configuration shapes, required levels,
+   applicable combinations, and the expected Test Explorer selection flow.
+2. Derive Playwright projects or an equivalent native Playwright selection
+   mechanism from the authoritative hierarchy configuration. Do not hardcode
+   business, brand, product, or channel values in framework or IDE integration
+   code.
+3. Ensure VS Code test discovery can load the main `playwright.config.ts`
+   without requiring an execution selection to already exist. Discovery must
+   not start tests or silently choose a business or hierarchy combination.
+4. Pass the selected hierarchy values into execution and retain fail-fast
+   validation for missing, ambiguous, or unsupported endpoint/configuration
+   mappings.
+5. Keep command-line runs and custom test-location runs compatible with the
+   same hierarchy configuration and selection rules.
+6. Document how consumers add or change hierarchy values and how users select
+   a configured combination in Test Explorer.
+7. Verify project discovery, selection, execution parameter resolution,
+   invalid-selection diagnostics, and behavior when the hierarchy
+   configuration changes.
+8. Update architecture, operational guidance, verification records, and
+   release notes; obtain owner acceptance before closing the phase.
 
 ## Verification and completion gate
 
-- Integrated requirements and regression checks pass on the approved matrix.
-- Cross-platform, browser, dependency/security, and installation checks pass.
-- Environment-specific endpoints resolve for the approved hierarchy matrix, and
-  endpoint credentials remain absent from source and generated artifacts.
-- No unapproved release blockers remain; known limitations are documented.
-- Final documentation and verification evidence are complete.
-- Owner acceptance is recorded before merge and v1.0.0 release.
+- Test Explorer lists supported hierarchy combinations sourced from the
+  authoritative configuration.
+- Adding or changing configured hierarchy values updates the selectable
+  projects without editing reusable framework or IDE integration logic.
+- Opening or refreshing test discovery does not fail because execution
+  parameters have not yet been selected, and discovery does not run tests.
+- Selecting a project passes its hierarchy values to the run; invalid or
+  ambiguous combinations fail with a clear diagnostic before test execution.
+- CLI and custom test-location execution continue to resolve hierarchy
+  parameters using the documented rules.
+- Evidence and owner acceptance are recorded before the next phase.
 
 ## Boundaries
 
-This phase validates and delivers the accepted system. New product features or
-material scope changes require separate approval and planning.
+This phase covers hierarchy-aware Playwright project discovery and selection.
+It does not add business journeys, new hierarchy values, or an IDE-specific
+framework dependency. Jenkins credential injection belongs to Phase 9; final
+integrated cross-platform and security validation belongs to Phase 10.

@@ -1033,7 +1033,7 @@ configured actual channel members.
 No separate PCW business test directory is required.
 
 Actual business test directories and business
-implementation remain assigned to Phase 6.
+implementation remain assigned to Phase 7.
 
 Actual Data Layer integration remains assigned
 to Phase 3.
@@ -1665,11 +1665,11 @@ AD-121.
 | PH4-08 | Preserve native Playwright artifacts and use the native Allure reporter. Generate Excel during PostExecution.                                                                                                                                                                                                                                                                                                          |
 | PH4-09 | Generate execution workbooks for execution-triggered preparation failures. Exclude standalone generation and discovery-only operations.                                                                                                                                                                                                                                                                                |
 | PH4-10 | Refresh project-root `allure-report/` HTML staging after native Allure results complete, then copy successful output into the run directory. If the CLI is unavailable or generation/archive fails, emit a console warning and persist it in `framework-logs.json`; this warning alone does not fail the run.                                                                                                          |
-| PH4-11 | For each execution, generate an email-ready HTML body from an editable Reporting Layer `.md` template and store it as `email-body.html` in the RunId archive. This produces the body only; sending email is outside this requirement.                                                                                                                                                                                       |
-| PH4-12 | Use one shared execution outcome summary for the Excel workbook and email body. The email consumes the same passed, failed, flaky, skipped, total-passed and pass-rate values instead of maintaining separate outcome-count logic.                                                                                                                                                                                               |
-| PH4-13 | Configure email brand, status, link, surface, border and text colors in the Reporting Layer, validate configured colors, and apply them to the generated HTML body.                                                                                                                                                                                                                                                       |
-| PH4-14 | Configure failed-scenario and flaky-scenario display limits independently. Each limit accepts a positive maximum count or `all`; when limited, the email shows the displayed count and total count.                                                                                                                                                                                                                       |
-| PH4-15 | HTML-escape dynamic run and scenario content. Accept optional report links only with HTTP or HTTPS URLs.                                                                                                                                                                                                                                                                                                                |
+| PH4-11 | For each execution, generate an email-ready HTML body from an editable Reporting Layer `.md` template and store it as `email-body.html` in the RunId archive. This produces the body only; sending email is outside this requirement.                                                                                                                                                                                  |
+| PH4-12 | Use one shared execution outcome summary for the Excel workbook and email body. The email consumes the same passed, failed, flaky, skipped, total-passed and pass-rate values instead of maintaining separate outcome-count logic.                                                                                                                                                                                     |
+| PH4-13 | Configure email brand, status, link, surface, border and text colors in the Reporting Layer, validate configured colors, and apply them to the generated HTML body.                                                                                                                                                                                                                                                    |
+| PH4-14 | Configure failed-scenario and flaky-scenario display limits independently. Each limit accepts a positive maximum count or `all`; when limited, the email shows the displayed count and total count.                                                                                                                                                                                                                    |
+| PH4-15 | HTML-escape dynamic run and scenario content. Accept optional report links only with HTTP or HTTPS URLs.                                                                                                                                                                                                                                                                                                               |
 
 AD-124 supersedes the shared project-root Allure HTML staging destination in
 PH4-10. Per-run HTML staging and archive behavior remain; CLI and archive
@@ -1682,7 +1682,7 @@ The Phase 4 baseline remains closed. PH4-11 through PH4-15 are an owner-
 authorized post-closure Reporting Layer extension, tracked separately in the
 Phase 4 delivery plan.
 
-## Phase 6 - Business environment and service endpoints
+## Phase 6 - Environment setup and API integration
 
 Business integration shall support the configured environments `DEV`,
 `TEST`, `UAT`, `DEMO` and `NFT`, and a registry of named application and API
@@ -1704,6 +1704,77 @@ Associate credentials with the applicable endpoint or credential profile.
 Load secret values from ignored local environment files or an approved
 secrets store. Never commit credentials or expose them in console output,
 framework logs, reports or test artifacts. Provide sanitized examples or
-templates without secret values when needed. Phase 7 shall inject credentials
-into Jenkins securely, and Phase 8 shall verify integrated security and
-cross-platform behavior.
+templates without secret values when needed. Phase 7 owns business-level test
+journeys, Phase 8 owns hierarchy-aware Playwright Test Explorer selection,
+Phase 9 owns secure Jenkins credential injection, and Phase 10 owns integrated
+security and cross-platform verification.
+
+Each API operation file shall export its stable operation identifier. Each API
+integration shall maintain one operation-auth configuration that imports
+those identifiers and assigns an authentication pattern and API-key transport
+to each operation. Environment endpoint files shall contain hierarchy-scoped
+base URLs and credential profile names only. Shared API request code shall
+support Basic Auth, Bearer tokens, API keys in headers or query parameters,
+and Basic/Bearer plus API-key combinations. BackOffice API and Testing API
+shall have separate environment credential profiles even when they share a
+gateway base URL. API integrations shall own operation identifiers, routes,
+methods, and request construction. Claims request templates and mappings are
+implemented from the approved details supplied for Claims. For other write
+operations, request plumbing exists where applicable, but body schemas are not
+approved merely because a legacy project contains examples. Confirm each
+contract with the owner or an authoritative current API source before adding
+or changing typed request schemas and builders. Record required/optional
+fields, types, allowed values, defaults, and the source of derived values.
+Until then, these contracts and their live verification remain open Phase 6
+work.
+
+## Phase 7 - Business-level tests and journeys
+
+**PH7-01 — Owner-approved journey scope.** Each business-level test shall
+trace to an owner-approved journey and identify its Business, Brand, Product,
+Channel and Environment scope.
+
+**PH7-02 — Test assets and actions.** Each approved UI journey shall identify
+its POMs, page actions and test cases. API-only journeys shall identify their
+API operations and request data. Implement only assets and actions supported
+by supplied or owner-approved source details.
+
+**PH7-03 — Data and expected results.** Each approved test shall define its
+required test data or data source and the expected outcome to verify. Do not
+invent business rules, test values or success criteria.
+
+**PH7-04 — Integration and execution.** Business tests shall use the Phase 6
+environment and API integration capabilities and remain compatible with native
+Playwright selection, reporting and Phase 5 parallel-run isolation.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).
+
+## Phase 8 - Playwright Test Explorer hierarchy selection
+
+**PH8-01 — Configuration-driven hierarchy projects.** The framework shall
+expose configured Business/Brand/Product/Channel combinations as selectable
+native Playwright projects in VS Code Playwright Test Explorer. Available
+levels and values shall come from the authoritative hierarchy configuration;
+reusable framework or IDE integration code shall not hardcode consumer
+businesses or hierarchy values. The project set shall adapt when supported
+required hierarchy levels or configured combinations change.
+
+**PH8-02 — Discovery without execution inputs.** VS Code test discovery and
+refresh shall be able to load the main `playwright.config.ts` before a user
+selects an execution project. Discovery shall not require pre-set hierarchy
+environment variables, silently select a hierarchy, or start test execution.
+
+**PH8-03 — Selected hierarchy and validation.** Selecting a project shall
+provide its hierarchy values to the test run. Existing fail-fast validation
+shall reject unsupported, missing, or ambiguous execution configuration before
+tests run, without falling back to another environment or hierarchy.
+
+**PH8-04 — Execution compatibility.** Command-line execution and custom test
+location execution shall continue to support the same configured hierarchy
+values and validation rules. Project discovery and selection shall use native
+Playwright capabilities and shall not require an unapproved dependency or
+path alias.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 8 Delivery Plan](Phase8_Delivery_Plan.md).

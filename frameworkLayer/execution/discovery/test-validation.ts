@@ -51,12 +51,19 @@ export function normalizeTestSourceFile(projectRoot: string, sourceFile: string)
 /**
  * Identify the operation scope owning a native test source.
  */
-export function classifyTestSource(relativeFile: string): OperationScope {
+export function classifyTestSource(
+    relativeFile: string,
+    allowExternalSources = false
+): OperationScope {
     if (discoveryConfig.automationRoots.some((root) => relativeFile.startsWith(`${root}/`))) {
         return "automation";
     }
 
     if (discoveryConfig.frameworkRoots.some((root) => relativeFile.startsWith(`${root}/`))) {
+        return "framework";
+    }
+
+    if (allowExternalSources) {
         return "framework";
     }
 
@@ -144,6 +151,8 @@ export interface TestValidationOptions {
     readonly tests: readonly TestCase[];
     readonly directories: readonly DiscoveryDirectory[];
     readonly inputs: ExecutionParameterInputs;
+    /** Permit a custom Playwright config to run project-local tests from any folder. */
+    readonly allowExternalSources?: boolean;
 }
 
 /**
@@ -158,7 +167,7 @@ export function validateNativeTests(options: TestValidationOptions): void {
     for (const test of options.tests) {
         const relativeFile = normalizeTestSourceFile(options.projectRoot, test.location.file);
 
-        const scope = classifyTestSource(relativeFile);
+        const scope = classifyTestSource(relativeFile, options.allowExternalSources);
 
         if (scope !== options.operationScope) {
             throw new FrameworkError({

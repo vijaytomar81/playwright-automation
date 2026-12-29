@@ -127,7 +127,8 @@ export default class ExecutionReporter implements Reporter {
                 operationScope: configuration.operationScope,
                 tests: nativeTests,
                 directories,
-                inputs: configuration.requestedParameters
+                inputs: configuration.requestedParameters,
+                allowExternalSources: process.env.CUSTOM_PLAYWRIGHT_ANY_LOCATION === "true"
             });
 
             if (

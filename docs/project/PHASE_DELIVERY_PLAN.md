@@ -8,9 +8,11 @@ verification, and completion gate can be reviewed independently.
 - [Phase 3 — Data Layer](Phase3_Delivery_Plan.md)
 - [Phase 4 — Reporting and Evidence Factory](Phase4_Delivery_Plan.md)
 - [Phase 5 — Parallel Execution and Resource Isolation](Phase5_Delivery_Plan.md)
-- [Phase 6 — Business Integration and Test Journeys](Phase6_Delivery_Plan.md)
-- [Phase 7 — Jenkins Integration](Phase7_Delivery_Plan.md)
-- [Phase 8 — Final Validation and Delivery](Phase8_Delivery_Plan.md)
+- [Phase 6 — Environment Setup and API Integration](Phase6_Delivery_Plan.md)
+- [Phase 7 — Business-Level Tests and Journeys](Phase7_Delivery_Plan.md)
+- [Phase 8 — Playwright Test Explorer Hierarchy Selection](Phase8_Delivery_Plan.md)
+- [Phase 9 — Jenkins Integration](Phase9_Delivery_Plan.md)
+- [Phase 10 — Final Validation and Delivery](Phase10_Delivery_Plan.md)
 
 Phases 1 and 2 have already been delivered. Their records are available in the
 [Phase Scope Overview](PHASE_SCOPE.md), the detailed [Delivery Plan](DELIVERY_PLAN.md),
