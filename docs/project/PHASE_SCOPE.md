@@ -83,7 +83,14 @@ test cases, test data, dependencies and expected outcomes before implementing
 each journey. API-only journeys use API operations and do not require POMs
 unless a UI interaction is part of the approved flow.
 
-## Phase 9 — Playwright Test Explorer hierarchy selection
+## Phase 9 — BrowserStack integration
+
+Integrate approved business journeys with BrowserStack using its supported
+Playwright integration. Confirm project, account, environment and execution
+requirements before adding settings; source secrets from approved secret inputs
+and keep them out of Git and artifacts.
+
+## Phase 10 — Playwright Test Explorer hierarchy selection
 
 Make configured Business/Brand/Product/Channel hierarchy combinations
 available as selectable Playwright projects in the VS Code Playwright Test
@@ -96,12 +103,12 @@ normal execution and retain the existing early validation for missing,
 ambiguous or unsupported combinations. Keep CLI selection and custom test
 location execution compatible.
 
-## Phase 10 — Jenkins integration
+## Phase 11 — Jenkins integration
 
 Integrate framework execution into Jenkins and verify the configured pipeline
 workflow.
 
-## Phase 11 — Final validation and delivery
+## Phase 12 — Final validation and delivery
 
 Run final integrated validation across supported platforms, complete the
 security and regression checks, and prepare the v1.0.0 delivery and acceptance.
@@ -113,9 +120,9 @@ security and regression checks, and prepare the v1.0.0 delivery and acceptance.
 - Phase 5 owns simultaneous-run and resource isolation. Phase 6 owns
   environment setup and API integration. Phase 7 owns shared fixture
   integrations, and Phase 8 owns business-level tests and journeys.
-- Phase 9 owns Playwright Test Explorer hierarchy selection; Phase 10 owns
-  Jenkins integration; final cross-platform and security validation belongs
-  to Phase 11.
+- Phase 9 owns BrowserStack integration; Phase 10 owns Playwright Test Explorer
+  hierarchy selection; Phase 11 owns Jenkins integration; final cross-platform
+  and security validation belongs to Phase 12.
 - Later phase work does not change the native Playwright execution ownership
   established in Phase 2.
 

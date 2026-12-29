@@ -55,9 +55,9 @@ registration.
 
 Reporting and Evidence Factory work belongs to Phase 4; concurrent-run
 isolation to Phase 5; environment setup and API integration to Phase 6;
-fixture integrations to Phase 7; business journeys to Phase 8; Test Explorer
-hierarchy selection to Phase 9; Jenkins to Phase 10; and final
-cross-platform/security validation to Phase 11.
+fixture integrations to Phase 7; business journeys to Phase 8; BrowserStack to
+Phase 9; Test Explorer hierarchy selection to Phase 10; Jenkins to Phase 11;
+and final cross-platform/security validation to Phase 12.
 Do not silently
 regenerate data or fall back to older JSON after requested generation fails.
 

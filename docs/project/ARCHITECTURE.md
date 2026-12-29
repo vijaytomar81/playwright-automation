@@ -291,9 +291,9 @@ isolation and worker resource management.
 Phase 6 will complete environment setup and API integration.
 
 Phase 7 delivers shared fixture integrations. Phase 8 implements approved
-business-level tests and journeys. Phase 9 delivers Playwright Test Explorer
-hierarchy selection. Phase 10 integrates Jenkins; Phase 11 completes final
-cross-platform validation.
+business-level tests and journeys. Phase 9 integrates BrowserStack. Phase 10
+delivers Playwright Test Explorer hierarchy selection. Phase 11 integrates
+Jenkins; Phase 12 completes final cross-platform validation.
 
 ### Proposed Phase 2 source organization
 
@@ -2327,9 +2327,10 @@ a genuine implementation blocker.
 | Phase 6  | Environment setup and API integration                       |
 | Phase 7  | Fixture integrations                                        |
 | Phase 8  | Business-level tests and journeys                           |
-| Phase 9  | Playwright Test Explorer hierarchy selection                |
-| Phase 10 | Jenkins integration                                         |
-| Phase 11 | Final integrated validation                                 |
+| Phase 9  | BrowserStack integration                                    |
+| Phase 10 | Playwright Test Explorer hierarchy selection                |
+| Phase 11 | Jenkins integration                                         |
+| Phase 12 | Final integrated validation                                 |
 
 No additional dependency, path alias, replacement
 Playwright runner or business-specific execution

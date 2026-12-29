@@ -3128,3 +3128,16 @@ checks. Move Business-Level Tests and Journeys to Phase 8 and branch
 Hierarchy Selection to Phase 9, Jenkins Integration to Phase 10, and Final
 Validation and Delivery to Phase 11. This supersedes future phase assignments
 in AD-131 and updates the active roadmap. Historical records remain historical.
+
+## AD-136 - BrowserStack integration as Phase 9
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for roadmap planning.
+
+Add BrowserStack integration as Phase 9, with planned branch
+`feature/phase-09-browserstack-integration`. Phase 9 shall use the supported
+Playwright integration for approved business journeys and shall source secrets
+from approved secret inputs. Move Playwright Test Explorer hierarchy selection
+to Phase 10, Jenkins integration to Phase 11, and final integrated validation
+to Phase 12. Do not create the Phase 9 branch until its implementation starts.

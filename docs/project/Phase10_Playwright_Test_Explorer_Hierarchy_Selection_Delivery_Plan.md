@@ -1,10 +1,10 @@
-# Phase 9 Delivery Plan — Playwright Test Explorer Hierarchy Selection
+# Phase 10 Delivery Plan — Playwright Test Explorer Hierarchy Selection
 
 | Item | Plan |
 | --- | --- |
 | Version | v0.9.0 (planned) |
 | Planned branch | To be confirmed |
-| Prerequisite | Phase 8 accepted |
+| Prerequisite | Phase 9 accepted |
 | Status | Planned; implementation choices to be confirmed at phase start |
 
 ## Objective
@@ -55,5 +55,5 @@ the framework's configuration validation.
 
 This phase covers hierarchy-aware Playwright project discovery and selection.
 It does not add business journeys, new hierarchy values, or an IDE-specific
-framework dependency. Jenkins credential injection belongs to Phase 10; final
-integrated cross-platform and security validation belongs to Phase 11.
+framework dependency. Jenkins credential injection belongs to Phase 11; final
+integrated cross-platform and security validation belongs to Phase 12.

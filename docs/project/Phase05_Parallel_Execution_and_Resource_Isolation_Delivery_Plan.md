@@ -150,5 +150,5 @@ overwriting one another's run-specific resources and outputs.
 
 This phase owns simultaneous-run and resource isolation. Phase 6 owns
 environment setup and API integration; Phase 7 owns fixture integrations and
-Phase 8 owns business journeys. Jenkins integration belongs to Phase 10; final
-validation belongs to Phase 11.
+Phase 8 owns business journeys, Phase 9 owns BrowserStack, and Jenkins
+integration belongs to Phase 11; final validation belongs to Phase 12.

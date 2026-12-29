@@ -130,6 +130,6 @@ calls and business-journey acceptance checks have not been completed.
 
 Phase 6 owns environment setup and reusable API integrations. Phase 7 owns
 fixture integrations, Phase 8 owns business-level test journeys, Phase 9 owns
-Playwright Test Explorer hierarchy selection, Phase 10 owns Jenkins credential
-injection, and Phase 11 owns final integrated security and cross-platform
-validation.
+BrowserStack integration, Phase 10 owns Playwright Test Explorer hierarchy
+selection, Phase 11 owns Jenkins credential injection, and Phase 12 owns final
+integrated security and cross-platform validation.

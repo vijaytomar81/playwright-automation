@@ -1699,9 +1699,9 @@ secrets store. Never commit credentials or expose them in console output,
 framework logs, reports or test artifacts. Provide sanitized examples or
 templates without secret values when needed. Phase 7 owns shared fixture
 integrations, Phase 8 owns business-level test journeys, Phase 9 owns
-hierarchy-aware Playwright Test Explorer selection, Phase 10 owns secure
-Jenkins credential injection, and Phase 11 owns integrated security and
-cross-platform verification.
+BrowserStack integration, Phase 10 owns hierarchy-aware Playwright Test
+Explorer selection, Phase 11 owns secure Jenkins credential injection, and
+Phase 12 owns integrated security and cross-platform verification.
 
 Each API operation file shall export its stable operation identifier. Each API
 integration shall maintain one operation-auth configuration that imports
@@ -1742,7 +1742,7 @@ signature and reporting helper usage. `npx tsc --noEmit` shall validate
 TypeScript types but does not enforce source-code patterns.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).
+[Phase 7 Delivery Plan](Phase07_Fixture_Integrations_Delivery_Plan.md).
 
 ## Phase 8 - Business-level tests and journeys
 
@@ -1764,11 +1764,32 @@ environment and API integration capabilities and remain compatible with native
 Playwright selection, reporting and Phase 5 parallel-run isolation.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 8 Delivery Plan](Phase8_Delivery_Plan.md).
+[Phase 8 Delivery Plan](Phase08_Business_Level_Tests_and_Journeys_Delivery_Plan.md).
 
-## Phase 9 - Playwright Test Explorer hierarchy selection
+## Phase 9 - BrowserStack integration
 
-**PH9-01 — Configuration-driven hierarchy projects.** The framework shall
+**PH9-01 — Approved BrowserStack configuration.** Confirm the BrowserStack
+project, account, environment and execution requirements before implementing
+configuration. Do not invent account values, project names, capabilities or
+secret names.
+
+**PH9-02 — Secret handling.** Load BrowserStack credentials only from
+approved secret inputs. Do not commit credentials or expose them in logs,
+reports or artifacts.
+
+**PH9-03 — Native Playwright integration.** Run approved business journeys on
+BrowserStack using its supported Playwright integration while preserving
+native Playwright discovery, selection, retries, repeat behavior and reporting.
+
+**PH9-04 — Verification.** Verify BrowserStack sessions and results against
+owner-approved journeys and record evidence before acceptance.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 9 Delivery Plan](Phase09_BrowserStack_Integration_Delivery_Plan.md).
+
+## Phase 10 - Playwright Test Explorer hierarchy selection
+
+**PH10-01 — Configuration-driven hierarchy projects.** The framework shall
 expose configured Business/Brand/Product/Channel combinations as selectable
 native Playwright projects in VS Code Playwright Test Explorer. Available
 levels and values shall come from the authoritative hierarchy configuration;
@@ -1776,21 +1797,21 @@ reusable framework or IDE integration code shall not hardcode consumer
 businesses or hierarchy values. The project set shall adapt when supported
 required hierarchy levels or configured combinations change.
 
-**PH9-02 — Discovery without execution inputs.** VS Code test discovery and
+**PH10-02 — Discovery without execution inputs.** VS Code test discovery and
 refresh shall be able to load the main `playwright.config.ts` before a user
 selects an execution project. Discovery shall not require pre-set hierarchy
 environment variables, silently select a hierarchy, or start test execution.
 
-**PH9-03 — Selected hierarchy and validation.** Selecting a project shall
+**PH10-03 — Selected hierarchy and validation.** Selecting a project shall
 provide its hierarchy values to the test run. Existing fail-fast validation
 shall reject unsupported, missing, or ambiguous execution configuration before
 tests run, without falling back to another environment or hierarchy.
 
-**PH9-04 — Execution compatibility.** Command-line execution and custom test
+**PH10-04 — Execution compatibility.** Command-line execution and custom test
 location execution shall continue to support the same configured hierarchy
 values and validation rules. Project discovery and selection shall use native
 Playwright capabilities and shall not require an unapproved dependency or
 path alias.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 9 Delivery Plan](Phase9_Delivery_Plan.md).
+[Phase 10 Delivery Plan](Phase10_Playwright_Test_Explorer_Hierarchy_Selection_Delivery_Plan.md).

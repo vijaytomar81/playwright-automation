@@ -1292,9 +1292,10 @@ use the same selected columns across execution worksheets.
 | Keep credential values out of Git and generated artifacts | Required for Phase 6 |
 | Fixture integrations | In progress in Phase 7 |
 | Business-level tests and journeys | Planned for Phase 8 |
-| Playwright Test Explorer hierarchy selection | Planned for Phase 9 |
-| Secure Jenkins credential injection | Planned for Phase 10 |
-| Integrated cross-platform and security verification | Planned for Phase 11 |
+| BrowserStack integration | Planned for Phase 9 |
+| Playwright Test Explorer hierarchy selection | Planned for Phase 10 |
+| Secure Jenkins credential injection | Planned for Phase 11 |
+| Integrated cross-platform and security verification | Planned for Phase 12 |
 
 ## Phase 7 requirement — fixture integrations
 
@@ -1313,15 +1314,23 @@ use the same selected columns across execution worksheets.
 | Confirm test data and data sources per journey | Awaiting owner details |
 | Implement and verify approved business-level tests | Planned for Phase 8 |
 
-## Phase 9 requirement — Playwright Test Explorer hierarchy selection
+## Phase 9 requirement — BrowserStack integration
 
 | Activity | Status |
 | --- | --- |
-| Derive selectable Playwright projects from configured hierarchy combinations | Planned for Phase 9 |
-| Allow VS Code discovery without preselected execution hierarchy values | Planned for Phase 9 |
-| Preserve fail-fast configuration checks and CLI/custom-location compatibility | Planned for Phase 9 |
-| Jenkins credential injection | Planned for Phase 10 |
-| Final integrated cross-platform and security verification | Planned for Phase 11 |
+| Confirm BrowserStack project, account, environment and execution requirements | Awaiting owner details |
+| Integrate approved journeys using BrowserStack's supported Playwright integration | Planned for Phase 9 |
+| Keep credentials in approved secret inputs and out of Git/artifacts | Required for Phase 9 |
+
+## Phase 10 requirement — Playwright Test Explorer hierarchy selection
+
+| Activity | Status |
+| --- | --- |
+| Derive selectable Playwright projects from configured hierarchy combinations | Planned for Phase 10 |
+| Allow VS Code discovery without preselected execution hierarchy values | Planned for Phase 10 |
+| Preserve fail-fast configuration checks and CLI/custom-location compatibility | Planned for Phase 10 |
+| Jenkins credential injection | Planned for Phase 11 |
+| Final integrated cross-platform and security verification | Planned for Phase 12 |
 
 ## Phase 3 partial-preparation Windows follow-up — 2026-12-17
 

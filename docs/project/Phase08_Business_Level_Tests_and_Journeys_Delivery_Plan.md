@@ -33,21 +33,19 @@ resolved during Data Layer preparation, including run-specific copies. Test
 registration and fixtures must not independently reconstruct those paths or
 repeat Data Layer validation.
 
-- A `specDriven` test selects exactly one case with `test.use({ testCaseId })`.
-  Missing or unknown IDs fail with a clear framework diagnostic.
+- A `specDriven` test selects exactly one case with `test.use({ testCaseId,
+  browserName })`. Missing or unknown IDs fail with a clear framework
+  diagnostic.
 - A `dataDriven` journey is authored once. During native Playwright discovery,
   register one native test for each case and use `testCaseId` to
   connect registration to its data.
 - Cases default to `executionFlag: true`. Register cases with either flag
   value; visibly skip a test when its selected case has
   `executionFlag: false`, for both approaches.
-- For both approaches, the selected case's `executionCount` determines the
-  repeat count. When the user supplies Playwright's native `--repeat-each`,
-  that value overrides each case count. Never multiply the two counts.
-  Remove the framework-specific `REPEAT` parameter.
-- For both approaches, an explicit browser execution input overrides the
-  selected case's `testInfo.browser`; when the case has no browser value, use
-  the configured default browser.
+- Use Phase 7 fixture behavior for case repetition and browser selection:
+  `executionCount` controls repetition unless native `--repeat-each` is
+  supplied, and an explicit browser execution input overrides the case browser.
+  Missing values use the Phase 7 defaults.
 - Expose schema-backed, product-specific data properties to test authors so
   editor completion and TypeScript catch misspelled field names. Keep runtime
   validation in the Data Layer.
@@ -64,8 +62,12 @@ the ID-keyed case collection. Business tests use native `test.describe()`,
 `test.use({ testCaseId, browserName })`, and `test()` calls. The runtime
 fixture provides the complete channel case map as `testData` and the selected
 `testCaseId`; it skips a selected case when its effective `executionFlag` is
-false. An ESLint rule checks this structure in every spec under
-`automationLayer/tests/`.
+false. ESLint checks every spec under `automationLayer/tests/` for imports of
+`test`, `expect` and `getTestData` from the fixture barrel; `getTestData()`
+loading from `__filename`; native `test.describe()` and `test()` calls; a
+case-scoped `test.use()` containing `testCaseId` and `browserName`; and test
+callback fixtures `testData` and `testCaseId`. Phase 7 owns the exact fixture
+and browser source checks.
 
 Optional execution-control fields are normalized by the framework: missing
 `executionFlag` defaults to true, missing `executionCount` to 1, and missing
@@ -177,6 +179,7 @@ POMs needed by approved journeys; a POM is not required for API-only journeys.
 
 ## Boundaries
 
-Phase 8 owns business-level test cases and journeys. Playwright Test Explorer
-hierarchy selection belongs to Phase 9, Jenkins credential injection to Phase
-10, and final integrated cross-platform and security validation to Phase 11.
+Phase 8 owns business-level test cases and journeys. BrowserStack integration
+belongs to Phase 9, Playwright Test Explorer hierarchy selection to Phase 10,
+Jenkins credential injection to Phase 11, and final integrated cross-platform
+and security validation to Phase 12.
