@@ -290,10 +290,10 @@ isolation and worker resource management.
 
 Phase 6 will complete environment setup and API integration.
 
-Phase 7 will implement approved business-level tests and journeys.
-
-Phase 8 will deliver Playwright Test Explorer hierarchy selection. Phase 9
-will integrate Jenkins; Phase 10 will complete final cross-platform validation.
+Phase 7 delivers shared fixture integrations. Phase 8 implements approved
+business-level tests and journeys. Phase 9 integrates BrowserStack. Phase 10
+delivers Playwright Test Explorer hierarchy selection. Phase 11 integrates
+Jenkins; Phase 12 completes final cross-platform validation.
 
 ### Proposed Phase 2 source organization
 
@@ -1636,7 +1636,7 @@ Their detailed organization remains within
 the approved business integration phase.
 
 Actual business test directories and business
-implementation are introduced during Phase 7.
+implementation are introduced during Phase 8.
 
 Do not create unnecessary empty business directories
 during Phase 2.
@@ -2318,17 +2318,19 @@ a genuine implementation blocker.
 
 ### Phase boundaries
 
-| Phase   | Applicable scope                                            |
-| ------- | ----------------------------------------------------------- |
-| Phase 2 | Execution architecture and sequential artifact preservation |
-| Phase 3 | Data Layer integration                                      |
-| Phase 4 | Reporting Layer, Allure and Evidence Factory                |
-| Phase 5 | Simultaneous independent-run and resource isolation         |
-| Phase 6 | Environment setup and API integration                       |
-| Phase 7 | Business-level tests and journeys                           |
-| Phase 8 | Playwright Test Explorer hierarchy selection                |
-| Phase 9 | Jenkins integration                                         |
-| Phase 10 | Final integrated validation                                |
+| Phase    | Applicable scope                                            |
+| -------- | ----------------------------------------------------------- |
+| Phase 2  | Execution architecture and sequential artifact preservation |
+| Phase 3  | Data Layer integration                                      |
+| Phase 4  | Reporting Layer, Allure and Evidence Factory                |
+| Phase 5  | Simultaneous independent-run and resource isolation         |
+| Phase 6  | Environment setup and API integration                       |
+| Phase 7  | Fixture integrations                                        |
+| Phase 8  | Business-level tests and journeys                           |
+| Phase 9  | BrowserStack integration                                    |
+| Phase 10 | Playwright Test Explorer hierarchy selection                |
+| Phase 11 | Jenkins integration                                         |
+| Phase 12 | Final integrated validation                                 |
 
 No additional dependency, path alias, replacement
 Playwright runner or business-specific execution
@@ -2422,8 +2424,9 @@ owns business test metadata validation and resolution.
 Business hierarchy shall originate from the approved
 execution directory registry.
 
-TestCaseId is optional for spec-driven tests and
-mandatory for data-driven tests.
+TestCaseId is mandatory for data-consuming spec-driven tests and
+data-driven tests. Spec-driven metadata selects one exact prepared case;
+data-driven registration creates one native test for each eligible case.
 
 Data-driven TestCaseId values originate from test data.
 
@@ -2517,34 +2520,27 @@ execution engine.
 
 ### Repeat configuration and resolution
 
-The Execution Layer owns execution-level Repeat configuration,
-parameter resolution and validation.
+Case registration derives repetition from the selected Data Layer case.
+The framework has no separate `REPEAT` execution parameter.
 
-Repeat resolution follows the fixed precedence:
-
-1. Test data value for data-driven test cases.
-2. Execution parameter value.
-3. Global default value of 1.
-
-Repeat values must be positive integers.
-
-The Data Layer supplies the applicable per-case Repeat value
-during data-driven test registration.
-
-Spec-driven tests use the execution-level Repeat value or
-the configured default.
-
-Repeat values from different sources must not be multiplied.
+For both spec-driven and data-driven tests, the selected Data Layer case's
+`testInfo.executionCount` determines the Repeat value. A user-supplied native
+Playwright `--repeat-each` value overrides the case value. The values must
+never be multiplied. Remove the framework-specific `REPEAT` parameter.
+Case counts remain positive integers; the Data Layer's blank workbook default
+is 1.
 
 ### Native execution integration
 
-Repeat resolution determines the required execution frequency.
+Each case registers the required number of native Playwright tests. If the
+user supplies `--repeat-each`, case registration uses one native test and
+Playwright applies the requested repeat count.
 
 Native Playwright registration and execution mechanisms shall
 be used to achieve the resolved execution frequency.
 
-The implementation must support mixed spec-driven and
-data-driven execution without multiplying repeat values.
+The implementation must apply the same case-level Repeat policy in either
+selected approach without multiplying repeat values.
 
 Repeated executions preserve the business TestCaseId,
 when supplied, and the resolved browser.
@@ -2555,6 +2551,55 @@ The existing global Playwright retries configuration remains
 the single source of truth for retry behaviour.
 
 The existing default value of 0 is retained.
+
+### Data Layer case and browser consumption
+
+Both approaches consume the channel JSON already prepared for the selected
+Business, Brand, Product, Channel and data mode. Reuse the preparation
+handoff's resolved paths and run-specific copies; do not reconstruct paths or
+duplicate Data Layer validation in registration or fixtures.
+
+Spec-driven metadata selects one exact `testCaseId`; missing and unknown IDs
+are errors. Data-driven discovery registers one native Playwright test per
+case. For both approaches, a case with `executionFlag: false` is registered
+and visibly skipped by its data fixture.
+
+For browser selection, an explicit execution browser input wins over the
+selected case's `testInfo.browser`; the configured default applies when the
+case has no browser value. Product data exposed to tests must be
+schema-backed and provide TypeScript completion and spelling checks.
+
+Business tests use the composed native fixtures exported by
+`frameworkLayer/execution/fixtures/index.ts`. Structured execution warnings
+and errors use `frameworkLayer/execution/errors`; Data Layer validation
+diagnostics remain owned by the Data Layer.
+
+The fixture barrel exposes `getTestData(sourceFile, testCaseId?)` for
+discovery-time loading. Supplying an ID returns one case; omitting it returns
+the ID-keyed case collection. Business specs use native `test.describe()`,
+`test.use({ testCaseId, browserName })`, and `test()` calls. The runtime
+fixture provides the complete channel case map as `testData` and the selected
+`testCaseId`. It skips a selected case when its effective `executionFlag` is
+false. An ESLint rule checks this structure in every spec under
+`automationLayer/tests/`.
+
+The fields `executionFlag`, `executionCount`, and case `browser` may be
+omitted by a user-defined schema. The framework applies defaults of true, 1,
+and the configured default browser. An explicit execution browser input
+overrides the case browser.
+
+Business specs add schema-approved reporting fields through
+`attachReportingField(testInfo, field, value)` for one field or
+`attachInTestReport(testInfo, values)` for a group. Field names use the
+`EvidenceField` type from the reporting schema. Each input value is converted
+to a string before attachment; dates use ISO text, while objects and arrays
+use JSON text. The helpers write native Playwright attachments in the format
+consumed by the native-results reader. Direct Playwright `attach()` calls are
+rejected by ESLint outside the helper and low-level reporting reader tests.
+
+`npx tsc --noEmit` checks TypeScript validity and schema-defined field names.
+ESLint enforces the business spec structure and use of the reporting helper;
+TypeScript does not enforce those source patterns.
 
 No framework-specific retry parameter, test data override
 or spec-level retry override is supported.
@@ -2786,8 +2831,8 @@ Phase 4 implements applicable evidence reporting.
 Phase 5 addresses simultaneous execution and
 worker-specific resource isolation.
 
-Phase 6 implements environment setup and API integrations. Phase 7 implements
-actual business test journeys.
+Phase 6 implements environment setup and API integrations. Phase 7 completes
+shared fixture integrations; Phase 8 implements business test journeys.
 
 Detailed Data Layer implementation decisions remain
 within the approved Phase 3 delivery scope.
@@ -3054,7 +3099,7 @@ Directory resolution follows this sequence:
 
 The canonical directory convention is:
 
-automationLayer/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
+automationLayer/tests/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
 
 The execution directory resolver shall consume resolved hierarchy
 combinations rather than a separately maintained directory registry.

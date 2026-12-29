@@ -42,9 +42,8 @@ Detailed component requirements will be expanded during their delivery phases.
   Brand, and Product.
 - Each test case has a `Test Info.Browser` value. Blank means no case-level
   override; nonblank values must match a browser configured in
-  `browserConfig`. A valid case browser overrides execution browser input;
-  otherwise browser resolution follows explicit parameter, environment, then
-  configured default precedence.
+  `browserConfig`. An explicit browser execution input overrides a valid case
+  browser; when the case browser is blank, use the configured default.
 - The common `testInfo` product-schema mapping is defined once in
   `dataLayer/schemas/common/groups.ts` and shared by every product schema.
 - Schema-driven validation and template generation.
@@ -484,7 +483,7 @@ Permanent implementation and integrated cross-platform
 verification remain pending.
 
 Actual Jenkins integration and execution verification
-remain within Phase 7.
+remain within Phase 10.
 
 Remaining acceptance criteria identified in VERIFICATION_REPORT.md
 must be carried forward into their applicable implementation
@@ -720,7 +719,7 @@ The independently unverified .bat and .cmd line-ending
 exceptions under P2-REQ-046 remain outstanding.
 
 Actual Jenkins integration and execution verification
-remain within Phase 7.
+remain within Phase 10.
 
 ### Acceptance boundaries
 
@@ -1033,7 +1032,7 @@ configured actual channel members.
 No separate PCW business test directory is required.
 
 Actual business test directories and business
-implementation remain assigned to Phase 7.
+implementation remain assigned to Phase 8.
 
 Actual Data Layer integration remains assigned
 to Phase 3.
@@ -1240,20 +1239,14 @@ cross-platform verification.
 
 ### Repeat execution
 
-- The framework shall support Repeat as an execution parameter.
-- The global default Repeat value shall be 1.
-- Repeat shall be validated as a positive integer.
-- Invalid supplied Repeat values shall be rejected.
-- Repeat shall determine the number of scheduled executions
-  of an applicable logical test case.
-- Repeat resolution shall follow this fixed precedence:
-    1. Test data value for data-driven test cases.
-    2. Execution parameter value.
-    3. Global default value.
-- An omitted Repeat value shall fall back to the next
-  precedence level.
-- Repeat values from different sources shall not be multiplied.
-- Spec-level Repeat overrides shall not be supported.
+- The selected Data Layer case's `executionCount` shall determine the repeat
+  count for both spec-driven and data-driven tests.
+- A user-supplied native Playwright `--repeat-each` value shall override the
+  case count for every selected test.
+- The two values shall never be multiplied.
+- Remove the framework-specific `REPEAT` execution parameter.
+- Case repeat counts shall be positive integers; blank workbook values map to
+  the Data Layer default of 1.
 - Repeated executions shall preserve the business TestCaseId,
   when supplied, and the resolved browser.
 - Legitimate repeated executions shall not be rejected as
@@ -1704,10 +1697,11 @@ Associate credentials with the applicable endpoint or credential profile.
 Load secret values from ignored local environment files or an approved
 secrets store. Never commit credentials or expose them in console output,
 framework logs, reports or test artifacts. Provide sanitized examples or
-templates without secret values when needed. Phase 7 owns business-level test
-journeys, Phase 8 owns hierarchy-aware Playwright Test Explorer selection,
-Phase 9 owns secure Jenkins credential injection, and Phase 10 owns integrated
-security and cross-platform verification.
+templates without secret values when needed. Phase 7 owns shared fixture
+integrations, Phase 8 owns business-level test journeys, Phase 9 owns
+BrowserStack integration, Phase 10 owns hierarchy-aware Playwright Test
+Explorer selection, Phase 11 owns secure Jenkins credential injection, and
+Phase 12 owns integrated security and cross-platform verification.
 
 Each API operation file shall export its stable operation identifier. Each API
 integration shall maintain one operation-auth configuration that imports
@@ -1728,31 +1722,74 @@ fields, types, allowed values, defaults, and the source of derived values.
 Until then, these contracts and their live verification remain open Phase 6
 work.
 
-## Phase 7 - Business-level tests and journeys
+## Phase 7 - Fixture integrations
 
-**PH7-01 — Owner-approved journey scope.** Each business-level test shall
+**PH7-01 — Shared fixture APIs.** Composed native Playwright fixtures shall be
+available from `@framework/execution/fixtures` for prepared test data,
+application endpoints, browser selection and reporting fields.
+
+**PH7-02 — Data consumption.** Both specDriven and dataDriven tests shall use
+the prepared channel data selected by the execution hierarchy. Case browser
+and execution count settings shall follow the approved precedence rules.
+
+**PH7-03 — Reporting field helpers.** Specs shall add reporting fields through
+`attachReportingField` or `attachInTestReport`. Field names shall be typed from
+the evidence schema, and all values shall be converted to strings before
+native Playwright attachment.
+
+**PH7-04 — Source checks.** ESLint shall enforce the approved business test
+signature and reporting helper usage. `npx tsc --noEmit` shall validate
+TypeScript types but does not enforce source-code patterns.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 7 Delivery Plan](Phase07_Fixture_Integrations_Delivery_Plan.md).
+
+## Phase 8 - Business-level tests and journeys
+
+**PH8-01 — Owner-approved journey scope.** Each business-level test shall
 trace to an owner-approved journey and identify its Business, Brand, Product,
 Channel and Environment scope.
 
-**PH7-02 — Test assets and actions.** Each approved UI journey shall identify
+**PH8-02 — Test assets and actions.** Each approved UI journey shall identify
 its POMs, page actions and test cases. API-only journeys shall identify their
 API operations and request data. Implement only assets and actions supported
 by supplied or owner-approved source details.
 
-**PH7-03 — Data and expected results.** Each approved test shall define its
+**PH8-03 — Data and expected results.** Each approved test shall define its
 required test data or data source and the expected outcome to verify. Do not
 invent business rules, test values or success criteria.
 
-**PH7-04 — Integration and execution.** Business tests shall use the Phase 6
+**PH8-04 — Integration and execution.** Business tests shall use the Phase 6
 environment and API integration capabilities and remain compatible with native
 Playwright selection, reporting and Phase 5 parallel-run isolation.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 7 Delivery Plan](Phase7_Delivery_Plan.md).
+[Phase 8 Delivery Plan](Phase08_Business_Level_Tests_and_Journeys_Delivery_Plan.md).
 
-## Phase 8 - Playwright Test Explorer hierarchy selection
+## Phase 9 - BrowserStack integration
 
-**PH8-01 — Configuration-driven hierarchy projects.** The framework shall
+**PH9-01 — Approved BrowserStack configuration.** Confirm the BrowserStack
+project, account, environment and execution requirements before implementing
+configuration. Do not invent account values, project names, capabilities or
+secret names.
+
+**PH9-02 — Secret handling.** Load BrowserStack credentials only from
+approved secret inputs. Do not commit credentials or expose them in logs,
+reports or artifacts.
+
+**PH9-03 — Native Playwright integration.** Run approved business journeys on
+BrowserStack using its supported Playwright integration while preserving
+native Playwright discovery, selection, retries, repeat behavior and reporting.
+
+**PH9-04 — Verification.** Verify BrowserStack sessions and results against
+owner-approved journeys and record evidence before acceptance.
+
+Verification evidence and acceptance criteria are defined in
+[Phase 9 Delivery Plan](Phase09_BrowserStack_Integration_Delivery_Plan.md).
+
+## Phase 10 - Playwright Test Explorer hierarchy selection
+
+**PH10-01 — Configuration-driven hierarchy projects.** The framework shall
 expose configured Business/Brand/Product/Channel combinations as selectable
 native Playwright projects in VS Code Playwright Test Explorer. Available
 levels and values shall come from the authoritative hierarchy configuration;
@@ -1760,21 +1797,21 @@ reusable framework or IDE integration code shall not hardcode consumer
 businesses or hierarchy values. The project set shall adapt when supported
 required hierarchy levels or configured combinations change.
 
-**PH8-02 — Discovery without execution inputs.** VS Code test discovery and
+**PH10-02 — Discovery without execution inputs.** VS Code test discovery and
 refresh shall be able to load the main `playwright.config.ts` before a user
 selects an execution project. Discovery shall not require pre-set hierarchy
 environment variables, silently select a hierarchy, or start test execution.
 
-**PH8-03 — Selected hierarchy and validation.** Selecting a project shall
+**PH10-03 — Selected hierarchy and validation.** Selecting a project shall
 provide its hierarchy values to the test run. Existing fail-fast validation
 shall reject unsupported, missing, or ambiguous execution configuration before
 tests run, without falling back to another environment or hierarchy.
 
-**PH8-04 — Execution compatibility.** Command-line execution and custom test
+**PH10-04 — Execution compatibility.** Command-line execution and custom test
 location execution shall continue to support the same configured hierarchy
 values and validation rules. Project discovery and selection shall use native
 Playwright capabilities and shall not require an unapproved dependency or
 path alias.
 
 Verification evidence and acceptance criteria are defined in
-[Phase 8 Delivery Plan](Phase8_Delivery_Plan.md).
+[Phase 10 Delivery Plan](Phase10_Playwright_Test_Explorer_Hierarchy_Selection_Delivery_Plan.md).

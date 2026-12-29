@@ -31,7 +31,6 @@ export type RawExecutionParameters = RawHierarchyParameters & {
     readonly approach?: string;
     readonly generateData?: string;
     readonly dataMode?: string;
-    readonly repeat?: string;
 };
 
 /**
@@ -113,5 +112,4 @@ export interface ResolvedExecutionParameters {
     readonly approach: ResolvedParameter<TestApproach>;
     readonly generateData: ResolvedParameter<GenerateDataPolicy>;
     readonly dataMode: ResolvedParameter<DataMode>;
-    readonly repeat: ResolvedParameter<number>;
 }

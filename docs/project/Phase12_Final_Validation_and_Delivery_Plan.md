@@ -1,10 +1,10 @@
-# Phase 10 Delivery Plan — Final Validation and Delivery
+# Phase 12 Delivery Plan — Final Validation and Delivery
 
 | Item | Plan |
 | --- | --- |
 | Version | v1.0.0 |
-| Planned branch | `feature/phase-10-final-validation` |
-| Prerequisite | Phase 9 accepted |
+| Planned branch | `feature/phase-12-final-validation` |
+| Prerequisite | Phase 11 accepted |
 | Status | Planned |
 
 ## Objective

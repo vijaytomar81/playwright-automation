@@ -19,7 +19,6 @@ import { hierarchyConfig } from "@config/execution/hierarchy.config";
 import { browserConfig } from "@config/execution/browser.config";
 import { environmentConfig } from "@config/execution/environment.config";
 import { executionConfig } from "@config/execution/execution.config";
-import { playwrightSettings } from "@config/playwright.config";
 
 const fileDestination = (path: string) => ({ path, type: "file" as const });
 const directoryDestination = (path: string) => ({ path, type: "directory" as const });
@@ -62,7 +61,6 @@ const resolvedConfig = {
     environment: environmentConfig,
     browser: browserConfig,
     execution: executionConfig,
-    defaultRepeat: playwrightSettings.execution.repeatEach
 };
 
 test.describe("Configuration driven generic framework compatibility", () => {

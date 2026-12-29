@@ -1,45 +1,50 @@
-"Path","LineNumber","Line"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts","4","import { BackdatePolicyRequestBody, ChangePaymentDayRequestBody } from './backdatingTypes';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts","8","export async function sendBackdateRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts","28","export async function sendChangePaymentDayRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts","34","  body: ChangePaymentDayRequestBody"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingClient.ts","53","export async function sendBackdatingPreviewRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","2","import { sendBackdateRequest, sendChangePaymentDayRequest } from './backdatingClient';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","5","  ChangePaymentDayRequestBody,"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","6","  ChangePaymentDayResponse,"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","81","  const response = await sendBackdateRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","103","): ChangePaymentDayRequestBody {"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","136","export async function changePaymentDay("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","157","  const response = await sendChangePaymentDayRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingService.ts","166","  const responseBody: ChangePaymentDayResponse = await response.json();"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingTypes.ts","27","export interface ChangePaymentDayRequestBody {"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\backdating\backdatingTypes.ts","54","export interface ChangePaymentDayResponse {"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyService.ts","15","  sendBackdateRequest,"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyService.ts","16","  sendBackdatingPreviewRequest,"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyService.ts","102","  const preview = await sendBackdatingPreviewRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\apiIntegration\directDebitDelinquency\delinquencyService.ts","134","  const response = await sendBackdateRequest("
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\pages\CustomerPortal\Dashboard\Payment\PaymentTilePage.ts","68","  async changePaymentDay() {"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_01_Trigger_Addacs_Code_0_NB_Period.spec.ts","17","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_01_Trigger_Addacs_Code_0_NB_Period.spec.ts","181","    await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_02_Trigger_Addacs_Code_1_NB_Period_Second Mandate.spec.ts","17","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_02_Trigger_Addacs_Code_1_NB_Period_Second Mandate.spec.ts","311","    await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_03_Trigger_Addacs_Code_B_after_Renewal_Invite.spec.ts","17","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_03_Trigger_Addacs_Code_B_after_Renewal_Invite.spec.ts","265","    await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_04_Trigger_Addacs_Code_1_before_Renewal_Invite.spec.ts","18","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\ADDACS\TC_04_Trigger_Addacs_Code_1_before_Renewal_Invite.spec.ts","187","    paymentDay = await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\AUDDIS\TC_02_Trigger_Auddis_Code_5_NB_Period_Second Mandate.spec.ts","17","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\AUDDIS\TC_02_Trigger_Auddis_Code_5_NB_Period_Second Mandate.spec.ts","275","    await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\AUDDIS\TC_03_Trigger_Auddis_Code_7_After_Renewal_Invite.spec.ts","17","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\AUDDIS\TC_03_Trigger_Auddis_Code_7_After_Renewal_Invite.spec.ts","268","    await changePaymentDay(request, annualCoverPolicyNumber, email);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\CancelMandate\TC_04_Trigger_DefaultCancelMandate_NB Period.spec.ts","14","import { backdatePolicy, changePaymentDay } from 'apiIntegration/backdating/backdatingService';"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Delinquency_Policies\CancelMandate\TC_04_Trigger_DefaultCancelMandate_NB Period.spec.ts","173","    await changePaymentDay(request, annualCoverPolicyNumber, email, 0, 'backdate', true, true);"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\ferry\tests\Regression\Driveaway+Annual\Reg_TC03_Seat_DAPlusAnnual_Plus_Customer-Portal.spec.ts","312","    await pages.dashboard.paymentTilePage.changePaymentDay();"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\automatedNavigation\customerPortal\motor\payments\annual\ChangePaymentDay.spec.ts","3","indexServicingJourney('annual', 'changePaymentDay', 'customerPortal');"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\automatedNavigation\customerPortal\motor\payments\driveAwayPlusAnnual\ChangePaymentDay.spec.ts","3","indexServicingJourney('driveAwayPlusAnnual', 'changePaymentDay', 'customerPortal');"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\businessDomain\catalog.ts","30","        ...(action === 'changePaymentDay' || monthly"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\businessDomain\servicing.ts","17","  | 'changePaymentDay'"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\navigation\journeyEntries\motor\mta\customerPortal.ts","30","      case 'changePaymentDay':"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\navigation\journeys\motor\mta\accountChanges.ts","25","export const changePaymentDayCustomer: Route = ["
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\navigation\journeys\motor\servicing.ts","28","  changePaymentDayCustomer,"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\ferry\navigation\journeys\motor\servicing.ts","69","  changePaymentDay: { customerPortal: changePaymentDayCustomer },"
-"C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\insurance\unitTests\servicingNavigation.test.ts","165","    policies.servicingNavigationInput('annual', 'changePaymentDay').cover.paymentFrequency"
+import { test } from '@playwright/test';
+import { Pages } from '../../pages/Pages';
+import { getPolicyNumber } from '../../utils/pageUtils.js';
+import HomeNBData from '../../data/AZO_NB.json';
+import { GlobalPages } from 'automationLayer/athena/commonPages/GlobalPages';
+
+const Home_testData = Object.entries(HomeNBData);
+const testName = 'AZO_Home_DJ';
+
+for (const [testCaseName, testData] of Home_testData) {
+  test(`AllianzOnline_Home_NB - ${testCaseName} @AZO_HomeNB`, async ({ page }) => {
+    const globalPages = new GlobalPages(page);
+
+    const pages = new Pages(page);
+    const email =
+      process.env.AZO_Home_Gmail + `+${testName}_${testCaseName}_${Date.now()}@gmail.com`;
+    console.log('AZO Home mail id -->' + email);
+
+    await test.step('Allianz Online Home Direct journey', async () => {
+      await pages.base.goto(process.env.CUSTOMER_PORTAL_PRODUCTS_PAGE);
+      await pages.base.acceptCookies();
+      await pages.nbJourney.productsPage.selectHomeProduct();
+      await pages.nbJourney.propertyDetailsPage.propertyDetails(testData);
+      await pages.nbJourney.propertyUsePage.propertyUseDetails(testData);
+      await pages.nbJourney.policyholderDetailsPage.policyHolderDetails({ testData, email: email });
+      await pages.nbJourney.quote.yourQuoteDetails(testData);
+      await pages.nbJourney.quoteSummary.summaryPageDataRetreival();
+      await pages.base.acceptCookies();
+      await globalPages.createAccount.enterPasswordAndCreateAccount();
+      await pages.nbJourney.verifyAccount.verifyUserEmail(email);
+
+      if (testData.PaymentMode === 'Monthly') {
+        await globalPages.directDebit.fillDirectDebitDataCustomerPortal(
+          testData.AccountNumber,
+          testData.PaymentDate
+        );
+      }
+      await globalPages.payment.fillPaymentDetailsForCustomerPortal(
+        testData.CardName,
+        testData.CardNumber,
+        testData.ExpiryMM,
+        testData.ExpiryYYYY,
+        testData.SecurityCode
+      );
+      await pages.dashboard.landing.getStartedButton();
+      await pages.dashboard.landing.userSkipsAllianzAdvantages();
+      console.log('AZO Home Policy Number: ' + (await getPolicyNumber(page)));
+    });
+  });
+}

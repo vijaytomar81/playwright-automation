@@ -46,7 +46,6 @@ test.describe("Execution parameter collection", () => {
             ENVIRONMENT: "TEST",
             BROWSER: "firefox",
             EXECUTION_MODE: "discovery",
-            REPEAT: "3",
             GENERATE_DATA: "true"
         });
         expect(parameters).toEqual({
@@ -57,7 +56,6 @@ test.describe("Execution parameter collection", () => {
             environment: "TEST",
             browser: "firefox",
             mode: "discovery",
-            repeat: "3",
             generateData: "true"
         });
     });
@@ -80,12 +78,10 @@ test.describe("Execution parameter collection", () => {
             BROWSER: " FIREFOX ",
             BUSINESS: " allianz ",
             CHANNEL: "",
-            REPEAT: " 3 "
         });
         expect(parameters.browser).toBe(" FIREFOX ");
         expect(parameters.business).toBe(" allianz ");
         expect(parameters.channel).toBe("");
-        expect(parameters.repeat).toBe(" 3 ");
     });
 
     test("Preserves missing parameters as undefined", () => {
@@ -94,7 +90,6 @@ test.describe("Execution parameter collection", () => {
         expect(parameters.environment).toBeUndefined();
         expect(parameters.browser).toBeUndefined();
         expect(parameters.mode).toBeUndefined();
-        expect(parameters.repeat).toBeUndefined();
         expect(parameters.generateData).toBeUndefined();
     });
 
@@ -146,10 +141,6 @@ test.describe("Configuration initialization", () => {
             source: "default"
         });
         expect(context.resolvedParameters.mode.value).toBe("execution");
-        expect(context.resolvedParameters.repeat).toEqual({
-            value: 1,
-            source: "default"
-        });
     });
 
     test("Publishes the initialized configuration context", () => {
@@ -427,61 +418,6 @@ test.describe("Execution run initialization", () => {
             requirements: frameworkRequirements
         });
         expect(JSON.stringify(configuration)).toBe(original);
-    });
-});
-
-test.describe("Repeat initialization", () => {
-    test("Initializes Repeat from environment", () => {
-        const context = initializeConfiguration({
-            operationScope: "framework",
-            environment: {
-                REPEAT: "3"
-            },
-            requirements: frameworkRequirements
-        });
-
-        expect(context.resolvedParameters.repeat).toEqual({
-            value: 3,
-            source: "environment"
-        });
-    });
-
-    test("Applies explicit Repeat precedence", () => {
-        const context = initializeConfiguration({
-            operationScope: "framework",
-            explicit: {
-                repeat: "2"
-            },
-            environment: {
-                REPEAT: "5"
-            },
-            requirements: frameworkRequirements
-        });
-
-        expect(context.resolvedParameters.repeat).toEqual({
-            value: 2,
-            source: "explicit"
-        });
-    });
-
-    test("Does not publish configuration after invalid Repeat", () => {
-        const environment: NodeJS.ProcessEnv = {
-            REPEAT: "0"
-        };
-
-        expect(() =>
-            initializeConfiguration({
-                operationScope: "framework",
-                environment,
-                requirements: frameworkRequirements
-            })
-        ).toThrow(
-            expect.objectContaining({
-                code: "INVALID_REPEAT"
-            })
-        );
-
-        expect(readConfigurationContext(environment)).toBeUndefined();
     });
 });
 

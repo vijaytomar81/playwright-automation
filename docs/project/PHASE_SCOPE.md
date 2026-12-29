@@ -66,17 +66,31 @@ and outputs so concurrent work does not interfere across runs.
 Complete environment and service endpoint configuration, secrets profiles,
 and reusable API integrations, including Gmail API, Claims API, BackOffice API,
 Testing API, and ActiveMQ. Business-level UI and API test journeys are assigned
-to Phase 7.
+to Phase 8.
 
-## Phase 7 — Business-level tests and journeys
+## Phase 7 — Fixture integrations
+
+Complete shared Playwright fixture integrations for prepared test data,
+application endpoints, browser selection and reporting fields. Provide the
+spec-facing APIs through the fixture barrel, and enforce their use with
+TypeScript and ESLint checks.
+
+## Phase 8 — Business-level tests and journeys
 
 Implement owner-approved business tests using the integrations and framework
-from earlier phases. Define the journey actions, POMs where UI automation
-applies, test cases, test data, dependencies, and expected outcomes before
-implementing each journey. API-only journeys use API operations and do not
-require POMs unless a UI interaction is part of the approved flow.
+from earlier phases. Define journey actions, POMs where UI automation applies,
+test cases, test data, dependencies and expected outcomes before implementing
+each journey. API-only journeys use API operations and do not require POMs
+unless a UI interaction is part of the approved flow.
 
-## Phase 8 — Playwright Test Explorer hierarchy selection
+## Phase 9 — BrowserStack integration
+
+Integrate approved business journeys with BrowserStack using its supported
+Playwright integration. Confirm project, account, environment and execution
+requirements before adding settings; source secrets from approved secret inputs
+and keep them out of Git and artifacts.
+
+## Phase 10 — Playwright Test Explorer hierarchy selection
 
 Make configured Business/Brand/Product/Channel hierarchy combinations
 available as selectable Playwright projects in the VS Code Playwright Test
@@ -89,12 +103,12 @@ normal execution and retain the existing early validation for missing,
 ambiguous or unsupported combinations. Keep CLI selection and custom test
 location execution compatible.
 
-## Phase 9 — Jenkins integration
+## Phase 11 — Jenkins integration
 
 Integrate framework execution into Jenkins and verify the configured pipeline
 workflow.
 
-## Phase 10 — Final validation and delivery
+## Phase 12 — Final validation and delivery
 
 Run final integrated validation across supported platforms, complete the
 security and regression checks, and prepare the v1.0.0 delivery and acceptance.
@@ -104,11 +118,11 @@ security and regression checks, and prepare the v1.0.0 delivery and acceptance.
 - Phase 3 owns data preparation and data-driven registration; reporting belongs
   to Phase 4.
 - Phase 5 owns simultaneous-run and resource isolation. Phase 6 owns
-  environment setup and API integration; business-level tests and journeys
-  belong to Phase 7.
-- Phase 8 owns Playwright Test Explorer hierarchy selection; Phase 9 owns
-  Jenkins integration; final cross-platform and security validation belongs
-  to Phase 10.
+  environment setup and API integration. Phase 7 owns shared fixture
+  integrations, and Phase 8 owns business-level tests and journeys.
+- Phase 9 owns BrowserStack integration; Phase 10 owns Playwright Test Explorer
+  hierarchy selection; Phase 11 owns Jenkins integration; final cross-platform
+  and security validation belongs to Phase 12.
 - Later phase work does not change the native Playwright execution ownership
   established in Phase 2.
 

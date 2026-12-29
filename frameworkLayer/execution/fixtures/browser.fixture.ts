@@ -18,6 +18,7 @@ import {
 
 import { test as base } from "./execution.fixture";
 import { executionDevice } from "./execution-device";
+import { attachInTestReport } from "./reporting-fields";
 
 import type { TestContext } from "../context/context.types";
 
@@ -54,35 +55,15 @@ export const test = base.extend<BrowserTestFixtures>({
                 });
             }
 
-            await testInfo.attach("evidence:browser", {
-                body: browserName,
-                contentType: "text/plain"
-            });
             const headless = testInfo.project.use.headless;
-            if (typeof headless === "boolean") {
-                await testInfo.attach("evidence:headless", {
-                    body: JSON.stringify(headless),
-                    contentType: "application/json"
-                });
-            }
-            await testInfo.attach("evidence:browserChannel", {
-                body: channel ?? "",
-                contentType: "text/plain"
-            });
-            await testInfo.attach("evidence:browserVersion", {
-                body: browser.version(),
-                contentType: "text/plain"
-            });
             const viewport = page.viewportSize();
-            if (viewport) {
-                await testInfo.attach("evidence:viewport", {
-                    body: `${viewport.width}x${viewport.height}`,
-                    contentType: "text/plain"
-                });
-            }
-            await testInfo.attach("evidence:device", {
-                body: executionDevice(testInfo.project.use),
-                contentType: "text/plain"
+            await attachInTestReport(testInfo, {
+                browser: browserName,
+                ...(typeof headless === "boolean" ? { headless } : {}),
+                browserChannel: channel ?? "",
+                browserVersion: browser.version(),
+                ...(viewport ? { viewport: `${viewport.width}x${viewport.height}` } : {}),
+                device: executionDevice(testInfo.project.use)
             });
             await use();
         },

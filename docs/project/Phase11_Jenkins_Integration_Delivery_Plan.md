@@ -1,10 +1,10 @@
-# Phase 9 Delivery Plan — Jenkins Integration
+# Phase 11 Delivery Plan — Jenkins Integration
 
 | Item | Plan |
 | --- | --- |
-| Version | v0.9.0 (planned) |
-| Planned branch | `feature/phase-09-jenkins` |
-| Prerequisite | Phase 8 accepted |
+| Version | v1.0.0 (planned) |
+| Planned branch | `feature/phase-11-jenkins` |
+| Prerequisite | Phase 10 accepted |
 | Status | Planned; target Jenkins environment to be confirmed |
 
 ## Objective
@@ -45,4 +45,4 @@ target Jenkins workflow.
 ## Boundaries
 
 This phase owns Jenkins integration. Final cross-platform, security, and
-integrated release validation belongs to Phase 10.
+integrated release validation belongs to Phase 12.

@@ -7,9 +7,10 @@ export interface DataContext {
 export interface GeneratedTestInfo {
     readonly [key: string]: unknown;
     readonly channel: string;
-    readonly browser: string;
-    readonly executionFlag: boolean;
-    readonly executionCount: number;
+    /** Optional execution controls. Framework defaults apply when omitted. */
+    readonly browser?: string;
+    readonly executionFlag?: boolean;
+    readonly executionCount?: number;
 }
 
 export interface GeneratedTestCase {

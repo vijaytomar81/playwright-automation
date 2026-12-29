@@ -74,5 +74,5 @@ export const endpointRegistry: EndpointRegistry = Object.freeze(
 
 /** Global diagnostic output policy for environment configuration. */
 export const environmentLoggingConfig = Object.freeze({
-    showEnvironmentDetails: false
+    showEnvironmentDetails: true
 });

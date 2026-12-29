@@ -3,6 +3,8 @@ import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import playwright from "eslint-plugin-playwright";
 import prettier from "eslint-config-prettier";
+import requireBusinessTestSignature from "./eslint-rules/require-business-test-signature.mjs";
+import requireReportingAttachmentHelper from "./eslint-rules/require-reporting-attachment-helper.mjs";
 
 export default defineConfig([
     {
@@ -36,6 +38,17 @@ export default defineConfig([
         }
     },
     {
+        files: ["**/*.ts"],
+        plugins: {
+            "reporting-attachment": {
+                rules: { "require-helper": requireReportingAttachmentHelper }
+            }
+        },
+        rules: {
+            "reporting-attachment/require-helper": "error"
+        }
+    },
+    {
         ...playwright.configs["flat/recommended"],
         files: [
             "frameworkTests/**/*.spec.ts",
@@ -43,6 +56,15 @@ export default defineConfig([
             "automationLayer/**/*.spec.ts",
             "automationLayer/**/*.test.ts"
         ]
+    },
+    {
+        files: ["automationLayer/tests/**/*.spec.ts"],
+        plugins: {
+            "business-test": { rules: { "require-signature": requireBusinessTestSignature } }
+        },
+        rules: {
+            "business-test/require-signature": "error"
+        }
     },
     prettier
 ]);

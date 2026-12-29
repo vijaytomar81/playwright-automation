@@ -3027,3 +3027,117 @@ from Phase 8 to Phase 9, and final integrated cross-platform and security
 validation from Phase 9 to Phase 10. This decision supersedes AD-130's future
 phase assignments. Historical delivery and verification records remain
 historical.
+
+## AD-132 - Automation test root under automationLayer/tests
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 delivery.
+
+Place business test directories under `automationLayer/tests/` while
+preserving the AD109 hierarchy-first ordering:
+
+```text
+automationLayer/tests/<Business>/<Brand>/<Product>/<Channel>/<Approach>/
+```
+
+This supersedes only AD109's root location. Hierarchy values remain derived
+from the authoritative hierarchy configuration, and the selected approach
+remains the final directory. POMs remain under `automationLayer/pages/`.
+
+## AD-133 - Business test Data Layer case consumption
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 implementation.
+
+Both `specDriven` and `dataDriven` business tests consume the same prepared
+channel JSON selected by Business, Brand, Product, Channel and data mode.
+Reuse the preparation handoff's resolved paths and run-specific copies; do
+not rebuild paths or repeat Data Layer validation in fixtures.
+
+- A spec-driven test selects exactly one case using the case ID set in its
+  `test.use()` scope. Missing and unknown IDs are clear errors.
+- Data-driven discovery registers one native Playwright test per case, using
+  `testCaseId` to connect each test and its data.
+- `executionFlag` defaults to true. Cases with either flag value are
+  registered; the data fixture visibly skips a selected false case for both
+  approaches.
+- For both approaches, case `executionCount` controls repetition unless the
+  user supplies native Playwright `--repeat-each`, which overrides the case
+  count. Never multiply the counts. Remove the framework `REPEAT` parameter.
+- For both approaches, an explicit browser execution input overrides case
+  `testInfo.browser`; if the case has no browser value, use `browserConfig`'s
+  configured default.
+- Expose product data with schema-backed TypeScript properties and completion
+  so field-name mistakes are caught at compile time. Runtime validation
+  remains in the Data Layer.
+- Export composed native Playwright fixtures through the existing
+  `frameworkLayer/execution/fixtures/index.ts`. Use the shared execution error
+  layer for framework diagnostics and retain Data Layer diagnostics in the
+  Data Layer.
+
+Business specs use native `test.describe()`, `test.use()`, and `test()` calls
+without source-level annotations. The composed fixture receives `testCaseId`
+through a typed Playwright option. ESLint enforces the approved structure in
+all `automationLayer/tests/**/*.spec.ts` files.
+
+Add `frameworkLayer/execution/discovery/data-case-registration.ts` and
+`frameworkLayer/execution/fixtures/data-case.fixture.ts`. Specs load cases
+with `getTestData(sourceFile, testCaseId?)`, then use native
+`test.describe()`, `test.use({ testCaseId, browserName })`, and `test()`.
+The data fixture exposes the full ID-keyed channel data as `testData`.
+An ESLint rule enforces this structure for every `automationLayer/tests/`
+spec. Do not introduce a custom test runner or a duplicate data path resolver.
+
+Execution-control fields are optional because product schemas are user
+defined. Missing values normalize to `executionFlag: true`,
+`executionCount: 1`, and the configured default browser. Explicit execution
+browser input overrides the case browser.
+
+## AD-134 - Spec-facing reporting field helpers
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for Phase 7 implementation.
+
+Expose `attachReportingField(testInfo, field, value)` and
+`attachInTestReport(testInfo, values)` from
+`frameworkLayer/execution/fixtures/index.ts`. Field names are constrained by
+the reporting evidence schema. Helpers convert all values to strings before
+creating native Playwright attachments; dates use ISO text and object or array
+values use JSON text. Keep report ingestion and report generation in the
+Reporting Layer.
+
+ESLint rejects direct Playwright `attach()` calls across TypeScript source,
+except inside the helper and low-level reporting reader tests that deliberately
+construct raw native attachments. ESLint also enforces business test structure;
+`npx tsc --noEmit` checks TypeScript types but does not enforce source patterns.
+
+## AD-135 - Phase 7 fixture integrations and roadmap renumbering
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner.
+
+Phase 7 is Fixture Integrations and uses branch
+`feature/phase-07-fixture-integrations`. It covers the shared test data,
+application endpoint, browser and reporting fixture APIs and their source
+checks. Move Business-Level Tests and Journeys to Phase 8 and branch
+`feature/phase-08-business-test-journeys`. Move Playwright Test Explorer
+Hierarchy Selection to Phase 9, Jenkins Integration to Phase 10, and Final
+Validation and Delivery to Phase 11. This supersedes future phase assignments
+in AD-131 and updates the active roadmap. Historical records remain historical.
+
+## AD-136 - BrowserStack integration as Phase 9
+
+**Date:** 2026-12-28
+
+**Status:** Approved by the project owner for roadmap planning.
+
+Add BrowserStack integration as Phase 9, with planned branch
+`feature/phase-09-browserstack-integration`. Phase 9 shall use the supported
+Playwright integration for approved business journeys and shall source secrets
+from approved secret inputs. Move Playwright Test Explorer hierarchy selection
+to Phase 10, Jenkins integration to Phase 11, and final integrated validation
+to Phase 12. Do not create the Phase 9 branch until its implementation starts.

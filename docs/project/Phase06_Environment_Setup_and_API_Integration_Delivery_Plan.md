@@ -72,7 +72,7 @@ The following work remains before Phase 6 can be fully closed:
    target services.
 4. Verify approved configurations and operations against accessible target
    environments and record the results. Final integrated cross-platform and
-   security validation remains in Phase 10.
+   security validation remains in Phase 11.
 
 The legacy project file is a reference only. Its request shapes and helper
 behavior are not considered approved for this repository until the owner
@@ -112,7 +112,8 @@ calls and business-journey acceptance checks have not been completed.
    execution and Phase 5 parallel-run isolation.
 8. Update requirements traceability, verification records, and release notes.
 9. Obtain owner acceptance, merge to `main`, and prepare the approved v0.6.0
-   release. Business-level test journeys are delivered under Phase 7.
+   release. Fixture integrations are delivered under Phase 7; business-level
+   test journeys are delivered under Phase 8.
 
 ## Verification and completion gate
 
@@ -127,7 +128,8 @@ calls and business-journey acceptance checks have not been completed.
 
 ## Boundaries
 
-Phase 6 owns environment setup and reusable API integrations. Business-level
-test journeys belong to Phase 7, Playwright Test Explorer hierarchy selection
-to Phase 8, Jenkins credential injection to Phase 9, and final integrated
-security and cross-platform validation to Phase 10.
+Phase 6 owns environment setup and reusable API integrations. Phase 7 owns
+fixture integrations, Phase 8 owns business-level test journeys, Phase 9 owns
+BrowserStack integration, Phase 10 owns Playwright Test Explorer hierarchy
+selection, Phase 11 owns Jenkins credential injection, and Phase 12 owns final
+integrated security and cross-platform validation.
