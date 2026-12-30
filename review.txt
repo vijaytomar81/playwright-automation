@@ -1,24 +1,15 @@
-$relativePath = 'automationLayer\insurance'
-$sourceFolder = (Resolve-Path -LiteralPath $relativePath -ErrorAction Stop).Path
-$outputFile = Join-Path $env:TEMP 'phase8-source-review.txt'
+$file = Join-Path (Get-Location).Path 'phase8-source-review.txt'
+$pattern = '(?i)\b(password|passwd|pwd|api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization|bearer)\b'
+$hits = @(Select-String -LiteralPath $file -Pattern $pattern)
 
-$files = Get-ChildItem -LiteralPath $sourceFolder -File -Force -Recurse |
-    Where-Object {
-        $_.FullName -notmatch '[\\/](?:\.git|node_modules|test-results|playwright-report|allure-results|reports)(?:[\\/]|$)' -and
-        $_.Name -notmatch '(?i)(^\.env|secret|credential|password|token|authstate)' -and
-        $_.Extension -in @('.ts', '.tsx', '.js', '.json', '.md', '.txt', '.yml', '.yaml', '.xml', '.html', '.css', '.scss')
-    } |
-    Sort-Object FullName
+if ($hits.Count -eq 0) {
+    'No common credential keywords found.'
+} else {
+    foreach ($hit in $hits) {
+        $names = [regex]::Matches($hit.Line, $pattern) |
+            ForEach-Object { $_.Value } |
+            Select-Object -Unique
 
-if (-not $files) {
-    throw "No matching files found under $sourceFolder"
+        "Possible credential field at line $($hit.LineNumber): $($names -join ', ')"
+    }
 }
-
-$contents = foreach ($file in $files) {
-    "===== $($file.FullName) ====="
-    Get-Content -LiteralPath $file.FullName -Raw
-    ''
-}
-
-Set-Content -LiteralPath $outputFile -Value $contents -Encoding utf8
-Write-Output "Review bundle: $outputFile"
