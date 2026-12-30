@@ -1,122 +1,24 @@
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> $sourceFolder = Read-Host 'automationLayer\insurance'
->> $sourceFolder = (Resolve-Path -LiteralPath $sourceFolder).Path
->> $outputFile = Join-Path $env:TEMP 'phase8-source-review.txt'
->> 
->> $files = Get-ChildItem -LiteralPath $sourceFolder -File -Force -Recurse |
->>     Where-Object {
->>         $_.FullName -notmatch '[\\/](?:\.git|node_modules|test-results|playwright-report|allure-results|reports)(?:[\\/]|$)' -and
->>         $_.Name -notmatch '(?i)(^\.env|secret|credential|password|token|authstate)' -and
->>         $_.Extension -in @('.ts', '.tsx', '.js', '.json', '.md', '.txt', '.yml', '.yaml', '.xml', '.html', '.css', '.scss')
->>     } |
->>     Sort-Object FullName
->> 
->> $contents = foreach ($file in $files) {
->>     "===== $($file.FullName) ====="
->>     Get-Content -LiteralPath $file.FullName -Raw
->>     ''
->> }
->> 
->> Set-Content -LiteralPath $outputFile -Value $contents -Encoding utf8
->> Write-Output "Review bundle: $outputFile"
-automationLayer\insurance: 
-Resolve-Path : Cannot bind argument to parameter 'LiteralPath' because it is an empty string.
-At line:2 char:44
-+ $sourceFolder = (Resolve-Path -LiteralPath $sourceFolder).Path
-+                                            ~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Resolve-Path], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorEmptyStringNotAllowed,Microsoft.PowerShell.Commands.ResolvePathCommand
- 
-Get-ChildItem : Cannot bind argument to parameter 'LiteralPath' because it is an empty string.
-At line:5 char:37
-+ $files = Get-ChildItem -LiteralPath $sourceFolder -File -Force -Recur ...
-+                                     ~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-ChildItem], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorEmptyStringNotAllowed,Microsoft.PowerShell.Commands.GetChildItemCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Get-Content : Cannot bind argument to parameter 'LiteralPath' because it is null.
-At line:15 char:30
-+     Get-Content -LiteralPath $file.FullName -Raw
-+                              ~~~~~~~~~~~~~~
-    + CategoryInfo          : InvalidData: (:) [Get-Content], ParameterBindingValidationException
-    + FullyQualifiedErrorId : ParameterArgumentValidationErrorNullNotAllowed,Microsoft.PowerShell.Commands.GetContentCommand
- 
-Review bundle: C:\Users\tp70707\AppData\Local\Temp\phase8-source-review.txt
-PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+$relativePath = 'automationLayer\insurance'
+$sourceFolder = (Resolve-Path -LiteralPath $relativePath -ErrorAction Stop).Path
+$outputFile = Join-Path $env:TEMP 'phase8-source-review.txt'
+
+$files = Get-ChildItem -LiteralPath $sourceFolder -File -Force -Recurse |
+    Where-Object {
+        $_.FullName -notmatch '[\\/](?:\.git|node_modules|test-results|playwright-report|allure-results|reports)(?:[\\/]|$)' -and
+        $_.Name -notmatch '(?i)(^\.env|secret|credential|password|token|authstate)' -and
+        $_.Extension -in @('.ts', '.tsx', '.js', '.json', '.md', '.txt', '.yml', '.yaml', '.xml', '.html', '.css', '.scss')
+    } |
+    Sort-Object FullName
+
+if (-not $files) {
+    throw "No matching files found under $sourceFolder"
+}
+
+$contents = foreach ($file in $files) {
+    "===== $($file.FullName) ====="
+    Get-Content -LiteralPath $file.FullName -Raw
+    ''
+}
+
+Set-Content -LiteralPath $outputFile -Value $contents -Encoding utf8
+Write-Output "Review bundle: $outputFile"
