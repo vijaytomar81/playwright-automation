@@ -1,15 +1,7 @@
 $file = Join-Path (Get-Location).Path 'phase8-source-review.txt'
 $pattern = '(?i)\b(password|passwd|pwd|api[_-]?key|client[_-]?secret|access[_-]?token|refresh[_-]?token|authorization|bearer)\b'
-$hits = @(Select-String -LiteralPath $file -Pattern $pattern)
 
-if ($hits.Count -eq 0) {
-    'No common credential keywords found.'
-} else {
-    foreach ($hit in $hits) {
-        $names = [regex]::Matches($hit.Line, $pattern) |
-            ForEach-Object { $_.Value } |
-            Select-Object -Unique
-
-        "Possible credential field at line $($hit.LineNumber): $($names -join ', ')"
+Select-String -LiteralPath $file -Pattern $pattern |
+    ForEach-Object {
+        "Line $($_.LineNumber): $($_.Line)"
     }
-}
