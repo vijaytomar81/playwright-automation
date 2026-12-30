@@ -38,11 +38,13 @@ Phase 6 environment configuration and secret profiles.
   frequency is supplied as journey data; share journey steps where the
   approved UI flow is the same. MTA may contain multiple separately named
   subjourneys, each with its own journey file.
-- Keep journey names in a journeys index and journey flow in individual
-  journey files under `automationLayer/journeys/`. Do not add a generic
-  reuse-scope directory. Put genuinely shared UI helpers under
-  `automationLayer/pages/utils/` or another folder whose name describes its
-  responsibility.
+- Keep journey names in `automationLayer/journeys/journey.catalog.ts`. The
+  catalog maps names such as `newBusiness.Annual` and `newBusiness.Monthly`
+  to individual journey files under `automationLayer/journeys/`; it does not
+  contain journey steps. Add MTA subjourneys to the catalog as they are
+  approved. Do not add a generic reuse-scope directory. Put genuinely shared
+  UI helpers under `automationLayer/pages/utils/` or another folder whose name
+  describes its responsibility.
 - Journey functions may capture UI evidence into an evidence object supplied
   by the consuming test. The test attaches the collected, schema-approved
   fields with `attachInTestReport` in `finally`, so values captured before a
@@ -189,10 +191,12 @@ the UI pages and their behavior have been reviewed.
    coverage, variants and subjourneys. Keep the other project's source as
    reference unless it is explicitly approved as an authoritative journey
    source.
-2. Define the journey consumer input contract and journey index. Resolve
-   application routes through Phase 6 configuration and pass the resolved
-   route, prepared business data and evidence collector from the consuming
-   test. Keep journey execution on native Playwright APIs.
+2. Define the journey consumer input contract and
+   `automationLayer/journeys/journey.catalog.ts`. The catalog maps approved
+   journey names to their individual flow files. Resolve application routes
+   through Phase 6 configuration and pass the resolved route, prepared
+   business data and evidence collector from the consuming test. Keep journey
+   execution on native Playwright APIs.
 3. Review the approved UI sequence and identify its pages, actions, captured
    evidence and shared UI helpers. Then implement the two-file locator/action
    POM for each required page under `automationLayer/pages/`.
