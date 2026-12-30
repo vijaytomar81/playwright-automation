@@ -5,7 +5,7 @@
 | Version        | v0.8.0                                                                                   |
 | Planned branch | `feature/phase-08-business-test-journeys`                                                |
 | Prerequisite   | Phase 7 fixture integrations accepted; Phase 6 contracts accepted for operations used |
-| Status         | Planned; business journey scope and source test details to be confirmed                  |
+| Status         | In progress; UI journey foundation is being defined before page and test implementation  |
 
 ## Objective
 
@@ -24,6 +24,35 @@ external dependencies; and expected outcomes.
 Do not infer business rules, hierarchy values, journey steps, test data or
 expected outcomes. Keep environment URLs, credentials and API keys in the
 Phase 6 environment configuration and secret profiles.
+
+### Agreed UI-first journey approach
+
+- Begin with UI journeys. The initial journey scope covers New Business, MTA,
+  MTC, Renewal and owner-approved subjourneys across the configured hierarchy
+  and environment values. Environment readiness does not block defining the
+  journey structure; target readiness is checked when execution depends on it.
+- Resolve application routes through the Phase 6 environment configuration
+  and endpoint fixture. The consuming test supplies the resolved route and
+  other journey inputs, including prepared business data, to the journey.
+- New Business is one journey with Annual and Monthly variants. Payment
+  frequency is supplied as journey data; share journey steps where the
+  approved UI flow is the same. MTA may contain multiple separately named
+  subjourneys, each with its own journey file.
+- Keep journey names in a journeys index and journey flow in individual
+  journey files under `automationLayer/journeys/`. Do not add a generic
+  reuse-scope directory. Put genuinely shared UI helpers under
+  `automationLayer/pages/utils/` or another folder whose name describes its
+  responsibility.
+- Journey functions may capture UI evidence into an evidence object supplied
+  by the consuming test. The test attaches the collected, schema-approved
+  fields with `attachInTestReport` in `finally`, so values captured before a
+  later failure remain available in the report. Journey files do not call the
+  reporting helper directly.
+- Case IDs select test data in Playwright specs. Expected business outcomes
+  are asserted in specs. Neither belongs in the reusable journey setup.
+- Use the other project's exported files as reference material only. The
+  current project's configured hierarchy, environment and approved journey
+  sources remain authoritative.
 
 ## Native Data Layer case consumption
 
@@ -150,22 +179,37 @@ across products of that brand. Keep browser interaction on Playwright's native
 `Page`, `Locator`, and locator APIs. Do not add a custom locator abstraction or
 duplicate page objects to represent hierarchy combinations. Create only the
 POMs needed by approved journeys; a POM is not required for API-only journeys.
+The base journey names and consumer input contract may be established before
+the page sequence is finalized. Add the page locator and action files after
+the UI pages and their behavior have been reviewed.
 
 ## Delivery sequence
 
-1. Review the supplied source tests, POMs, action details and business test
-   cases with the owner.
-2. Record the approved hierarchy combinations and journey scope.
-3. Identify test data, expected outcomes and external dependencies for each
-   approved journey.
-4. Implement reusable locator and action files for pages required by approved
-   UI journeys, and use the Phase 6 API integrations for approved API steps.
-   Open Phase 6 contracts or environment checks are prerequisites only for
-   journeys that depend on those specific operations or targets.
-5. Add and run the approved test cases after their POMs, API operations, test
-   data and expected outcomes are ready, using native Playwright selection,
-   reporting and Phase 5 isolation capabilities.
-6. Record verification evidence, update traceability and obtain owner
+1. Record approved journey groups and names, hierarchy and environment
+   coverage, variants and subjourneys. Keep the other project's source as
+   reference unless it is explicitly approved as an authoritative journey
+   source.
+2. Define the journey consumer input contract and journey index. Resolve
+   application routes through Phase 6 configuration and pass the resolved
+   route, prepared business data and evidence collector from the consuming
+   test. Keep journey execution on native Playwright APIs.
+3. Review the approved UI sequence and identify its pages, actions, captured
+   evidence and shared UI helpers. Then implement the two-file locator/action
+   POM for each required page under `automationLayer/pages/`.
+4. Implement each approved journey flow under `automationLayer/journeys/`,
+   using its page action files. Keep New Business Annual/Monthly variants
+   together where their approved UI flow is shared; give distinct MTA
+   subjourneys their own journey files.
+5. Add native Playwright specs under
+   `automationLayer/tests/<Business>/<Brand>/<Product>/<Channel>/<Approach>/`.
+   Specs select case data, pass resolved routes and journey inputs, assert
+   approved outcomes, and attach collected UI evidence through the fixture
+   reporting helper, including when a later journey step fails.
+6. Run approved cases when their case IDs, test data, dependencies and
+   expected outcomes are ready. Treat open Phase 6 contracts or target checks
+   as prerequisites only for journeys that depend on those operations or
+   targets.
+7. Record verification evidence, update traceability and obtain owner
    acceptance.
 
 ## Verification and completion gate
@@ -173,6 +217,11 @@ POMs needed by approved journeys; a POM is not required for API-only journeys.
 - Every implemented journey traces to an owner-approved test case.
 - Required POMs, actions, API operations, test data and expected outcomes are
   documented and match the approved source material.
+- Journey files consume caller-supplied route and business inputs; case
+  registration and business outcome assertions remain in native Playwright
+  specs.
+- UI evidence captured before a journey failure remains attached through the
+  spec's `finally` block and the fixture reporting helper.
 - Applicable tests pass with expected diagnostics and reporting.
 - Parallel-run isolation remains compatible with these business tests.
 - Verification evidence and owner acceptance are recorded.
