@@ -1,10 +1,28 @@
-$sourceFolder = (Resolve-Path -LiteralPath '.\folder-to-zip' -ErrorAction Stop).Path
-$zipPath = Join-Path (Get-Location).Path 'folder-to-zip.zip'
-
-Compress-Archive `
-    -LiteralPath $sourceFolder `
-    -DestinationPath $zipPath `
-    -CompressionLevel Optimal `
-    -Force
-
-Write-Output "Created: $zipPath"
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> $sourceFolder = (Resolve-Path -LiteralPath '.\automationLayer\athena\carInsurance\britannia\pages\CustomerPortal\NB-Journey' -ErrorAction Stop).Path
+>> $zipPath = Join-Path (Get-Location).Path 'pageObjects.zip'                                                                                                                                       
+>>                                                                                                                                                                                                  
+>> Compress-Archive `                                                                                                                                                                               
+>>     -LiteralPath $sourceFolder `                                                                                                                                                                 
+>>     -DestinationPath $zipPath `                                                                                                                                                                  
+>>     -CompressionLevel Optimal `                                                                                                                                                                  
+>>     -Force
+>> 
+>> Write-Output "Created: $zipPath"
+ZipArchiveHelper : Could not find a part of the path 'C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\automationLayer\athena\carInsurance\britannia
+\pages\CustomerPortal\NB-Journey\AdditionalDriverJourneys\AdditionalDriver1\AdditionalDriver1SelfDeclaredLicencePage.ts'.
+At C:\Windows\system32\WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.Archive\Microsoft.PowerShell.Archive.psm1:707 char:30
++ ... sArchived = ZipArchiveHelper $subDirFiles.ToArray() $destinationPath  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : PermissionDenied: (C:\Users\tp7070...dLicencePage.ts:String) [Write-Error], DirectoryNotFoundException
+    + FullyQualifiedErrorId : CompressArchiveUnauthorizedAccessError,ZipArchiveHelper
+ 
+New-Object : Exception calling ".ctor" with "1" argument(s): "Stream was not readable."
+At C:\Windows\system32\WindowsPowerShell\v1.0\Modules\Microsoft.PowerShell.Archive\Microsoft.PowerShell.Archive.psm1:818 char:38
++ ...     $srcStream = New-Object System.IO.BinaryReader $currentFileStream
++                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Created: C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests\pageObjects.zip
+PS C:\Users\tp70707\OneDrive - Allianz\My Documents\Automation\Athena_Automation\integration-tests> 
