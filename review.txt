@@ -1,1 +1,7 @@
 <div class="modal-content"><div class="modal-header"><h5 class="modal-title"><div class="d-flex flex-row how-to-video-popup-header"><img alt="info-icon" height="35" src="/img/info-icon-active.svg"><h1 class="ml-1">How to replace your car</h1></div></h5><button class="btn-close"></button></div><div class="modal-body"><iframe class="how-to-video" src="https://www.youtube.com/embed/DgUu3lV0pkA?si=2p9SppgFZIk5tUrI" title="YouTube video player" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen=""></iframe></div><div class="modal-footer"><button class="btn btn-primary" type="button">Ok, thanks</button></div></div>
+
+
+===========
+
+
+<div class="panel-preview-area mb-3"><img class="icon-lg car-icon" alt="Vehicle icon" aria-label="Vehicle icon" src="/Allianz/img/car-front.svg"><h2>VOLVO, EX90 CORE SINGLE MOTOR AUTO</h2><div class="link-edit text-center"><div class="d-flex p-0"><div class="mr-5 vrn-text-box"><input id="registrationNumber" maxlength="7" class="form-control vrn-input-field is-invalid" aria-label="Registration number" type="text" value=""></div><button type="button" disabled="" class="btn m-0 btn-default btn-primary btn-next ">Add</button><button type="button" class="btn-link">Cancel</button></div><p class="incorrect-vrn-warning"><span class="error-icon">✖</span> Please enter your car registration number</p></div></div>
