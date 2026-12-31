@@ -1,6 +1,31 @@
 import type { Page } from "@playwright/test";
 import { CarDetailsLocators } from "./car-details.locators";
 
+/** Flat car fields named after the corresponding motor Data Layer fields. */
+export interface CarInputData {
+    registrationKnown?: string;
+    registrationNumber?: string;
+    make?: string;
+    model?: string;
+    fuelType?: string;
+    yearOfManufacture?: string;
+    doors?: string;
+    transmission?: string;
+    selectedCar?: string;
+    purchaseMonth?: string;
+    purchaseYear?: string;
+    hasBoughtCar?: string;
+    hasModifications?: string;
+}
+
+function requireValue(value: string | undefined, fieldName: keyof CarInputData): string {
+    if (value === undefined || value.trim() === "") {
+        throw new Error(`CarInputData is missing required field '${fieldName}'.`);
+    }
+
+    return value;
+}
+
 export class CarDetailsWithRegistrationNumber {
     readonly locators: CarDetailsLocators;
 
@@ -8,21 +33,19 @@ export class CarDetailsWithRegistrationNumber {
         this.locators = new CarDetailsLocators(page);
     }
 
-    async doYouKnowRegistrationNumber(option: string): Promise<void> {
+    async setData(data: CarInputData): Promise<void> {
         await this.locators.doYouKnowRegistrationNumberOption
-            .getByRole("radio", { name: option, exact: true })
+            .getByRole("radio", {
+                name: requireValue(data.registrationKnown, "registrationKnown"),
+                exact: true
+            })
             .check();
+        await this.locators.registrationNumberInput.fill(
+            requireValue(data.registrationNumber, "registrationNumber")
+        );
     }
 
-    async clickRegistrationNumberCarQuestion(): Promise<void> {
-        await this.locators.registrationNumberCarQuestion.click();
-    }
-
-    async fillRegistrationNumber(value: string): Promise<void> {
-        await this.locators.registrationNumberInput.fill(value);
-    }
-
-    async clickFindMyCarButton(): Promise<void> {
+    async submit(): Promise<void> {
         await this.locators.FindMyCarButton.click();
     }
 
@@ -33,80 +56,64 @@ export class CarDetailsWithRegistrationNumber {
 
 export class CarDetailsWithoutRegistrationNumber {
     readonly locators: CarDetailsLocators;
-
+    private readonly page: Page;
     private readonly howToVideo: CarDetailsHowToVideo;
 
-    constructor(private readonly page: Page) {
+    constructor(page: Page) {
+        this.page = page;
         this.locators = new CarDetailsLocators(page);
         this.howToVideo = new CarDetailsHowToVideo(page);
     }
 
-    async doYouKnowRegistrationNumber(option: string): Promise<void> {
+    async setData(data: CarInputData): Promise<void> {
         await this.locators.doYouKnowRegistrationNumberOption
-            .getByRole("radio", { name: option, exact: true })
+            .getByRole("radio", { name: "No", exact: true })
             .check();
+
+        const make = requireValue(data.make, "make");
+        const model = requireValue(data.model, "model");
+        const selectedCar = requireValue(data.selectedCar, "selectedCar");
+
+        await this.locators.carMakeInput.fill(make);
+        await this.page.getByText(make, { exact: true }).click();
+        await this.locators.carModelInput.fill(model);
+        await this.page.getByText(model, { exact: true }).click();
+        await this.locators.carManufactureYear.selectOption(
+            requireValue(data.yearOfManufacture, "yearOfManufacture")
+        );
+        await this.locators.DateOfPurchaseMonth.fill(
+            requireValue(data.purchaseMonth, "purchaseMonth")
+        );
+        await this.locators.DateOfPurchaseYear.fill(
+            requireValue(data.purchaseYear, "purchaseYear")
+        );
+        if (data.hasBoughtCar !== undefined) {
+            const hasBoughtCar = data.hasBoughtCar.toLowerCase();
+            if (hasBoughtCar !== "yes" && hasBoughtCar !== "no") {
+                throw new Error("CarInputData.hasBoughtCar must be 'Yes' or 'No'.");
+            }
+            await this.locators.carHasNotBeenBoughtCheckbox.setChecked(hasBoughtCar === "no");
+        }
+        await this.locators.transmissionGroup
+            .getByRole("radio", {
+                name: requireValue(data.transmission, "transmission"),
+                exact: true
+            })
+            .check();
+        await this.locators.fuelTypeGroup
+            .getByRole("radio", { name: requireValue(data.fuelType, "fuelType"), exact: true })
+            .check();
+        await this.locators.carDoors.selectOption(requireValue(data.doors, "doors"));
+        await this.locators.fullCarModelInput.fill(selectedCar);
+        await this.page.getByText(selectedCar, { exact: true }).click();
+    }
+
+    async submit(): Promise<void> {
+        await this.locators.allDoneButton.click();
     }
 
     async clickPlayHowToVideo(): Promise<void> {
         await this.howToVideo.clickPlayHowToVideo();
-    }
-
-    async fillCarMakeInput(value: string): Promise<void> {
-        await this.locators.carMakeInput.fill(value);
-    }
-
-    async selectCarMakeOption(value: string): Promise<void> {
-        await this.page.getByText(value, { exact: true }).click();
-    }
-
-    async fillCarModelInput(value: string): Promise<void> {
-        await this.locators.carModelInput.fill(value);
-    }
-
-    async selectCarModelOption(value: string): Promise<void> {
-        await this.page.getByText(value, { exact: true }).click();
-    }
-
-    async selectManufactureYear(value: string): Promise<void> {
-        await this.locators.carManufactureYear.selectOption(value);
-    }
-
-    async fillPurchaseMonth(value: string): Promise<void> {
-        await this.locators.DateOfPurchaseMonth.fill(value);
-    }
-
-    async fillPurchaseYear(value: string): Promise<void> {
-        await this.locators.DateOfPurchaseYear.fill(value);
-    }
-
-    async carHasNotBeenBought(): Promise<void> {
-        await this.locators.carHasNotBeenBoughtCheckbox.check();
-    }
-
-    async selectTransmission(option: string): Promise<void> {
-        await this.locators.transmissionGroup
-            .getByRole("radio", { name: option, exact: true })
-            .check();
-    }
-
-    async selectFuelType(option: string): Promise<void> {
-        await this.locators.fuelTypeGroup.getByRole("radio", { name: option, exact: true }).check();
-    }
-
-    async selectNumberOfDoors(value: string): Promise<void> {
-        await this.locators.carDoors.selectOption(value);
-    }
-
-    async fillFullCarModelInput(value: string): Promise<void> {
-        await this.locators.fullCarModelInput.fill(value);
-    }
-
-    async selectFullCarModelOption(value: string): Promise<void> {
-        await this.page.getByText(value, { exact: true }).click();
-    }
-
-    async clickAllDone(): Promise<void> {
-        await this.locators.allDoneButton.click();
     }
 
     async clickFinancialServicesCustomerQuestion(): Promise<void> {
@@ -121,15 +128,18 @@ export class CarDetailsConfirmation {
         this.locators = new CarDetailsLocators(page);
     }
 
-    async selectCarDetailsCorrect(option: string): Promise<void> {
+    async setCarDetailsCorrect(option: string): Promise<void> {
         await this.locators.carDetailsCorrectGroup
             .getByRole("radio", { name: option, exact: true })
             .check();
     }
 
-    async selectModifications(option: string): Promise<void> {
+    async setData(data: CarInputData): Promise<void> {
         await this.locators.modificationsGroup
-            .getByRole("radio", { name: option, exact: true })
+            .getByRole("radio", {
+                name: requireValue(data.hasModifications, "hasModifications"),
+                exact: true
+            })
             .check();
     }
 }
@@ -169,16 +179,12 @@ export class EditRegistrationNumber {
         await this.locators.editRegistrationNumberButton.click();
     }
 
-    async doYouKnowRegistrationNumber(option: string): Promise<void> {
-        await this.carDetailsWithRegistrationNumber.doYouKnowRegistrationNumber(option);
+    async setData(data: CarInputData): Promise<void> {
+        await this.carDetailsWithRegistrationNumber.setData(data);
     }
 
-    async fillRegistrationNumber(value: string): Promise<void> {
-        await this.carDetailsWithRegistrationNumber.fillRegistrationNumber(value);
-    }
-
-    async clickFindMyCarButton(): Promise<void> {
-        await this.carDetailsWithRegistrationNumber.clickFindMyCarButton();
+    async submit(): Promise<void> {
+        await this.carDetailsWithRegistrationNumber.submit();
     }
 }
 
@@ -189,15 +195,17 @@ export class AddRegistrationNumber {
         this.locators = new CarDetailsLocators(page);
     }
 
-    async fillRegistrationNumber(value: string): Promise<void> {
-        await this.locators.registrationNumberInput.fill(value);
+    async setData(data: CarInputData): Promise<void> {
+        await this.locators.registrationNumberInput.fill(
+            requireValue(data.registrationNumber, "registrationNumber")
+        );
     }
 
-    async clickAddRegistrationNumber(): Promise<void> {
+    async submit(): Promise<void> {
         await this.locators.addRegistrationNumber.click();
     }
 
-    async clickCancelRegistrationNumber(): Promise<void> {
+    async cancel(): Promise<void> {
         await this.locators.cancelRegistrationNumber.click();
     }
 
