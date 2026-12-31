@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { ApplicationVersionLocators } from "./application-version.locators";
 
 /** Actions for reading the displayed application version. */
-export class ApplicationVersionActions {
+export class ApplicationVersion {
     private readonly locators: ApplicationVersionLocators;
 
     constructor(page: Page) {

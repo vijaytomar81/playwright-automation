@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { ProductPageLocators } from "./product-page.locators";
 
 /** Actions for the Customer Portal product selection page. */
-export class ProductPageActions {
+export class ProductPage {
     private readonly locators: ProductPageLocators;
 
     constructor(page: Page) {

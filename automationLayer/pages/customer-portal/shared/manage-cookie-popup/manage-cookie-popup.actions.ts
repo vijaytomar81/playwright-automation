@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { ManageCookiePopupLocators } from "./manage-cookie-popup.locators";
 
 /** Actions for the Customer Portal cookie consent popup. */
-export class ManageCookiePopupActions {
+export class ManageCookiePopup {
     private readonly locators: ManageCookiePopupLocators;
 
     constructor(page: Page) {
